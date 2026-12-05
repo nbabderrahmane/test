@@ -110,6 +110,7 @@ footer{flex:none;display:flex;gap:10px;padding:6px 12px 12px}
 @keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
 .big{font-size:40px;font-weight:800;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
 .big small{font-size:16px;font-weight:600;color:var(--dim);margin-left:6px}
+.card p.say{color:var(--ink);font-size:17px;line-height:1.3;margin:4px 0 6px}
 .card p.rec{min-height:20px}
 .card p.cres{margin-top:6px;font-weight:800;font-size:16px;color:var(--gold)}
 .card p.cres.lost{color:#FFB4BC}
@@ -217,6 +218,9 @@ footer{flex:none;display:flex;gap:10px;padding:6px 12px 12px}
 <body>
 <div id="app">
   <header>
+    <button class="icon" id="bHome" aria-label="Accueil">
+      <svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500V20h-6v-5.500H9V20H3z"/></svg>
+    </button>
     <button class="icon" id="bMap" aria-label="Niveaux">
       <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
     </button>
@@ -232,9 +236,27 @@ footer{flex:none;display:flex;gap:10px;padding:6px 12px 12px}
     <button class="btn" id="bReset"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M5 11a8 8 0 1 1 2 7"/></svg>Recommencer</button>
   </footer>
 
+  <section class="over" id="confirm" hidden role="alertdialog" aria-labelledby="cfT">
+    <div class="card">
+      <h2 id="cfT">Abandonner le défi&nbsp;?</h2>
+      <p>Le lien d’un défi ne sert qu’une fois.</p>
+      <div class="acts">
+        <button class="btn gold" id="bStay">Continuer le défi</button>
+        <button class="btn line" id="bLeave">Abandonner</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="over" id="renewed" hidden role="dialog" aria-labelledby="rnT">
+    <div class="card">
+      <p id="rnT" class="say">Les niveaux ont été renouvelés&nbsp;: tes étoiles repartent de zéro. Ta série et tes jokers sont gardés.</p>
+      <div class="acts"><button class="btn gold" id="bRenewed">Compris</button></div>
+    </div>
+  </section>
+
   <section class="over" id="win" hidden aria-live="polite">
     <div class="card">
-      <h2 id="wTitle">Pile poil !</h2>
+      <h2 id="wTitle">Pile poil&nbsp;!</h2>
       <p id="wSub">Niveau 1 rangé</p>
       <div class="stars" id="wStars"></div>
       <div class="big"><span id="wMoves">0</span><small>coups</small></div>
@@ -655,25 +677,25 @@ function decode(str) {
 }
 var LV = LEVELS.map(decode), DL = DAILY.map(decode);
 var N = LV.length, ND = DL.length, PER_WORLD = 20;
-// Fingerprint of the level set (FNV-1a over the level strings): a save made for other levels is not
-// valid any more (stars, records, games in progress), see loadSave().
+// Fingerprint of the 200 levels (FNV-1a over the level strings; the daily levels do not count): a save made
+// for other levels is not valid any more (stars, records, games in progress), see loadSave().
 var FP = (function () {
-  var h = 0x811c9dc5, str = LEVELS.join(',') + '|' + DAILY.join(','), i;
+  var h = 0x811c9dc5, str = LEVELS.join(','), i;
   for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16);
 })();
 
 var WORLDS = [
   { n: 'Le Tiroir',  m: 'bases',                  h: '' },
-  { n: 'Le Grenier', m: 'tubes hauts',            h: 'Tubes hauts : 5 billes par tube.' },
-  { n: 'La Brume',   m: 'billes mystère',         h: 'Billes mystère : la couleur se révèle au sommet.' },
-  { n: 'La Cave',    m: 'tube court',             h: 'Tube court : il ne tient que 2 billes.' },
+  { n: 'Le Grenier', m: 'tubes hauts',            h: 'Tubes hauts\u00a0: 5 billes par tube.' },
+  { n: 'La Brume',   m: 'billes mystère',         h: 'Billes mystère\u00a0: la couleur se révèle au sommet.' },
+  { n: 'La Cave',    m: 'tube court',             h: 'Tube court\u00a0: il ne tient que 2 billes.' },
   { n: "L'Étagère",  m: 'plus de couleurs',       h: '' },
-  { n: 'Le Placard', m: 'un seul tube vide',      h: 'Un seul tube vide : réfléchis avant de bouger.' },
+  { n: 'Le Placard', m: 'un seul tube vide',      h: 'Un seul tube vide\u00a0: réfléchis avant de bouger.' },
   { n: 'Le Garage',  m: 'court et mystère',       h: 'Tube court et billes mystère.' },
   { n: 'Le Hangar',  m: 'un seul vide, mystère',  h: 'Un seul tube vide et billes mystère.' },
   { n: "L'Atelier",  m: 'hauts, un seul vide',    h: 'Tubes hauts et un seul tube vide.' },
-  { n: 'Pile Poil',  m: 'tout ensemble',          h: 'Tout ensemble : tubes hauts, court, mystère.' }
+  { n: 'Pile Poil',  m: 'tout ensemble',          h: 'Tout ensemble\u00a0: tubes hauts, court, mystère.' }
 ];
 var RANKS = [
   { n: 'Fouillis', s: 0 }, { n: 'Apprenti', s: 15 }, { n: 'Trieur', s: 40 }, { n: 'Rangeur', s: 80 },
@@ -732,7 +754,7 @@ function dayIndex(day) { return ((day % ND) + ND) % ND; }
 
 // ---- persistence (always guarded: the game works without storage) ------------
 var save = { fp: FP, level: 1, max: 1, stars: [], best: [], cur: null, streak: 0, jokers: 0, lastDay: 0, badges: [], rankSeen: 0,
-  rev: {}, daily: null, chalGame: null };
+  sent: [], renewed: false, rev: {}, daily: null, chalGame: null };
 function totalStars() {
   var t = 0;
   for (var i = 0; i < save.stars.length; i++) t += save.stars[i] || 0;
@@ -757,7 +779,7 @@ function loadSave() {
     if (s && typeof s === 'object') {
       var clamp = function (v, hi) { v = v | 0; return v < 1 ? 1 : v > hi ? hi : v; };
       var nat = function (v, hi) { v = v | 0; return v < 0 ? 0 : v > hi ? hi : v; };
-      var stale = s.fp !== FP;   // saved for another set of levels: progress restarts, the series stays
+      var stale = s.fp !== FP;   // saved for another set of levels (or none): progress restarts, series, jokers and what was announced stay
       if (!stale) {
         save.max = clamp(s.max, N);
         save.level = Math.min(clamp(s.level, N), save.max);
@@ -777,9 +799,13 @@ function loadSave() {
       save.streak = nat(s.streak, 9999);
       save.jokers = nat(s.jokers, 2);
       save.lastDay = nat(s.lastDay, 99999999);
-      // other badges come from stars and games, which restart with a stale save
-      if (Array.isArray(s.badges)) save.badges = s.badges.filter(function (id) { return BADGES.some(function (b) { return b.id === id; }) && (!stale || /^serie/.test(id)); });
-      save.rankSeen = stale ? 0 : s.rankSeen === undefined ? rankOf(totalStars()) : nat(s.rankSeen, RANKS.length - 1);
+      // the other badges come from stars and games, which restart with a stale save
+      var known = function (id) { return BADGES.some(function (b) { return b.id === id; }); };
+      if (Array.isArray(s.badges)) save.badges = s.badges.filter(function (id) { return known(id) && (!stale || /^serie/.test(id) || id === 'defi'); });
+      // what the host has already been told (rank and badges) survives a reset: it is never announced twice
+      save.rankSeen = s.rankSeen === undefined ? (stale ? 0 : rankOf(totalStars())) : nat(s.rankSeen, RANKS.length - 1);
+      save.sent = (Array.isArray(s.sent) ? s.sent : []).concat(Array.isArray(s.badges) ? s.badges : []).filter(function (id, k, a) { return known(id) && a.indexOf(id) === k; });
+      save.renewed = stale || s.renewed === true;   // the player is told once, see the home screen
     }
   } catch (e) { /* no storage: play without it */ }
 }
@@ -974,6 +1000,7 @@ function refresh() {
   $('lvl').textContent = mode === 'daily' ? 'Niveau du jour' : 'Niveau ' + (level + 1);
   $('brand').textContent = mode === 'daily' ? NAME : 'Monde ' + (worldOf(level) + 1) + ' · ' + WORLDS[worldOf(level)].n;
   $('mv').textContent = hist.length;
+  $('bMap').hidden = mode === 'daily';   // the daily level has no world grid: the home button is there
   $('bUndo').disabled = !hist.length || won;
   $('bReset').disabled = !hist.length && !won;
   $('goal').innerHTML = starSvg(1) + starSvg(1) + starSvg(1) + '<span>en ' + limits()[0] + ' coups ou moins</span>';
@@ -981,16 +1008,16 @@ function refresh() {
     var t = tubes[i], top = t.length ? COLORS[t[t.length - 1]].n : '';
     tubeEls[i].className = 'tube' + (caps[i] < cap ? ' short' : '') + (sel === i ? ' sel' : '') + (tubeDone(i) ? ' done' : '');
     tubeEls[i].setAttribute('aria-label', 'Tube ' + (i + 1) + (caps[i] < cap ? ' court' : '') + ', ' +
-      (t.length ? t.length + ' bille' + (t.length > 1 ? 's' : '') + ', dessus : ' + top : 'vide'));
+      (t.length ? t.length + ' bille' + (t.length > 1 ? 's' : '') + ', dessus\u00a0: ' + top : 'vide'));
   }
   stuck = !won && !anyMove();
   $('bUndo').classList.toggle('need', stuck);
   $('bReset').classList.toggle('need', stuck);
-  if (stuck) say('Plus aucun coup possible : annule ou recommence.', 'stuck', true);
+  if (stuck) say('Plus aucun coup possible\u00a0: annule ou recommence.', 'stuck', true);
   else if ($('msg').className === 'stuck') say('');
   placeHand();
 }
-var NUDGE = 'Partie mal engagée ? Annule quelques coups ou recommence.';
+var NUDGE = 'Partie mal engagée\u00a0? Annule quelques coups ou recommence.';
 // The "badly started" message is the resting text of the message line: it comes back after any
 // other message and stays until Undo, Restart or the end of the level.
 function say(text, cls, keep, ms) {
@@ -1050,7 +1077,7 @@ function posKey() { return tubes.map(function (t) { return t.join(','); }).join(
 // Discreet help for a game going nowhere: more than twice the star reference, or a known position met 3 times.
 function nudge() {
   if (nudged || stuck || won) return;
-  if (hist.length > 2 * (chal ? chal.target : cur.par) || revisits >= 3) {   // a challenge counts against its own objective
+  if (hist.length > 2 * Math.max(cur.par, chal ? chal.target : 0) || revisits >= 3) {   // a challenge counts against its own objective, never below the normal threshold
     nudged = nudgeOn = true;
     say('');
   }
@@ -1088,7 +1115,7 @@ function tapTube(i) {
     return move(sel, i);
   } else {
     shake(i);
-    say(tubes[i].length >= caps[i] ? (caps[i] < cap ? 'Tube court : 2 billes au plus.' : 'Ce tube est plein.') :
+    say(tubes[i].length >= caps[i] ? (caps[i] < cap ? 'Tube court\u00a0: 2 billes au plus.' : 'Ce tube est plein.') :
       'Même couleur ou tube vide seulement.', 'warn');
   }
   refresh();
@@ -1115,7 +1142,8 @@ function begin(L, o) {
   clearTimeout(winTimer);
   mode = o.mode; cur = L;
   level = o.level | 0; dailyIdx = o.mode === 'daily' ? o.dailyIdx : -1; dayN = o.dayN | 0;
-  countDay = mode === 'daily' && dayN && dayN === todayNum() ? dayN : 0;
+  // a daily level counts for the day it is started; one started yesterday and resumed after midnight still counts for yesterday
+  countDay = mode === 'daily' && dayN && (dayN === todayNum() || (o.replay && dayN === todayNum() - 1 && dayN > save.lastDay)) ? dayN : 0;
   free = !!o.free; chal = o.chal || null;
   cap = L.cap; caps = L.caps.slice();
   tubes = L.tubes.map(function (t) { return t.slice(); });
@@ -1146,7 +1174,7 @@ function begin(L, o) {
   say('');
   $('chal').hidden = !chal;
   $('goal').hidden = !!chal;   // a challenge has one objective on screen: its own
-  if (chal) $('chalT').textContent = 'Objectif : ' + chal.target + ' coup' + (chal.target > 1 ? 's' : '') + ' ou moins';
+  if (chal) $('chalT').textContent = 'Objectif\u00a0: ' + chal.target + ' coup' + (chal.target > 1 ? 's' : '') + ' ou moins';
   build();
   if (!chal) {   // a challenge never touches the run in progress
     save.chalGame = null;
@@ -1177,10 +1205,15 @@ function restart() {
 // ---- streak, jokers, rank, badges ------------------------------------------------
 // Run when the game opens (and on a date change). Each missed day uses one joker; if the jokers
 // do not cover them all the series is lost and the jokers go back to zero. A daily level started
-// yesterday and still being played counts for yesterday, so it is not "missed" yet.
+// yesterday and not finished (saved in save.daily, so also after a reload) counts for yesterday:
+// that day is not "missed" yet.
+function pendingDaily() {
+  var d = save.daily;
+  return d && d.hist && d.hist.length && d.day === todayNum() - 1 && d.day > save.lastDay ? d : null;
+}
 function syncStreak(at) {
-  var t = at || todayNum();
-  if (!at && mode === 'daily' && countDay && !won && hist.length && countDay < t && countDay > save.lastDay) t = countDay;
+  var t = at || todayNum(), p = at ? null : pendingDaily();
+  if (p) t = p.day;
   if (save.streak > 0 && save.lastDay && t > save.lastDay + 1) {
     var missed = t - save.lastDay - 1;
     if (missed <= save.jokers) { save.jokers -= missed; save.lastDay = t - 1; store(); }
@@ -1222,13 +1255,13 @@ function checkProgress(events, news, extra) {
   if (r > save.rankSeen) {
     save.rankSeen = r;
     events.push({ event: 'rank_up', rank: r + 1 });
-    news.push('Nouveau rang : ' + RANKS[r].n);
+    news.push('Nouveau rang\u00a0: ' + RANKS[r].n);
   }
   BADGES.forEach(function (b) {
     if (hasBadge(b.id) || !(badgeEarned(b.id) || extra === b.id)) return;
     save.badges.push(b.id);
-    events.push({ event: 'badge', id: b.id });
-    news.push('Badge : ' + b.n);
+    if (save.sent.indexOf(b.id) < 0) { save.sent.push(b.id); events.push({ event: 'badge', id: b.id }); }
+    news.push('Badge\u00a0: ' + b.n);
   });
 }
 
@@ -1266,7 +1299,7 @@ function win() {
     var ev = { event: 'challenge_result', level: mode === 'daily' ? 0 : n, moves: moves, target: chal.target, won: ok };
     if (mode === 'daily') ev.day = dayN;
     events.push(ev);
-    if (ok) badgeExtra = 'defi';
+    if (ok && chal.target <= 2 * cur.par) badgeExtra = 'defi';   // a very loose objective is won, but earns no badge
   }
   delete save.rev[revKey()];   // the next game of this level starts hidden again
   nudgeOn = false;
@@ -1281,25 +1314,25 @@ function win() {
 function showWin(info) {
   var s = info.stars, moves = info.moves, daily = mode === 'daily';
   var last = !daily && level + 1 === N;
-  $('wTitle').textContent = last && !free ? 'Tout est rangé !' : s === 3 ? 'Pile poil !' : s === 2 ? 'Bien joué !' : 'Rangé !';
+  $('wTitle').textContent = last && !free ? 'Tout est rangé\u00a0!' : s === 3 ? 'Pile poil\u00a0!' : s === 2 ? 'Bien joué\u00a0!' : 'Rangé\u00a0!';
   $('wSub').textContent = daily ? 'Niveau du jour terminé' : 'Niveau ' + (level + 1) + ' terminé';
   $('wStars').innerHTML = starSvg(s >= 1) + starSvg(s >= 2) + starSvg(s >= 3);
   $('wStars').setAttribute('aria-label', s + ' étoile' + (s > 1 ? 's' : '') + ' sur 3');
   $('wMoves').textContent = moves;
   var rec = '';
-  if (daily) rec = info.counted ? 'Série : ' + save.streak + ' jour' + (save.streak > 1 ? 's' : '') :
-    countDay ? 'Déjà compté aujourd’hui' : 'Entraînement : la série ne bouge pas';
-  else if (info.prevBest) rec = moves < info.prevBest ? 'Nouveau record !' : 'Record : ' + info.prevBest + ' coups';
+  if (daily) rec = info.counted ? 'Série\u00a0: ' + save.streak + ' jour' + (save.streak > 1 ? 's' : '') :
+    countDay ? 'Déjà compté aujourd’hui' : 'Entraînement\u00a0: la série ne bouge pas';
+  else if (info.prevBest) rec = moves < info.prevBest ? 'Nouveau record\u00a0!' : 'Record\u00a0: ' + info.prevBest + ' coups';
   else if (s < 3 && !info.chal) rec = '3 étoiles en ' + limits()[0] + ' coups ou moins';
   $('wRec').textContent = rec;
   var c = $('wChal');
   c.hidden = !info.chal;
   if (info.chal) {
-    c.textContent = info.chal.ok ? 'Défi relevé !' : 'À ' + info.chal.diff + ' coup' + (info.chal.diff > 1 ? 's' : '') + ' près';
+    c.textContent = info.chal.ok ? 'Défi relevé\u00a0!' : 'À ' + info.chal.diff + ' coup' + (info.chal.diff > 1 ? 's' : '') + ' près';
     c.className = 'cres' + (info.chal.ok ? '' : ' lost');
   }
   $('wNews').innerHTML = info.news.map(function (t) { return '<span>' + t + '</span>'; }).join('');
-  $('bNext').textContent = daily || free ? 'Accueil' : last ? 'Mondes' : 'Suivant';
+  $('bNext').textContent = chal ? 'Continuer' : daily || free ? 'Accueil' : last ? 'Mondes' : 'Suivant';
   $('bShare').textContent = 'Partager';
   $('bChal').textContent = info.chal ? 'Renvoyer le défi' : 'Défier un ami';
   var w = $('win'), old = w.querySelectorAll('.bit'), i;
@@ -1323,10 +1356,14 @@ function shareText() {
   return NAME + ' · ' + label() + ' en ' + hist.length + ' coups ' + starsText(starsFor(hist.length));
 }
 // The link base: MJ_CONFIG.shareBaseUrl, else the current address if it is http(s); otherwise no link.
+// Only origin + path are kept: never a query string (tokens, phone numbers of the host page) nor an old hash.
 function shareBase() {
   var b = window.MJ_CONFIG && window.MJ_CONFIG.shareBaseUrl;
-  if (typeof b !== 'string' || !b) b = /^https?:/i.test(String(location.href)) ? String(location.href) : '';
-  return b.split('#')[0];
+  if (typeof b !== 'string' || !b) b = String(location.href);
+  try {
+    var u = new URL(b, String(location.href));
+    return /^https?:$/.test(u.protocol) ? u.origin + u.pathname : '';
+  } catch (e) { return ''; }
 }
 // Fragment: letters, digits and hyphens only.
 function challengeLink() {
@@ -1337,11 +1374,11 @@ function challengeLink() {
 }
 function challengeText() {
   var link = challengeLink();
-  return NAME + ' · ' + label() + ' en ' + hist.length + ' coups. À toi de faire mieux !' + (link ? ' ' + link : '');
+  return NAME + ' · ' + label() + ' en ' + hist.length + ' coups. À toi de faire aussi bien\u00a0!' + (link ? ' ' + link : '');
 }
 function sendText(text, kind, btn, idle) {
   var done = function () { emit({ event: 'share', kind: kind }); };
-  var copied = function () { btn.textContent = 'Copié !'; done(); };
+  var copied = function () { btn.textContent = 'Copié\u00a0!'; done(); };
   var legacy = function () {   // last resort: hidden textarea + execCommand
     var ok = false;
     try {
@@ -1353,7 +1390,7 @@ function sendText(text, kind, btn, idle) {
       ok = document.execCommand('copy');
       document.body.removeChild(ta);
     } catch (e) { ok = false; }
-    btn.textContent = ok ? 'Copié !' : 'Copie impossible';
+    btn.textContent = ok ? 'Copié\u00a0!' : 'Copie impossible';
     if (ok) done();
   };
   var clip = function () {
@@ -1371,18 +1408,22 @@ function sendText(text, kind, btn, idle) {
 }
 
 // ---- challenges (#defi-<level>-<moves> or #defi-jour-<day>-<moves>) -------------------
+// The objective of a link is brought back between the star reference of the level (the optimum) and 3 times it.
+function clampTarget(L, t) { return Math.max(L.par, Math.min(3 * L.par, t)); }
 function openChallenge() {
   var h = String(location.hash || ''), m;
   try { if (h) history.replaceState(null, '', String(location.href).split('#')[0]); } catch (e) { /* ignore */ }
   if ((m = /^#defi-(\d{1,3})-(\d{1,4})$/.exec(h))) {
     var n = +m[1], target = +m[2];
     if (n < 1 || n > N || target < 1) return false;
+    target = clampTarget(LV[n - 1], target);
     var c = { target: target, level: n, day: 0 };
     startLevel(n, null, { free: n > save.max, chal: c });
     emit({ event: 'challenge_open', level: n, target: target });
   } else if ((m = /^#defi-jour-(\d{1,6})-(\d{1,4})$/.exec(h))) {
     var day = +m[1], t2 = +m[2];
     if (t2 < 1) return false;
+    t2 = clampTarget(DL[dayIndex(day)], t2);
     startDaily(dayIndex(day), day, { chal: { target: t2, level: 0, day: day } });
     emit({ event: 'challenge_open', level: 0, day: day, target: t2 });
   } else return false;
@@ -1397,6 +1438,9 @@ function show(name) {
   screen = name;
   SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
   if (name !== 'game') $('win').hidden = true;
+  $('confirm').hidden = true;
+  $('renewed').hidden = !(name === 'home' && save.renewed);
+  if (!$('renewed').hidden) $('bRenewed').focus();
   if (name === 'home') renderHome();
   else if (name === 'worlds') renderWorlds();
   else if (name === 'badges') renderBadges();
@@ -1422,7 +1466,7 @@ function renderHome() {
   $('hBar').style.width = (next ? Math.round(100 * (t - RANKS[r].s) / (next.s - RANKS[r].s)) : 100) + '%';
   var done = dailyDone();
   $('hDaily').classList.toggle('todo', !done);
-  $('hDailyT').textContent = done ? 'Fait pour aujourd’hui' : 'Pas encore joué';
+  $('hDailyT').textContent = pendingDaily() ? 'Finis d’abord celui d’hier' : done ? 'Fait pour aujourd’hui' : 'Pas encore joué';
   $('bDaily').textContent = done ? 'Rejouer' : 'Jouer';
   $('bGo').textContent = 'Continuer · Niveau ' + save.level;
 }
@@ -1465,22 +1509,40 @@ function renderBadges() {
   $('blist').innerHTML = html;
   $('bSub').textContent = got + ' sur ' + BADGES.length;
 }
+// Leaving a friend's challenge in progress for another game gives it up (its link is spent): ask first.
+var leaving = null;
+function leaveChallenge(go) {
+  if (!chal || won) return go();
+  leaving = go;
+  $('confirm').hidden = false;
+  $('bStay').focus();
+}
 function goContinue() {
   var n = save.level;
   if (mode === 'level' && !chal && level + 1 === n && !won) { show('game'); return; }
-  startLevel(n, save.cur && save.cur.level === n ? save.cur : null, { keepRev: true });
-  show('game');
+  leaveChallenge(function () {
+    startLevel(n, save.cur && save.cur.level === n ? save.cur : null, { keepRev: true });
+    show('game');
+  });
 }
 function goDaily() {
-  var t = todayNum(), i = dayIndex(t), d = save.daily;
+  var t = todayNum(), i = dayIndex(t), d = save.daily, p = pendingDaily();
+  if (p) {   // the level of the day before, left unfinished at midnight, comes first
+    if (mode === 'daily' && !chal && countDay === p.day && !won && hist.length) { show('game'); return; }
+    return leaveChallenge(function () { startDaily(p.idx, p.day, { replay: p }); show('game'); });
+  }
   if (mode === 'daily' && !chal && countDay === t && !won && hist.length) { show('game'); return; }
-  startDaily(i, t, d && d.day === t && d.idx === i ? { replay: d } : null);
-  show('game');
+  leaveChallenge(function () {
+    startDaily(i, t, d && d.day === t && d.idx === i ? { replay: d } : null);
+    show('game');
+  });
 }
 function pickLevel(n) {
   if (mode === 'level' && !chal && n === level + 1 && !won) { show('game'); return; }   // keep the level in progress
-  startLevel(n, save.cur && save.cur.level === n ? save.cur : null, { keepRev: !!(save.cur && save.cur.level === n) });   // the game in progress is resumed
-  show('game');
+  leaveChallenge(function () {
+    startLevel(n, save.cur && save.cur.level === n ? save.cur : null, { keepRev: !!(save.cur && save.cur.level === n) });   // the game in progress is resumed
+    show('game');
+  });
 }
 function openGrid() {
   if (mode === 'daily') return show('home');
@@ -1543,8 +1605,13 @@ onTap($('bGo'), goContinue);
 onTap($('bDaily'), goDaily);
 onTap($('bWorlds'), function () { show('worlds'); });
 onTap($('bBadges'), function () { show('badges'); });
+onTap($('bHome'), function () { show('home'); });
+onTap($('bStay'), function () { leaving = null; show('game'); });
+onTap($('bLeave'), function () { var go = leaving; leaving = null; $('confirm').hidden = true; if (go) go(); });
+onTap($('bRenewed'), function () { save.renewed = false; store(); $('renewed').hidden = true; });
 onTap($('bNext'), function () {
-  if (mode === 'daily' || free) show('home');
+  if (chal) goContinue();   // a challenge never moves the run: back to the level in progress
+  else if (mode === 'daily' || free) show('home');
   else if (level + 1 < N) { startLevel(level + 2); show('game'); }
   else show('worlds');
 });
@@ -1561,6 +1628,7 @@ loadSave();
 syncStreak();
 var cg = save.chalGame;   // a challenge in progress is resumed where it was
 if (cg && cg.hist && cg.target > 0 && (cg.kind === 'day' ? cg.day > 0 : cg.n >= 1 && cg.n <= N)) {
+  cg.target = clampTarget(cg.kind === 'day' ? DL[dayIndex(cg.day)] : LV[cg.n - 1], cg.target);
   if (cg.kind === 'day') startDaily(dayIndex(cg.day), cg.day, { replay: cg, chal: { target: cg.target, level: 0, day: cg.day } });
   else startLevel(cg.n, cg, { free: cg.n > save.max, chal: { target: cg.target, level: cg.n, day: 0 } });
   show('game');

@@ -30,7 +30,7 @@ const SEED = +process.env.TEST_SEED || 90001;
 const FP = (() => {
   const D = QA.loadAll();
   let h = 0x811c9dc5;
-  const str = D.levels.map(l => l.raw).join(',') + '|' + D.daily.map(l => l.raw).join(',');
+  const str = D.levels.map(l => l.raw).join(',');   // the 200 levels only (decision 19)
   for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16);
 })();
@@ -674,7 +674,7 @@ function checkFit(m, tag) {
     assert.deepEqual(dc.map(e => [e.day, e.streak]), [[dayNum(0), 1], [dayNum(1), 2]]);
     assert.equal((await events(page, 'streak_lost')).length, 0);
     await page.locator('#win').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#wRec').textContent(), /Série : 2/);
+    assert.match(await page.locator('#wRec').textContent(), /Série\u00a0: 2/);
     // and the new day's level is still to be played
     await page.locator('#bNext').tap();
     assert.match(await page.locator('#hDailyT').textContent(), /pas encore joué/i);
@@ -684,10 +684,10 @@ function checkFit(m, tag) {
   await test('opening a challenge never changes the saved run (level, game in progress); only a win writes', async () => {
     const hist = SOL.levels[11].slice(0, 6);
     const save = { level: 12, max: 12, stars: stars(11, 3), best: stars(11, 20), cur: { level: 12, hist } };
-    const { context, page } = await open({ width: 360, height: 640 }, { save, hash: '#defi-3-50' });
+    const { context, page } = await open({ width: 360, height: 640 }, { save, hash: `#defi-3-${P(3) + 4}` });
     let s = await state(page);
     assert.equal(s.level, 3);
-    assert.equal(s.challenge.target, 50);
+    assert.equal(s.challenge.target, P(3) + 4);
     const stored = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
     let st = await stored();
     assert.equal(st.level, 12);
@@ -698,10 +698,10 @@ function checkFit(m, tag) {
     assert.deepEqual(st.cur, { level: 12, hist });
     assert.equal(st.level, 12);
     // go home: "Continuer" still resumes level 12 with its 6 moves
-    await page.locator('#bMap').tap();
-    await page.locator('#bGBack').tap(); await page.locator('#bWBack').tap();
+    await page.locator('#bHome').tap();
     assert.match(await page.locator('#bGo').textContent(), /Niveau 12/);
     await page.locator('#bGo').tap();
+    await page.locator('#bLeave').tap();                       // the challenge in progress is given up (decision 21)
     s = await state(page);
     assert.equal(s.level, 12);
     assert.equal(s.moves, 6);
@@ -709,7 +709,7 @@ function checkFit(m, tag) {
     await context.close();
 
     // a win on an unlocked level writes its stars and nothing about the run
-    const b = await open({ width: 360, height: 640 }, { save, hash: '#defi-3-50' });
+    const b = await open({ width: 360, height: 640 }, { save, hash: `#defi-3-${P(3) + 4}` });
     await tapMoves(b.page, SOL.levels[2]);
     await b.page.locator('#win').waitFor({ state: 'visible' });
     const w = await b.page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
@@ -774,7 +774,7 @@ function checkFit(m, tag) {
     assert.equal(s.moves, 5);
     assert.deepEqual(s.tubes, c1.tubes);
     assert.equal(s.challenge.target, P(7) + 6);
-    assert.match(await page.locator('#chal').textContent(), new RegExp('Objectif : ' + (P(7) + 6)));
+    assert.match(await page.locator('#chal').textContent(), new RegExp('Objectif\u00a0: ' + (P(7) + 6)));
     const st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
     assert.equal(st.level, 1); assert.equal(st.max, 1);
     await tapMoves(page, SOL.levels[6].slice(5));
@@ -905,19 +905,20 @@ function checkFit(m, tag) {
   await test('decision 16: choosing the level in progress in the grid resumes it, whatever the game on screen', async () => {
     const hist = SOL.levels[11].slice(0, 6);
     const save = { level: 12, max: 12, stars: stars(11, 3), best: stars(11, 20), cur: { level: 12, hist } };
-    const { context, page } = await open({ width: 360, height: 640 }, { save, hash: '#defi-3-50' });
+    const { context, page } = await open({ width: 360, height: 640 }, { save, hash: `#defi-3-${P(3) + 4}` });
     assert.equal((await state(page)).level, 3, 'fixture: a challenge is on screen');
     await page.locator('#bMap').tap();
     await page.locator('#bGBack').tap();
     await page.locator('[data-world="0"]').tap();
     await page.locator('[data-level="12"]').tap();
+    await page.locator('#bLeave').tap();                       // a challenge in progress: confirmation (decision 21)
     let s = await state(page);
     assert.equal(s.level, 12);
     assert.equal(s.moves, 6, 'the 6 moves in progress are resumed');
     assert.equal(s.challenge, null);
     // and from a daily level on screen
     await page.evaluate(() => window.__game.loadDaily(0));
-    await page.locator('#bMap').tap();                       // daily: back to the home screen
+    await page.locator('#bHome').tap();                      // back to the home screen
     await page.locator('#bWorlds').tap();
     await page.locator('[data-world="0"]').tap();
     await page.locator('[data-level="12"]').tap();
@@ -945,8 +946,9 @@ function checkFit(m, tag) {
     const ch = await state(page);
     assert.deepEqual(ch.hidden, s0.hidden, 'the challenge starts with everything hidden');
     assert.deepEqual((await rev()).L41, before, 'opening a challenge leaves the normal game alone');
-    await page.locator('#bMap').tap(); await page.locator('#bGBack').tap(); await page.locator('#bWBack').tap();
+    await page.locator('#bHome').tap();
     await page.locator('#bGo').tap();
+    await page.locator('#bLeave').tap();
     const back = await state(page);
     assert.equal(back.challenge, null);
     assert.deepEqual(back.hidden, normal.hidden, 'Continuer: the normal game has its balls as it left them');
@@ -991,12 +993,12 @@ function checkFit(m, tag) {
     await page.evaluate(m => m.forEach(([a, b]) => window.__game.applyMove(a, b)), walk.slice(0, 2 * par + 1));
     assert.match(await msg(), /mal engagée/, 'and it can come back after a Restart');
     // (b) the threshold of a challenge is its objective
-    const target = 5;
-    await page.evaluate(h => { location.hash = h; }, `#defi-${n}-${target}`);
+    const n3 = 3, target = 3 * P(n3), walk3 = findWalk(n3, 2 * target + 1);   // the loosest objective a link can carry
+    await page.evaluate(h => { location.hash = h; }, `#defi-${n3}-${target}`);
     await page.waitForFunction(() => window.__game.state().challenge !== null);
-    await page.evaluate(m => m.forEach(([a, b]) => window.__game.applyMove(a, b)), walk.slice(0, 2 * target));
+    await page.evaluate(m => m.forEach(([a, b]) => window.__game.applyMove(a, b)), walk3.slice(0, 2 * target));
     assert.doesNotMatch(await msg(), /mal engagée/);
-    await page.evaluate(m => window.__game.applyMove(m[0], m[1]), walk[2 * target]);
+    await page.evaluate(m => window.__game.applyMove(m[0], m[1]), walk3[2 * target]);
     assert.match(await msg(), /mal engagée/, 'twice the objective of the challenge, not twice the reference');
     await context.close();
 
@@ -1343,7 +1345,7 @@ function checkFit(m, tag) {
     assert.equal(s.rank, 2);
     assert.deepEqual(await events(page, 'rank_up'), [{ source: 'mini-jeu', game: 'tri-couleurs', event: 'rank_up', rank: 2 }]);
     await page.locator('#win').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#wNews').textContent(), /Nouveau rang : Apprenti/);
+    assert.match(await page.locator('#wNews').textContent(), /Nouveau rang\u00a0: Apprenti/);
     // winning the same level again does not celebrate again
     await playLevel(page, 6);
     assert.equal((await events(page, 'rank_up')).length, 1);
@@ -1473,7 +1475,7 @@ function checkFit(m, tag) {
     assert.equal(s.level, 7);
     assert.deepEqual(s.challenge, { target: P(7) + 6, level: 7, day: 0 });
     assert.ok(await page.locator('#chal').isVisible());
-    assert.match(await page.locator('#chal').textContent(), new RegExp(`Objectif : ${P(7) + 6} coups ou moins`));
+    assert.match(await page.locator('#chal').textContent(), new RegExp(`Objectif\u00a0: ${P(7) + 6} coups ou moins`));
     assert.ok(await page.locator('#goal').isHidden(), 'one objective on screen: the star reference is hidden');
     assert.deepEqual(await events(page, 'challenge_open'), [{ source: 'mini-jeu', game: 'tri-couleurs', event: 'challenge_open', level: 7, target: P(7) + 6 }]);
     assert.equal(await page.evaluate(() => location.hash), '', 'the link is consumed');
@@ -1489,7 +1491,7 @@ function checkFit(m, tag) {
     assert.equal(stored.stars[6] || 0, 0, 'a locked level played for a challenge is not recorded');
     assert.equal(stored.max, 1, 'and does not unlock anything');
     await page.locator('#bAgain').tap();                        // "Rejouer" keeps the challenge
-    assert.match(await page.locator('#chal').textContent(), new RegExp(`Objectif : ${P(7) + 6} coups ou moins`));
+    assert.match(await page.locator('#chal').textContent(), new RegExp(`Objectif\u00a0: ${P(7) + 6} coups ou moins`));
     await context.close();
 
     // lost: the target is 4 moves under the solution
