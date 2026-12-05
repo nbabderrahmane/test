@@ -11,7 +11,11 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const FILE = process.env.GAME_FILE || path.join(__dirname, '..', 'games', 'tri-couleurs', 'index.html');
-const URL = pathToFileURL(FILE).href;
+const FILE_URL = pathToFileURL(FILE).href;
+// Pages are served over (fake) http by default: a file:// origin loses a localStorage write that is followed
+// by a reload in about 1 run out of 8 (measured), which made "write, reload, read back" tests flaky.
+// opts.file opens the real file:// address (for the tests about "no link without a base").
+const URL = 'http://pile.test/tri-couleurs/index.html';
 const KEY = 'mj:tri-couleurs:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -52,11 +56,12 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
     try { if (save && !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save)); } catch (e) { /* ignore */ }
     if (config) window.MJ_CONFIG = config;
   }, { save: opts.save ? (opts.rawSave ? opts.save : { fp: FP, ...opts.save }) : null, key: KEY, config: opts.config || null });
+  if (!opts.file) await context.route('http://pile.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(FILE, 'utf8') }));
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('request', r => { if (r.url().split('#')[0] !== URL) problems.push('request: ' + r.url()); });
-  await page.goto(URL + (opts.hash || ''));
+  page.on('request', r => { if (r.url().split('#')[0] !== (opts.file ? FILE_URL : URL)) problems.push('request: ' + r.url()); });
+  await page.goto((opts.file ? FILE_URL : URL) + (opts.hash || ''));
   await page.waitForFunction(() => !!window.__game);
   return { context, page };
 }
@@ -1476,7 +1481,7 @@ function checkFit(m, tag) {
     });
     const p2 = await blocked.newPage();
     p2.on('pageerror', e => problems.push('pageerror(no storage): ' + e.message));
-    await p2.goto(URL);
+    await p2.goto(FILE_URL);
     await p2.waitForFunction(() => !!window.__game);
     await p2.locator('#bGo').tap();
     await tapMoves(p2, sol1);
@@ -1743,7 +1748,7 @@ function checkFit(m, tag) {
     await context.close();
 
     // no config and a file: address: no link at all (a link to a local file is useless)
-    const b = await open();
+    const b = await open({ width: 360, height: 640 }, { file: true });
     await b.page.evaluate(() => {
       window.__shared = [];
       Object.defineProperty(navigator, 'share', { configurable: true, value: d => { window.__shared.push(d); return Promise.resolve(); } });
