@@ -743,6 +743,45 @@ function checkFit(m, tag) {
     await context.close();
   });
 
+  await test('challenge: "Abandonner le défi" is a visible way out, with an in-page confirmation, one lost result, errors on the account, no resume', async () => {
+    let { context, page } = await open({ width: 360, height: 640 }, { hash: '#defi-8-2' });
+    assert.ok(await page.locator('#bQuit').isVisible());
+    assert.equal((await page.locator('#bQuit').textContent()).trim(), 'Abandonner le défi');
+    await play(page, [fam(8, 0)[0], fam(8, 1)[0], fam(8, 2)[0]]);              // one error
+    await tapButton(page, '#bClear');
+    let dialogs = 0; page.on('dialog', d => { dialogs++; d.dismiss(); });
+    await tapButton(page, '#bQuit');
+    assert.ok(await page.locator('#quit').isVisible(), 'a confirmation is shown in the page');
+    assert.equal(dialogs, 0, 'no browser dialog');
+    checkFit(await measure(page), 'quit confirmation');
+    await shot(page, 'quit');
+    await tapButton(page, '#bQuitNo');                                         // "Continuer le défi": nothing happens
+    assert.ok(await page.locator('#quit').isHidden());
+    let s = await state(page);
+    assert.equal(s.mode, 'chal'); assert.equal(s.errors, 1);
+    assert.equal((await events(page, 'challenge_result')).length, 0);
+    assert.equal(JSON.parse(await stored(page)).chal.target, 2);
+    await tapButton(page, '#bQuit');
+    await tapButton(page, '#bQuitYes');
+    s = await state(page);
+    assert.equal(s.screen, 'home');
+    assert.deepEqual((await events(page, 'challenge_result')).map(e => [e.level, e.score, e.target, e.won]), [[8, 1, 2, false]], 'a single lost result');
+    const st = JSON.parse(await stored(page));
+    assert.equal(st.chal, null); assert.equal(st.acc[7], 1, 'its errors count on the level not won yet');
+    assert.deepEqual(st.stars, new Array(20).fill(0));
+    await reload(page);
+    assert.equal((await state(page)).screen, 'home', 'an abandoned challenge is not resumed');
+    assert.equal((await events(page, 'challenge_result')).length, 0, 'no second result after the reload');
+    await context.close();
+    // a finished challenge shows no abandon button; a won level does not take the errors on its account
+    ({ context, page } = await open({ width: 360, height: 640 }, { save: JSON.stringify({ max: 2, stars: [3, 3] }), hash: '#defi-1-0' }));
+    await play(page, [fam(1, 0)[0], fam(1, 1)[0], fam(1, 2)[0]]);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    assert.ok(await page.locator('#bQuit').isHidden());
+    assert.equal(JSON.parse(await stored(page)).acc[0], 0);
+    await context.close();
+  });
+
   await test('challenge: malformed fragments are ignored without error', async () => {
     const bad = ['#defi-0-1', '#defi-21-1', '#defi-7', '#defi-7-', '#defi-7-9', '#defi-7-10', '#defi-x-y', '#defi--1-1', '#defi-7-1-1',
       '#defi-007-1', '#defi-7-1x', '#defi', '#defi-', '#defi-7-%20', '#defi-1e1-2', '#defi-9999999999-1', '#defi-<b>-1', '#defi-7-1;alert(1)'];

@@ -81,7 +81,8 @@ header{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;flex:none}
 #msg.good{color:var(--ink)}
 #msg.warn{color:#FFD9A0}
 #msg.bad{background:#4A2530;color:#FFE1E4}
-footer{flex:none;display:flex;gap:10px;padding:4px 12px 12px}
+footer{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 12px}
+#bQuit{flex:1 1 100%;min-height:46px}
 .btn{
   flex:1;min-height:50px;border-radius:14px;background:var(--panel);font-weight:700;font-size:15px;
   display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
@@ -179,7 +180,19 @@ footer{flex:none;display:flex;gap:10px;padding:4px 12px 12px}
   <footer>
     <button class="btn" id="bClear">Effacer</button>
     <button class="btn acc" id="bOk">Valider</button>
+    <button class="btn line" id="bQuit" hidden>Abandonner le défi</button>
   </footer>
+
+  <section class="over" id="quit" hidden>
+    <div class="card">
+      <h2>Abandonner ?</h2>
+      <p>Le défi comptera comme perdu.</p>
+      <div class="acts">
+        <button class="btn acc" id="bQuitNo">Continuer le défi</button>
+        <button class="btn line" id="bQuitYes">Abandonner</button>
+      </div>
+    </div>
+  </section>
 
   <section class="over" id="win" hidden aria-live="polite">
     <div class="card">
@@ -532,7 +545,8 @@ function render() {
   }
   $('pips').innerHTML = pips;
   $('pips').hidden = g.mode === 'chal';   // one counter on screen: a challenge has its own
-  $('bMap').style.visibility = g.mode === 'chal' ? 'hidden' : '';   // a challenge is played to its end
+  $('bMap').style.visibility = g.mode === 'chal' ? 'hidden' : '';
+  $('bQuit').hidden = !(g.mode === 'chal' && g.status === 'play');   // the way out of a challenge: give it up
   $('pips').setAttribute('aria-label', 'Erreurs : ' + Math.min(g.err, MAX_ERR) + ' sur ' + MAX_ERR);
 
   var h = '';
@@ -565,7 +579,7 @@ function show(name) {
   clearTimeout(winTimer);   // a result must never open over another screen
   screen = name;
   SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
-  $('win').hidden = true;
+  $('win').hidden = true; $('quit').hidden = true;
   if (name === 'home') renderHome();
   else if (name === 'levels') renderLevels();
   else render();
@@ -683,6 +697,14 @@ function forfeitChal() {
   settleAcc(c.n, c.target + 1);
   save.chal = null; store();
 }
+// "Abandonner le défi": ends it as lost (one result), its errors join the account of the level, back to the home screen
+function abandonChal() {
+  if (!g || g.mode !== 'chal' || g.status !== 'play') return;
+  emit({ event: 'challenge_result', level: g.n, score: g.err, target: g.target, won: false });
+  settleAcc(g.n, g.err);
+  g.status = 'lost'; save.chal = null; store();
+  show('home');
+}
 function resumeChal() {
   var c = save.chal;
   if (!c || !validCur(c)) { save.chal = null; return; }
@@ -733,6 +755,9 @@ onTap($('bOk'), function () { if (!$('bOk').disabled) submit(); });
 onTap($('bClear'), function () { if (!$('bClear').disabled) clearSel(); });
 onTap($('bMap'), function () { show('levels'); });
 onTap($('bGo'), function () { openLevel(nextLevel()); });
+onTap($('bQuit'), function () { $('quit').hidden = false; });
+onTap($('bQuitNo'), function () { $('quit').hidden = true; });
+onTap($('bQuitYes'), function () { $('quit').hidden = true; abandonChal(); });
 onTap($('bLevels'), function () { show('levels'); });
 onTap($('bLBack'), function () { show('home'); });
 onTap($('bNext'), function () { if (g.n < N) openLevel(g.n + 1); else show('levels'); });

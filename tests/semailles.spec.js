@@ -10,13 +10,27 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const http = require('node:http');
 const { chromium } = require('playwright');
 const R = require('../tools/semailles/engine');
 const { strongFor } = require('../tools/semailles/player');
 
 const FILE = process.env.GAME_FILE || path.join(__dirname, '..', 'games', 'semailles', 'index.html');
 const GE = require('../tools/semailles/game-engine').load(FILE);
-const URL = pathToFileURL(FILE).href;
+// The game is served by a small local http server (127.0.0.1, free port, closed at the end of the suite): under
+// Chromium on file://, a localStorage write made just before a reload is sometimes lost.
+let URL = '', server = null;
+function startServer() {
+  return new Promise(resolve => {
+    server = http.createServer((req, res) => {
+      const u = req.url.split('?')[0];
+      if (u === '/' || u === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(fs.readFileSync(FILE)); }
+      else if (u === '/favicon.ico') { res.writeHead(204); res.end(); }
+      else { res.writeHead(404); res.end(); }
+    });
+    server.listen(0, '127.0.0.1', () => { URL = `http://127.0.0.1:${server.address().port}/`; resolve(); });
+  });
+}
 const KEY = 'mj:semailles:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -48,7 +62,7 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('request', r => { if (r.url().split('#')[0] !== URL) problems.push('request: ' + r.url()); });
+  page.on('request', r => { const u = r.url().split('#')[0]; if (u !== URL && !u.endsWith('/favicon.ico')) problems.push('request: ' + r.url()); });
   const seed = opts.raw !== undefined ? opts.raw : opts.save ? JSON.stringify(opts.save) : null;
   if (seed !== null) {
     await page.goto(URL);
@@ -218,6 +232,7 @@ const ENDS = [
 ];
 
 (async () => {
+  await startServer();
   browser = await chromium.launch();
   console.log('semailles (Petit Mil)');
 
@@ -724,7 +739,7 @@ const ENDS = [
     assert.deepEqual(ev.map(e => e.kind), ['result', 'challenge', 'result']);
     ev.forEach(e => assert.deepEqual(Object.keys(e).sort(), ['event', 'game', 'kind', 'source']));
     await context.close();
-    // without a base and on file://: no link at all
+    // no configured base: the link is the address of the page, origin + pathname only
     const b = await open({ width: 360, height: 640 });
     await b.page.evaluate(sd => { window.__game.still(true); window.__game.seed(sd); window.__game.loadLevel(1); }, SEED(1));
     await playByTaps(b.page, strongFor(1, (await b.page.evaluate(() => window.__game.levels))[0]));
@@ -733,8 +748,22 @@ const ENDS = [
     await b.page.locator('#bChal').tap();
     await b.page.waitForFunction(() => window.__shared.length === 1);
     const t2 = (await b.page.evaluate(() => window.__shared))[0];
-    assert.ok(!/https?:|#defi/.test(t2) && /graines/.test(t2), t2);
+    assert.match(t2, new RegExp('^Petit Mil · Niveau 1 : j’ai pris 25 graines\\. À toi de faire mieux ! ' + URL.replace(/[.\/]/g, '\\$&') + '#defi-1-25$'));
     await b.context.close();
+    // opened from a file:// address (no web address, no configured base): no link at all
+    const fctx = await browser.newContext({ ...MOBILE, viewport: { width: 360, height: 640 } });
+    const fp = await fctx.newPage();
+    await fp.goto(pathToFileURL(FILE).href);
+    await fp.waitForFunction(() => !!window.__game);
+    await fp.evaluate(sd => { window.__game.still(true); window.__game.seed(sd); window.__game.loadLevel(1); }, SEED(1));
+    await playByTaps(fp, strongFor(1, (await fp.evaluate(() => window.__game.levels))[0]));
+    await fp.waitForSelector('#win', { state: 'visible' });
+    await fp.evaluate(() => { window.__shared = []; Object.defineProperty(navigator, 'share', { value: async d => { window.__shared.push(d.text); }, configurable: true }); });
+    await fp.locator('#bChal').tap();
+    await fp.waitForFunction(() => window.__shared.length === 1);
+    const t3 = (await fp.evaluate(() => window.__shared))[0];
+    assert.ok(!/https?:|file:|#defi/.test(t3) && /graines/.test(t3), t3);
+    await fctx.close();
   });
 
   await test('challenge: opened by the link (even on a locked level), one goal, won (equal is enough), lost, nothing saved', async () => {
@@ -1160,11 +1189,13 @@ const ENDS = [
   });
 
   await browser.close();
+  server.close();
   const failed = results.filter(ok => !ok).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);
   process.exit(failed ? 1 : 0);
 })().catch(async e => {
   console.error(e);
   if (browser) await browser.close();
+  if (server) server.close();
   process.exit(1);
 });

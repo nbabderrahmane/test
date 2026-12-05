@@ -8,11 +8,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
+const http = require('node:http');
 const { chromium } = require('playwright');
 
 const FILE = process.env.GAME_FILE || path.join(__dirname, '..', 'games', 'cinq-sur-cinq', 'index.html');
-const URL = pathToFileURL(FILE).href;
+let URL = '';   // set once the local test server listens (127.0.0.1, free port, closed at the end): http keeps localStorage across reloads
 const KEY = 'mj:cinq-sur-cinq:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -150,6 +150,12 @@ function checkFit(m, label) {
 }
 
 (async () => {
+  const server = http.createServer((req, res) => {
+    if (req.url.split(/[?#]/)[0] === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(fs.readFileSync(FILE)); }
+    else { res.writeHead(404); res.end(); }
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  URL = `http://127.0.0.1:${server.address().port}/index.html`;
   browser = await chromium.launch();
 
   await test('file: one file under 150 KB, no external reference, French text, host events only', async () => {
@@ -511,7 +517,7 @@ function checkFit(m, label) {
     await context.close();
   });
 
-  await test('sharing falls back to the clipboard; on file:// without a base there is no link', async () => {
+  await test('sharing falls back to the clipboard; without a configured base the link is the current page, without its query', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { share: 'none' });
     await fresh(page, 1);
     await playHooks(page, [true, true, true, false, true]);
@@ -521,7 +527,8 @@ function checkFit(m, label) {
     const sh = await shared(page);
     assert.equal(sh.length, 2);
     assert.match(sh[0], /Carton Plein · Niveau 1 · ⭐⭐ · \d+ pts/);
-    assert.ok(!/https?:|#defi/.test(sh[1]), sh[1]);
+    assert.ok(sh[1].includes(URL + '#defi-1-'), sh[1]);
+    assert.ok(!/\?/.test(sh[1]), sh[1]);
     assert.match(sh[1], /À toi de faire mieux/);
     assert.equal((await events(page, 'share')).length, 2);
     await context.close();
@@ -1012,6 +1019,7 @@ function checkFit(m, label) {
   });
 
   await browser.close();
+  server.close();
   const failed = results.filter(ok => !ok).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);
   process.exit(failed ? 1 : 0);

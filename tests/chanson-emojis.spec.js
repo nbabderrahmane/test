@@ -11,7 +11,10 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const FILE = process.env.GAME_FILE || path.join(__dirname, '..', 'games', 'chanson-emojis', 'index.html');
-const URL = pathToFileURL(FILE).href;
+const FILE_URL = pathToFileURL(FILE).href;
+// R14: the suite runs against a small local http server (127.0.0.1, free port, closed at the end):
+// under Chromium in file://, a localStorage write just before a reload is sometimes lost.
+let URL = FILE_URL, server;
 const KEY = 'mj:chanson-emojis:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -43,7 +46,7 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   const target = opts.url || URL;
-  if (opts.url) await context.route(opts.url.split('?')[0] + '**', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(FILE, 'utf8') }));
+  if (opts.url && opts.url !== FILE_URL) await context.route(opts.url.split('?')[0] + '**', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(FILE, 'utf8') }));
   page.on('request', r => { if (r.url().split('#')[0] !== target) problems.push('request: ' + r.url()); });
   page.__guard = !!opts.guard;
   if (opts.save !== undefined) {   // seed the storage with a first visit, then open for real (no init-script storage access)
@@ -129,6 +132,12 @@ function checkFit(m, tag) {
 }
 
 (async () => {
+  server = require('node:http').createServer((req, res) => {
+    if (req.url.split(/[?#]/)[0] !== '/index.html') { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(fs.readFileSync(FILE));
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  URL = `http://127.0.0.1:${server.address().port}/index.html`;
   browser = await chromium.launch();
   console.log('chanson-emojis (Fredonne)');
 
@@ -421,7 +430,14 @@ function checkFit(m, tag) {
     await page.locator('#bChal').tap();
     const t2 = await page.evaluate(() => new Promise(r => setTimeout(() => r(window.__shared), 60)));
     assert.equal(t2.length, 2);
-    assert.ok(!/https?:|#defi/.test(t2[1]), 'no link on file://: ' + t2[1]);
+    assert.ok(t2[1].endsWith(URL + '#defi-1-200'), 'link built from the current http address: ' + t2[1]);
+    assert.ok(!/\?/.test(t2[1]));
+    // opened from file://, there is no address to build a link on: no link at all
+    const ff = await open({ width: 360, height: 640 }, { share: true, url: FILE_URL });
+    await ff.page.locator('#bGo').tap(); await play(ff.page, 'rwr'); await ff.page.locator('#bChal').tap();
+    const t3 = await ff.page.evaluate(() => new Promise(r => setTimeout(() => r(window.__shared), 60)));
+    assert.ok(!/https?:|file:|#defi/.test(t3[0]), 'no link on file://: ' + t3[0]);
+    await ff.context.close();
     const ev = await events(page, 'share');
     assert.deepEqual(ev.map(e => e.kind), ['result', 'challenge']);
     await context.close();
@@ -833,6 +849,7 @@ function checkFit(m, tag) {
   });
 
   await browser.close();
+  await new Promise(r => server.close(r));
   const failed = results.filter(r => !r).length;
   console.log(`\n${results.length - failed}/${results.length} tests passed`);
   process.exit(failed ? 1 : 0);
