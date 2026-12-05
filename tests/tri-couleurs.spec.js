@@ -139,6 +139,30 @@ function bfs(tubes, caps, goal, limit = 200000) {
 const done = (t, caps) => t.every((x, i) => x.length === 0 || (x.length === caps[i] && x.every(c => c === x[0])));
 const noMove = (t, caps) => { for (let a = 0; a < t.length; a++) for (let b = 0; b < t.length; b++) if (canMove(t, caps, a, b)) return false; return true; };
 
+// A walk of `steps` legal moves that never meets the same position twice and never ends stuck or won.
+function selfAvoidingWalk(L, steps) {
+  for (let attempt = 1; attempt < 300; attempt++) {
+    const t = L.tubes.map(x => x.slice()), seen = new Set(), walk = [];
+    const key = u => u.map(x => x.join(',')).join('|');
+    let seed = attempt * 7919;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    seen.add(key(t));
+    while (walk.length < steps) {
+      const opts = [];
+      for (let a = 0; a < t.length; a++) for (let b = 0; b < t.length; b++) {
+        if (!canMove(t, L.caps, a, b)) continue;
+        const u = t.map(x => x.slice()); u[b].push(u[a].pop());
+        if (!seen.has(key(u)) && !done(u, L.caps) && !noMove(u, L.caps)) opts.push([a, b, u]);
+      }
+      if (!opts.length) break;
+      const [a, b, u] = opts[Math.floor(rnd() * opts.length)];
+      walk.push([a, b]); seen.add(key(u)); t[b].push(t[a].pop());
+    }
+    if (walk.length === steps) return walk;
+  }
+  throw new Error('fixture: no self-avoiding walk');
+}
+
 // Layout metrics of the current screen.
 const measure = (page, sel) => page.evaluate(selector => {
   const de = document.documentElement, b = document.body;
@@ -766,22 +790,7 @@ function checkFit(m, tag) {
     const levels = await page.evaluate(() => window.__game.levels);
     // (a) a long game with no repeated position
     const n = 22, L = levels[n - 1], par = SOL.levels[n - 1].length;
-    const seen = new Set(), t = L.tubes.map(x => x.slice()), walk = [];
-    let seed = 12345;
-    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-    const key = u => u.map(x => x.join(',')).join('|');
-    seen.add(key(t));
-    while (walk.length < 2 * par + 1) {
-      const opts = [];
-      for (let a = 0; a < t.length; a++) for (let b = 0; b < t.length; b++) {
-        if (!canMove(t, L.caps, a, b)) continue;
-        const u = t.map(x => x.slice()); u[b].push(u[a].pop());
-        if (!seen.has(key(u)) && !done(u, L.caps) && !noMove(u, L.caps)) opts.push([a, b, u]);
-      }
-      assert.ok(opts.length, 'fixture: the walk got stuck');
-      const [a, b, u] = opts[Math.floor(rnd() * opts.length)];
-      walk.push([a, b]); seen.add(key(u)); t[b].push(t[a].pop());
-    }
+    const walk = selfAvoidingWalk(L, 2 * par + 1);
     await page.evaluate(k => window.__game.loadLevel(k), n);
     await page.evaluate(m => m.forEach(([a, b]) => window.__game.applyMove(a, b)), walk.slice(0, 2 * par));
     assert.doesNotMatch(await page.locator('#msg').textContent(), /mal engagée/, 'no message at exactly 2x');
@@ -960,28 +969,10 @@ function checkFit(m, tag) {
   await test('decision 13: the "badly started" message stays until Undo, Restart or the end; threshold on the challenge objective; counter rebuilt on reload', async () => {
     const { context, page } = await open();
     const levels = await page.evaluate(() => window.__game.levels);
-    const walkOn = (n, steps, seed0) => {                  // self-avoiding walk of `steps` moves
-      const L = levels[n - 1], t = L.tubes.map(x => x.slice()), seen = new Set(), walk = [];
-      const key = u => u.map(x => x.join(',')).join('|');
-      let seed = seed0;
-      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-      seen.add(key(t));
-      while (walk.length < steps) {
-        const opts = [];
-        for (let a = 0; a < t.length; a++) for (let b = 0; b < t.length; b++) {
-          if (!canMove(t, L.caps, a, b)) continue;
-          const u = t.map(x => x.slice()); u[b].push(u[a].pop());
-          if (!seen.has(key(u)) && !done(u, L.caps) && !noMove(u, L.caps)) opts.push([a, b, u]);
-        }
-        assert.ok(opts.length, 'fixture: the walk got stuck');
-        const [a, b, u] = opts[Math.floor(rnd() * opts.length)];
-        walk.push([a, b]); seen.add(key(u)); t[b].push(t[a].pop());
-      }
-      return walk;
-    };
+    const findWalk = (n, steps) => selfAvoidingWalk(levels[n - 1], steps);
     const msg = () => page.locator('#msg').textContent();
     // (a) persistent message
-    const n = 22, par = SOL.levels[n - 1].length, walk = walkOn(n, 2 * par + 3, 4242);
+    const n = 22, par = SOL.levels[n - 1].length, walk = findWalk(n, 2 * par + 3);
     await page.evaluate(k => window.__game.loadLevel(k), n);
     await page.evaluate(m => m.forEach(([a, b]) => window.__game.applyMove(a, b)), walk.slice(0, 2 * par + 1));
     assert.match(await msg(), /mal engagée/);

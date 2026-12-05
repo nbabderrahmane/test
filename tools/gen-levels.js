@@ -34,16 +34,16 @@ const SHORT_CAP = 2;
 // measured difficulty never goes down from one world to the next).
 //   colors = [fewest, most] colours; m = target median of the composite difficulty.
 const WORLDS = [
-  { name: 'Le Tiroir',    mech: 'bases',                       cap: 4, empty: 2, short: 0, mystery: false, colors: [2, 7],  m: 30, att: 85 },
-  { name: 'Le Grenier',   mech: 'tube haut',                   cap: 5, empty: 2, short: 0, mystery: false, colors: [4, 7],  m: 31, att: 85 },
-  { name: 'La Brume',     mech: 'billes mystère',              cap: 4, empty: 2, short: 0, mystery: true,  colors: [5, 8],  m: 37, att: 60 },
-  { name: 'La Cave',      mech: 'tube court',                  cap: 4, empty: 1, short: 1, mystery: false, colors: [5, 8],  m: 46, att: 55 },
-  { name: "L'Étagère",    mech: 'plus de couleurs',            cap: 4, empty: 2, short: 0, mystery: false, colors: [7, 10], m: 55, att: 55 },
-  { name: 'Le Placard',   mech: 'un seul tube vide',           cap: 4, empty: 1, short: 0, mystery: false, colors: [4, 7],  m: 59, att: 50 },
-  { name: 'Le Garage',    mech: 'court + mystère',             cap: 4, empty: 1, short: 1, mystery: true,  colors: [7, 10], m: 64, att: 45 },
-  { name: 'Le Hangar',    mech: 'un seul vide + mystère',      cap: 4, empty: 1, short: 0, mystery: true,  colors: [6, 8],  m: 70, att: 40 },
-  { name: "L'Atelier",    mech: 'haut + un seul vide',         cap: 5, empty: 1, short: 0, mystery: false, colors: [5, 8],  m: 81, att: 30 },
-  { name: 'Pile Poil',    mech: 'tout ensemble',               cap: 5, empty: 1, short: 1, mystery: true,  colors: [7, 10], m: 93, att: 20 },
+  { name: 'Le Tiroir',    mech: 'bases',                       cap: 4, empty: 2, short: 0, mystery: false, colors: [2, 7],  m: 28, att: 85 },
+  { name: 'Le Grenier',   mech: 'tube haut',                   cap: 5, empty: 2, short: 0, mystery: false, colors: [4, 7],  m: 28, att: 85 },
+  { name: 'La Brume',     mech: 'billes mystère',              cap: 4, empty: 2, short: 0, mystery: true,  colors: [5, 8],  m: 35, att: 60 },
+  { name: 'La Cave',      mech: 'tube court',                  cap: 4, empty: 1, short: 1, mystery: false, colors: [5, 8],  m: 40, att: 55 },
+  { name: "L'Étagère",    mech: 'plus de couleurs',            cap: 4, empty: 2, short: 0, mystery: false, colors: [7, 10], m: 44, att: 55 },
+  { name: 'Le Placard',   mech: 'un seul tube vide',           cap: 4, empty: 1, short: 0, mystery: false, colors: [4, 6],  m: 52, att: 56 },
+  { name: 'Le Garage',    mech: 'court + mystère',             cap: 4, empty: 1, short: 1, mystery: true,  colors: [6, 8],  m: 56, att: 45 },
+  { name: 'Le Hangar',    mech: 'un seul vide + mystère',      cap: 4, empty: 1, short: 0, mystery: true,  colors: [5, 7],  m: 62, att: 25 },
+  { name: "L'Atelier",    mech: 'haut + un seul vide',         cap: 5, empty: 1, short: 0, mystery: false, colors: [4, 6],  m: 66, att: 25 },
+  { name: 'Pile Poil',    mech: 'tout ensemble',               cap: 5, empty: 1, short: 1, mystery: true,  colors: [6, 8],  m: 72, att: 22 },
 ];
 // World 1: levels 1 to 5 can be small (height 3, so that the first steps stay gentle), levels 4 to 10 climb slowly (a random player loses
 // more and more often as colours are added, so 6 colours is already a lot for a first world).
@@ -51,8 +51,8 @@ const W1_COLORS = [2, 3, 4, 4, 5, 5, 5, 6, 6, 6];
 const W1_TARGETS = [5, 8, 10, 12, 15, 18, 21, 24, 27, 30];
 const DAILY_COUNT = 120;
 const DAILY_COLORS = [6, 7, 8];
-const DAILY_BAND = [0.31, 0.54];          // random-player win rate of a daily level; the test accepts 28 % to 57 %
-const GAMES = 400;                        // random games per win-rate measurement
+const DAILY_BAND = [0.34, 0.50];          // random-player win rate of a daily level; the test accepts 28 % to 57 %
+const GAMES = 800;                        // random games per win-rate measurement
 const ATT_GAMES = 160;                    // attentive-player games per measurement
 const ATT_FLOOR = 0.10;                   // every level: the attentive player wins at least 10 % (spec decision 10)
 const TWO_MAX = 0.25;                     // mystery levels: share of two-move openings that lose the level
@@ -398,7 +398,7 @@ function looksGood(tubes) {
 function makePool(spec) {
   const rnd = mulberry32(spec.seed);
   const pool = [], seen = new Set();
-  let attempts = 0;
+  let attempts = 0, evals = 0;
   while (pool.length < spec.tries && attempts < spec.maxAttempts) {
     attempts++;
     const { tubes, caps } = randomLevel(spec, rnd);
@@ -407,11 +407,12 @@ function makePool(spec) {
     seen.add(sig);
     const sol = solve(tubes, caps);
     if (!sol || !verify(tubes, caps, sol.moves)) continue;
+    if (++evals > spec.tries * 40) break;      // bounded work per pool (a reproducible node-like count, not time)
     const fm = firstMoves(tubes, caps, 60000);
     if (fm.unknown || fm.fatal / fm.legal > spec.maxFatal) continue;
     const par = sol.moves.length;
     if (spec.mystery) {                       // decision 11: the second move must not be a gamble either
-      const sm = secondMoves(tubes, caps, 30000);
+      const sm = secondMoves(tubes, caps, 8000);
       if (sm.unknown || sm.fatal / sm.pairs > TWO_MAX) continue;
     }
     // decision 10: a level the attentive player can win (cheap first look, then the real measurement)
@@ -482,7 +483,7 @@ function curve(i) {
   const peak = 0.5 + 0.5 * g / 3;
   return 0.1 + (peak - 0.1) * j / 4;
 }
-const targetOf = (w, i) => (w === 0 && i < 10) ? W1_TARGETS[i] : (w === 0 ? 30 : WORLDS[w].m) * (0.84 + 0.36 * curve(i));
+const targetOf = (w, i) => (w === 0 && i < 10) ? W1_TARGETS[i] : (w === 0 ? 30 : WORLDS[w].m) * (i === 19 ? 1.25 : 0.88 + 0.26 * curve(i));
 function poolSpecs() {
   const specs = [];
   const add = (w, colors, cap, empty, tries) => {
@@ -490,7 +491,7 @@ function poolSpecs() {
     const heavy = tubesN >= 12 || (cap === 5 && tubesN >= 10);
     specs.push({ id: `P${w}:${colors}:${cap}:${empty}`, kind: 'pool', world: w, colors, cap, empty, short: W.short, mystery: W.mystery,
       maxFatal: W.mystery ? 0 : FATAL_MAX, attMin: Math.max(ATT_FLOOR + 0.05, W.att / 100),
-      tries: tries || (heavy || (empty + W.short < 2 && W.mystery && colors >= 8) ? 14 : tubesN >= 9 ? 22 : 28),
+      tries: tries || ([4, 5, 6, 7].includes(w) ? (heavy ? 30 : 56) : heavy || (empty + W.short < 2 && W.mystery && colors >= 8) ? 14 : tubesN >= 9 ? 22 : 28),
       maxAttempts: 120000, seed: BASE_SEED + 1000 * w + 31 * colors + cap + 7 * empty });
   };
   add(0, 2, 3, 1, 12); add(0, 3, 3, 2, 12); add(0, 4, 3, 2, 12); add(0, 5, 3, 2, 12);
@@ -526,6 +527,18 @@ function select(results) {
   let prevD = 0;
   for (let w = 0; w < 10; w++) {
     const W = WORLDS[w], worldD = [], worldPar = [];
+    // the 20th level must beat every other one: keep the top of the pools for it
+    const everything = [];
+    for (let i = 3; i < 20; i++) allowed(w, i).forEach(id => byId[id].pool.forEach(c => { if (c.att >= Math.max(ATT_FLOOR + 0.05, W.att / 100) && c.fatal <= (W.mystery ? 0 : FATAL_MAX)) everything.push(c); }));
+    const fresh = everything.filter(c => !used.has(canon(c))), t19 = targetOf(w, 19);
+    // the 20th: hard enough (difficulty near its target or above) and the longest solution available there
+    const hardEnough = fresh.filter(c => c.d >= t19 - 5 && c.d <= t19 + 12);
+    const lastPick = (hardEnough.length ? hardEnough : fresh).slice().sort((a, b) => b.par - a.par || Math.abs(a.d - t19) - Math.abs(b.d - t19))[0];
+    if (!lastPick) throw new Error('no candidate for the last level of world ' + (w + 1));
+    // shorten the last level's solution now: the others must stay strictly shorter than its final length
+    const better = optimize(lastPick.tubes, lastPick.caps, lastPick.par);
+    if (better) { lastPick.moves = better; lastPick.par = better.length; lastPick.d = difficulty(lastPick.par, lastPick.win); }
+    const topD = lastPick.d - 3.5, topPar = lastPick.par - 1;
     for (let i = 0; i < 20; i++) {
       const n = w * 20 + i + 1, target = targetOf(w, i);
       const rising = (w === 0 && i > 0 && i < 10) || (i % 5 > 0), last = i === 19;
@@ -533,21 +546,23 @@ function select(results) {
       const maxFatal = i < 3 ? 0 : (W.mystery ? 0 : FATAL_MAX);
       let cands = [];
       allowed(w, i).forEach(id => byId[id].pool.forEach((c, k) => cands.push({ c, id, k })));
-      cands = cands.filter(x => x.c.fatal <= maxFatal && !used.has(canon(x.c)));
+      cands = cands.filter(x => x.c.fatal <= maxFatal && x.c.att >= Math.max(ATT_FLOOR + 0.05, W.att / 100) && !used.has(canon(x.c)));
       const rules = [
         x => last ? (x.c.d > maxD + 3 && x.c.par > maxPar)
-          : rising ? (x.c.d >= prevD + (prevD < 15 ? 1 : 2) && x.c.d <= Math.max(prevD * STEP, prevD + STEP_ABS))
+          : (x.c.d > topD || x.c.par > topPar) ? false
+          : rising ? (x.c.d >= prevD + (prevD < 15 ? 1 : 2.5) && x.c.d <= Math.max(prevD * STEP, prevD + STEP_ABS))
             : (i === 0 && w === 0) || x.c.d < prevD - 2,
       ];
-      let pickFrom = cands.filter(rules[0]), relaxed = false;
+      let pickFrom = last ? [{ c: lastPick, id: '', k: 0 }] : cands.filter(rules[0]), relaxed = false;
       if (!pickFrom.length) {
         relaxed = true;
         warnings.push(`level ${n}: no candidate satisfies the curve (previous ${prevD.toFixed(1)}, target ${target.toFixed(1)}); relaxed`);
-        pickFrom = last ? cands.filter(x => x.c.par > maxPar).sort((a, b) => b.c.d - a.c.d) : rising ? cands.filter(x => x.c.d > prevD) : cands.filter(x => x.c.d < prevD);
-        if (!pickFrom.length) pickFrom = cands;
+        const capped = cands.filter(x => x.c.d <= topD && x.c.par <= topPar);
+        pickFrom = rising ? capped.filter(x => x.c.d > prevD) : capped.filter(x => x.c.d < prevD);
+        if (!pickFrom.length) pickFrom = capped.length ? capped : cands;
       }
       if (!pickFrom.length) throw new Error('no candidate at all for level ' + n);
-      if (!(last && relaxed)) pickFrom.sort((a, b) => Math.abs(a.c.d - target) - Math.abs(b.c.d - target) || a.c.fatal - b.c.fatal || (a.id < b.id ? -1 : a.id > b.id ? 1 : a.k - b.k));
+      pickFrom.sort((a, b) => Math.abs(a.c.d - target) - Math.abs(b.c.d - target) || a.c.fatal - b.c.fatal || (a.id < b.id ? -1 : a.id > b.id ? 1 : a.k - b.k));
       const ch = pickFrom[0].c;
       used.add(canon(ch));
       levels.push({ par: ch.par, cap: Math.max.apply(null, ch.caps), caps: ch.caps, mystery: W.mystery, tubes: ch.tubes, moves: ch.moves, optimal: ch.optimal });
@@ -646,7 +661,11 @@ function runJobs(jobs, nWorkers, label) {
 if (!isMainThread) {
   parentPort.on('message', job => {
     if (job.kind === 'opt') parentPort.postMessage({ id: job.id, moves: optimize(job.tubes, job.caps, job.par) });
-    else parentPort.postMessage(job.kind === 'daily' ? makeDailyPool(job) : makePool(job));
+    else {
+      const t0 = Date.now(), r = job.kind === 'daily' ? makeDailyPool(job) : makePool(job);
+      if (process.env.GEN_LOG) console.error(`  ${job.id}: ${r.pool.length}/${job.tries} in ${((Date.now() - t0) / 1000).toFixed(0)} s (${r.attempts} attempts)`);
+      parentPort.postMessage(r);
+    }
   });
 } else if (require.main === module) {
   (async () => {
@@ -655,7 +674,14 @@ if (!isMainThread) {
     const jobs = jobsArg > 0 ? +process.argv[jobsArg + 1] : os.cpus().length;
     const specs = poolSpecs();
     console.error(`solving ${specs.length} pools on ${jobs} workers...`);
-    const pools = await runJobs(specs, jobs, 'pools');
+    // GEN_POOLS=<file>: development cache of the pools (tuning the selection without recomputing them)
+    const cache = process.env.GEN_POOLS;
+    let pools;
+    if (cache && fs.existsSync(cache)) pools = JSON.parse(fs.readFileSync(cache, 'utf8'));
+    else {
+      pools = await runJobs(specs, jobs, 'pools');
+      if (cache) fs.writeFileSync(cache, JSON.stringify(pools));
+    }
     pools.forEach(p => { const s = specs.find(x => x.id === p.id); if (p.pool.length < s.tries) console.error(`WARNING pool ${p.id}: ${p.pool.length}/${s.tries} candidates after ${p.attempts} attempts`); });
     const res = select(pools);
     // spec decision 4: shortest known solution as the star reference

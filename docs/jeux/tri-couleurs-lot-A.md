@@ -13,26 +13,28 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
   | Un seul tube vide | moins de marge |
   | Tube court | un tube de capacité 2 remplace un tube vide |
   | Billes mystère | seule la bille du dessus est visible ; les autres se révèlent quand on les découvre, et restent révélées, y compris après Annuler, Recommencer et un rechargement |
-- **Table finale des mondes**, dans l'ordre de jeu (mesurée par `tools/gen-levels.js`, graine fixe, régénérée après la recette des niveaux). « Solution » = longueur de la meilleure solution connue (repère des étoiles, prouvée optimale par A* sur les 320 niveaux) ; « vides » = tubes vides de pleine hauteur ; « difficulté » = longueur de solution + 40 × (1 − taux de victoire d'un joueur au hasard) ; « victoire au hasard » = taux de victoire moyen de la simulation de `tools/qa/sim.js` (politique « naïf ») ; « premiers coups fatals » = part maximale, dans le monde, des premiers coups légaux qui rendent le niveau impossible (recherche exhaustive) :
+- **Table finale des mondes**, dans l'ordre de jeu (mesurée par `tools/gen-levels.js`, graine fixe, régénérée après la deuxième recette). « Solution » = longueur de la meilleure solution connue (repère des étoiles, prouvée optimale par A*, 320 niveaux sur 320) ; « vides » = tubes vides de pleine hauteur ; « difficulté » = longueur de solution + 40 × (1 − taux de victoire d'un joueur au hasard) ; « victoire au hasard » = taux moyen de la simulation « naïf » ; « attentif » = médiane de victoire du joueur attentif simulé (glouton sur l'information visible, 10 % de bruit, Annuler) ; « premiers coups fatals » = part maximale, dans le monde, des premiers coups légaux qui perdent le niveau :
 
-  | Monde | Nom | Mécaniques | Hauteur | Vides | Couleurs | Solution min / médiane / max | Difficulté médiane | Victoire au hasard (moy.) | Premiers coups fatals (max) |
-  |---|---|---|---|---|---|---|---|---|---|
-  | 1 | Le Tiroir | bases | 4 (3 aux niveaux 1 à 4) | 2 | 2-6 | 5 / 18.5 / 23 | 26 | 85 % | 0 % |
-  | 2 | Le Grenier | tube haut | 5 | 2 | 4-6 | 18 / 25 / 27 | 31 | 83 % | 0 % |
-  | 3 | La Brume | billes mystère | 4 | 2 | 5-8 | 18 / 23 / 30 | 37 | 65 % | 0 % |
-  | 4 | La Cave | tube court | 4 | 1 + 1 tube court | 5-8 | 18 / 22 / 32 | 45 | 41 % | 0 % |
-  | 5 | L'Étagère | plus de couleurs | 4 | 2 | 7-10 | 24 / 29.5 / 41 | 54 | 38 % | 13 % |
-  | 6 | Le Placard | un seul tube vide | 4 | 1 | 4-7 | 16 / 26 / 36 | 61 | 9 % | 25 % |
-  | 7 | Le Garage | court + mystère | 4 | 1 + 1 tube court | 7-9 | 25 / 31 / 39 | 66 | 16 % | 0 % |
-  | 8 | Le Hangar | un seul vide + mystère | 4 | 1 | 6-8 | 24 / 30.5 / 42 | 67 | 8 % | 0 % |
-  | 9 | L'Atelier | haut + un seul vide | 5 | 1 | 5-8 | 33 / 46.5 / 60 | 81 | 8 % | 25 % |
-  | 10 | Pile Poil | tout ensemble | 5 | 1 + 1 tube court | 7-10 | 42 / 52.5 / 66 | 93 | 1 % | 0 % |
-  | Jour (120) | | 4 de haut, 2 vides | 4 | 2 | 6-8 | 17 / 26 / 33 | 48 | 31-55 % | 0 % |
+  | Monde | Nom | Mécaniques | Hauteur | Vides | Couleurs | Solution min / médiane / max | Difficulté médiane | Victoire au hasard (moy.) | Victoire du joueur attentif (médiane) | Premiers coups fatals (max) |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | 1 | Le Tiroir | bases | 4 (3 aux niveaux 1 à 4) | 2 | 2-7 | 5 / 20 / 27 | 28 | 83 % | 100 % | 0 % |
+  | 2 | Le Grenier | tube haut | 5 | 2 | 5-7 | 21 / 25 / 34 | 32 | 84 % | 99 % | 0 % |
+  | 3 | La Brume | billes mystère | 4 | 2 | 5-8 | 18 / 23 / 32 | 38 | 65 % | 83 % | 0 % |
+  | 4 | La Cave | tube court | 4 | 1 + 1 tube court | 5-8 | 18 / 23 / 33 | 43 | 50 % | 83 % | 0 % |
+  | 5 | L'Étagère | plus de couleurs | 4 | 2 | 7-10 | 22 / 27 / 39 | 46 | 53 % | 93 % | 0 % |
+  | 6 | Le Placard | un seul tube vide | 4 | 1 | 4-6 | 16 / 24 / 29 | 53 | 28 % | 67 % | 20 % |
+  | 7 | Le Garage | court + mystère | 4 | 1 + 1 tube court | 6-8 | 20 / 28 / 35 | 57 | 27 % | 54 % | 0 % |
+  | 8 | Le Hangar | un seul vide + mystère | 4 | 1 | 5-7 | 20 / 25 / 38 | 62 | 9 % | 43 % | 0 % |
+  | 9 | L'Atelier | haut + un seul vide | 5 | 1 | 4-6 | 24 / 33.5 / 47 | 67 | 17 % | 46 % | 25 % |
+  | 10 | Pile Poil | tout ensemble | 5 | 1 + 1 tube court | 6-8 | 31 / 37.5 / 50 | 72 | 16 % | 33 % | 0 % |
+  | Jour (120) | | plat | 4 | 2 | 6-8 | 17 / 26 / 33 | 49 | 34-50 % | n/a | 13 % |
 
-  Ordre des mondes : changé par rapport au premier jet (tube haut, mystère, tube court, couleurs, un seul vide, puis les combinaisons) pour que la médiane de difficulté ne baisse jamais d'un monde au suivant et ne monte jamais de plus de 30 % (médianes mesurées : 26, 31, 37, 46, 55, 61, 66, 66, 82, 92).
-  Courbe : chaque monde est découpé en 4 groupes de 5 niveaux (respiration au 1er de chaque groupe, pointe au 5e ; le 20e est le plus dur et le plus long du monde, et le seul de sa longueur). Pas de pic de plus de 25 % de difficulté par rapport au niveau précédent (hors 20e niveau), avec un plancher de +3 points pour les tout premiers niveaux (difficulté 5, 7, 9… : 25 % de 5 n'est pas jouable). Monde 1 : niveaux 1 à 10 régénérés (décision 9), hauteur 3 aux niveaux 1 à 4, de 2 à 6 couleurs.
-  Premiers coups : au plus 25 % de premiers coups fatals, 0 % pour les 3 premiers niveaux de chaque monde et pour tous les niveaux mystère (seuil atteint partout ; le maximum de 25 % est atteint dans les mondes 6 et 9, 13 % dans le monde 5). Aucune contrainte relâchée.
-  Niveaux du jour (120) : hauteur 4, 2 tubes vides, sans mécanique, 6 à 8 couleurs, 17 à 33 coups, victoire au hasard mesurée entre 31 % et 55 % (la fiche exige 25 % à 60 %).
+  Ordre des mondes : tube haut, mystère, tube court, couleurs, un seul vide, puis les combinaisons (court + mystère, un seul vide + mystère, haut + un seul vide, tout). Difficulté médiane : jamais en baisse d'un monde au suivant (+4 à +6), jamais de plus de +30 % (28, 32, 38, 43, 46, 53, 57, 62, 67, 72).
+  Courbe : 4 groupes de 5 niveaux par monde (respiration au 1er de chaque groupe, pointe au 5e) ; le 20e est le plus dur et le plus long du monde, seul de sa longueur. Pas de pic de plus de 25 % hors 20e niveau (plancher de +3 points pour les tout premiers niveaux, difficulté 5, 8, 10…). Monde 1 : hauteur 3 aux niveaux 1 à 4.
+  Seuils des décisions 1, 10 et 11, tous atteints, aucun relâché : premiers coups fatals ≤ 25 % (maximum recompté : 20 % au monde 6, 25 % au monde 9), 0 % pour les 3 premiers niveaux de chaque monde et tous les niveaux mystère ; deux coups sur les niveaux mystère : au plus 25 % de suites perdantes (maximum atteint : 25 %) ; joueur attentif : tout niveau gagné au moins 10 % du temps (minimum mesuré : 17 à 21 % selon la graine de test), médianes par monde 100, 99, 81, 83, 91, 65, 55, 45, 42, 33 % (aucune chute de plus d'un tiers ; le monde 10 est le plus dur et reste au-dessus de 15 %).
+  Pour les mondes 6 à 10 la longueur de solution est restée modeste (médianes 24 à 37 coups) : à joueur attentif exigé, les niveaux très longs et très piégés n'existent plus ; la difficulté monte par l'étroitesse (un seul vide, tube court, mystère) plutôt que par la longueur.
+  Niveaux du jour (120) : hauteur 4, 2 tubes vides, sans mécanique, 6 à 8 couleurs, 17 à 33 coups, victoire au hasard visée entre 34 % et 50 % (deux mesures indépendantes de 800 parties) et recomptée entre 32 % et 55 % par les tests, avec 4 graines différentes ; le test accepte 28 % à 57 %.
+  Génération : environ 2 minutes sur 4 cœurs, reproductible (graine fixe).
   Solutions : rejouées par les tests ; le test refait indépendamment la recherche du plus court chemin (QA, A* sans élagage) et retrouve exactement le repère sur 320 niveaux sur 320.
 - Le solveur garantit que tout niveau est gagnable. Au-delà de ce qu'un A* optimal résout en temps raisonnable, une solution non optimale suffit : le repère d'étoiles est la longueur de la solution trouvée.
 - **Format compact** dans le fichier (une chaîne par niveau). Les **solutions ne sont pas embarquées** dans le jeu : elles vivent dans `tools/solutions.json`, lu par les tests. `window.__game.solutions` disparaît.
