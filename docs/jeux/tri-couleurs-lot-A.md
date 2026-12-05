@@ -55,15 +55,15 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
 
 ## 5. Défi à un ami
 - Depuis l'écran de victoire : « Défier un ami » partage un texte sans solution + un lien `…#defi-<niveau>-<coups>` (ou `#defi-jour-<numéro du jour>-<coups>`).
-- La base du lien vient de `window.MJ_CONFIG.shareBaseUrl`, sinon de l'adresse courante. Le fragment n'emploie que lettres, chiffres et tirets.
-- À l'ouverture d'un lien de défi : le niveau s'ouvre (même verrouillé) avec le bandeau « Objectif : 23 coups ou moins » (égaler suffit) ; à la victoire, « Défi relevé » ou « Raté de 2 coups », et proposition de renvoyer le défi.
+- La base du lien vient de `window.MJ_CONFIG.shareBaseUrl`, sinon de l'adresse courante ; on n'en garde que l'origine et le chemin (jamais la query string ni un ancien fragment, décision 18). Le fragment n'emploie que lettres, chiffres et tirets.
+- À l'ouverture d'un lien de défi : le niveau s'ouvre (même verrouillé) avec le bandeau « Objectif : 23 coups ou moins » (égaler suffit) ; à la victoire, « Défi relevé » ou « À 2 coups près », et proposition de renvoyer le défi. L'objectif d'un lien est ramené entre le repère optimal du niveau et 3 fois ce repère (décision 22).
 - Partage : `navigator.share`, repli presse-papiers.
 
 ## 6. Écrans
 Accueil (niveau du jour, série, rang, « Continuer ») · mondes · grille des 20 niveaux d'un monde · jeu · victoire · badges. Un tap depuis l'accueil pour jouer.
 
 ## 7. Stockage
-Clé `mj:tri-couleurs:v1` conservée et étendue (étoiles par niveau, série, jokers, dernier jour joué, badges, rang vu). Une sauvegarde du lot 1 est lue sans perte.
+Clé `mj:tri-couleurs:v1` conservée et étendue (étoiles par niveau, série, jokers, dernier jour joué, badges, rang vu, événements déjà annoncés à l'hôte, empreinte des 200 niveaux). Une sauvegarde du lot 1, ou toute sauvegarde sans empreinte valide, est remise à zéro (étoiles, records, parties en cours) ; série, jokers, badges de série et de défi et ce qui a déjà été annoncé à l'hôte sont gardés, et le joueur en est prévenu une fois (décision 19).
 
 ## 8. Événements vers la page hôte
 `postMessage({source:'mini-jeu', game:'tri-couleurs', event, …})` pour : `level_complete` (level, moves, stars), `daily_complete` (day, moves, streak), `streak_lost`, `rank_up` (rank), `badge` (id), `share` (kind), `challenge_open` (level, target), `challenge_result` (level, moves, target, won) — pour un défi du jour, `level` vaut 0 et un champ `day` est ajouté. Aucune donnée personnelle.
@@ -75,7 +75,7 @@ Clé `mj:tri-couleurs:v1` conservée et étendue (étoiles par niveau, série, j
 - Les 200 niveaux et les 120 niveaux du jour sont gagnés en rejouant leur solution par `applyMove` ; un niveau par monde et un niveau par mécanique sont gagnés par de vrais taps.
 - Mystère : une bille cachée n'expose ni couleur ni symbole dans le DOM avant d'être découverte. Tube court : refuse une troisième bille.
 - Série : +1, jour manqué avec et sans joker, gain de joker au 7e jour, date qui recule.
-- Rangs, badges, migration d'une sauvegarde du lot 1.
+- Rangs, badges, remise à zéro d'une sauvegarde du lot 1 ou sans empreinte (avec ce qui reste gardé).
 - Défi : lien généré, ouverture par fragment, résultat gagné et perdu.
 - Mise en page à 320x568, 360x640, 430x932 sur l'accueil, la grille d'un monde, et le niveau le plus chargé : aucun défilement de page, cibles ≥ 44 px.
 - Aucune requête réseau, aucune erreur console, fichier < 150 Ko.
@@ -109,3 +109,12 @@ Classement, identité, récompenses, son, notifications.
 15. **Sauvegarde et jeu de niveaux.** La sauvegarde porte une empreinte du jeu de niveaux ; si elle change, étoiles, records, parties en cours et billes révélées repartent de zéro (série, jokers et badges de série sont gardés).
 16. **Grille.** Choisir dans la grille le niveau en cours reprend la partie en cours.
 17. **Rang.** « Perfectionniste » devient « Méticuleux » ; aucun nom de rang ne doit être tronqué à 320 px (testé sur le plus long).
+
+## Décisions après la revue Opus du code (quatrième passe)
+18. **Lien de partage.** Le lien est `origine + chemin + #defi…` et rien d'autre : jamais la query string de la page hôte (jetons, numéros), jamais l'ancien fragment, y compris quand `MJ_CONFIG.shareBaseUrl` est fourni (on en retire query et fragment). Test : page servie avec `?token=SECRET&msisdn=…`.
+19. **Empreinte et remise à zéro (révise la 15).** (a) L'empreinte ne porte que sur les 200 niveaux, plus sur les niveaux du jour. (b) À la remise à zéro on garde aussi le badge `defi`, les badges de série et un ensemble « déjà annoncé à l'hôte » (rang vu et badges émis) : `rank_up` et `badge` ne sont jamais émis deux fois pour le même rang ou badge. (c) Le joueur est prévenu une fois, à l'accueil : « Les niveaux ont été renouvelés : tes étoiles repartent de zéro. Ta série et tes jokers sont gardés. » (bouton « Compris »). (d) Une sauvegarde sans empreinte est remise à zéro (la fiche disait « lue sans perte » : corrigé).
+20. **Niveau du jour à cheval sur minuit.** Un niveau du jour commencé le jour J et rechargé à J+1 est repris coup pour coup (grille de J) et sa victoire compte pour J ; au démarrage la série n'est pas cassée tant qu'une partie de la veille est en cours. « Jouer » propose de finir celui de J d'abord (« Finis d'abord celui d'hier »).
+21. **Un défi ne touche jamais à la progression** (ni `save.level`, ni `save.cur`). Après un défi, « Suivant » devient « Continuer » et ramène au niveau en cours avec la partie intacte. Quitter un défi en cours (grille, Reprendre, Jouer, Continuer) demande confirmation : « Abandonner le défi ? ».
+22. **Bornes d'un défi.** La cible d'un lien est ramenée dans [repère optimal, 3 × repère]. Le badge « Défi relevé » exige une cible ≤ 2 × le repère (sinon victoire affichée, pas de badge). Le seuil « partie mal engagée » en défi ne descend jamais sous celui de la partie normale.
+23. **Textes.** « À toi de faire mieux ! » devient « À toi de faire aussi bien ! » ; une espace insécable (U+00A0) précède « ! », « ? » et « : » dans tous les textes de l'interface ; un test balaie les chaînes du code et les textes affichés.
+24. **Navigation.** Pendant une partie, un bouton « Accueil » direct (un tap, 44 px, sans débordement à 320 px) ; sur le niveau du jour, où « Niveaux » ramenait à l'accueil, ce second bouton disparaît : chaque libellé annonce sa destination.

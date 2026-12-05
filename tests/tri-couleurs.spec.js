@@ -45,6 +45,7 @@ const results = [];
 // collected in window.__msgs (the page is its own parent here).
 async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const context = await browser.newContext({ ...MOBILE, viewport, ...(opts.extra || {}) });
+  if (opts.clock) await context.clock.install({ time: opts.clock });   // a fake clock (Date only matters: time keeps flowing)
   await context.addInitScript(({ save, key, config }) => {
     window.__msgs = [];
     window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
@@ -98,6 +99,7 @@ async function shot(page, name) {
   await page.screenshot({ path: path.join(SHOTS, name + '.png') });
 }
 async function test(name, fn) {
+  if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;   // ONLY=<regex>: run some tests
   const t = Date.now();
   try {
     await fn();
@@ -161,6 +163,17 @@ function selfAvoidingWalk(L, steps) {
     if (walk.length === steps) return walk;
   }
   throw new Error('fixture: no self-avoiding walk');
+}
+
+// A winning move list for level L that is longer than `par` (a few random moves, then the shortest way out).
+function longerWin(L, par) {
+  for (let k = 1; k <= 8; k++) {
+    const walk = selfAvoidingWalk(L, k), t = L.tubes.map(x => x.slice());
+    walk.forEach(([a, b]) => t[b].push(t[a].pop()));
+    const rest = bfs(t, L.caps, u => done(u, L.caps));
+    if (rest && walk.length + rest.length > par) return walk.concat(rest);
+  }
+  throw new Error('fixture: no longer win');
 }
 
 // Layout metrics of the current screen.
@@ -876,30 +889,64 @@ function checkFit(m, tag) {
     console.log('        rank name widths at 320 px: ' + widths.join(' '));
   });
 
-  await test('decision 15: a save made for other levels restarts progress, keeps the series, jokers and series badges', async () => {
+  await test('decision 19 (15 revised): a stale save (other levels, or no fingerprint) restarts progress, keeps series, jokers, series and challenge badges and what the host was told; the player is told once', async () => {
     const old = { level: 30, max: 30, stars: stars(29, 3), best: stars(29, 20), cur: { level: 30, hist: [[0, 1]] }, rankSeen: 5,
       streak: 9, jokers: 1, lastDay: Math.floor(Date.now() / 864e5), badges: ['serie7', 'monde1', 'defi', 'etoiles100'],
       rev: { L41: [0, 0] }, daily: { idx: 1, day: 5, hist: [[0, 1]] }, chalGame: { kind: 'level', n: 3, day: 0, target: 9, hist: [] }, fp: 'not-this-game' };
-    for (const fp of ['not-this-game', undefined]) {
+    for (const fp of ['not-this-game', undefined]) {   // undefined: a save without any fingerprint (lot 1 or an earlier lot A)
       const save = { ...old }; if (fp === undefined) delete save.fp;
-      const { context, page } = await open({ width: 360, height: 640 }, { save, rawSave: true });
+      let { context, page } = await open({ width: 360, height: 640 }, { save, rawSave: true });
       const s = await state(page);
       assert.equal(s.screen, 'home', 'a stale challenge in progress is not resumed');
       assert.equal(s.total, 0, 'stars restart');
       assert.match(await page.locator('#bGo').textContent(), /Niveau 1\b/);
       assert.equal(s.streak, 9); assert.equal(s.jokers, 1);
-      assert.deepEqual(s.badges, ['serie7'], 'only the series badges stay');
-      const st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+      assert.deepEqual(s.badges, ['serie7', 'defi'], 'series badges and the challenge badge stay');
+      let st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
       assert.equal(st.cur, null); assert.equal(st.daily, null); assert.equal(st.chalGame, null); assert.deepEqual(st.rev, {});
-      assert.equal(st.rankSeen, 0);
+      assert.equal(st.rankSeen, 5, 'the rank already announced to the host stays announced');
+      assert.deepEqual([...st.sent].sort(), ['defi', 'etoiles100', 'monde1', 'serie7'], 'the badges already announced stay announced');
       assert.equal(st.fp, FP);
       assert.equal((await msgs(page)).length, 0);
+      // the player is told once, on the home screen
+      assert.ok(await page.locator('#renewed').isVisible(), 'the notice is shown');
+      assert.equal((await page.locator('#renewed p').textContent()).trim(),
+        'Les niveaux ont été renouvelés : tes étoiles repartent de zéro. Ta série et tes jokers sont gardés.');
+      assert.equal((await page.locator('#bRenewed').textContent()).trim(), 'Compris');
+      await page.locator('#bRenewed').tap();
+      assert.ok(await page.locator('#renewed').isHidden());
+      await page.reload(); await page.waitForFunction(() => window.__game && window.__game.state().screen === 'home');
+      assert.ok(await page.locator('#renewed').isHidden(), 'once only: not shown again after a reload');
+      st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+      assert.equal(st.streak, 9); assert.equal(st.rankSeen, 5);
       await context.close();
     }
-    // the same content under the right fingerprint is kept
-    const { context, page } = await open({ width: 360, height: 640 }, { save: { ...old, fp: FP, cur: null, daily: null, chalGame: null } , rawSave: true });
-    assert.equal((await state(page)).total, 87);
-    await context.close();
+    // the same content under the right fingerprint is kept, and no notice
+    {
+      const { context, page } = await open({ width: 360, height: 640 }, { save: { ...old, fp: FP, cur: null, daily: null, chalGame: null }, rawSave: true });
+      assert.equal((await state(page)).total, 87);
+      assert.ok(await page.locator('#renewed').isHidden());
+      await context.close();
+    }
+    // the fingerprint covers the 200 levels, not the daily levels: a save written for the same 200 levels is valid
+    {
+      const lv = QA.loadAll().levels.map(l => l.raw).join(',');
+      let h = 0x811c9dc5; for (let i = 0; i < lv.length; i++) { h ^= lv.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      const { context, page } = await open({ width: 360, height: 640 }, { save: { ...old, fp: h.toString(16), cur: null, daily: null, chalGame: null }, rawSave: true });
+      assert.equal((await state(page)).total, 87, 'daily levels are not part of the fingerprint');
+      await context.close();
+    }
+    // after a reset, the host is never told twice about a rank or a badge it already knows
+    {
+      const save = { ...old, rankSeen: 3, badges: ['monde1', 'serie7'], fp: 'not-this-game' };
+      const { context, page } = await open({ width: 360, height: 640 }, { save, rawSave: true });
+      for (let n = 1; n <= 20; n++) await playLevel(page, n);          // 60 stars: rank 3 and "Premier monde" again
+      assert.equal((await state(page)).total, 60);
+      const ev = await msgs(page);
+      assert.equal(ev.filter(e => e.event === 'rank_up').length, 0, 'rank 3 was already announced');
+      assert.deepEqual(ev.filter(e => e.event === 'badge').map(e => e.id), ['parfait'], '"monde1" was already announced; "parfait" is new');
+      await context.close();
+    }
   });
 
   await test('decision 16: choosing the level in progress in the grid resumes it, whatever the game on screen', async () => {
@@ -1051,6 +1098,268 @@ function checkFit(m, tag) {
       assert.ok(f <= 0.25, `${x.id}: ${x.two.fatal}/${x.two.pairs} two-move openings lose the level`);
     });
     console.log(`        worst two-move trap on a mystery level: ${Math.round(100 * worst)} %`);
+  });
+
+  // ---------------------------------------------------------------- fourth pass (decisions 18 to 24)
+  await test('decision 18: the challenge link is origin + path + #defi only, never the query string nor an old hash (also with a configured base)', async () => {
+    const serve = async (config, url) => {
+      const ctx = await browser.newContext({ ...MOBILE, viewport: { width: 360, height: 640 } });
+      if (config) await ctx.addInitScript(c => { window.MJ_CONFIG = c; }, config);
+      await ctx.route('http://pile.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: fs.readFileSync(FILE, 'utf8') }));
+      const p = await ctx.newPage();
+      p.on('pageerror', e => problems.push('pageerror(http): ' + e.message));
+      await p.goto(url);
+      await p.waitForFunction(() => !!window.__game);
+      await p.evaluate(() => {
+        window.__shared = [];
+        Object.defineProperty(navigator, 'share', { configurable: true, value: d => { window.__shared.push(d); return Promise.resolve(); } });
+      });
+      await p.evaluate(k => window.__game.loadLevel(k), 1);
+      await tapMoves(p, SOL.levels[0]);
+      await p.locator('#win').waitFor({ state: 'visible' });
+      await p.locator('#bChal').tap();
+      const text = (await p.evaluate(() => window.__shared))[0].text;
+      await ctx.close();
+      return text;
+    };
+    const t1 = await serve(null, 'http://pile.test/jeux/pile-poil/index.html?token=SECRET&msisdn=0612345678&x=1#ancien');
+    assert.ok(!/token|msisdn|SECRET|0612345678|\?|ancien/.test(t1), 'no query, no old hash: ' + t1);
+    assert.ok(t1.includes(`http://pile.test/jeux/pile-poil/index.html#defi-1-${P(1)}`), t1);
+    const t2 = await serve({ shareBaseUrl: 'https://share.test/pile/?token=SECRET&msisdn=0612345678#vieux' }, 'http://pile.test/jeux/index.html?token=OTHER');
+    assert.ok(!/token|msisdn|SECRET|OTHER|0612345678|vieux/.test(t2), 'a configured base is cleaned too: ' + t2);
+    assert.ok(t2.includes(`https://share.test/pile/#defi-1-${P(1)}`), t2);
+  });
+
+  await test('decision 20: a daily level started on day J and reloaded on J+1 is resumed move for move and counts for J (series not broken)', async () => {
+    const J = Math.floor(Date.UTC(2026, 2, 10) / 864e5);
+    const { context, page } = await open({ width: 360, height: 640 }, { clock: new Date('2026-03-10T23:50:00'),
+      save: { streak: 5, jokers: 0, lastDay: J - 1, level: 1, max: 1 } });
+    let s = await state(page);
+    assert.equal(s.today, J);
+    assert.equal(s.streak, 5);
+    const idx = s.todayIndex;
+    await page.evaluate(k => window.__game.loadDaily(k), idx);
+    await page.evaluate(m => m.forEach(([f, t]) => window.__game.applyMove(f, t)), SOL.daily[idx].slice(0, 3));
+    const before = await state(page);
+    assert.equal(before.moves, 3);
+    await context.clock.setFixedTime(new Date('2026-03-11T00:10:00'));
+    await page.reload();
+    await page.waitForFunction(() => !!window.__game);
+    s = await state(page);
+    assert.equal(s.today, J + 1, 'fixture: it is the next day');
+    assert.equal(s.streak, 5, 'the series is not broken by a level of the day before still in progress');
+    assert.equal((await events(page, 'streak_lost')).length, 0);
+    assert.match(await page.locator('#hDailyT').textContent(), /d’abord celui d’hier/);
+    await page.locator('#bDaily').tap();                       // "Jouer": the level of day J comes first
+    s = await state(page);
+    assert.equal(s.mode, 'daily');
+    assert.equal(s.dailyIndex, idx, 'the grid of day J, not that of J+1');
+    assert.equal(s.moves, 3, 'resumed move for move');
+    assert.deepEqual(s.tubes, before.tubes);
+    await page.evaluate(m => m.forEach(([f, t]) => window.__game.applyMove(f, t)), SOL.daily[idx].slice(3));
+    s = await state(page);
+    assert.equal(s.won, true);
+    assert.equal(s.streak, 6, 'the win counts for day J');
+    assert.equal(s.lastDay, J);
+    assert.deepEqual((await events(page, 'daily_complete')).map(e => [e.day, e.streak]), [[J, 6]]);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    await page.locator('#bNext').tap();
+    assert.match(await page.locator('#hDailyT').textContent(), /pas encore joué/i, 'the level of J+1 is still to play');
+    await context.close();
+  });
+
+  await test('decision 21: a challenge never moves the run; afterwards "Continuer" returns to the level in progress; leaving a challenge asks first', async () => {
+    const hist = SOL.levels[29].slice(0, 4);
+    const save = { level: 30, max: 30, stars: stars(29, 3), best: stars(29, 20), cur: { level: 30, hist } };
+    const stored = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    let { context, page } = await open({ width: 360, height: 640 }, { save, hash: `#defi-2-${P(2) + 3}` });
+    await tapMoves(page, SOL.levels[1]);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    assert.equal((await page.locator('#bNext').textContent()).trim(), 'Continuer');
+    await page.locator('#bNext').tap();
+    let s = await state(page);
+    assert.equal(s.mode, 'level'); assert.equal(s.level, 30); assert.equal(s.moves, 4, 'the game in progress is intact');
+    assert.equal(s.challenge, null);
+    let st = await stored(page);
+    assert.equal(st.level, 30, 'save.level untouched'); assert.deepEqual(st.cur, { level: 30, hist }, 'save.cur untouched');
+    await context.close();
+
+    // a daily challenge as well
+    ({ context, page } = await open({ width: 360, height: 640 }, { save }));
+    await page.evaluate(d => window.__game.setToday(d), dateOf(10));
+    await page.evaluate(d => { location.hash = '#defi-jour-' + d + '-60'; }, dayNum(10));
+    await page.waitForFunction(() => window.__game.state().mode === 'daily');
+    await tapMoves(page, SOL.daily[(await state(page)).dailyIndex]);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    await page.locator('#bNext').tap();
+    s = await state(page);
+    assert.equal(s.level, 30); assert.equal(s.moves, 4);
+    st = await stored(page);
+    assert.equal(st.level, 30); assert.deepEqual(st.cur, { level: 30, hist });
+    await context.close();
+
+    // leaving a challenge in progress: confirmation, from every way out
+    ({ context, page } = await open({ width: 360, height: 640 }, { save, hash: `#defi-2-${P(2) + 3}` }));
+    await tapMoves(page, SOL.levels[1].slice(0, 2));
+    const ways = [
+      ['Continuer (home)', async () => { await page.locator('#bHome').tap(); await page.locator('#bGo').tap(); }],
+      ['Jouer (home)', async () => { await page.locator('#bHome').tap(); await page.locator('#bDaily').tap(); }],
+      ['Reprendre (grid)', async () => { await page.locator('#bMap').tap(); await page.locator('#bBack').tap(); }],
+      ['a level of the grid', async () => { await page.locator('#bMap').tap(); await page.locator('[data-level="5"]').tap(); }],
+    ];
+    for (const [name, go] of ways) {
+      await go();
+      assert.ok(await page.locator('#confirm').isVisible(), name + ': confirmation asked');
+      assert.equal((await page.locator('#cfT').textContent()).trim(), 'Abandonner le défi ?');
+      assert.equal((await state(page)).challenge !== null, true, name + ': the challenge is still there while asking');
+      await page.locator('#bStay').tap();
+      s = await state(page);
+      assert.equal(s.screen, 'game', name + ': "Continuer le défi" goes back to it');
+      assert.ok(s.challenge && s.moves === 2, name + ': challenge intact');
+      assert.ok(await page.locator('#confirm').isHidden());
+    }
+    await page.locator('#bHome').tap();                         // going home alone is not giving up
+    assert.ok(await page.locator('#confirm').isHidden());
+    await page.locator('#bGo').tap();
+    await page.locator('#bLeave').tap();
+    s = await state(page);
+    assert.equal(s.challenge, null); assert.equal(s.level, 30); assert.equal(s.moves, 4);
+    assert.ok(await page.locator('#confirm').isHidden());
+    assert.equal((await stored(page)).chalGame, null);
+    await context.close();
+  });
+
+  await test('decision 22: a challenge objective stays between the optimum and 3 times the optimum; "Défi relevé" needs <= 2 times the optimum; the nudge never comes sooner than in a normal game', async () => {
+    const banner = page => page.locator('#chal').textContent();
+    let { context, page } = await open({ width: 360, height: 640 }, { hash: '#defi-200-1' });
+    assert.equal((await state(page)).challenge.target, P(200), 'below the optimum: raised to it');
+    assert.match(await banner(page), new RegExp(`Objectif : ${P(200)} coups ou moins`));
+    assert.deepEqual((await events(page, 'challenge_open')).map(e => e.target), [P(200)]);
+    await context.close();
+
+    // far above: brought back to 3 times, the win is shown but earns no badge
+    ({ context, page } = await open({ width: 360, height: 640 }, { hash: '#defi-1-9999' }));
+    assert.equal((await state(page)).challenge.target, 3 * P(1));
+    await tapMoves(page, SOL.levels[0]);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#wChal').textContent(), /Défi relevé/, 'the win is shown');
+    assert.ok(!(await state(page)).badges.includes('defi'), 'but no badge for a loose objective');
+    assert.equal((await events(page, 'badge')).filter(e => e.id === 'defi').length, 0);
+    await context.close();
+
+    // the badge boundary: exactly 2 times the optimum earns it, one more does not
+    for (const [target, badge] of [[2 * P(5), true], [2 * P(5) + 1, false]]) {
+      ({ context, page } = await open({ width: 360, height: 640 }, { hash: `#defi-5-${target}` }));
+      await tapMoves(page, SOL.levels[4]);
+      await page.locator('#win').waitFor({ state: 'visible' });
+      assert.equal((await state(page)).badges.includes('defi'), badge, `objective ${target} (optimum ${P(5)})`);
+      await context.close();
+    }
+
+    // a daily challenge is bounded by its own level
+    ({ context, page } = await open());
+    await page.evaluate(d => window.__game.setToday(d), dateOf(40));
+    await page.evaluate(d => { location.hash = '#defi-jour-' + d + '-1'; }, dayNum(40));
+    await page.waitForFunction(() => window.__game.state().mode === 'daily');
+    const s = await state(page);
+    const dpar = (await page.evaluate(() => window.__game.daily))[s.dailyIndex].par;
+    assert.equal(s.challenge.target, dpar);
+    await context.close();
+
+    // the nudge: a challenge asking for 1 move is an objective of the optimum, so the threshold is the normal one
+    const n = 22, par = P(n);
+    ({ context, page } = await open({ width: 360, height: 640 }, { hash: `#defi-${n}-1` }));
+    const levels = await page.evaluate(() => window.__game.levels);
+    const walk = selfAvoidingWalk(levels[n - 1], 2 * par + 1);
+    await page.evaluate(m => m.forEach(([a, b]) => window.__game.applyMove(a, b)), walk.slice(0, 2 * par));
+    assert.doesNotMatch(await page.locator('#msg').textContent(), /mal engagée/, 'not before twice the optimum');
+    await page.evaluate(m => window.__game.applyMove(m[0], m[1]), walk[2 * par]);
+    assert.match(await page.locator('#msg').textContent(), /mal engagée/);
+    await context.close();
+  });
+
+  await test('decision 23: "À toi de faire aussi bien !" and a no-break space before ! ? : in every displayed text', async () => {
+    // (a) source: every string literal of the script and the static HTML text
+    const html = fs.readFileSync(FILE, 'utf8');
+    const script = html.slice(html.indexOf('<script>'), html.lastIndexOf('</script>')).replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+    const lits = [...script.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)].map(m => (m[1] !== undefined ? m[1] : m[2]).replace(/\\u00a0/g, ' ').replace(/\\u202f/g, ' '));
+    const staticText = html.slice(html.indexOf('<body>'), html.indexOf('<script>')).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '\n').replace(/&nbsp;/g, ' ');
+    const missing = /(^|[^\u00a0\u202f])[!?:](?=\s|$)/;   // ! ? : not glued to the word by a no-break space
+    const bad = [];
+    lits.filter(t => /\s/.test(t) && !/^\(prefers-/.test(t)).forEach(t => { if (missing.test(t)) bad.push('literal: ' + t); });
+    staticText.split('\n').forEach(t => { if (missing.test(t)) bad.push('html: ' + t); });
+    assert.deepEqual(bad, [], 'plain space (or none) before ! ? : in: ' + bad.join(' | '));
+    assert.ok(!/faire mieux/.test(html), 'old wording gone');
+
+    // (b) what is really displayed, on every screen and message
+    const { context, page } = await open({ width: 360, height: 640 }, { save: { level: 11, max: 11, stars: stars(10, 3), best: stars(10, 20), cur: null, rankSeen: 0 } });
+    await page.evaluate(() => {
+      window.__shared = [];
+      Object.defineProperty(navigator, 'share', { configurable: true, value: d => { window.__shared.push(d); return Promise.resolve(); } });
+    });
+    const dom = () => page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('#app *').forEach(e => {
+        [...e.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) out.push(n.textContent); });
+        ['aria-label', 'title'].forEach(a => { if (e.getAttribute(a)) out.push(e.getAttribute(a)); });
+      });
+      return out;
+    });
+    const seen = new Set();
+    const grab = async () => (await dom()).forEach(t => seen.add(t));
+    await grab();                                              // home (and the hidden dialogs)
+    for (const b of ['#bWorlds', '#bWBack', '#bBadges', '#bBBack']) { await page.locator(b).tap(); await grab(); }
+    await page.evaluate(k => window.__game.loadLevel(k), 3);   // world 1 hint, message line
+    await tube(page, 5).tap(); await tube(page, 5).tap();
+    await tapMoves(page, [[0, 3]]); await grab();
+    await page.evaluate(k => window.__game.loadLevel(k), 21); await grab();      // world hints of worlds 2-10
+    for (const n of [21, 41, 61, 81, 101, 121, 141, 161, 181]) { await page.evaluate(k => window.__game.loadLevel(k), n); await grab(); }
+    await page.evaluate(k => window.__game.loadLevel(k), 1);
+    await tapMoves(page, SOL.levels[0]);
+    await page.locator('#win').waitFor({ state: 'visible' }); await grab();
+    await page.locator('#bChal').tap(); await grab();
+    await page.locator('#bShare').tap(); await grab();
+    const shared = (await page.evaluate(() => window.__shared)).map(d => d.text);
+    assert.ok(shared[0].includes('À toi de faire aussi bien !'), shared[0]);
+    shared.forEach(t => seen.add(t));
+    const offenders = [...seen].filter(t => missing.test(t));
+    assert.deepEqual(offenders, [], 'displayed with a plain space or none before ! ? : ' + offenders.join(' | '));
+    assert.ok([...seen].some(t => / [!?:]/.test(t)), 'fixture: the sweep saw punctuation');
+    await context.close();
+  });
+
+  await test('decision 24: a direct way home during a game (one tap, >= 44 px, no overflow at 320 px), aria labels match the destination', async () => {
+    for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 430, height: 932 }]) {
+      const save = { level: 200, max: 200, stars: stars(199, 3), best: stars(199, 30), cur: null };
+      const { context, page } = await open(vp, { save });
+      await page.locator('#bGo').tap();                        // level 200: the longest brand line ("Monde 10 · Pile Poil")
+      const m = await measure(page, '#bHome, #bMap, #bUndo, #bReset');
+      checkFit(m, `${vp.width}x${vp.height} game header`);
+      assert.equal(m.targets.length, 4, 'home, levels, undo, restart are all visible');
+      const t = await page.evaluate(() => ['brand', 'lvl', 'mv'].map(i => { const e = document.getElementById(i); return [i, e.scrollWidth, e.clientWidth]; }));
+      t.forEach(([i, sw, cw]) => assert.ok(sw <= cw, `${vp.width}: #${i} is cut (${sw} > ${cw})`));
+      assert.equal(await page.locator('#bHome').getAttribute('aria-label'), 'Accueil');
+      await page.locator('#bHome').tap();                      // one tap
+      assert.equal((await state(page)).screen, 'home');
+      assert.match(await page.locator('#bGo').textContent(), /Niveau 200/, 'the game in progress is still there');
+      await page.locator('#bGo').tap();
+      await page.locator('#bMap').tap();
+      assert.equal((await state(page)).screen, 'wgrid', 'the "Niveaux" button leads to the grid');
+      assert.equal(await page.locator('#bMap').getAttribute('aria-label'), 'Niveaux');
+      await context.close();
+    }
+    // daily level: only one button leads out, and it says where
+    const { context, page } = await open({ width: 320, height: 568 });
+    await page.evaluate(() => window.__game.loadDaily(0));
+    assert.ok(await page.locator('#bMap').isHidden(), 'no "Niveaux" button on the daily level (it would lead home)');
+    const m = await measure(page, '#bHome, #bUndo, #bReset');
+    checkFit(m, 'daily header at 320');
+    const t = await page.evaluate(() => ['brand', 'lvl'].map(i => { const e = document.getElementById(i); return [i, e.scrollWidth, e.clientWidth]; }));
+    t.forEach(([i, sw, cw]) => assert.ok(sw <= cw, `daily #${i} is cut (${sw} > ${cw})`));
+    assert.equal(await page.locator('#bHome').getAttribute('aria-label'), 'Accueil');
+    await page.locator('#bHome').tap();
+    assert.equal((await state(page)).screen, 'home');
+    await context.close();
   });
 
   await test('the win screen never opens over another screen', async () => {
@@ -1486,7 +1795,7 @@ function checkFit(m, tag) {
     assert.deepEqual(await events(page, 'challenge_result'), [{ source: 'mini-jeu', game: 'tri-couleurs', event: 'challenge_result', level: 7, moves: P(7), target: P(7) + 6, won: true }]);
     assert.ok((await events(page, 'badge')).some(e => e.id === 'defi'), 'first challenge won: badge');
     assert.match(await page.locator('#bChal').textContent(), /Renvoyer/);
-    assert.equal((await page.locator('#bNext').textContent()).trim(), 'Accueil');
+    assert.equal((await page.locator('#bNext').textContent()).trim(), 'Continuer', 'after a challenge: back to the run, not "next level"');
     const stored = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY));
     assert.equal(stored.stars[6] || 0, 0, 'a locked level played for a challenge is not recorded');
     assert.equal(stored.max, 1, 'and does not unlock anything');
@@ -1494,13 +1803,17 @@ function checkFit(m, tag) {
     assert.match(await page.locator('#chal').textContent(), new RegExp(`Objectif\u00a0: ${P(7) + 6} coups ou moins`));
     await context.close();
 
-    // lost: the target is 4 moves under the solution
+    // lost: the link asks for fewer moves than the optimum (it is raised to the optimum, decision 22) and the player
+    // wins with a detour of a few extra moves
     ({ context, page } = await open({ width: 360, height: 640 }, { hash: `#defi-7-${P(7) - 4}` }));
-    await tapMoves(page, SOL.levels[6]);
+    const lv7 = await page.evaluate(() => window.__game.levels[6]);
+    const longer = longerWin(lv7, P(7));
+    const extra = longer.length - P(7);
+    await tapMoves(page, longer);
     await page.locator('#win').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#wChal').textContent(), /^À 4 coups près$/);
+    assert.match(await page.locator('#wChal').textContent(), new RegExp(`^À ${extra} coups? près$`));
     assert.doesNotMatch(await page.locator('#wRec').textContent(), /étoiles en/, 'no second objective on the win screen');
-    assert.deepEqual(await events(page, 'challenge_result'), [{ source: 'mini-jeu', game: 'tri-couleurs', event: 'challenge_result', level: 7, moves: P(7), target: P(7) - 4, won: false }]);
+    assert.deepEqual(await events(page, 'challenge_result'), [{ source: 'mini-jeu', game: 'tri-couleurs', event: 'challenge_result', level: 7, moves: longer.length, target: P(7), won: false }]);
     assert.equal((await events(page, 'badge')).filter(e => e.id === 'defi').length, 0);
     assert.match(await page.locator('#bChal').textContent(), /Renvoyer/, 'offers to send the challenge back');
     await shot(page, 'challenge-lost');
@@ -1513,7 +1826,7 @@ function checkFit(m, tag) {
     await tapMoves(page, SOL.levels[2]);
     await page.locator('#win').waitFor({ state: 'visible' });
     assert.match(await page.locator('#wChal').textContent(), /Défi relevé/);
-    assert.equal((await page.locator('#bNext').textContent()).trim(), 'Suivant');
+    assert.equal((await page.locator('#bNext').textContent()).trim(), 'Continuer');
     assert.equal((await state(page)).total, 9);
     await context.close();
 
@@ -1592,7 +1905,7 @@ function checkFit(m, tag) {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__copied.push(t); return Promise.resolve(); } } });
     });
     await page.locator('#bShare').tap();
-    await page.waitForFunction(() => document.getElementById('bShare').textContent === 'Copié !');
+    await page.waitForFunction(() => document.getElementById('bShare').textContent === 'Copié\u00a0!');
     assert.deepEqual(await page.evaluate(() => window.__copied), [shared[0].text]);
     await context.close();
   });
