@@ -877,7 +877,7 @@ function checkFit(m, tag) {
       const s = await state(page);
       assert.equal(s.screen, 'home', 'a stale challenge in progress is not resumed');
       assert.equal(s.total, 0, 'stars restart');
-      assert.match(await page.locator('#bGo').textContent(), /Niveau 1/);
+      assert.match(await page.locator('#bGo').textContent(), /Niveau 1\b/);
       assert.equal(s.streak, 9); assert.equal(s.jokers, 1);
       assert.deepEqual(s.badges, ['serie7'], 'only the series badges stay');
       const st = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);

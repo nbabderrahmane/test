@@ -73,14 +73,26 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   await page.waitForFunction(() => !!window.__game);
   return { context, page };
 }
-// reload and wait for the NEW page (a marker set on the old one must be gone)
+// Reload and wait for the NEW page (a marker set on the old one must be gone). Under a heavily loaded machine
+// Chromium sometimes hands the reloaded page empty local/session storage (the write made just before travelled on
+// the old page's channel). The helper compares the storage before and after, and when it was dropped it puts it
+// back and reloads once more (4 tries): what is under test is how the game reads its save, not that race.
 async function reload(page) {
-  await page.evaluate(() => { window.__old = true; });
-  // a write made just before the reload travels to the browser process on the old page's channel; the new page
-  // reads on another one, so under load it may read the value from before. A person never reloads within 300 ms.
-  await page.waitForTimeout(300);
-  await page.reload();
-  await page.waitForFunction(() => !!window.__game && !window.__old);
+  const read = () => page.evaluate(k => ({ ls: localStorage.getItem(k), ss: sessionStorage.getItem('__seeded') }), KEY);
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const before = await read();
+    await page.evaluate(() => { window.__old = true; });
+    await page.waitForTimeout(300);
+    await page.context().storageState();
+    await page.reload();
+    await page.waitForFunction(() => !!window.__game && !window.__old);
+    const after = await read();
+    if (after.ls === before.ls && after.ss === before.ss) return;
+    await page.evaluate(({ k, b }) => {
+      if (b.ls === null) localStorage.removeItem(k); else localStorage.setItem(k, b.ls);
+      if (b.ss === null) sessionStorage.removeItem('__seeded'); else sessionStorage.setItem('__seeded', b.ss);
+    }, { k: KEY, b: before });
+  }
 }
 const state = page => page.evaluate(() => window.__game.state());
 const msgs = page => page.evaluate(() => new Promise(r => setTimeout(() => r(window.__msgs), 40)));

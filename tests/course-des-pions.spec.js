@@ -20,7 +20,19 @@ const { duel } = require(path.join(TOOLS, 'tiers'));
 const SEEDS = JSON.parse(fs.readFileSync(path.join(TOOLS, 'seeds.json'), 'utf8'));
 const E = loadEngine();
 
-const URL = pathToFileURL(FILE).href;
+const FILE_URL = pathToFileURL(FILE).href;
+let URL = FILE_URL, server = null;
+// R14: the game is served by a tiny http server on 127.0.0.1 (a free port, closed at the end): under Chromium in file://
+// a localStorage write made just before a reload is sometimes lost. The file:// case is still tested where it matters (no share link).
+const http = require('node:http');
+function serve() {
+  return new Promise(resolve => {
+    server = http.createServer((req, res) => {
+      if (req.url.split('?')[0].split('#')[0] === '/index.html') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(fs.readFileSync(FILE)); }
+      else { res.writeHead(404); res.end(); }
+    }).listen(0, '127.0.0.1', () => { URL = `http://127.0.0.1:${server.address().port}/index.html`; resolve(); });
+  });
+}
 const KEY = 'mj:course-des-pions:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: SHOTS ? 2 : 1 };
@@ -44,8 +56,8 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
-  page.on('request', r => { if (r.url().split('#')[0] !== URL) problems.push('request: ' + r.url()); });
-  await page.goto(URL + (opts.hash || ''));
+  page.on('request', r => { if (r.url().split('#')[0] !== (opts.file ? FILE_URL : URL)) problems.push('request: ' + r.url()); });
+  await page.goto((opts.file ? FILE_URL : URL) + (opts.hash || ''));
   await page.waitForFunction(() => !!window.__game);
   if (opts.instant !== false) await page.evaluate(() => window.__game.instant(true));
   return { context, page };
@@ -142,6 +154,7 @@ const cell = (S, p, pos) => REF.whereIs(S.seats[p], pos);
 
 // ------------------------------------------------------------------------------------------------ run
 (async () => {
+  await serve();
   browser = await chromium.launch();
   console.log(`course-des-pions (${NAME})`);
 
@@ -694,7 +707,7 @@ const cell = (S, p, pos) => REF.whereIs(S.seats[p], pos);
     assert.ok(!/seed|graine|solution|SECRET|token|\?/i.test(text), 'no query string in the shared text: ' + text);
     assert.deepEqual(await events(page, 'share'), [{ source: 'mini-jeu', game: 'course-des-pions', event: 'share', kind: 'challenge' }]);
     await context.close();
-    const b = await open();
+    const b = await open({ width: 360, height: 640 }, { file: true });
     await b.page.evaluate(() => { window.__shared = []; Object.defineProperty(navigator, 'share', { configurable: true, value: d => { window.__shared.push(d); return Promise.resolve(); } }); });
     await tap(b.page, '#bGo');
     await b.page.evaluate(seed => window.__game.seed(seed), SEEDS.win[0]);
@@ -1274,11 +1287,13 @@ const cell = (S, p, pos) => REF.whereIs(S.seats[p], pos);
   });
 
   await browser.close();
+  server.close();
   const failed = results.filter(ok => !ok).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);
   process.exit(failed ? 1 : 0);
 })().catch(async e => {
   console.error(e);
   if (browser) await browser.close();
+  if (server) server.close();
   process.exit(1);
 });

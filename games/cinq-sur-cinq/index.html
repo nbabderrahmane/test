@@ -313,8 +313,9 @@ function loadSave() {
       if (Array.isArray(s.stars)) for (i = 0; i < N && i < s.stars.length; i++) save.stars[i] = int(s.stars[i], 0, 3);
       if (Array.isArray(s.best)) for (i = 0; i < N && i < s.best.length; i++) save.best[i] = int(s.best[i], 0, TARGET_MAX);
       if (Array.isArray(s.lost)) for (i = 0; i < N && i < s.lost.length; i++) save.lost[i] = s.lost[i] ? 1 : 0;
-      save.cur = parseGame(s.cur, false);
-      save.chal = parseGame(s.chal, true);
+      // kept as stored snapshots once they pass the check; parseGame turns them into game objects when resumed
+      save.cur = parseGame(s.cur, false) ? s.cur : null;
+      save.chal = parseGame(s.chal, true) ? s.chal : null;
     }
   } catch (e) { /* no storage or corrupted: start clean */ }
 }
@@ -369,7 +370,8 @@ function startLevel(num, opts) {   // num: 1-based
   checkExpiry();
 }
 function resumeChallenge() {
-  var c = save.chal;
+  var c = parseGame(save.chal, true);
+  if (!c) { save.chal = null; return; }
   G = { n: c.n, att: c.att, seed: c.seed, qi: c.sel === null ? c.res.length : c.res.length - 1, res: c.res.slice(), sel: c.sel, deadline: c.dl + (now() - Date.now()), chal: { target: c.target }, fin: null };
   G.order = orderFor(G.seed, G.n, G.att, G.qi);
   show('game');

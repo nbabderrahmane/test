@@ -79,3 +79,6 @@ Depuis l'accueil, 2 à 4 joueurs (2 pions chacun), hors parcours : pas d'étoile
 7. « Accélérer » (×2) raccourcit les tours des adversaires ; réglage mémorisé.
 8. « Continuer » ouvre toujours le premier niveau non terminé ; une partie laissée en cours sur un autre niveau se reprend depuis la grille.
 9. La graine d'une nouvelle partie vient de l'horloge ; elle est enregistrée avec la partie pour une reprise à l'identique.
+10. Une partie en cours est sauvegardée par niveau ; le mode « à plusieurs » a son propre emplacement et se reprend après rechargement (ou depuis son menu).
+11. Un défi se joue une fois par ouverture et s'arrête, perdu, dès que le nombre de tours dépasse l'objectif ; un défi quitté est abandonné. Un bouton « ? » ouvre un écran de règles (accueil et partie).
+12. Les étoiles se comptent sur l'avance à l'arrivée (la partie s'arrête à la première arrivée) ; l'écran de résultat affiche cette avance et le seuil des 3 étoiles. La fiche initiale parlait aussi du classement : il est affiché mais ne compte pas.
