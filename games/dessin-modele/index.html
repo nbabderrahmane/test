@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FFF3DC">
+<title>Petit Pinceau</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FFF3DC;--paper:#FFFDF7;--ink:#3A2E4F;--dim:#8B7FA0;--line:#E8DCC2;--lock:#EFE6D2;
+  --acc:#FF6B6B;--acc2:#FFB627;--mint:#2EC4B6;--sky:#59B6F5;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+body{
+  position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);
+  font:16px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
+}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block}
+canvas{display:block}
+
+#app{position:absolute;top:0;right:0;bottom:0;left:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scr{position:absolute;top:env(safe-area-inset-top);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);display:flex;flex-direction:column}
+
+.ib{width:48px;height:48px;border-radius:16px;background:var(--paper);box-shadow:0 2px 0 var(--line);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
+.ib svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ib:active{transform:translateY(1px)}
+.ib.on{background:var(--acc2)}
+
+/* ---------- home ---------- */
+#hhead{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+#hhead h1{flex:1;min-width:0;font-size:24px;font-weight:900;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hhead h1 span{color:var(--acc)}
+#stars{display:flex;align-items:center;gap:4px;font-weight:800;font-size:18px;min-width:48px;height:48px;padding:0 12px;border-radius:16px;background:var(--paper);box-shadow:0 2px 0 var(--line)}
+#stars svg{width:22px;height:22px;fill:var(--acc2);stroke:#E09A00;stroke-width:1.5;stroke-linejoin:round}
+#play{flex:none;margin:6px 12px 8px;height:72px;border-radius:24px;background:var(--acc);color:#fff;box-shadow:0 5px 0 #D94F55;display:flex;align-items:center;justify-content:center;gap:12px;font-size:28px;font-weight:900}
+#play:active{transform:translateY(3px);box-shadow:0 2px 0 #D94F55}
+#play svg{width:32px;height:32px;fill:#fff}
+#play canvas{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.9)}
+#gal{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+.ser{margin-top:10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:800;color:var(--dim);padding:0 4px 6px}
+.sh b{color:var(--ink)}
+.tg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tile{position:relative;aspect-ratio:1;min-width:48px;min-height:48px;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);padding:4px;overflow:hidden}
+.tile canvas{width:100%;height:100%}
+.tile .no{position:absolute;left:5px;bottom:2px;font-size:11px;font-weight:800;color:var(--dim)}
+.tile.done{box-shadow:inset 0 0 0 2px var(--mint);background:#fff}
+.tile.done .st{position:absolute;right:3px;top:3px;width:14px;height:14px;fill:var(--acc2);stroke:#E09A00;stroke-width:1.6;stroke-linejoin:round}
+.tile.cur{box-shadow:inset 0 0 0 3px var(--acc);animation:pulse 1.6s ease-in-out infinite}
+.tile.lk{background:#F3EEE2;box-shadow:inset 0 0 0 2px var(--line);cursor:default}
+.tile.lk .lc{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;fill:none;stroke:#C4B9A0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- game ---------- */
+#bar{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 4px}
+#prog{flex:1;min-width:0;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--sky));border-radius:8px;transition:width .3s}
+#modelw{flex:none;position:relative;height:clamp(72px,17dvh,140px);margin:2px 12px 0}
+#model{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:8px}
+#boardw{flex:1;min-height:0;position:relative;margin:4px 8px}
+#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;background:var(--paper);border-radius:10px;box-shadow:0 0 0 3px var(--line);touch-action:none;overflow:hidden}
+.c{position:relative;box-shadow:inset 0 0 0 1px rgba(58,46,79,.07)}
+.c.off{background:transparent}
+.c.lock{background:var(--lock);box-shadow:inset 0 0 0 1px #fff}
+.c.act{background:#fff;box-shadow:inset 0 0 0 2px var(--acc2)}
+.c.act:not([class*=" p"])::before{content:"";position:absolute;left:50%;top:50%;width:18%;height:18%;margin:-9% 0 0 -9%;border-radius:50%;background:var(--acc2);opacity:.7}
+.c.ok{box-shadow:inset 0 0 0 1px rgba(58,46,79,.12)}
+.c[class*=" p"]::after,.sw[class*=" p"] i::after{content:"";position:absolute;left:19%;top:19%;right:19%;bottom:19%;background-repeat:no-repeat;background-position:center;background-size:contain;pointer-events:none}
+.c.pop{animation:pop .5s ease-out both}
+.c.hint{animation:hint 1.1s ease-in-out infinite;z-index:1}
+#pal{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 4px 10px}
+.sw{position:relative;width:48px;height:48px;border-radius:16px;box-shadow:inset 0 0 0 2px rgba(58,46,79,.18),0 2px 0 rgba(58,46,79,.12);flex:none}
+.sw i{position:absolute;inset:0;display:block}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink),0 0 0 6px #fff;transform:translateY(-3px)}
+.sw.blink{animation:blink .45s ease-in-out infinite}
+.sw.er{background:#fff}
+.sw.er svg{position:absolute;left:11px;top:11px;width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- end ---------- */
+#end{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;overflow:hidden;z-index:5}
+#endc{border-radius:14px;box-shadow:0 0 0 4px #fff,0 6px 0 4px var(--line);background:var(--paper)}
+#endc.bounce{animation:boing .9s cubic-bezier(.3,1.5,.5,1) both}
+#endn{font-size:28px;font-weight:900;text-align:center;line-height:1.1}
+#ends{width:56px;height:56px;fill:var(--acc2);stroke:#E09A00;stroke-width:1.5;stroke-linejoin:round}
+#ends.spin{animation:star 1s ease-out both}
+#next{height:72px;width:min(100%,280px);border-radius:24px;background:var(--mint);color:#fff;box-shadow:0 5px 0 #1F9A8E;display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:900}
+#next svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#next:active{transform:translateY(3px);box-shadow:0 2px 0 #1F9A8E}
+.cf{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.8s linear infinite}
+
+@keyframes pulse{50%{box-shadow:inset 0 0 0 3px var(--acc),0 0 0 4px rgba(255,107,107,.3)}}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.3);z-index:2}100%{transform:scale(1)}}
+@keyframes hint{50%{transform:scale(1.18);background-color:#FFE7A3}}
+@keyframes blink{50%{transform:scale(1.18);box-shadow:0 0 0 4px var(--acc2),0 0 0 7px #fff}}
+@keyframes boing{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
+@keyframes star{0%{transform:scale(0) rotate(-180deg)}70%{transform:scale(1.4) rotate(15deg)}100%{transform:none}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .c.hint{box-shadow:inset 0 0 0 4px var(--acc);background-color:#FFE7A3}
+  .sw.blink{box-shadow:0 0 0 4px var(--acc2),0 0 0 7px #fff}
+  .cf{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="scr">
+    <div id="hhead">
+      <h1><span>Petit</span> Pinceau</h1>
+      <div id="stars" aria-label="Étoiles"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.4 6.1 20.8l1.3-6.7L2.5 9.5l6.6-.8z"/></svg><span id="starn">0</span></div>
+      <button class="ib" id="hmute" aria-label="Son"></button>
+    </div>
+    <button id="play" aria-label="Jouer"><canvas id="pthumb" width="88" height="88"></canvas><span>Jouer</span><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></button>
+    <div id="gal"></div>
+  </section>
+
+  <section id="game" class="scr" hidden>
+    <div id="bar">
+      <button class="ib" id="bhome" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></button>
+      <div id="prog"><i></i></div>
+      <button class="ib" id="beye" aria-label="Aide"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="ib" id="bmute" aria-label="Son"></button>
+    </div>
+    <div id="modelw"><canvas id="model"></canvas></div>
+    <div id="boardw"><div id="board"></div></div>
+    <div id="pal"></div>
+    <div id="end" hidden>
+      <canvas id="endc"></canvas>
+      <div id="endn"></div>
+      <svg id="ends" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.4 6.1 20.8l1.3-6.7L2.5 9.5l6.6-.8z"/></svg>
+      <button id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+      <button class="ib" id="ehome" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></button>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+'use strict';
+// ====================================================================== data (generated by tools/dessin-modele/build.js)
+/*DATA*/
+const PAL={"R":["rouge","#E5383B","circle"],"O":["orange","#F9892B","square"],"Y":["jaune","#FFD23F","triangle"],"G":["vert","#3FA34D","diamond"],"L":["vert clair","#A5D86A","ring"],"F":["vert foncé","#1F6B3A","hsquare"],"B":["bleu","#2A63D4","star"],"C":["bleu clair","#58C4F0","plus"],"P":["violet","#8E4EC6","heart"],"K":["rose","#F58FB4","cross"],"N":["marron","#8A5A2E","hexagon"],"W":["blanc","#FFFFFF","bar"],"D":["noir","#2B2F3A","dtri"],"E":["gris","#A8B0BC","moon"],"T":["beige","#EBCF8F","dots"]};
+const SERIES=["Formes","Fruits","Animaux","La mer","La maison","Les véhicules","La nature","L’espace","La fête","Grand défi"];
+const DATA=[
+["Un plus",5,"CB","..0....0..00100..0....0..","..0....0..11222..3....3.."],
+["Une flèche",5,"OY","..0...000.00000..1....1..","..0...000.11222..3....3.."],
+["Un losange",5,"PK","..0...000.00100.000...0..","..0...000.11222.333...3.."],
+["Une étoile",5,"YO","..0..00000.010.00.000...0","..0..00011.222.44.334...3"],
+["Un cœur",5,"RW",".0.0.0100000000.000...0..",".0.1.0011102222.333...3.."],
+["Un triangle",5,"BC","..0...000..010.0000000000","..0...000..111.3322234444"],
+["Un rond",5,"OY",".000.011100111001110.000.",".000.221112233344443.555."],
+["Une cible",5,"RWY",".000.011100121001110.000.",".000.221112233344443.555."],
+["Un carré",5,"BC","0000001110011100111000000","0001132221333445554456666"],
+["Un damier",5,"PY","0101010101010101010101010","0001132221333445554456666"],
+["Une banane",6,"NYO",".....0....11...112.1112.1112..01....",".....0....00...111.2222.3333..44...."],
+["Du raisin",6,"NGPK","..011..2222.223222.2222...22.....2..","..000..1111.222333.4444...55.....5.."],
+["Une poire",6,"NGLW","...01...22....22...2222.232222.2222.","...00...11....11...2222.333444.5555."],
+["Un ananas",6,"GYO","00.00..0000..1212..2121..1212...11..","00.11..2211..2233..4333..4444...55.."],
+["Un citron",6,"GYWO","...00...1111.12111111113.1113...13..","...00...1111.22233444433.5555...66.."],
+["Une pomme",6,"NGRW","..01...2222.232222222222.2222...22..","..00...1111.222233444433.5555...66.."],
+["Une orange",6,"GOW","..00...1111.121111111111.1111...11..","..00...1111.222233444433.5555...66.."],
+["Une fraise",6,"GRY",".0000.111111121121112111.1211...11..",".0000.221111223333444443.5555...66.."],
+["Une pastèque",6,"RDWG","......000100010000200012320023.3333.","......110000111222333322344444.5555."],
+["Un kiwi",6,"NLW",".0000.011110012210012210011110.0000.",".0000.221111222333444433455555.6666."],
+["Une tortue",7,"GFLD",".........000...01010.00000230000022.2...2........",".........000...10022.11103441133344.1...4........"],
+["Un canard",7,"YDO","...000....010....00220.0000.000000..0000....2.2..","...000....011....02113.2222.333422..3444....4.4.."],
+["Un oiseau",7,"BDYN","..000...00100.220000..000000..0000....2.2.3333333","..000...00011.223111..333444..3544....5.6.7777666"],
+["Un chien",7,"TNDWK",".00000.100000110202011033301.03230...040.........",".00011.200111324555632477763.47876...888........."],
+["Un chat",7,"ODWK","0.....000...00000000001000100023200.00000...000..","0.....100...11002221130224453344455.33655...666.."],
+["Un papillon",7,"DKP",".0...0.110.011121012111101111210121.11011...1.1..",".0...1.002.311022433102243310524361.55466...5.6.."],
+["Un lapin",7,"EKDW",".00.00..01.10..01.10..00000.00202000031300.00000.",".00.11..02.31..02.31..04441.55647885566788.57778."],
+["Une souris",7,"EKDW","000.000010.0100000000.02020.3001003.00000...000..","000.111002.1130222133.24443.5554633.55566...566.."],
+["Une grenouille",7,"GWDR",".00.00.0120210000000000000000222220.00300...000..",".00.11.2003114222333425533442666664.77888...778.."],
+["Un cochon",7,"KDR","00...0000000000100010000000002222200212120..000..","00...1100221110322455332444436667783696778..999.."],
+["Une baleine",8,"CBDW","....0......000..1..1111.11.11111.1111121..133333...1111.........","....0......000..1..2223.11.22333.1144353..155555...6666........."],
+["Un poisson",8,"OYWD","...........000..0.01000.00010230000100000.01000....000..........","...........000..1.22003.11120334155244441.52664....666.........."],
+["Une étoile de mer",8,"ROY","...00.....1111..01111110.122221...1221...111111..11..11.01....10","...00.....1112..11112222.133332...4335...444555..64..57.66....77"],
+["Un crabe",8,"RWD","00....00001..100.02..20..000000.00000000.000000.0.0..0.00......0","00....11002..311.02..31..044451.44445555.666555.7.6..8.97......9"],
+["Un parasol",8,"RYNCT","...00....001100.011001100.1..1.0...22......22...3332233344444444","...00....110022.311002243.1..2.4...55......55...6665577788889999"],
+["Un sous-marin",8,"DOECB",".....00......0.....111...11111112131313121111111.111111.44444444",".....00......0.....111...21113334255536342227366.277777.88889999"],
+["Une méduse",8,"PWDK","..0000...010010.0020020003000030.000000.3.3..3.33.3..3.33.3..3.3","..0000...110022.1113322214333552.443555.6.4..7.86.4..7.86.4..7.8"],
+["Un seau",8,"DRYT",".000000.0......011111111.111111..122221..111111...1111..33333333",".000000.1......211113332.113334..566664..555444...5574..88887777"],
+["Une pieuvre",8,"PWDK","..0000...000000.0120021003000030.000000.0.0..0.000.00.00.0.00.0.","..0001...000111.2221133322444533.444555.6.4..5.766.88.77.6.88.7."],
+["Un coffre",8,"NYOD",".000000.0010010000100100111221110013310000100100.000000.........",".000111.0021134450261344522663347726638877299388.779988........."],
+["Un parapluie",8,"RYD","...00....001100.011001100.1..1.0...2.......2.......2......22....","...00....110022.111002221.1..2.2...3.......3.......3......33...."],
+["Une bougie",8,"OYDKWT","...00.....0110.....22.....3333....3443....3333....3333...555555.","...00.....0000.....11.....2222....2334....2244....4444...555555."],
+["Une chaise",8,"NRT","00......01......01......0111111.0000000.0.....0.0.....0.22222222","00......01......01......0112222.0333333.4.....5.4.....5.44445555"],
+["Une lampe",8,"OYNRT","..0000...001100.00000000...22......22......22.....3333..44444444","..0001...002211.33001111...44......44......44.....5555..66667777"],
+["Une tasse",8,"ERWY","..0..0....0..0...11111...1211111.12111.1.1111111..1111...333333.","..0..1....0..1...22223...2423333.24533.6.5555666..5566...777777."],
+["Un lit",8,"NWBC","00......00......00......0112222201123232022222220000000000....00","00......00......00......0112223341125553422255334446666644....66"],
+["Une pile de livres",8,"RWBG","........0000000..0111110.222222.21111112.333333331111113........","........0001111..0222222.333333.44444445.666655577777775........"],
+["Une maison",8,"RTCN","...00.....0000...000000.00000000.111111..122131..122131..111131.","...00.....0000...110222.11111222.333344..355674..355674..666674."],
+["Une horloge",8,"OWDR","..0000...011210.01112110011122100111111001131110.011110...0000..","..0000...111233.41112335461122354666633546677735.677777...8888.."],
+["Un cadre",8,"NCYG","0000000001111110011221100112211001333110033333300333333000000000","00001111022233310224433102444351627775586977aaa869999aa866668888"],
+["Un avion",9,"YECBR","....0.......111......121...333121333.3311133....111......111....4411144....111...","....0.......000......010...222010333.2204433....444......444....5555566....555..."],
+["Un hélicoptère",9,"DRCY",".0000000.....0.....11111..0122111110133331....11111...0000000...0...0............",".0000000.....0.....11111..2333111222333334....44444...5555666...5...6............"],
+["Un bateau",9,"NYORB","....0.......10.2....110.22..1110.22211110.222....0....333333333.3333333.444444444","....0.......10.2....110.22..3110.22433330.444....0....555556666.5556666.777778888"],
+["Une voiture",9,"RCYDE","............0000....011010..00000000000000002000000000.333.333..343.343..333.333.","............0000....122003..11100033411153336441555336.777.888..777.888..777.888."],
+["Une montgolfière",9,"RYBDN","..00000...0011100.001222100001222100.0011100...01210.....3.3.....44444....44444..","..00000...0011122.303444422333444422.3355522...35555.....6.7.....66677....66777.."],
+["Un tracteur",9,"RDGCY",".....0000.1...2332.1...2332222222222222222222.....1111111..1441141..1441111..1111",".....0000.1...2003.1...2003444222233444422333.....5555666..5778666..5778666..8888"],
+["Un train",9,"DRCBE",".00...111.00...121333333121333333111333333111444444444.040.040..000.000..........",".00...111.00...121333444122334445122355555222666667777.868.979..888.999.........."],
+["Un camion",9,"ORCYED",".........000000...00000011.000000122000000111000000113444444444.55.55.55.55.55.55",".........000011...00011122.033111244333355222633555227666667777.88.99.aa.88.99.aa"],
+["Un camion de pompiers",9,"BERCD","........0111111..01.1.1.222222222233222222233222222222111111111.414.414..444.444.","........0111122..01.1.2.333444433355446666355466677777888889999.a8a.b9b..aaa.bbb."],
+["Un bus",9,"YCRED",".........000000000011011011011011011000000000222222222333333333.434.434..444.444.",".........000001111022344155022344155033331166777776666888889999.a8a.b9b..aaa.bbb."],
+["Un cactus",10,"RLGNT","....00........12........12..2..2..12..2..2..22222..22222........12........12......333333..4433333344","....00........01........01..2..3..01..2..3..11122..33331........31........31......444455..4444555555"],
+["Une tulipe",10,"RKGLN","...0..0......0000.....000000....001100.....0000.......22.....3..22..3..33.22.33...332233..4444444444","...0..1......0001.....000111....222211.....2222.......33.....4..33..5..44.33.55...443355..6666677777"],
+["Une abeille",10,"DWBCY","...0..0......1001...23.4444.32230000003223.4444.32.3.0000.3....4444......0000......4444.......00....","...0..1......0001...22.1111.33224444443322.5555.33.2.5555.3....6666......6666......7777.......77...."],
+["Un soleil",10,"OYDKR","....00.....00.00.00...111111....111111..00121121000031111300..114411....111111...00.00.00.....00....","....00.....11.00.22...333344....333444..55334444665557777666..778888....778888...99.aa.bb.....aa...."],
+["Une montagne",10,"YWEBGL","........00........00...1........111......22222.1..222222333.2222223333444444444445444544455555555555","........00........00...1........111......22223.4..222233444.2233334444555555666657557766687777778888"],
+["Un champignon",10,"RWTGL","...0000....00000000.01100001100000000000.00000000....2222......2222......2222....3.2222.3.4444444444","...0000....10000222.31102224453333322255.33355555....6666......6667......6777....8.7777.9.8888899999"],
+["Un tournesol",10,"YNDGL","...0000....00111100.0011111100011211211001112211100011111100.00111100....0000.......33.....44.33.44.","...0000....11222233.1122224433155666644375556644487755599488.77999988....aaaa.......aa.....bb.aa.cc."],
+["Un arc-en-ciel",10,"ROYGBW","..000000...01111110.012222221001233332100123443210012344321055234432555555555555....................","..000000...12222223.114444553311466675331146887533114688753399468875aa99999aaaaa...................."],
+["Un arbre",10,"GLRFN","..000000...01111110.000000000000200002000000000000.33000033...004400.....4444......4444...1114444111","..000000...12222223.111144333311444445331166445533.77666655...668855.....8888......9899...aaa9999bbb"],
+["Une coccinelle",10,"WDRG","...0110.....221122...22211222.2122112212222211222222121121222222112222.21211212...221122..3333333333","...0112.....001122...00011222.3000112224330516244433556677443335667744.35566774...556677..8888899999"],
+["Une comète",10,"RBOYW","0.......1.22.....111222.....1..223........2333.......33333......33443......34443.....34443......333.","0.......1.00.....111000.....1..002........0222.......22222......33444......34445.....34445......666."],
+["Une fusée",10,"RWCEOY","....00.......0000......1111......1221......1221.....011110...00111100....3333......4444.......55....","....00.......0000......1111......1221......1223.....413335...44333355....6666......6666.......66...."],
+["La lune",10,"YODKC","...0000.....0000.....000...1..0000..111.020....1..030.......0000.......000....4...0000.444...0000.4.","...0000.....0000.....110...2..1111..222.131....2..431.......4444.......444....5...4666.555...6666.5."],
+["Une étoile du soir",10,"YDKR","....00........00.......0000...0000000000.01000010...020020....003300...000..000..00....00.00......00","....00........00.......0000...1111022222.11111222...331124....335544...333..444..33....44.33......44"],
+["Une planète",10,"PBYOE",".............0000.....000000....011110..2222222222.33333333...000000....011110..44.0000...44........",".............0001.....000111....011111..2222222222.33333333...444444....455554..66.5555...66........"],
+["Un satellite",10,"RDBCEY","....00........1.....232.44.2322321441232323455432323245542323231441323.....4........444.............","....00........0.....111.00.2221111002222334444555533444455553333666666.....6........666............."],
+["Un extraterrestre",10,"YLGDWR",".0......0..1......1..22222222..22222222.23332233322343223432.22222222...225522.....2222.......22....",".0......1..0......1..22222233..22223333.44443355554444335555.66666677...667777.....6677.......77...."],
+["Une soucoupe",10,"CWEYR",".............0000.....010010....000000...22222222.2324224232.22222222...333333...33333333.3333333333",".............0000.....110022....110222...33333444.5533344466.33344444...777788...77798888.7779998888"],
+["Un astronaute",10,"WDCEORY","...0000.....000000...00111100..00122100..00111100...000000...33333333.4335665334..33..33....00..00..","...0000.....000001...20333311..22344311..22333311...222111...55555666.5557777666..55..66....88..66.."],
+["La Terre",10,"BCGWL","...0000.....112200...02222330.0024200240000200022200330002220240000040.02220000...022000.....0000...","...0000.....001100...21111333.2214155633222455566622445556662447777766.48887799...888799.....9999..."],
+["Un chapeau de fête",11,"YRBG",".....0..........1.........111........101.......11111......12121.....1111111....1311131...111111111.00000000000...........",".....0..........0.........000........010.......00102......01122.....3111114....3311344...333333444.55555566666..........."],
+["Une glace",11,"KWYBPT","...0.0.0.....0000000...001020030..000000000...4444444.....55555......55555.......555........555.........5..........5.....","...0.0.1.....0000111...002021133..002221113...4444444.....55555......55566.......566........666.........6..........6....."],
+["Une boule à facettes",11,"DCBWK",".....0..........0........12121.....1312121...121212121..212141212..121212121...1212121.....21212.........................",".....0..........0........00001.....0022113...222241333..224441353..667771553...6677155.....67715........................."],
+["Un ballon",11,"RWBCYD",".0000......010000.....010000.222.00000023222.0000.23222..44..22222..5....222...5.....4....5.....5....5.....5....5.....5..",".0000......100002.....100222.333.11112245333.1122.45333..66..44344..6....444...6.....7....6.....7....6.....7....6.....7.."],
+["Un cupcake",11,"RKYWBC",".....0.........111.......11111.....1231411...111111111.11111111111.444444444...4545454....4545454.....45454.......444....",".....0.........000.......00001.....2330111...222241111.22224441555.666666555...6768895....6768895.....77899.......888...."],
+["Une guirlande",11,"DRYBGPO","00000000000111.222.333.1...2...3............00000000000444.111.222.4...1...2............00000000000555.444.666.5...4...6.","00000011111000.111.222.0...1...2............33333344444333.444.555.3...4...5............66666677777666.777.888.6...7...8."],
+["Un gâteau",11,"YORKWTB",".....0..........1.......2..2..2...333333333..343434343..333333333..555555555..525252525..555555555.66666666666...........",".....0..........0.......1..0..2...111122223..111223233..111223333..444455556..444556566..444556666.77777788888..........."],
+["Une sucette",11,"KRWYN","...00000.....0111110...012222210..012333210..012313210..012333210..012222210...0111110.....00000........4..........4.....","...00000.....1111112...345555526..345777826..345777826..345777826..348888826...4999999.....aaaaa........a..........a....."],
+["Une couronne",11,"YOGRBP","0....0....000..000..00000000000000100000001002030004050000000000000111111111000000000000.................................","0....1....200..111..22000011122220344115556203445555562444445577774888888888799999997777................................."],
+["Un cadeau",11,"RYBCP","...00.00.....0001000.....00100...2222212222223433133432222221222222333313333223433133432233331333322333313333222222222222","...00.11.....0002111.....00211...333332444443555526666433555266644377772888849777a288bbc977aa288bbc9aaaa2bbbbc999999ccccc"],
+["Une girafe",12,"NYDOG","..0.0.........1111.......112113.......1111.........111.........101.........111........11111111....10110111....11111111....1.1..1.1..444444444444","..0.1.........2222.......223224.......2225.........255.........565.........555........77555888....79758888....77777788....7.7..a.8..bbbbbbbbbbbb"],
+["Un perroquet",12,"RWDOBYN","....000........00000......012000.....33000000.....30000000.....0044000.....0444400.....0444445......04455...666662266666.....445.........455....","....000........00000......111002.....11330222.....13322222.....3344225.....3444455.....3445555......55566...777778866666.....888.........888...."],
+["Un dinosaure",12,"YGDLRKT","00......111.00......1121.......11..........11.........11........111111.....11311311.11111111111..1111311111.....11..11...4..11..11.5666666666666","00......111.00......1122.......11..........11.........11........333344.....33533444.66633374444..6663777444.....77..88...9..77..88.abbbbbbbbbbbb"],
+["Un phare",12,"DYRWNB",".....00.........0000.......111111...11.111111.11..00000000......2222........3333.......222222......333333.....22222222....33344333..555555555555",".....00.........0000.......111111...22.111111.33..44444444......5555........5555.......666666......666666.....77777777....88888888..999999999999"],
+["Une licorne",12,"YPKCWD","......0..........00.......123444.....12344444....123445444..12344444444.123444444424.1234444444..12344444.....12344.......123444.......12344....","......0..........00.......111222.....11122222....111223244..55566244444.555666644477.5586666447..55866999.....58899.......588999.......88899...."],
+["Un robot",12,"RDECOBY",".....00..........11......2222222222..2332222332..2211111122..2222222222.....1111....455555555554456605506654455555555554..111..111...2222..2222.",".....00..........00......1111122222..1331222332..1133333342..1444444444.....5555....67777778888967aaa78bbb89677778888889..ccc..ddd...cccc..dddd."],
+["Un paysage",12,"YWEGLBC",".........00..........00....1..........111..1.....22222.111..22222222222.333433334333344433344433555555555555565556555655555655555565444444444444",".........00..........00....1..........111..2.....11112.222..11112222222.333344445555333344455555666667777788666699777888666997778888aaaaaaaaaaaa"],
+["Un éléphant",12,"EKWDG","..00000000..000000000000010000000010010230032010010000000010.0000000000...00000000....20000002....2.0000.2......0000........0000....444444444444","..00001111..000001111222330041112252330446177252336666662252.8866669925...88869999....a888899b....a.8899.b......8c99........cccc....dddddddddddd"],
+["Un château",12,"YNREDG",".0........0..1........1.222......222333.3..3.333343333333343333433334333343333333343333311113333333311113333333311113333333311113333555555555555",".0........1..0........1.000......111222.3..4.45526222444447522289444a5552b99994455c52999ddddee55f999dddgeee5fff9dgggeeeeffffggggeeehiiiiiiiiiiii"],
+["Un hibou",12,"NYDOTG","00........00000000000000011100001110012100001210011103301110004444444400044444444440044444444440.0444444440...04444440....33....33..555555555555","00........11000002211111033322224441033322224441033325524441667777888899677778888aa96777b888aaa9.bbbbbaaaaa...cbbbbaad....cc....dd..eeeeeeeeeeee"]
+];
+/*END*/
+
+// ====================================================================== constants
+const KEY = 'mj:dessin-modele:v1';
+const NB = DATA.length;
+const SYM = {
+  circle: 'M12 4a8 8 0 1 0 .01 0z', square: 'M5 5h14v14H5z', triangle: 'M12 4l9 16H3z', diamond: 'M12 3l9 9-9 9-9-9z',
+  ring: 'M12 3a9 9 0 1 0 .01 0zM12 8a4 4 0 1 1-.01 0z', hsquare: 'M4 4h16v16H4zM8 8v8h8V8z',
+  star: 'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.4 6.1 20.8l1.3-6.7L2.5 9.5l6.6-.8z', plus: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  heart: 'M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z',
+  cross: 'M6 3l6 6 6-6 3 3-6 6 6 6-3 3-6-6-6 6-3-3 6-6-6-6z', hexagon: 'M12 2.5l8.5 5v9l-8.5 5-8.5-5v-9z', bar: 'M3 9h18v6H3z',
+  dtri: 'M12 20L3 4h18z', moon: 'M15 3a9 9 0 1 0 6 12 7 7 0 0 1-6-12z', dots: 'M7 7a3 3 0 1 0 .01 0zM17 17a3 3 0 1 0 .01 0z'
+};
+const HINT_MS = 20000, EYE_MS = 2000;
+let endAt = 0;
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const $ = id => document.getElementById(id);
+const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+// ====================================================================== levels
+const levels = DATA.map((d, i) => {
+  const w = d[1], g = [], p = [];
+  for (let k = 0; k < d[3].length; k++) { g.push(d[3][k] === '.' ? -1 : +d[3][k]); p.push(d[4][k] === '.' ? -1 : B36.indexOf(d[4][k])); }
+  const np = Math.max.apply(null, p) + 1, pieces = [];
+  for (let k = 0; k < np; k++) pieces.push([]);
+  p.forEach((v, j) => { if (v >= 0) pieces[v].push(j); });
+  return { n: i + 1, name: d[0], w: w, h: g.length / w, pal: d[2].split(''), g: g, p: p, pieces: pieces, series: Math.floor(i / 10) };
+});
+const hexOf = (L, v) => PAL[L.pal[v]][1];
+
+// ====================================================================== state & save
+let S = { screen: 'home', level: 0, piece: 0, cells: [], tool: 0, busy: false, last: 0, hint: -1, blink: [] };
+let done = new Array(NB).fill(0), wip = {}, snd = 0, hintMs = HINT_MS, resume = 0;
+let eyeTimer = 0;
+
+function frontier() { const i = done.indexOf(0); return i < 0 ? NB + 1 : i + 1; }
+function stars() { return done.reduce((a, b) => a + b, 0); }
+function encodeCells(c) { return c.map(v => v < 0 ? '.' : String(v)).join(''); }
+function save() {
+  try {
+    if (S.screen === 'game' && S.level && S.piece < levels[S.level - 1].pieces.length) {
+      wip[S.level] = { p: S.piece, c: encodeCells(S.cells) };
+    }
+    const cur = S.screen === 'game' && S.level && wip[S.level] ? S.level : 0;
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, done: done.join(''), wip: wip, snd: snd, cur: cur }));
+  } catch (e) { /* storage unavailable: the game still works */ }
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+  if (!raw) return;
+  try {
+    const o = JSON.parse(raw);
+    if (!o || o.v !== 1 || typeof o.done !== 'string' || o.done.length !== NB || /[^01]/.test(o.done)) return;
+    done = o.done.split('').map(Number);
+    snd = o.snd === 1 ? 1 : 0;
+    if (o.wip && typeof o.wip === 'object') {
+      Object.keys(o.wip).forEach(k => {
+        const n = +k, w = o.wip[k], L = levels[n - 1];
+        if (!L || !w || typeof w.c !== 'string' || w.c.length !== L.g.length) return;
+        if (!Number.isInteger(w.p) || w.p < 0 || w.p >= L.pieces.length) return;
+        if (!new RegExp('^[.0-' + (L.pal.length - 1) + ']+$').test(w.c)) return;
+        wip[n] = { p: w.p, c: w.c };
+      });
+    }
+    if (Number.isInteger(o.cur) && wip[o.cur]) resume = o.cur;
+  } catch (e) { done = new Array(NB).fill(0); wip = {}; snd = 0; resume = 0; }
+}
+
+// ====================================================================== drawing helpers
+function fitCanvas(cv, cw, ch) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
+  return x;
+}
+// mode: 'full' all colours | 'sil' silhouette | 'model' (current piece lit, past full, next faded)
+function drawLevel(ctx, L, cw, ch, mode, cur) {
+  const s = Math.max(1, Math.floor(Math.min(cw / L.w, ch / L.h) * 100) / 100);
+  const ox = (cw - s * L.w) / 2, oy = (ch - s * L.h) / 2;
+  for (let i = 0; i < L.g.length; i++) {
+    if (L.g[i] < 0) continue;
+    const x = ox + (i % L.w) * s, y = oy + Math.floor(i / L.w) * s;
+    if (mode === 'sil') { ctx.fillStyle = cur || '#E2D8C0'; ctx.fillRect(x, y, s + .5, s + .5); continue; }
+    const pc = L.p[i];
+    ctx.globalAlpha = mode === 'model' && pc > S.piece ? .3 : 1;
+    ctx.fillStyle = hexOf(L, L.g[i]);
+    ctx.fillRect(x, y, s + .5, s + .5);
+    if (s >= 5) { ctx.globalAlpha = .13; ctx.strokeStyle = '#3A2E4F'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, s - 1, s - 1); }
+  }
+  ctx.globalAlpha = 1;
+  if (mode === 'model') {
+    ctx.strokeStyle = '#FF6B6B'; ctx.lineWidth = Math.max(1.5, s / 5);
+    L.pieces[Math.min(S.piece, L.pieces.length - 1)].forEach(j => {
+      const x = ox + (j % L.w) * s, y = oy + Math.floor(j / L.w) * s;
+      ctx.strokeRect(x + ctx.lineWidth / 2, y + ctx.lineWidth / 2, s - ctx.lineWidth, s - ctx.lineWidth);
+    });
+  }
+}
+function thumb(cv, L, mode) {
+  const r = cv.getBoundingClientRect(), cw = Math.max(20, Math.round(r.width || 48)), ch = Math.max(20, Math.round(r.height || 48));
+  const x = fitCanvas(cv, cw, ch);
+  drawLevel(x, L, cw, ch, mode, '#F6C9A8');
+}
+
+// styles for colours + symbols
+(function () {
+  const lum = h => { const n = parseInt(h.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  let css = '';
+  Object.keys(PAL).forEach(k => {
+    const p = PAL[k], ink = lum(p[1]) > .62 ? '#3A2E4F' : '#FFFFFF';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="' + ink + '" fill-rule="evenodd" stroke="' + (ink === '#FFFFFF' ? '#3A2E4F' : '#FFFFFF') + '" stroke-opacity=".35" stroke-width="1" d="' + SYM[p[2]] + '"/></svg>';
+    css += '.p' + k + '{background-color:' + p[1] + '}.p' + k + '::after,.p' + k + ' i::after{background-image:url("data:image/svg+xml,' + encodeURIComponent(svg) + '")}';
+  });
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+
+// ====================================================================== sound (off by default)
+let actx = null;
+function beep(f, d, t) {
+  if (!snd) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + (t || 0);
+    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, at);
+    g.gain.exponentialRampToValueAtTime(.12, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + d);
+    o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + .02);
+  } catch (e) { /* no audio */ }
+}
+function soundIcon() {
+  const on = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg>';
+  const off = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  ['hmute', 'bmute'].forEach(id => { const b = $(id); b.innerHTML = snd ? on : off; b.classList.toggle('on', !!snd); b.setAttribute('aria-pressed', snd ? 'true' : 'false'); });
+}
+function toggleSound() { snd = snd ? 0 : 1; soundIcon(); save(); beep(660, .12); }
+
+// ====================================================================== home
+function renderHome() {
+  S.screen = 'home'; $('home').hidden = false; $('game').hidden = true;
+  const fr = frontier();
+  $('starn').textContent = stars();
+  const gal = $('gal'); gal.innerHTML = '';
+  const tiles = [];
+  for (let s = 0; s < SERIES.length; s++) {
+    const sec = document.createElement('div'); sec.className = 'ser';
+    let nd = 0; for (let i = s * 10; i < s * 10 + 10; i++) nd += done[i];
+    sec.innerHTML = '<div class="sh"><b>' + SERIES[s] + '</b><span>' + nd + '/10</span></div>';
+    const g = document.createElement('div'); g.className = 'tg';
+    for (let i = s * 10; i < s * 10 + 10; i++) {
+      const n = i + 1, b = document.createElement('button');
+      b.dataset.n = n;
+      b.className = 'tile ' + (done[i] ? 'done' : n <= fr ? 'cur' : 'lk');
+      if (n > fr && !done[i]) { b.disabled = true; b.setAttribute('aria-label', 'Dessin ' + n + ' fermé'); }
+      else b.setAttribute('aria-label', 'Dessin ' + n);
+      b.innerHTML = (n > fr && !done[i] ? '' : '<canvas></canvas>') + '<span class="no">' + n + '</span>';
+      if (done[i]) b.insertAdjacentHTML('beforeend', '<svg class="st" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.4 6.1 20.8l1.3-6.7L2.5 9.5l6.6-.8z"/></svg>');
+      if (n > fr && !done[i]) b.insertAdjacentHTML('beforeend', '<svg class="lc" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>');
+      b.addEventListener('click', () => { if (!b.disabled) openLevel(n); });
+      g.appendChild(b); tiles.push([b, n]);
+    }
+    sec.appendChild(g); gal.appendChild(sec);
+  }
+  tiles.forEach(([b, n]) => {
+    const cv = b.querySelector('canvas'), L = levels[n - 1];
+    if (cv) thumb(cv, L, done[n - 1] ? 'full' : 'sil');
+  });
+  const nx = Math.min(fr, NB);
+  const pt = $('pthumb'); pt.style.width = pt.style.height = '44px';
+  const px = fitCanvas(pt, 44, 44); drawLevel(px, levels[nx - 1], 44, 44, 'sil', '#F6C9A8');
+  soundIcon();
+}
+
+// ====================================================================== game
+const cellEls = [];
+let cellPx = 20, drag = null;
+
+function letterOf(L, v) { return PAL[L.pal[v]] ? L.pal[v] : 'W'; }
+function paintCell(i) {
+  const L = levels[S.level - 1], el = cellEls[i], v = S.cells[i], pc = L.p[i];
+  let cls = 'c';
+  if (L.g[i] < 0) cls += ' off';
+  else if (pc < S.piece) cls += ' ok p' + L.pal[L.g[i]];
+  else if (pc === S.piece) cls += ' act' + (v >= 0 ? ' p' + L.pal[v] : '');
+  else cls += ' lock';
+  if (el.classList.contains('hint') && pc === S.piece) cls += ' hint';
+  el.className = cls;
+}
+function buildBoard() {
+  const L = levels[S.level - 1], b = $('board');
+  b.innerHTML = ''; cellEls.length = 0;
+  for (let i = 0; i < L.g.length; i++) { const d = document.createElement('div'); d.dataset.i = i; cellEls.push(d); b.appendChild(d); }
+  for (let i = 0; i < L.g.length; i++) paintCell(i);
+}
+function buildPalette() {
+  const L = levels[S.level - 1], pal = $('pal'); pal.innerHTML = '';
+  L.pal.forEach((k, v) => {
+    const b = document.createElement('button');
+    b.className = 'sw p' + k; b.dataset.v = v; b.setAttribute('aria-label', PAL[k][0]);
+    b.setAttribute('aria-pressed', S.tool === v ? 'true' : 'false'); b.innerHTML = '<i></i>';
+    b.addEventListener('click', () => selectTool(v));
+    pal.appendChild(b);
+  });
+  const e = document.createElement('button');
+  e.className = 'sw er'; e.dataset.v = -1; e.setAttribute('aria-label', 'Gomme');
+  e.setAttribute('aria-pressed', S.tool === -1 ? 'true' : 'false');
+  e.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 16l9-10 7 6-6 8H8z"/><path d="M9.500 11.500l6 5.500M8 20h12"/></svg>';
+  e.addEventListener('click', () => selectTool(-1));
+  pal.appendChild(e);
+}
+function selectTool(v) {
+  S.tool = v;
+  document.querySelectorAll('#pal .sw').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === v ? 'true' : 'false'));
+  beep(520, .06);
+}
+function layoutGame() {
+  if (S.screen === 'home' || !S.level) return;
+  const L = levels[S.level - 1];
+  const bw = $('boardw'), aw = bw.clientWidth - 6, ah = bw.clientHeight - 6;
+  cellPx = Math.max(8, Math.floor(Math.min(aw / L.w, ah / L.h)));
+  const b = $('board');
+  b.style.width = cellPx * L.w + 'px'; b.style.height = cellPx * L.h + 'px';
+  b.style.gridTemplateColumns = 'repeat(' + L.w + ',' + cellPx + 'px)'; b.style.gridAutoRows = cellPx + 'px';
+  drawModel();
+  if (!$('end').hidden) drawEnd();
+}
+function drawModel() {
+  const L = levels[S.level - 1], w = $('modelw'), cw = w.clientWidth, ch = w.clientHeight;
+  const s = Math.floor(Math.min(cw / L.w, ch / L.h));
+  const W = s * L.w, H = s * L.h, cv = $('model');
+  const x = fitCanvas(cv, W, H);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  drawLevel(x, L, W, H, 'model');
+}
+function pieceCorrect() {
+  const L = levels[S.level - 1];
+  return L.pieces[S.piece].every(j => S.cells[j] === L.g[j]);
+}
+function rightCount() {
+  const L = levels[S.level - 1];
+  return L.pieces[S.piece].filter(j => S.cells[j] === L.g[j]).length;
+}
+function markProgress() { S.last = Date.now(); S.right = rightCount(); clearHint(); }
+function clearHint() {
+  if (S.hint >= 0 && cellEls[S.hint]) cellEls[S.hint].classList.remove('hint');
+  S.hint = -1;
+}
+function updateProg() {
+  const L = levels[S.level - 1];
+  $('prog').firstChild.style.width = Math.round(100 * Math.min(S.piece, L.pieces.length) / L.pieces.length) + '%';
+}
+function openLevel(n, force) {
+  if (!force && n > frontier() && !done[n - 1]) return false;
+  const L = levels[n - 1]; if (!L) return false;
+  clearTimeout(eyeTimer); S.blink = [];
+  S.screen = 'game'; S.level = n; S.busy = false; S.piece = 0;
+  S.cells = new Array(L.g.length).fill(-1); S.tool = 0;
+  const w = wip[n];
+  if (w) {
+    S.piece = w.p;
+    for (let i = 0; i < w.c.length; i++) S.cells[i] = w.c[i] === '.' ? -1 : +w.c[i];
+    L.p.forEach((pc, i) => { if (pc < 0) S.cells[i] = -1; else if (pc < S.piece) S.cells[i] = L.g[i]; else if (pc > S.piece) S.cells[i] = -1; });
+  }
+  $('home').hidden = true; $('game').hidden = false; $('end').hidden = true;
+  buildBoard(); buildPalette(); layoutGame(); updateProg(); markProgress(); soundIcon();
+  if (w && pieceCorrect()) completePiece(true); else save();
+  return true;
+}
+function cellAt(cx, cy) {
+  const L = levels[S.level - 1], r = $('board').getBoundingClientRect();
+  const x = Math.floor((cx - r.left) / (r.width / L.w)), y = Math.floor((cy - r.top) / (r.height / L.h));
+  if (x < 0 || y < 0 || x >= L.w || y >= L.h) return -1;
+  return y * L.w + x;
+}
+function paintAt(cx, cy) {
+  const i = cellAt(cx, cy); if (i < 0) return false;
+  const L = levels[S.level - 1];
+  if (L.p[i] !== S.piece) return false;
+  if (S.cells[i] !== S.tool) { S.cells[i] = S.tool; if (S.tool >= 0) beep(400 + 40 * S.tool, .05); }
+  if (S.hint === i) clearHint();
+  paintCell(i); S.touched = true;
+  return true;
+}
+function onDown(e) {
+  if (S.busy || S.screen !== 'game') return;
+  e.preventDefault();
+  try { $('board').setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  paintAt(e.clientX, e.clientY);
+}
+function onMove(e) {
+  if (!drag || S.busy) return;
+  e.preventDefault();
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(4, cellPx / 3)));
+  for (let k = 1; k <= steps; k++) paintAt(drag.x + dx * k / steps, drag.y + dy * k / steps);
+  drag.x = e.clientX; drag.y = e.clientY;
+}
+function onUp() {
+  if (!drag) return;
+  drag = null; afterGesture();
+}
+function afterGesture() {
+  if (S.busy) return;
+  if (rightCount() > S.right) markProgress(); else S.right = rightCount();
+  if (pieceCorrect()) completePiece(false); else save();
+}
+function completePiece(instant) {
+  const L = levels[S.level - 1], pcs = L.pieces[S.piece];
+  S.busy = true; clearHint();
+  pcs.forEach((j, k) => { S.cells[j] = L.g[j]; const el = cellEls[j]; el.className = 'c ok p' + L.pal[L.g[j]]; if (!RM && !instant) { el.classList.add('pop'); el.style.animationDelay = k * 25 + 'ms'; } });
+  beep(660, .1); beep(880, .12, .09);
+  const go = () => {
+    pcs.forEach(j => { cellEls[j].classList.remove('pop'); cellEls[j].style.animationDelay = ''; });
+    S.piece++; S.busy = false;
+    if (S.piece >= L.pieces.length) { finishLevel(); return; }
+    cellEls.forEach((_, i) => { if (L.p[i] === S.piece) paintCell(i); });
+    updateProg(); drawModel(); markProgress(); save();
+  };
+  updateProg();
+  if (RM || instant) go(); else { S.busy = true; setTimeout(go, 560 + pcs.length * 25); }
+}
+function finishLevel() {
+  const n = S.level, first = !done[n - 1];
+  done[n - 1] = 1; delete wip[n];
+  S.piece = levels[n - 1].pieces.length; S.busy = true;
+  save(); updateProg(); drawModel();
+  try { window.parent.postMessage({ source: 'mini-jeu', game: 'dessin-modele', event: 'level_complete', level: n }, '*'); } catch (e) { /* no host */ }
+  showEnd(first);
+}
+function drawEnd() {
+  const L = levels[S.level - 1], sz = Math.floor(Math.min(window.innerWidth - 40, window.innerHeight * 0.46, 360));
+  const s = Math.max(1, Math.floor(sz / Math.max(L.w, L.h)));
+  const cv = $('endc'), x = fitCanvas(cv, s * L.w, s * L.h);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, s * L.w, s * L.h); drawLevel(x, L, s * L.w, s * L.h, 'full');
+}
+function showEnd(first) {
+  const L = levels[S.level - 1];
+  $('end').hidden = false; S.screen = 'end'; endAt = Date.now();
+  drawEnd();
+  $('endn').textContent = L.name + ' !';
+  const c = $('endc'), st = $('ends');
+  c.classList.remove('bounce'); st.classList.remove('spin'); void c.offsetWidth;
+  if (!RM) { c.classList.add('bounce'); st.classList.add('spin'); }
+  st.style.visibility = first ? 'visible' : 'hidden';
+  document.querySelectorAll('#end .cf').forEach(e => e.remove());
+  if (!RM) {
+    const cols = ['#FF6B6B', '#FFB627', '#2EC4B6', '#59B6F5', '#8E4EC6'];
+    for (let k = 0; k < 16; k++) {
+      const d = document.createElement('i'); d.className = 'cf';
+      d.style.left = (k * 6.4 + (k % 3) * 2) + '%'; d.style.background = cols[k % 5];
+      d.style.animationDelay = (k % 7) * .35 + 's'; d.style.animationDuration = 2.4 + (k % 4) * .4 + 's';
+      $('end').appendChild(d);
+    }
+  }
+  beep(523, .12); beep(659, .12, .12); beep(784, .2, .24);
+}
+function goNext() {
+  const n = S.level + 1;
+  if (n > NB) { renderHome(); return; }
+  S.busy = false;
+  if (!openLevel(n, true)) renderHome();
+}
+function goHome() {
+  clearTimeout(eyeTimer); clearHint();
+  if (S.screen === 'game') save();
+  S.screen = 'home'; S.busy = false; save(); renderHome();
+}
+function eye() {
+  if (S.screen !== 'game' || S.busy) return;
+  const L = levels[S.level - 1], set = [];
+  L.pieces[S.piece].forEach(j => { if (set.indexOf(L.g[j]) < 0) set.push(L.g[j]); });
+  clearTimeout(eyeTimer);
+  S.blink = set;
+  document.querySelectorAll('#pal .sw').forEach(b => b.classList.toggle('blink', set.indexOf(+b.dataset.v) >= 0));
+  eyeTimer = setTimeout(() => { S.blink = []; document.querySelectorAll('#pal .sw').forEach(b => b.classList.remove('blink')); }, EYE_MS);
+}
+function tickHint() {
+  if (S.screen !== 'game' || S.busy || S.hint >= 0) return;
+  if (Date.now() - S.last < hintMs) return;
+  const L = levels[S.level - 1], j = L.pieces[S.piece].find(k => S.cells[k] !== L.g[k]);
+  if (j === undefined) return;
+  S.hint = j; cellEls[j].classList.add('hint');
+}
+
+// ====================================================================== wiring
+$('board').addEventListener('pointerdown', onDown);
+$('board').addEventListener('pointermove', onMove);
+$('board').addEventListener('pointerup', onUp);
+$('board').addEventListener('pointercancel', onUp);
+$('board').addEventListener('contextmenu', e => e.preventDefault());
+$('play').addEventListener('click', () => { const n = frontier(); openLevel(n > NB ? 1 : n, true); });
+$('bhome').addEventListener('click', goHome);
+$('ehome').addEventListener('click', () => { if (Date.now() - endAt < 700) return; goHome(); });
+$('beye').addEventListener('click', eye);
+$('next').addEventListener('click', () => { if (Date.now() - endAt < 700) return; goNext(); });
+$('hmute').addEventListener('click', toggleSound);
+$('bmute').addEventListener('click', toggleSound);
+window.addEventListener('resize', () => { layoutGame(); if (S.screen === 'home') renderHome(); });
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+setInterval(tickHint, 250);
+
+load();
+renderHome();
+if (resume) openLevel(resume, true);   // a drawing was left half done: back to it, exactly
+
+// ====================================================================== test hooks
+window.__game = {
+  levels: levels, palette: PAL, series: SERIES,
+  state: function () {
+    const L = S.level ? levels[S.level - 1] : null;
+    return {
+      screen: S.screen, level: S.level, piece: S.piece, pieces: L ? L.pieces.length : 0,
+      cells: encodeCells(S.cells), tool: S.tool, busy: S.busy, done: done.map((d, i) => d ? i + 1 : 0).filter(Boolean),
+      frontier: frontier(), stars: stars(), muted: !snd, blinking: S.blink.slice(), hint: S.hint,
+      wrong: L && S.screen === 'game' ? L.pieces[Math.min(S.piece, L.pieces.length - 1)].filter(j => S.cells[j] !== L.g[j]).length : 0
+    };
+  },
+  loadLevel: function (n) { return openLevel(n, true); },
+  fill: function () {                         // fills the current piece with the right colours, without animation
+    if (S.screen !== 'game' || S.busy) return false;
+    const L = levels[S.level - 1];
+    L.pieces[S.piece].forEach(j => { S.cells[j] = L.g[j]; });
+    completePiece(true); return true;
+  },
+  solve: function () { let k = 0; while (S.screen === 'game' && !S.busy && k++ < 60) this.fill(); },
+  cell: function (i) { const r = cellEls[i].getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; },
+  setHintDelay: function (ms) { hintMs = ms; S.last = Date.now(); },
+  home: goHome
+};
+})();
+</script>
+</body>
+</html>
