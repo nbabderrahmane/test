@@ -19,7 +19,9 @@ const PALETTE = {
   K: ['rose', '#F58FB4', 'cross'], N: ['marron', '#8A5A2E', 'hexagon'], W: ['blanc', '#FFFFFF', 'bar'],
   D: ['noir', '#2B2F3A', 'dtri'], E: ['gris', '#A8B0BC', 'moon'], T: ['beige', '#EBCF8F', 'dots'],
 };
-const MAXP = [4, 5, 5, 6, 7, 8, 9, 10, 10, 12];
+const MAXP = [4, 5, 5, 6, 7, 8, 9, 10, 10, 11];
+const GRID = [5, 6, 7, 8, 8, 9, 10, 10, 10, 10];     // grid size per series (10x10 at most)
+const LIMITS = { colours: 6, cells: 90, pieces: 12, bboxW: 7, bboxH: 6, minPiece: 2 };   // see docs/jeux/dessin-modele.md
 const MINF = [0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.75];   // pieces smaller than MINF*MAXP join a neighbour
 const ROWS_UNTIL = 2;                               // series 1-2: row by row; then by parts of the drawing
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
@@ -66,41 +68,78 @@ function partPieces(g, w, h, maxP) {
   comps.sort((a, b) => b.length - a.length || a[0] - b[0]);
   const out = [];
   for (const c of comps) {
-    if (c.length <= maxP) { out.push(c); continue; }
-    const n = Math.ceil(c.length / maxP), tgt = Math.ceil(c.length / n), rem = new Set(c), mine = [];
+    const wide = !fitsBox(c, w);
+    if (c.length <= maxP && !wide) { out.push(c); continue; }
+    const n = Math.max(Math.ceil(c.length / maxP), wide ? 2 : 1), tgt = Math.ceil(c.length / n), rem = new Set(c), mine = [];
     while (rem.size) {
       const s = Math.min(...rem), q = [s], p = [], inq = new Set([s]);
-      while (q.length && p.length < tgt) { const j = q.shift(); p.push(j); rem.delete(j); for (const k of nb(j, w, h)) if (rem.has(k) && !inq.has(k)) { inq.add(k); q.push(k); } }
+      while (q.length && p.length < tgt) { const j = q.shift(); if (p.length && !fitsBox(p.concat([j]), w)) continue; p.push(j); rem.delete(j); for (const k of nb(j, w, h)) if (rem.has(k) && !inq.has(k)) { inq.add(k); q.push(k); } }
       mine.push(p);
     }
     // tiny leftovers join the neighbouring chunk of the same region when the size allows
     for (let a = mine.length - 1; a > 0; a--) {
       if (mine[a].length >= 3) continue;
-      const hit = mine.slice(0, a).findIndex(p => p.length + mine[a].length <= maxP && p.some(j => nb(j, w, h).some(k => mine[a].includes(k))));
+      const hit = mine.slice(0, a).findIndex(p => p.length + mine[a].length <= maxP && fitsBox(p.concat(mine[a]), w) && p.some(j => nb(j, w, h).some(k => mine[a].includes(k))));
       if (hit >= 0) { mine[hit] = mine[hit].concat(mine[a]); mine.splice(a, 1); }
     }
     out.push(...mine);
   }
   return out;
 }
-// Small pieces join a neighbouring piece (any colour) while the result stays within maxP.
-function mergeSmall(pcs, w, h, maxP, minP) {
-  const adj = (a, b) => a.some(j => nb(j, w, h).some(k => b.includes(k)));
-  for (;;) {
-    let best = null;
-    pcs.forEach((p, a) => {
-      if (p.length >= minP) return;
-      pcs.forEach((q, b) => {
-        if (a === b || p.length + q.length > Math.min(12, maxP + (p.length === 1 ? 2 : 0)) || !adj(p, q)) return;
-        const score = p.length * 100 + q.length;
-        if (!best || score < best.score) best = { a, b, score };
-      });
-    });
-    if (!best) return pcs;
-    const lo = Math.min(best.a, best.b), hi = Math.max(best.a, best.b);
-    pcs[lo] = pcs[lo].concat(pcs[hi]).sort((x, y) => x - y);
-    pcs.splice(hi, 1);
+const bbox = (cells, w) => {
+  let x0 = w, x1 = 0, y0 = 1e9, y1 = 0;
+  cells.forEach(j => { const x = j % w, y = (j / w) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  return [x1 - x0 + 1, y1 - y0 + 1];
+};
+const fitsBox = (cells, w) => { const b = bbox(cells, w); return b[0] <= LIMITS.bboxW && b[1] <= LIMITS.bboxH; };
+// Merges the piece `a` (smallest first) into a neighbouring piece. cap = largest merged size allowed.
+function mergeInto(pcs, w, h, a, cap) {
+  const adj = (x, y) => x.some(j => nb(j, w, h).some(k => y.includes(k)));
+  let best = null;
+  pcs.forEach((q, b) => {
+    if (a === b || pcs[a].length + q.length > cap || !adj(pcs[a], q)) return;
+    if (!fitsBox(pcs[a].concat(q), w)) return;
+    const score = q.length;
+    if (!best || score < best.score) best = { b, score };
+  });
+  if (!best) return false;
+  const lo = Math.min(a, best.b), hi = Math.max(a, best.b);
+  pcs[lo] = pcs[lo].concat(pcs[hi]).sort((x, y) => x - y);
+  pcs.splice(hi, 1);
+  return true;
+}
+// Last resort for a lone cell whose neighbours are all full: it takes one cell from a neighbouring piece
+// (a cell that leaves that piece in one block), so both pieces have at least two cells.
+function stealCell(pcs, w, h, i) {
+  const c = pcs[i][0];
+  for (const j of nb(c, w, h)) {
+    const b = pcs.findIndex((p, k) => k !== i && p.includes(j));
+    if (b < 0 || pcs[b].length < 3) continue;
+    const rest = pcs[b].filter(x => x !== j);
+    if (!connected(rest, w, h) || !fitsBox(pcs[i].concat([j]), w)) continue;
+    pcs[b] = rest; pcs[i] = pcs[i].concat([j]).sort((x, y) => x - y);
+    return true;
   }
+  return false;
+}
+// Small pieces join a neighbour while the result stays within maxP; then no piece of one cell is left and the
+// number of pieces stays within the limit (merging the smallest ones first).
+function mergeSmall(pcs, w, h, maxP, minP, name) {
+  const smallest = () => pcs.reduce((m, p, i) => p.length < pcs[m].length ? i : m, 0);
+  for (let guard = 0; guard < 200; guard++) {                       // soft pass
+    const a = pcs.findIndex(p => p.length < minP); if (a < 0) break;
+    const i = pcs.reduce((m, p, k) => p.length < minP && (m < 0 || p.length < pcs[m].length) ? k : m, -1);
+    if (!mergeInto(pcs, w, h, i, maxP + (pcs[i].length === 1 ? 2 : 0) > 12 ? 12 : maxP + (pcs[i].length === 1 ? 2 : 0))) break;
+  }
+  for (let guard = 0; guard < 200; guard++) {                       // hard pass: nothing below the minimum
+    const i = pcs.findIndex(p => p.length < LIMITS.minPiece); if (i < 0) break;
+    if (!mergeInto(pcs, w, h, i, 12) && !stealCell(pcs, w, h, i)) throw new Error(name + ': a piece of one cell cannot be merged at (' + (pcs[i][0] % w) + ',' + ((pcs[i][0] / w) | 0) + ')');
+  }
+  for (let guard = 0; pcs.length > LIMITS.pieces && guard < 200; guard++) {
+    const order = pcs.map((p, i) => i).sort((x, y) => pcs[x].length - pcs[y].length);
+    if (!order.some(i => mergeInto(pcs, w, h, i, 12))) throw new Error(name + ': ' + pcs.length + ' pieces, cannot go below');
+  }
+  return pcs;
 }
 function connected(cells, w, h) {
   const s = new Set(cells), seen = new Set([cells[0]]), q = [cells[0]];
@@ -109,42 +148,52 @@ function connected(cells, w, h) {
 }
 
 function build() {
-  const out = [], stats = [];
+  const out = [], stats = [], issues = [];
   SERIES.forEach((S, si) => {
     const items = S.items.map(d => ({ d, rows: expand(d, S.w) }));
     items.forEach(it => { it.count = it.rows.join('').split('').filter(c => c !== '.').length; });
     items.sort((a, b) => a.count - b.count);
     items.forEach(({ d, rows }) => {
+      try {
+      if (S.w !== GRID[si]) throw new Error(`${S.name}: grid ${S.w}, want ${GRID[si]}`);
       if (rows.length !== S.w) throw new Error(`${d.name}: ${rows.length} rows, want ${S.w}`);
       rows.forEach((r, y) => { if (r.length !== S.w) throw new Error(`${d.name}: row ${y} has ${r.length} chars, want ${S.w}`); });
       const flat = rows.join(''), pal = [];
       for (const c of flat) { if (c === '.') continue; if (!PALETTE[c]) throw new Error(`${d.name}: unknown letter ${c}`); if (!pal.includes(c)) pal.push(c); }
-      if (pal.length < 2 || pal.length > 7) throw new Error(`${d.name}: ${pal.length} colours`);
+      if (pal.length < 2 || pal.length > LIMITS.colours) throw new Error(`${d.name}: ${pal.length} colours`);
       const g = flat.split('').map(c => c === '.' ? -1 : pal.indexOf(c));
+      const lone = []; g.forEach((v, i) => { if (v >= 0 && !nb(i, S.w, S.w).some(k => g[k] >= 0)) lone.push(`(${i % S.w},${(i / S.w) | 0})`); });
+      if (lone.length) throw new Error(`${d.name}: isolated cell ${lone.join(' ')}`);
       let pcs = si < ROWS_UNTIL ? rowPieces(g, S.w, S.w, MAXP[si]) : partPieces(g, S.w, S.w, MAXP[si]);
-      pcs = mergeSmall(pcs, S.w, S.w, MAXP[si], Math.ceil(MAXP[si] * MINF[si]));
+      pcs = mergeSmall(pcs, S.w, S.w, MAXP[si], Math.ceil(MAXP[si] * MINF[si]), d.name);
       if (si >= ROWS_UNTIL) pcs.sort((x, y) => Math.min(...x) - Math.min(...y));   // parts are played from the top of the drawing down
-      if (pcs.length > 36) throw new Error(`${d.name}: ${pcs.length} pieces`);
+      if (pcs.length > LIMITS.pieces) throw new Error(`${d.name}: ${pcs.length} pieces`);
+      const nc = flat.replace(/\./g, '').length; if (nc > LIMITS.cells || nc < 8) throw new Error(`${d.name}: ${nc} cells`);
+      pcs.forEach(p => { if (!fitsBox(p, S.w)) throw new Error(`${d.name}: a piece does not fit the loupe (${bbox(p, S.w)} cells ${p.join(',')})`); });
       const pid = new Array(flat.length).fill('.');
       pcs.forEach((p, k) => p.forEach(j => { pid[j] = B36[k]; }));
       pcs.forEach(p => { if (!connected(p, S.w, S.w)) throw new Error(`${d.name}: a piece is not contiguous`); });
       out.push([d.name, S.w, pal.join(''), g.map(v => v < 0 ? '.' : v).join(''), pid.join('')]);
       stats.push({ series: si + 1, name: d.name, w: S.w, colours: pal.length, cells: flat.replace(/\./g, '').length, pieces: pcs.length, maxPiece: Math.max(...pcs.map(p => p.length)), minPiece: Math.min(...pcs.map(p => p.length)) });
+      } catch (e) { issues.push(`S${si + 1} ${e.message}`); }
     });
   });
-  return { out, stats };
+  return { out, stats, issues };
 }
 
 if (require.main === module) {
-  const { out, stats } = build();
+  const { out, stats, issues } = build();
+  if (issues.length) { console.log('PROBLEMS:\n  ' + issues.join('\n  ')); if (!process.argv.includes('--check')) process.exit(1); }
   const pal = {}; Object.keys(PALETTE).forEach(k => { pal[k] = PALETTE[k]; });
   const names = SERIES.map(s => s.name);
   const block = '/*DATA*/\nconst PAL=' + JSON.stringify(pal) + ';\nconst SERIES=' + JSON.stringify(names) + ';\nconst DATA=[\n' + out.map(r => JSON.stringify(r)).join(',\n') + '\n];\n/*END*/';
   if (process.argv.includes('--check')) {
     const per = {}; stats.forEach(s => { (per[s.series] = per[s.series] || []).push(s); });
-    const small = stats.filter(s => s.minPiece < 2).map(s => s.name);
-    if (small.length) console.log('pieces of one cell in:', small.join(', '));
-    for (const k in per) { const a = per[k], m = f => (a.reduce((t, s) => t + f(s), 0) / a.length).toFixed(1); console.log(`S${k} ${SERIES[k - 1].name}: ${a.length} dessins, cases ${m(s => s.cells)}, couleurs ${m(s => s.colours)}, morceaux ${m(s => s.pieces)}, taille moy ${m(s => s.cells / s.pieces)}, max ${Math.max(...a.map(s => s.maxPiece))}`); }
+    for (const k in per) {
+      const a = per[k], m = f => (a.reduce((t, s) => t + f(s), 0) / a.length).toFixed(1), cs = a.map(s => s.cells);
+      console.log(`S${k} ${SERIES[k - 1].name} (${GRID[k - 1]}x${GRID[k - 1]}): ${a.length} dessins, cases ${m(s => s.cells)} [${Math.min(...cs)}..${Math.max(...cs)}], couleurs ${m(s => s.colours)}, morceaux ${m(s => s.pieces)} (max ${Math.max(...a.map(s => s.pieces))}), taille moy ${m(s => s.cells / s.pieces)}, max ${Math.max(...a.map(s => s.maxPiece))}`);
+      if (process.argv.includes('-v')) console.log('   ' + a.map(s => `${s.name.replace(/^(Un|Une|Des|Du|La|Le) /, '')}:${s.cells}/${s.colours}c/${s.pieces}p`).join('  '));
+    }
     console.log('total', out.length, 'bytes', block.length);
   } else {
     let src = fs.readFileSync(FILE, 'utf8');

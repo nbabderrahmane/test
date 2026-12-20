@@ -16,7 +16,9 @@ const KEY = 'mj:dessin-modele:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const VIEWPORTS = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 430, height: 932 }];
-const SERIES_W = [5, 6, 7, 8, 8, 9, 10, 10, 11, 12];
+const SERIES_W = [5, 6, 7, 8, 8, 9, 10, 10, 10, 10];
+const NNBSP = '\u202F';                  // thin no-break space before the "!" of the end title
+const pause = ms => new Promise(r => setTimeout(r, ms));   // a realistic gap between two gestures
 
 let browser, server, BASE;
 let LV = [];                      // the 100 models, read from the game once
@@ -88,21 +90,24 @@ const measure = page => page.evaluate(() => {
     if (!vis(b)) return; const r = b.getBoundingClientRect();
     if (r.width < 47.5 || r.height < 47.5) o.bad.push('small button ' + (b.id || b.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   });
-  ['#hhead', '#play', '#gal', '#bar', '#modelw', '#boardw', '#board', '#pal', '#end', '#endc', '#next'].forEach(s => {
+  ['#hhead', '#play', '#gal', '#bar', '#top', '#modelw', '#loupew', '#boardw', '#board', '#pal', '#end', '#endc', '#next'].forEach(s => {
     const e = document.querySelector(s); if (!e || !vis(e)) return; const r = e.getBoundingClientRect();
     if (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5) o.bad.push(s + ' outside the window');
   });
   const g = document.getElementById('gal'); if (g && vis(g) && g.scrollWidth > g.clientWidth) o.bad.push('gallery scrolls sideways');
-  const m = document.getElementById('modelw'), b = document.getElementById('boardw'), p = document.getElementById('pal');
+  const m = document.getElementById('top'), b = document.getElementById('boardw'), p = document.getElementById('pal');
   if (m && vis(m) && vis(b)) {
     const rm = m.getBoundingClientRect(), rb = b.getBoundingClientRect(), rp = p.getBoundingClientRect(), bd = document.getElementById('board').getBoundingClientRect();
     if (rm.bottom > rb.top + 1) o.bad.push('model overlaps board'); if (rb.bottom > rp.top + 1) o.bad.push('board overlaps palette');
     if (bd.left < rb.left - 1 || bd.right > rb.right + 1 || bd.top < rb.top - 1 || bd.bottom > rb.bottom + 1) o.bad.push('board overflows its area');
+    const swe = [...document.querySelectorAll('#pal .sw')], sw = swe.map(e => e.getBoundingClientRect());
+    if (swe.some(e => e.offsetTop !== swe[0].offsetTop)) o.bad.push('palette on several lines');
+    if (sw.some(r => r.left < -0.5 || r.right > vw + 0.5)) o.bad.push('palette outside the window');
     o.cell = Math.round(bd.width / (window.__game.levels[window.__game.state().level - 1].w));
   }
   return o;
 });
-const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': ' + m.bad.join('; ')); if (minCell && m.cell !== undefined) assert.ok(m.cell >= minCell, `${label}: cells ${m.cell}px < ${minCell}`); };
+const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': ' + m.bad.join('; ')); if (minCell) { assert.ok(m.cell !== undefined, label + ': the board was not measured'); assert.ok(m.cell >= minCell, `${label}: cells ${m.cell}px < ${minCell}`); } };
 
 (async () => {
   server = http.createServer((q, r) => {
@@ -143,18 +148,19 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
       assert.equal(l.w, SERIES_W[Math.floor(i / 10)], t + ': width of its series');
       assert.equal(l.h, l.w, t + ': square');
       assert.equal(l.g.length, l.w * l.h, t + ': grid length'); assert.equal(l.p.length, l.g.length, t + ': piece map length');
-      assert.ok(l.pal.length >= 2 && l.pal.length <= 7, t + ': 2-7 colours');
+      assert.ok(l.pal.length >= 2 && l.pal.length <= 6, t + ': 2-6 colours');
+      assert.ok(l.w <= 10 && l.h <= 10, t + ': grid at most 10x10');
       l.pal.forEach(k => assert.ok(palette[k], t + ': colour ' + k));
       assert.equal(new Set(l.pal).size, l.pal.length, t + ': palette repeats a colour');
       const used = new Set();
       l.g.forEach(v => { assert.ok(Number.isInteger(v) && v >= -1 && v < l.pal.length, t + ': index ' + v); if (v >= 0) used.add(v); });
       assert.equal(used.size, l.pal.length, t + ': a palette colour is never used');
       const coloured = l.g.map((v, j) => v >= 0 ? j : -1).filter(j => j >= 0);
-      assert.ok(coloured.length >= 8, t + ': too few cells');
+      assert.ok(coloured.length >= 8 && coloured.length <= 90, t + ': ' + coloured.length + ' coloured cells (8..90)');
       // pieces: a partition of the coloured cells
       const seen = new Set();
       l.pieces.forEach((pc, k) => {
-        assert.ok(pc.length >= 1 && pc.length <= 12, `${t}: piece ${k} has ${pc.length} cells`);
+        assert.ok(pc.length >= 2 && pc.length <= 12, `${t}: piece ${k} has ${pc.length} cells`);
         pc.forEach(j => { assert.ok(!seen.has(j), t + ': cell in two pieces'); seen.add(j); assert.ok(l.g[j] >= 0, t + ': piece covers an empty cell'); assert.equal(l.p[j], k, t + ': piece map'); });
         // contiguous (4 neighbours)
         const set = new Set(pc), q = [pc[0]], vis = new Set([pc[0]]);
@@ -163,7 +169,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
       });
       assert.equal(seen.size, coloured.length, t + ': pieces do not cover every coloured cell');
       l.p.forEach((k, j) => { if (l.g[j] < 0) assert.equal(k, -1, t + ': empty cell with a piece'); });
-      assert.ok(l.pieces.length >= 2 && l.pieces.length <= 36, t + ': piece count');
+      assert.ok(l.pieces.length >= 2 && l.pieces.length <= 12, t + ': ' + l.pieces.length + ' pieces (2..12)');
       const key = l.w + ':' + l.g.join(',');
       assert.ok(!grids.has(key), t + ': same drawing twice'); grids.add(key);
     });
@@ -175,15 +181,15 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     for (let k = 0; k < 10; k++) { const s = ser(k); area.push(s[0].w * s[0].h); col.push(mean(s, l => l.pal.length)); psz.push(mean(s, l => l.g.filter(v => v >= 0).length / l.pieces.length)); pmax.push(Math.max(...s.map(l => Math.max(...l.pieces.map(p => p.length))))); }
     for (let k = 1; k < 10; k++) {
       assert.ok(area[k] >= area[k - 1], `grid area, series ${k + 1}`);
-      assert.ok(col[k] >= col[k - 1] - 1e-9, `colours, series ${k + 1}: ${col[k]} < ${col[k - 1]}`);
-      assert.ok(psz[k] >= psz[k - 1] - 1e-9, `piece size, series ${k + 1}: ${psz[k]} < ${psz[k - 1]}`);
+      assert.ok(col[k] >= col[k - 1] - 0.5, `colours, series ${k + 1}: ${col[k]} < ${col[k - 1]}`);   // at most 6 colours: the curve flattens
+      assert.ok(psz[k] >= psz[k - 1] - 0.3, `piece size, series ${k + 1}: ${psz[k]} < ${psz[k - 1]}`);
       assert.ok(pmax[k] >= pmax[k - 1], `largest piece, series ${k + 1}`);
     }
-    assert.ok(area[9] > area[0] * 5 && col[9] > col[0] * 2.5 && psz[9] > psz[0] * 2, 'the last series must be clearly harder than the first');
-    ser(0).forEach(l => { assert.ok(l.pal.length <= 3, l.name + ': 2-3 colours at the start'); assert.ok(Math.max(...l.pieces.map(p => p.length)) <= 4, l.name + ': pieces of 4 cells at most at the start'); });
+    assert.ok(area[9] > area[0] * 3.5 && col[9] > col[0] * 2.3 && psz[9] > psz[0] * 1.8, 'the last series must be clearly harder than the first');
+    ser(0).forEach(l => { assert.ok(l.pal.length <= 3, l.name + ': 2-3 colours at the start'); assert.ok(Math.max(...l.pieces.map(p => p.length)) <= 5, l.name + ': pieces of 3-4 cells at the start (5 for a lone detail)'); });
     assert.ok(col[0] >= 2 && col[0] <= 3);
-    assert.ok(col[9] >= 6 && col[9] <= 7 && pmax[9] >= 10 && pmax[9] <= 12, `last series: ${col[9]} colours, pieces up to ${pmax[9]}`);
-    ser(9).forEach(l => assert.ok(l.pal.length >= 5, l.name + ': 5+ colours in the big challenge'));
+    assert.ok(col[9] >= 5 && col[9] <= 6 && pmax[9] >= 10 && pmax[9] <= 12, `last series: ${col[9]} colours, pieces up to ${pmax[9]}`);
+    ser(9).forEach(l => assert.ok(l.pal.length >= 4, l.name + ': 4+ colours in the big challenge'));
     // within a series the drawings never get easier by much: sorted by number of cells
     for (let k = 0; k < 10; k++) { const c = ser(k).map(l => l.g.filter(v => v >= 0).length); for (let i = 1; i < 10; i++) assert.ok(c[i] >= c[i - 1], `series ${k + 1}: drawing ${i + 1} has fewer cells than the previous one`); }
     // early levels go row by row: the piece order follows the rows
@@ -246,7 +252,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     await playAllByTaps(page, 1);
     await page.locator('#end').waitFor({ state: 'visible' });
     s = await state(page); assert.equal(s.screen, 'end'); assert.deepEqual(s.done, [1]); assert.equal(s.stars, 1);
-    assert.equal((await page.locator('#endn').textContent()), LV[0].name + ' !');
+    assert.equal((await page.locator('#endn').textContent()), LV[0].name + NNBSP + '!');
     assert.equal(await page.locator('#ends').evaluate(e => getComputedStyle(e).visibility), 'visible', 'a star for the first completion');
     const m = (await msgs(page)).filter(x => x.event === 'level_complete');
     assert.deepEqual(m, [{ source: 'mini-jeu', game: 'dessin-modele', event: 'level_complete', level: 1 }]);
@@ -257,14 +263,14 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     await context.close();
   });
 
-  await test('last drawing (the 12x12 challenge) played by real taps, then back home', async () => {
+  await test('last drawing (the 10x10 challenge) played by real taps, then back home', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' }, save: save({ done: doneStr(99) }) });
     await page.locator('#gal .tile[data-n="100"]').scrollIntoViewIfNeeded();
     await tap(page, '#gal .tile[data-n="100"]');
-    let s = await state(page); assert.equal(s.level, 100); assert.ok(s.pieces >= 10);
+    let s = await state(page); assert.equal(s.level, 100); assert.ok(s.pieces >= 8);
     await playAllByTaps(page, 100);
     s = await state(page); assert.equal(s.screen, 'end'); assert.equal(s.stars, 100); assert.equal(s.frontier, 101);
-    assert.equal(await page.locator('#endn').textContent(), LV[99].name + ' !');
+    assert.equal(await page.locator('#endn').textContent(), LV[99].name + NNBSP + '!');
     await shot(page, 'end-100');
     await tap(page, '#next'); s = await state(page); assert.equal(s.screen, 'home', 'after the last drawing the next button leads home');
     assert.equal(await page.locator('#gal .tile.done').count(), 100);
@@ -293,7 +299,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     await pick(page, L.g[pc0[0]]);
     // a quick flick from the first cell of the piece to the first cell of the NEXT piece: no step in between
     const a = await page.evaluate(i => window.__game.cell(i), pc0[0]), z = await page.evaluate(i => window.__game.cell(i), pc1[0]);
-    await touch('touchStart', a); await touch('touchMove', z); await touch('touchEnd');
+    await touch('touchStart', a); await pause(40); await touch('touchMove', z); await pause(40); await touch('touchEnd'); await pause(150);
     const s = await state(page);
     pc0.forEach(j => assert.equal(s.cells[j], String(L.g[pc0[0]]), 'cell ' + j + ' painted by the swipe'));
     assert.equal(s.cells[pc1[0]], '.', 'a cell of another piece stays empty');
@@ -309,7 +315,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     // paint every cell of the piece with colour 0 by one drag, then fix the colour-1 cells by taps
     await pick(page, 0);
     const pts = []; for (const j of pc) pts.push(await page.evaluate(i => window.__game.cell(i), j));
-    await touch('touchStart', pts[0]); for (let k = 1; k < pts.length; k++) await touch('touchMove', pts[k]); await touch('touchEnd');
+    await touch('touchStart', pts[0]); for (let k = 1; k < pts.length; k++) { await pause(25); await touch('touchMove', pts[k]); } await touch('touchEnd'); await pause(150);
     let s = await state(page);
     pc.forEach(j => assert.equal(s.cells[j], '0'));
     assert.equal(s.piece, 0, 'wrong colours: the piece is not accepted');
@@ -327,7 +333,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     let s = await state(page); assert.equal(s.cells[pc[0]], String(wrong));
     for (const j of pc.slice(1)) { await pick(page, right); await tapCell(page, j); }
     s = await state(page); assert.equal(s.piece, 0, 'one wrong cell: not accepted'); assert.equal(s.wrong, 1); assert.equal(s.busy, false);
-    await tap(page, '#pal .sw.er'); assert.equal((await state(page)).tool, -1); await tapCell(page, pc[0]);
+    await tap(page, '#beraser'); assert.equal((await state(page)).tool, -1); await tapCell(page, pc[0]);
     s = await state(page); assert.equal(s.cells[pc[0]], '.'); assert.equal(s.wrong, 1);
     await tapCell(page, L.pieces[1][0]); assert.equal((await state(page)).cells[L.pieces[1][0]], '.', 'inactive cell');
     await pick(page, wrong); await tapCell(page, pc[0]); await pick(page, right); await tapCell(page, pc[0]);   // repaint over a wrong colour
@@ -342,7 +348,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
       document.querySelectorAll('#board .c').forEach((e, i) => {
         const cls = e.className, inPiece = L.p[i] === 0, colour = / p[A-Z]\b/.test(cls);
         if (L.g[i] < 0) { if (!/\boff\b/.test(cls) || colour) out.bad.push('empty cell ' + i); return; }
-        if (inPiece) { out.act++; if (!/\bact\b/.test(cls) || colour) out.bad.push('active cell ' + i + ' ' + cls); if (getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)') out.bad.push('active cell coloured ' + i); }
+        if (inPiece) { out.act++; if (!/\bact\b/.test(cls) || colour) out.bad.push('active cell ' + i + ' ' + cls); if (getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)') out.bad.push('active cell looks like a white paint ' + i); }
         else if (!/\block\b/.test(cls) || colour) out.bad.push('future cell ' + i + ' ' + cls);
       });
       return out;
@@ -352,13 +358,13 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
   });
 
   await test('every colour has its own symbol, on the palette and on the painted cells; swatches are at least 48 px', async () => {
-    const big = LV.find(l => l.pal.length === 7);
+    const big = LV.find(l => l.pal.length === 6);
     const { context, page } = await open({ width: 320, height: 568 }); await page.evaluate(n => window.__game.loadLevel(n), big.n);
     const info = await page.evaluate(() => [...document.querySelectorAll('#pal .sw:not(.er)')].map(b => { const r = b.getBoundingClientRect(); return { img: getComputedStyle(b.querySelector('i'), '::after').backgroundImage, w: r.width, h: r.height, label: b.getAttribute('aria-label') }; }));
-    assert.equal(info.length, 7);
+    assert.equal(info.length, 6);
     info.forEach(i => { assert.ok(/^url\("data:image\/svg\+xml/.test(i.img), 'symbol ' + i.label); assert.ok(i.w >= 48 && i.h >= 48); });
-    assert.equal(new Set(info.map(i => i.img)).size, 7, 'seven distinct symbols');
-    assert.equal(new Set(info.map(i => i.label)).size, 7, 'seven distinct labels');
+    assert.equal(new Set(info.map(i => i.img)).size, 6, 'six distinct symbols');
+    assert.equal(new Set(info.map(i => i.label)).size, 6, 'six distinct labels');
     await page.evaluate(() => window.__game.fill());
     const painted = await page.evaluate(() => { const e = document.querySelector('#board .c.ok'); return getComputedStyle(e, '::after').backgroundImage; });
     assert.ok(/^url\("data:image/.test(painted), 'painted cells carry the symbol too');
@@ -373,7 +379,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     await tap(page, '#beye');
     let s = await state(page); assert.deepEqual(s.blinking.slice().sort(), need);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#pal .sw.blink')].map(b => +b.dataset.v).sort()), need);
-    assert.equal(await page.locator('#pal .sw').count(), LV[9].pal.length + 1);
+    assert.equal(await page.locator('#pal .sw').count(), LV[9].pal.length);
     await page.waitForTimeout(1400); assert.ok((await state(page)).blinking.length > 0, 'still blinking after 1.4 s');
     await page.waitForFunction(() => window.__game.state().blinking.length === 0 && !document.querySelector('#pal .sw.blink'), null, { timeout: 2000 });
     assert.equal((await state(page)).piece, 0, 'the eye changes nothing in the drawing');
@@ -525,18 +531,217 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     await m.context.close();
   });
 
+  // ================================================================ second pass: readability (D1-D9)
+  const pxCell = (page, sel, x, y, dx = .5, dy = .5) => page.evaluate(([sel, x, y, dx, dy]) => {
+    const cv = document.querySelector(sel), g = cv.dataset.g.split(',').map(Number), k = cv.width / parseFloat(cv.style.width);
+    const d = cv.getContext('2d').getImageData(Math.round((g[0] + (x + dx) * g[2]) * k), Math.round((g[1] + (y + dy) * g[2]) * k), 1, 1).data;
+    return [d[0], d[1], d[2]];
+  }, [sel, x, y, dx, dy]);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const isCream = p => p[2] < 238 && p[0] > 235 && p[1] > 225;           // not white, light and warm
+  const isWhite = p => p.every(v => v >= 250);
+
+  await test('D6 progression: mean coloured cells grow strictly from series to series; each series starts at 60% of the previous one\'s last drawing', async () => {
+    const cnt = l => l.g.filter(v => v >= 0).length, means = [];
+    for (let k = 0; k < 10; k++) means.push(LV.slice(k * 10, k * 10 + 10).reduce((t, l) => t + cnt(l), 0) / 10);
+    for (let k = 1; k < 10; k++) {
+      assert.ok(means[k] > means[k - 1], `series ${k + 1} mean ${means[k].toFixed(1)} <= series ${k} mean ${means[k - 1].toFixed(1)}`);
+      const prevLast = Math.max(...LV.slice((k - 1) * 10, k * 10).map(cnt)), first = Math.min(...LV.slice(k * 10, k * 10 + 10).map(cnt));
+      assert.ok(first >= 0.6 * prevLast - 1e-9, `series ${k + 1}: first drawing ${first} cells < 60% of ${prevLast}`);
+    }
+  });
+
+  await test('D5 no piece of one cell, anywhere', async () => {
+    LV.forEach(l => l.pieces.forEach((p, k) => assert.ok(p.length >= 2, `#${l.n} ${l.name}: piece ${k} has ${p.length} cell`)));
+  });
+
+  await test('D8 texts: Des ballons, Un petit gâteau, a single "Une étoile", thin no-break space before "!"', async () => {
+    const names = LV.map(l => l.name);
+    ['Des ballons', 'Un petit gâteau', 'Une étoile filante'].forEach(n => assert.ok(names.includes(n), 'missing ' + n));
+    assert.equal(names.filter(n => n === 'Une étoile').length, 1);
+    assert.ok(!names.some(n => /cupcake|ballon$/i.test(n) && n !== 'Des ballons'), 'old names');
+    const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' } });
+    await tap(page, '#play'); await page.evaluate(() => window.__game.solve());
+    assert.equal(await page.locator('#endn').textContent(), LV[0].name + NNBSP + '!');
+    await context.close();
+  });
+
+  await test('D1/D2 model view: cream grid (never white), uniform grey veil, current piece lit, no line inside cells', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' } });
+    const palette = await page.evaluate(() => window.__game.palette), allHex = Object.values(palette).map(p => hex(p[1]));
+    const L = LV[44]; await page.evaluate(n => window.__game.loadLevel(n), L.n);
+    const empty = L.g.findIndex(v => v < 0); assert.ok(empty >= 0);
+    let p = await pxCell(page, '#model', empty % L.w, Math.floor(empty / L.w));
+    assert.ok(isCream(p), 'empty cell of the model is cream, not white: ' + p);
+    // current piece: exact colours, nothing drawn inside the cells
+    for (const j of L.pieces[0]) {
+      const x = j % L.w, y = Math.floor(j / L.w), want = hex(palette[L.pal[L.g[j]]][1]);
+      const c = await pxCell(page, '#model', x, y), c2 = await pxCell(page, '#model', x, y, .25, .25), c3 = await pxCell(page, '#model', x, y, .75, .8);
+      assert.ok(dist(c, want) <= 3, `current cell ${j} not in its own colour: ${c} vs ${want}`);
+      assert.ok(dist(c, c2) <= 3 && dist(c, c3) <= 3, `a line inside cell ${j}`);
+    }
+    // outline OUTSIDE the piece: just outside a boundary cell (next to the shared edge) the pixel is dark
+    const set = new Set(L.pieces[0]); let checked = 0;
+    for (const j of L.pieces[0]) {
+      const x = j % L.w, y = Math.floor(j / L.w);
+      const dirs = [[0, -1, .5, .93], [0, 1, .5, .07], [-1, 0, .93, .5], [1, 0, .07, .5]];
+      for (const [dx, dy, fx, fy] of dirs) {
+        const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= L.w || ny >= L.h || set.has(ny * L.w + nx)) continue;
+        const o = await pxCell(page, '#model', nx, ny, fx, fy); assert.ok(o[0] + o[1] + o[2] < 270, `outline next to cell ${j} (${dx},${dy}): ${o}`); checked++;
+      }
+    }
+    assert.ok(checked >= 4, 'boundary cells were checked: ' + checked);
+    // veil: every colour of a future piece keeps its identity and never looks like another palette colour
+    const seen = {};
+    for (let j = 0; j < L.g.length; j++) if (L.g[j] >= 0 && L.p[j] > 0 && !seen[L.g[j]]) {
+      seen[L.g[j]] = 1; const v = await pxCell(page, '#model', j % L.w, Math.floor(j / L.w)), own = hex(palette[L.pal[L.g[j]]][1]);
+      allHex.forEach(h => assert.ok(dist(v, h) >= 30, `veiled ${L.pal[L.g[j]]} (${v}) looks like a palette colour ${h}`));
+      assert.ok(dist(v, own) >= 30, 'veiled cell is clearly veiled');
+    }
+    assert.ok(Object.keys(seen).length >= 3);
+    await context.close();
+  });
+
+  await test('D1 loupe: the current piece enlarged with cells >= 22 px and colour symbols, on all 100 drawings at 320x568', async () => {
+    const { context, page } = await open({ width: 320, height: 568 }, { extra: { reducedMotion: 'reduce' } });
+    const bad = await page.evaluate(() => {
+      const G = window.__game, out = [];
+      for (let n = 1; n <= 100; n++) {
+        G.loadLevel(n); const L = G.levels[n - 1];
+        for (let k = 0; k < L.pieces.length; k++) {
+          const s = G.state(), lp = s.loupe, cv = document.getElementById('loupe'), w = document.getElementById('loupew').getBoundingClientRect();
+          if (!lp) { out.push(n + ':' + k + ' no loupe'); break; }
+          if (lp.cell < 22) out.push(n + ':' + k + ' cell ' + lp.cell);
+          if (lp.symbols !== L.pieces[k].length) out.push(n + ':' + k + ' symbols ' + lp.symbols + '/' + L.pieces[k].length);
+          if (parseFloat(cv.style.width) > w.width + 1 || parseFloat(cv.style.height) > w.height + 1) out.push(n + ':' + k + ' loupe overflows');
+          G.fill();
+        }
+      }
+      return out;
+    });
+    assert.deepEqual(bad.slice(0, 8), []);
+    await context.close();
+  });
+
+  await test('D2 white is not empty: model, gallery thumbnail and end screen show empty cells as cream and white cells as white; the board marks white with a symbol and a rim', async () => {
+    const L = LV.find(l => l.pal.includes('W') && l.g.includes(-1) && l.w <= 8 && l.n > 10);
+    const w = L.g.findIndex((v, j) => v >= 0 && L.pal[v] === 'W'), e = L.g.findIndex(v => v < 0);
+    const wx = w % L.w, wy = Math.floor(w / L.w), ex = e % L.w, ey = Math.floor(e / L.w);
+    const { context, page } = await open({ width: 360, height: 640 }, { save: save({ done: doneStr(100) }), extra: { reducedMotion: 'reduce' } });
+    await page.locator(`#gal .tile[data-n="${L.n}"]`).scrollIntoViewIfNeeded();
+    const sel = `#gal .tile[data-n="${L.n}"] canvas`;
+    assert.ok(isWhite(await pxCell(page, sel, wx, wy)), 'gallery: white is white');
+    assert.ok(isCream(await pxCell(page, sel, ex, ey)), 'gallery: empty is cream: ' + await pxCell(page, sel, ex, ey));
+    await tap(page, `#gal .tile[data-n="${L.n}"]`);
+    // board: empty cell is not white, a painted white cell carries a symbol and a visible rim
+    const offs = await page.evaluate(() => [...document.querySelectorAll('#board .c.off')].map(e => getComputedStyle(e).backgroundColor));
+    assert.ok(offs.length && offs.every(c => c !== 'rgb(255, 255, 255)'), 'off cells are not white');
+    await page.evaluate(() => window.__game.solve());
+    assert.ok(isWhite(await pxCell(page, '#endc', wx, wy)), 'end screen: white is white');
+    assert.ok(isCream(await pxCell(page, '#endc', ex, ey)), 'end screen: empty is cream');
+    await context.close();
+    const c2 = await open({ width: 360, height: 640 }); await c2.page.evaluate(n => window.__game.loadLevel(n), L.n);
+    const k = LV[L.n - 1].pieces.findIndex(pc => pc.some(j => L.pal[L.g[j]] === 'W'));
+    for (let i = 0; i < k; i++) await c2.page.evaluate(() => window.__game.fill());
+    const wj = L.pieces[k].find(j => L.pal[L.g[j]] === 'W');
+    await pick(c2.page, L.pal.indexOf('W')); await tapCell(c2.page, wj);
+    const info = await c2.page.evaluate(j => { const el = document.querySelector(`#board .c[data-i="${j}"]`), cs = getComputedStyle(el); return { bg: cs.backgroundColor, rim: cs.boxShadow, sym: getComputedStyle(el, '::after').backgroundImage }; }, wj);
+    assert.equal(info.bg, 'rgb(255, 255, 255)'); assert.ok(info.rim !== 'none', 'a rim'); assert.ok(/^url\(/.test(info.sym), 'a symbol');
+    await c2.context.close();
+  });
+
+  await test('D4 touching outside the active piece makes the active zone pulse briefly (empty cells and locked cells alike)', async () => {
+    const { context, page } = await open(); await tap(page, '#play');
+    const L = LV[0], off = L.g.findIndex(v => v < 0), locked = L.pieces[1][0];
+    assert.equal((await state(page)).pulsing, false);
+    await tapCell(page, locked); assert.equal((await state(page)).pulsing, true, 'pulse after a locked cell');
+    assert.ok(await page.locator('#board .c.act.zp').count() >= 1, 'the active cells carry the pulse');
+    assert.equal((await state(page)).cells.replace(/\./g, ''), '', 'nothing was painted');
+    await page.waitForFunction(() => window.__game.state().pulsing === false, null, { timeout: 2500 });
+    await tapCell(page, off); assert.equal((await state(page)).pulsing, true, 'pulse after an empty cell');
+    await page.waitForFunction(() => window.__game.state().pulsing === false, null, { timeout: 2500 });
+    await context.close();
+  });
+
+  await test('D4 a fully painted piece with mistakes: the wrong cells shake at once, without showing the right colour', async () => {
+    const { context, page } = await open(); await tap(page, '#play');
+    const L = LV[0], pc = L.pieces[0], right = L.g[pc[0]], wrong = L.pal.findIndex((_, k) => k !== right);
+    await pick(page, wrong); await tapCell(page, pc[0]);
+    assert.equal((await state(page)).shaking, 0, 'not all painted yet: no shake');
+    for (const j of pc.slice(1)) await tapCell(page, j);
+    const s = await state(page);
+    assert.equal(s.shaking, pc.length, 'every cell is wrong and shakes'); assert.equal(s.piece, 0);
+    assert.equal(await page.locator('#board .c.shake').count(), pc.length);
+    assert.equal(s.cells.split('').filter(c => c === String(wrong)).length, pc.length, 'colours are not touched');
+    await page.waitForFunction(() => window.__game.state().shaking === 0, null, { timeout: 2500 });
+    assert.equal(await page.locator('#board .c.shake').count(), 0);
+    await context.close();
+  });
+
+  await test('D4 the eye also marks the wrong cells; automatic help comes after 10 s', async () => {
+    const { context, page } = await open(); await tap(page, '#play');
+    assert.equal((await state(page)).hintDelay, 10000);
+    const L = LV[0], pc = L.pieces[0], right = L.g[pc[0]], wrong = L.pal.findIndex((_, k) => k !== right);
+    await pick(page, wrong); await tapCell(page, pc[0]);
+    await tap(page, '#beye');
+    const s = await state(page);
+    assert.ok(s.marked.includes(pc[0]), 'the wrong cell is marked'); assert.ok(s.blinking.length >= 1);
+    assert.ok(await page.locator(`#board .c.mk[data-i="${pc[0]}"]`).count() === 1);
+    await page.waitForFunction(() => window.__game.state().marked.length === 0 && !document.querySelector('#board .c.mk'), null, { timeout: 3000 });
+    await context.close();
+  });
+
+  await test('D9 end screen: while the drawing bounces it never covers its name', async () => {
+    const { context, page } = await open({ width: 320, height: 568 }); await tap(page, '#play');
+    await page.evaluate(() => { window.__rects = []; const f = () => { const a = document.getElementById('endc').getBoundingClientRect(), b = document.getElementById('endn').getBoundingClientRect(); if (!document.getElementById('end').hidden) window.__rects.push([a.bottom, b.top, a.top, a.left, a.right]); if (window.__rects.length < 90) requestAnimationFrame(f); }; window.__game.solve(); requestAnimationFrame(f); });
+    await page.waitForFunction(() => window.__rects.length >= 80, null, { timeout: 5000 });
+    const r = await page.evaluate(() => window.__rects);
+    r.forEach(([ab, bt, at, al, ar], i) => { assert.ok(ab <= bt + 0.5, `frame ${i}: drawing bottom ${ab} overlaps the name at ${bt}`); assert.ok(at >= -1 && al >= -1 && ar <= 321, 'drawing leaves the window'); });
+    await context.close();
+  });
+
+  await test('D9 gallery: number and star sit outside the picture', async () => {
+    const { context, page } = await open({ width: 320, height: 568 }, { save: save({ done: doneStr(8) }) });
+    const bad = await page.evaluate(() => {
+      const out = [], hit = (a, b) => !(a.right <= b.left + .5 || a.left >= b.right - .5 || a.bottom <= b.top + .5 || a.top >= b.bottom - .5);
+      document.querySelectorAll('#gal .tile').forEach(t => {
+        const cv = t.querySelector('canvas'); if (!cv) return; const c = cv.getBoundingClientRect(), tr = t.getBoundingClientRect();
+        ['.no', '.st'].forEach(s => { const e = t.querySelector(s); if (!e) return; const r = e.getBoundingClientRect(); if (hit(r, c)) out.push(t.dataset.n + ' ' + s + ' overlaps the picture'); if (r.right > tr.right + .5 || r.bottom > tr.bottom + .5) out.push(t.dataset.n + ' ' + s + ' leaves the tile'); });
+      });
+      return out;
+    });
+    assert.deepEqual(bad, []); assert.ok(await page.locator('#gal .tile.done .st').count() === 8);
+    await context.close();
+  });
+
+  await test('D9 a save that points at a locked drawing falls back to the first unfinished one; a reopened finished drawing leaves no empty "in progress"', async () => {
+    const lockedSave = save({ done: doneStr(3), cur: 50, wip: { 50: { p: 0, c: '.'.repeat(LV[49].g.length) } } });
+    const a = await open({ width: 360, height: 640 }, { save: lockedSave });
+    let s = await state(a.page); assert.equal(s.screen, 'game'); assert.equal(s.level, 4); assert.equal(s.piece, 0);
+    const raw = JSON.parse(await stored(a.page)); assert.ok(!raw.wip[50], 'the locked drawing\'s progress is dropped');
+    await a.context.close();
+    const b = await open({ width: 360, height: 640 }, { save: save({ done: doneStr(12) }) });
+    await tap(b.page, '#gal .tile[data-n="3"]'); assert.equal((await state(b.page)).level, 3);
+    await tap(b.page, '#bhome'); let r = JSON.parse(await stored(b.page));
+    assert.deepEqual(r.wip, {}, 'no empty wip after reopening a finished drawing'); assert.equal(r.cur, 0);
+    await tap(b.page, '#play'); await tap(b.page, '#bhome'); r = JSON.parse(await stored(b.page));
+    assert.deepEqual(r.wip, {}, 'no empty wip for an untouched new drawing'); assert.equal(r.cur, 0);
+    await b.context.close();
+  });
+
   // ---------------------------------------------------------------- layout
   for (const vp of VIEWPORTS) {
     await test(`layout ${vp.width}x${vp.height}: home, game (first, middle, 7 colours, last), end screen`, async () => {
       const { context, page } = await open(vp, { save: save({ done: doneStr(37) }) });
       fit(await measure(page), 'home');
       await page.locator('#gal').evaluate(e => { e.scrollTop = e.scrollHeight; }); fit(await measure(page), 'home scrolled');
-      const seven = LV.find(l => l.pal.length === 7).n, heavy = LV.reduce((b, l) => l.pieces.length > b.pieces.length ? l : b, LV[0]).n;
+      const seven = LV.find(l => l.pal.length === 6).n, heavy = LV.reduce((b, l) => l.pieces.length > b.pieces.length ? l : b, LV[0]).n;
       for (const n of [1, 45, seven, heavy, 100]) {
         await page.evaluate(k => window.__game.loadLevel(k), n);
-        fit(await measure(page), 'level ' + n, 18);
+        fit(await measure(page), 'level ' + n, 28);
         await page.evaluate(() => { window.__game.fill(); window.__game.fill(); });
-        fit(await measure(page), 'level ' + n + ' with two pieces done', 18);
+        fit(await measure(page), 'level ' + n + ' with two pieces done', 28);
         if (n === 45) await shot(page, `game-${vp.width}x${vp.height}`);
       }
       await page.evaluate(() => window.__game.solve());
@@ -551,7 +756,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     const { context, page } = await open({ width: 320, height: 568 }, { extra: { reducedMotion: 'reduce' } });
     for (let n = 1; n <= 100; n++) {
       await page.evaluate(k => window.__game.loadLevel(k), n);
-      fit(await measure(page), 'level ' + n, 18);
+      fit(await measure(page), 'level ' + n, 28);
     }
     await context.close();
   });
