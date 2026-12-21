@@ -7,10 +7,11 @@
 const R = require('./engine');
 
 const G = require('./game-engine').load();
-// Same search as the game, but 4 plies deeper and with 12 times the node budget of the adversary.
+// Same search as the game, but deeper and with a larger node budget than the adversary:
+// levels 1-20: 4 plies deeper, 12 times the nodes; levels 21-50 (bigger budgets): 2 plies deeper, 6 times the nodes.
 function strongFor(n, level) {
-  const ai = level.ai;
-  const depth = Math.min(ai.d + 4, 11), nodes = Math.max(ai.n * 12, 3000);
+  const ai = level.ai, heavy = n <= 20;
+  const depth = Math.min(ai.d + (heavy ? 4 : 2), heavy ? 11 : 9), nodes = Math.max(ai.n * (heavy ? 12 : 6), 3000);
   return (s, rng, plies) => {
     const b = G.mkBoard(s.pits, s.store);
     return G.bestMoves(b, 0, plies, depth, nodes).moves[0];

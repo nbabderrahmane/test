@@ -35,7 +35,13 @@ const KEY = 'mj:semailles:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const VIEWPORTS = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 430, height: 932 }];
-const SEED = n => 100 + n;     // fixed seed of level n (tools/semailles/seeds.js: the test player wins all 20 with these)
+const N_LEVELS = 50, OLD = 20, STAR_MAX = 3 * N_LEVELS;
+// The first 20 levels as they were before the extension to 50 (name, r, d, n, pits, captured by me, by the adversary): they must not change.
+const FIRST20 = [["Pépin",1,1,100,"2,3,3,2,3,2,3,3,3,3,2,3",16,0],["Moineau",1,1,100,"3,3,4,3,3,3,3,4,3,3,3,3",10,0],["Fourmi",1,1,100,"3,4,4,3,4,3,4,4,3,4,3,4",5,0],["Tourterelle",1,1,100,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Criquet",0.9,1,100,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Hérisson",0.7,1,100,"3,3,3,3,3,3,3,3,3,3,3,3",12,0],["Écureuil",0.7,1,100,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Pintade",0.5,1,100,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Chacal",0.35,1,100,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Mangouste",0.2,1,100,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Varan",0.3,1,100,"0,6,6,6,6,0,0,6,6,6,6,0",0,0],["Buffle",0.3,2,400,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Hyène",0.15,2,400,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Guépard",0.15,3,1500,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Éléphant",0.3,3,1500,"2,2,2,2,2,2,2,2,2,2,2,2",14,10],["Babouin",0.2,4,4000,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Python",0.1,4,4000,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Lionne",0.2,4,4000,"3,3,12,3,3,0,0,3,3,12,3,3",0,0],["Griot",0.2,5,8000,"4,4,4,4,4,4,4,4,4,4,4,4",0,0],["Le Sage",0.08,5,8000,"4,4,4,4,4,4,4,4,4,4,4,4",0,0]];
+// Fixed seed of level n (tools/semailles/seeds.js: the test player wins every level with these): 100 + n for the
+// first 20 levels, the first winning seed from 100 + n for the 30 others.
+const SEEDS_21_50 = [122, 122, 123, 125, 125, 126, 127, 128, 129, 131, 131, 132, 133, 134, 135, 137, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 149, 148, 149, 150];
+const SEED = n => n <= OLD ? 100 + n : SEEDS_21_50[n - 21];
 
 let browser;
 const problems = [];   // console errors, page errors, unexpected requests (all pages)
@@ -48,7 +54,22 @@ const results = [];
 // window.__msgs.
 async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const context = opts.context || await browser.newContext({ ...MOBILE, viewport, ...(opts.extra || {}) });
-  await context.addInitScript(({ config, broken }) => {
+  if (opts.host) {   // fake host storage: opts.host = { mode: 'ok' | 'mute' | 'reject' | 'throw', raw: string|null, saves: [] }
+    const h = opts.host;
+    await context.exposeFunction('__hostLoad', () => {
+      h.loads = (h.loads || 0) + 1;
+      if (h.mode === 'mute') return new Promise(() => {});
+      if (h.mode === 'reject') return Promise.reject(new Error('host refuses'));
+      return Promise.resolve(h.raw);
+    });
+    await context.exposeFunction('__hostSave', s => {
+      h.saves.push({ at: Date.now(), raw: s });
+      if (h.mode === 'reject') return Promise.reject(new Error('host refuses'));
+      if (h.mode !== 'mute') h.raw = s;
+      return Promise.resolve();
+    });
+  }
+  await context.addInitScript(({ config, broken, host }) => {
     window.__msgs = [];
     window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
     if (broken) {
@@ -58,7 +79,14 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
       } catch (e) { /* ignore */ }
     }
     if (config) window.MJ_CONFIG = config;
-  }, { config: opts.config || null, broken: !!opts.broken });
+    if (host) {
+      window.MJ_CONFIG = Object.assign({}, window.MJ_CONFIG, {
+        storage: host === 'throw'
+          ? { load() { throw new Error('host throws'); }, save() { throw new Error('host throws'); } }
+          : { load() { return window.__hostLoad(); }, save(s) { return window.__hostSave(s); } },
+      });
+    }
+  }, { config: opts.config || null, broken: !!opts.broken, host: opts.host ? (opts.host.mode === 'throw' ? 'throw' : 'fake') : null });
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
@@ -163,8 +191,13 @@ const measure = (page, sel) => page.evaluate(selector => {
   const de = document.documentElement, b = document.body;
   window.scrollTo(50, 50);
   const r = el => { const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height }; };
-  const vis = el => { const q = el.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-  const clipped = [...document.querySelectorAll('.store .who, #msg, #goal, .brand, #lvl, .btn, .cell .n, #chalT, .card h2, .card p, .nb')]
+  const grid = document.getElementById('grid'), gq = grid && grid.offsetWidth ? grid.getBoundingClientRect() : null;
+  const vis = el => {
+    const q = el.getBoundingClientRect();
+    if (gq && grid.contains(el) && (q.top < gq.top - 0.5 || q.bottom > gq.bottom + 0.5)) return false;   // the grid of levels scrolls inside itself
+    return q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+  };
+  const clipped = [...document.querySelectorAll('.store .who, #msg, #goal, .brand, #lvl, .btn, .cell .n, #chalT, .card h2, .card p, .nb, .pill, .hd h1, .hd .sub, .stat b, .stat small, .tag, .pls')]
     .filter(vis).filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map(el => el.id || el.className || el.tagName);
   return {
     iw: window.innerWidth, ih: window.innerHeight,
@@ -248,10 +281,14 @@ const ENDS = [
     console.log(`        size: ${Buffer.byteLength(html)} bytes`);
   });
 
-  await test('hooks: 20 levels of 48 seeds, special starts announced, no solution in __game', async () => {
+  await test('hooks: 50 levels of 48 seeds, the first 20 unchanged, special starts announced, no solution in __game', async () => {
     const { context, page } = await open();
     const g = await page.evaluate(() => ({ keys: Object.keys(window.__game), levels: window.__game.levels, st: window.__game.state() }));
-    assert.equal(g.levels.length, 20);
+    assert.equal(g.levels.length, N_LEVELS);
+    FIRST20.forEach(([nm, r, d, n, p, a, b], i) => {
+      const l = g.levels[i];
+      assert.deepEqual([l.nm, l.ai.r, l.ai.d, l.ai.n, l.p.join(','), l.s[0], l.s[1]], [nm, r, d, n, p, a, b], 'level ' + (i + 1) + ' changed');
+    });
     for (const k of ['state', 'levels', 'loadLevel', 'applyMove', 'seed']) assert.ok(g.keys.includes(k), 'missing ' + k);
     assert.ok(!g.keys.some(k => /sol|answer|hint|best/i.test(k)), 'solution-like hook: ' + g.keys);
     g.levels.forEach((l, i) => {
@@ -260,10 +297,15 @@ const ENDS = [
       assert.ok(l.s[0] < 25 && l.s[1] < 25, `level ${i + 1} already decided`);
       assert.ok(l.nm.length >= 3 && l.nm.length <= 12, 'name ' + l.nm);
     });
-    assert.equal(new Set(g.levels.map(l => l.nm)).size, 20, 'distinct adversary names');
+    assert.equal(new Set(g.levels.map(l => l.nm)).size, N_LEVELS, 'distinct adversary names');
     assert.equal(g.levels[0].ai.r, 1, 'level 1 plays at random');
-    assert.ok(g.levels.filter(l => l.note).length >= 4, 'a few special starts');
-    assert.ok(g.levels.filter(l => l.p.some(v => v !== 4) || l.s[0] || l.s[1]).length < 20 && g.levels[19].p.every(v => v === 4), 'level 20 is the classical start');
+    assert.ok(g.levels.filter(l => l.note).length >= 8, 'a few special starts');
+    assert.ok(g.levels[19].p.every(v => v === 4) && !g.levels[19].s[0], 'level 20 is the classical start');
+    for (let i = 20; i < N_LEVELS; i++) {   // from 21 on the adversary only gets stronger, and each level differs from the one before
+      const a = g.levels[i - 1], b = g.levels[i];
+      assert.ok(b.ai.n >= a.ai.n && b.ai.d >= a.ai.d && b.ai.r <= a.ai.r, `level ${i + 1}: the adversary is weaker than the level before`);
+      assert.notDeepEqual([a.ai, a.p, a.s], [b.ai, b.p, b.s], `levels ${i} and ${i + 1} are the same`);
+    }
     assert.equal(g.st.screen, 'home');
     await context.close();
   });
@@ -394,7 +436,7 @@ const ENDS = [
     // legality + bounded cost on positions met in real games (every 4th position of 3 games per level)
     const worst = await page.evaluate(() => {
       const g = window.__game, res = [];
-      for (let n = 1; n <= 20; n++) {
+      for (let n = 1; n <= 50; n++) {
         let maxMs = 0, maxNodes = 0, budget = g.levels[n - 1].ai.n, depthMax = 0;
         for (let game = 0; game < 3; game++) {
           g.seed(40 + game); g.loadLevel(n);
@@ -418,10 +460,10 @@ const ENDS = [
       return res;
     });
     const slow = worst.reduce((a, b) => (b.maxMs > a.maxMs ? b : a));
-    console.log(`        slowest search: level ${slow.n}, ${slow.maxMs.toFixed(1)} ms (${slow.maxNodes} nodes, depth up to ${worst[19].depth})`);
-    worst.forEach(w => assert.ok(w.maxMs < 80, `level ${w.n}: a search took ${w.maxMs.toFixed(0)} ms`));
-    assert.ok(worst[19].budget <= 12000, 'node budget of the hardest adversary');
-    assert.ok(worst[0].maxNodes <= worst[19].maxNodes);
+    console.log(`        slowest search: level ${slow.n}, ${slow.maxMs.toFixed(1)} ms (${slow.maxNodes} nodes, depth up to ${worst[49].depth})`);
+    worst.forEach(w => assert.ok(w.maxMs < 150, `level ${w.n}: a search took ${w.maxMs.toFixed(0)} ms`));
+    assert.ok(worst[49].budget <= 16500, 'node budget of the hardest adversary');
+    assert.ok(worst[0].maxNodes <= worst[49].maxNodes);
     await context.close();
   });
 
@@ -445,7 +487,7 @@ const ENDS = [
   });
 
   // ------------------------------------------------------------------ the 20 levels by real taps
-  await test('all 20 levels are won by real taps (fixed seeds, test player deeper than the adversary), in order, with progress', async () => {
+  await test('the first 20 levels are won by real taps (fixed seeds, test player deeper than the adversary), in order, with progress', async () => {
     const { context, page } = await open({ width: 360, height: 640 });
     const levels = await page.evaluate(() => window.__game.levels);
     await page.evaluate(() => window.__game.still(true));
@@ -476,17 +518,19 @@ const ENDS = [
       totalStars += want;
       lines.push(`${String(n).padStart(2)} ${levels[n - 1].nm.padEnd(12)} ${s.store[0]}-${s.store[1]} ${'*'.repeat(want)} (${s.plies} moves, ${Date.now() - t0} ms)`);
       const sv = await saved(page);
-      assert.equal(sv.stars[n - 1], want); assert.equal(sv.max, Math.min(20, n + 1)); assert.ok(!sv.games[n], 'no game left in progress');
-      await page.evaluate(sd => window.__game.seed(sd), SEED(Math.min(20, n + 1)));
+      assert.equal(sv.stars[n - 1], want); assert.equal(sv.max, n + 1); assert.ok(!sv.games[n], 'no game left in progress');
+      await page.evaluate(sd => window.__game.seed(sd), SEED(n + 1));
       await page.locator('#bNext').tap();
       await page.waitForTimeout(350);   // the board ignores taps for 300 ms after a result button
     }
     console.log(lines.map(l => '        ' + l).join('\n'));
     const s = await state(page);
-    assert.equal(s.screen, 'levels', 'after level 20 the next button leads to the level grid');
+    assert.equal(s.screen, 'game'); assert.equal(s.level, 21, 'after level 20 the next button leads to level 21');
     assert.equal(s.total, totalStars);
-    assert.equal(await page.locator('#lTotal').innerText(), totalStars + '/60');
-    assert.equal(await page.locator('.cell:not([disabled])').count(), 20);
+    await page.locator('#bMap').tap();
+    assert.equal(await page.locator('#lTotal').innerText(), totalStars + '/' + STAR_MAX);
+    assert.equal(await page.locator('.cell:not([disabled])').count(), 21);
+    assert.equal(await page.locator('.cell').count(), N_LEVELS);
     const ev = await events(page, 'level_complete');
     assert.equal(ev.length, 20);
     await context.close();
@@ -509,12 +553,37 @@ const ENDS = [
     const vis = await page.evaluate(() => [...document.querySelectorAll('#win .btn')].filter(b => b.offsetWidth > 0).map(b => b.textContent));
     assert.deepEqual(vis, ['Réessayer', 'Niveaux']);
     const sv = await saved(page);
-    assert.equal(sv.max, 1); assert.deepEqual(sv.stars, stars(20, 0)); assert.deepEqual(sv.games, {});
+    assert.equal(sv.max, 1); assert.deepEqual(sv.stars, stars(N_LEVELS, 0)); assert.deepEqual(sv.games, {});
     assert.equal((await events(page, 'level_complete')).length, 0);
     await page.locator('#bAgain').tap();
     const a = await state(page);
     assert.equal(a.over, false); assert.equal(a.plies, 0); assert.equal(a.level, 20);
     assert.equal(await page.locator('#win').isVisible(), false);
+    await context.close();
+  });
+
+  await test('levels 21 to 50: every level is won by the test player with its fixed seed (shipped engine), and replayed in the page for 21, 35 and 50', async () => {
+    const lines = [];
+    for (let n = 21; n <= N_LEVELS; n++) {
+      const L = GE.LEVELS[n - 1], sp = strongFor(n, L), rng = GE.mkRng(SEED(n));
+      let b = GE.mkBoard(L.p, L.s), t = 0, plies = 0, res;
+      for (;;) {
+        res = GE.status(b, t, plies); if (res) break;
+        const pit = t === 0 ? sp(R.initial(Array.from(b.slice(0, 12)), [b[12], b[13]], 0), rng, plies) : GE.aiMove(b, 1, plies, L.ai, rng);
+        b = GE.play(b, t, pit).b; t = 1 - t; plies++;
+      }
+      assert.equal(res.winner, 0, `level ${n} (${L.nm}) lost ${res.b[12]}-${res.b[13]} with seed ${SEED(n)}`);
+      lines.push(`${n}:${res.b[12]}-${res.b[13]}`);
+    }
+    console.log('        ' + lines.join(' '));
+    const { context, page } = await open({ width: 360, height: 640 });
+    const levels = await page.evaluate(() => window.__game.levels);
+    for (const n of [21, 35, 50]) {
+      await page.evaluate(([lv, sd]) => { window.__game.still(true); window.__game.seed(sd); window.__game.loadLevel(lv); }, [n, SEED(n)]);
+      const fin = await playByHook(page, strongFor(n, levels[n - 1]));
+      assert.equal(fin.winner, 0, `level ${n} lost in the page ${fin.store}`);
+      assert.equal(fin.level, n);
+    }
     await context.close();
   });
 
@@ -643,17 +712,17 @@ const ENDS = [
     await a.context.close();
   });
 
-  await test('progress survives a reload; levels grid; locked levels; home shows the stars out of 60', async () => {
+  await test('progress survives a reload; levels grid; locked levels; home shows the stars out of 150', async () => {
     const save = { level: 4, max: 5, stars: [3, 2, 1, 0, 0].concat(stars(15, 0)), best: [30, 27, 25].concat(stars(17, 0)), cur: null };
     const { context, page } = await open({ width: 360, height: 640 }, { save });
     assert.equal(await page.locator('#bGo').innerText(), 'Continuer · Niveau 4');
     assert.equal(await page.locator('#hStars').innerText(), '6');
-    assert.match(await page.locator('.stat').first().innerText(), /étoiles sur 60/);
+    assert.match(await page.locator('.stat').first().innerText(), /étoiles sur 150/);
     await page.locator('#bLevels').tap();
     assert.equal((await state(page)).screen, 'levels');
-    assert.equal(await page.locator('.cell').count(), 20);
+    assert.equal(await page.locator('.cell').count(), N_LEVELS);
     assert.equal(await page.locator('.cell:not([disabled])').count(), 5);
-    assert.equal(await page.locator('#lTotal').innerText(), '6/60');
+    assert.equal(await page.locator('#lTotal').innerText(), '6/150');
     await page.locator('.cell[data-lv="2"]').tap();
     let s = await state(page);
     assert.equal(s.screen, 'game'); assert.equal(s.level, 2);
@@ -681,7 +750,7 @@ const ENDS = [
       const { context, page } = await open({ width: 360, height: 640 }, { raw });
       let s = await state(page);
       assert.equal(s.screen, 'home', raw);
-      assert.ok(s.level >= 1 && s.level <= 20 && s.max >= 1 && s.max <= 20, raw);
+      assert.ok(s.level >= 1 && s.level <= N_LEVELS && s.max >= 1 && s.max <= N_LEVELS, raw);
       await page.locator('#bGo').tap();
       await page.evaluate(() => window.__game.still(true));
       s = await state(page);
@@ -847,7 +916,7 @@ const ENDS = [
     assert.equal(s.mode, 'challenge'); assert.equal(s.level, 6); assert.equal(s.challenge.target, 20); assert.equal(s.screen, 'game');
     assert.deepEqual([s.board, s.hist], [before.board, before.hist]);
     await context.close();
-    const bad = ['#defi-', '#defi-0-5', '#defi-21-5', '#defi-3-0', '#defi-3-26', '#defi-3-48', '#defi-3-49', '#defi-3-x', '#defi-1-2-3', '#defi-99999999999-1', '#DEFI-3-5', '#defi-3', '#defi--3-5', '#defi-3-5%20', '#defi-3-5;alert(1)', '#defi-%3Cb%3E-5', '#autre'];
+    const bad = ['#defi-', '#defi-0-5', '#defi-51-5', '#defi-3-0', '#defi-3-26', '#defi-3-48', '#defi-3-49', '#defi-3-x', '#defi-1-2-3', '#defi-99999999999-1', '#DEFI-3-5', '#defi-3', '#defi--3-5', '#defi-3-5%20', '#defi-3-5;alert(1)', '#defi-%3Cb%3E-5', '#autre'];
     for (const h of bad) {
       const b = await open({ width: 360, height: 640 }, { hash: h });
       const st = await state(b.page);
@@ -869,7 +938,7 @@ const ENDS = [
     await playByTaps(page, strongFor(1, (await page.evaluate(() => window.__game.levels))[0]));
     const all = await msgs(page);
     assert.ok(all.length >= 1);
-    const ALLOWED = { level_complete: ['level', 'score', 'stars'], share: ['kind'], challenge_open: ['level', 'target'], challenge_result: ['level', 'score', 'target', 'won'] };
+    const ALLOWED = { save: ['data'], level_complete: ['level', 'score', 'stars'], share: ['kind'], challenge_open: ['level', 'target'], challenge_result: ['level', 'score', 'target', 'won'] };
     for (const e of all) {
       assert.ok(ALLOWED[e.event], 'unexpected event ' + e.event);
       assert.deepEqual(Object.keys(e).sort(), ['event', 'game', 'source'].concat(ALLOWED[e.event]).sort(), e.event);
@@ -1037,12 +1106,13 @@ const ENDS = [
     await context.close();
   });
 
-  await test('curve of the 20 levels: the published rates are recomputed (100 games per cell, tolerance 10 points) and meet the targets', async () => {
+  await test('curve of the 50 levels: the published rates are recomputed (100 games per cell, tolerance 10 points) and meet the targets', async () => {
     const pub = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'semailles', 'rates.json'), 'utf8')).rows;
     const RP = require('../tools/semailles/reference-players');
-    assert.equal(pub.length, 20);
-    // targets on the published table
-    pub.forEach(([n, h, d, b]) => {
+    assert.equal(pub.length, N_LEVELS);
+    pub.forEach((r, i) => assert.equal(r[0], i + 1));
+    // targets on the published table (levels 1 to 20, unchanged)
+    pub.slice(0, OLD).forEach(([n, h, d, b]) => {
       if (n <= 2) assert.ok(d >= 85, `level ${n}: beginner ${d} %`);
       if (n <= 8) assert.ok(d >= 50, `level ${n}: beginner ${d} %`);
       if (n <= 14) assert.ok(b >= 60, `level ${n}: good player ${b} %`);
@@ -1050,7 +1120,7 @@ const ENDS = [
     });
     // every level is told from the previous one by at least one reference player (6 points), up or down
     const visible = [];
-    for (let i = 1; i < 20; i++) {
+    for (let i = 1; i < OLD; i++) {
       const delta = Math.max(Math.abs(pub[i][1] - pub[i - 1][1]), Math.abs(pub[i][2] - pub[i - 1][2]), Math.abs(pub[i][3] - pub[i - 1][3]));
       assert.ok(delta >= 6, `levels ${i} and ${i + 1} are indistinguishable (${delta} points)`);
       visible.push(pub[i][4] - pub[i - 1][4]);
@@ -1058,12 +1128,30 @@ const ENDS = [
     const breathers = visible.filter(v => v < 0).length;
     assert.ok(breathers >= 3 && breathers <= 5, 'a few deliberate breathers: ' + breathers);
     assert.ok(pub[19][4] > pub[0][4] + 60, 'the curve climbs overall');
+    // levels 21 to 50: a regular slope of the good player's rate, no wall, no cliff
+    const bon = pub.map(r => r[3]);
+    const hi = bon.slice(OLD);
+    assert.ok(hi.every(v => v >= 15), 'a wall: a level where the good player wins under 15 %: ' + Math.min(...hi));
+    assert.ok(hi.every(v => v <= 62), 'a gift: ' + Math.max(...hi));
+    for (let i = 1; i < hi.length; i++) assert.ok(Math.abs(hi[i] - hi[i - 1]) <= 12, `cliff between levels ${OLD + i} and ${OLD + i + 1}: ${hi[i - 1]} -> ${hi[i]}`);
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const worlds = [hi.slice(0, 10), hi.slice(10, 20), hi.slice(20)].map(mean);
+    assert.ok(worlds[0] > worlds[1] + 5 && worlds[1] > worlds[2] + 5, 'each world of ten levels is harder than the one before: ' + worlds.map(v => v.toFixed(1)));
+    const k = hi.length, xm = (k - 1) / 2, ym = mean(hi);
+    const slope = hi.reduce((acc, y, i) => acc + (i - xm) * (y - ym), 0) / hi.reduce((acc, _, i) => acc + (i - xm) * (i - xm), 0);
+    assert.ok(slope <= -0.6 && slope >= -1.6, 'slope of the good player\'s rate: ' + slope.toFixed(2) + ' points per level');
+    assert.ok(hi[0] - hi[k - 1] >= 20, 'level 50 is clearly harder than level 21');
+    console.log(`        good player, levels 21-50: ${mean(hi.slice(0, 1)).toFixed(0)} % to ${hi[k - 1]} %, slope ${slope.toFixed(2)} per level, worlds ${worlds.map(v => v.toFixed(0)).join(' / ')} %`);
     // recomputation (same engine as the game, seeds 1..100)
     const NG = 100, TOL = 10;
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= OLD; n++) {
       const L = RP.G.LEVELS[n - 1];
       const got = [RP.rate(L, RP.hasard, NG), RP.rate(L, RP.debutant, NG), RP.rate(L, RP.bonJoueur, NG)].map(x => Math.round(x * 100));
-      got.forEach((v, k) => assert.ok(Math.abs(v - pub[n - 1][k + 1]) <= TOL, `level ${n}: ${['hasard', 'debutant', 'bon joueur'][k]} ${v} % against ${pub[n - 1][k + 1]} % published`));
+      got.forEach((v, k2) => assert.ok(Math.abs(v - pub[n - 1][k2 + 1]) <= TOL, `level ${n}: ${['hasard', 'debutant', 'bon joueur'][k2]} ${v} % against ${pub[n - 1][k2 + 1]} % published`));
+    }
+    for (const n of [21, 28, 35, 42, 50]) {   // the good player on the new levels
+      const v = Math.round(RP.rate(RP.G.LEVELS[n - 1], RP.bonJoueur, NG) * 100);
+      assert.ok(Math.abs(v - pub[n - 1][3]) <= TOL, `level ${n}: good player ${v} % against ${pub[n - 1][3]} % published`);
     }
   });
 
@@ -1121,6 +1209,283 @@ const ENDS = [
     await context.close();
   });
 
+  // ------------------------------------------------------------------ third review: durable history (R22), 50 levels, look
+  const parse = raw => { try { return JSON.parse(raw); } catch (e) { return null; } };
+  const mkSave = (extra) => Object.assign({ level: 1, max: 1, rev: 1, stars: stars(N_LEVELS, 0), best: stars(N_LEVELS, 0), games: {}, chalGame: null }, extra);
+  const homeAt = (page, ms = 8000) => page.waitForFunction(() => window.__game.state().screen === 'home', null, { timeout: ms });
+
+  await test('R22: without a host store the save stays in localStorage (same key), rev grows at every write, a "save" message is sent', async () => {
+    const { context, page } = await open();
+    await page.evaluate(() => { window.__game.still(true); window.__game.seed(5); window.__game.loadLevel(1); });
+    const r0 = (await saved(page) || { rev: 0 }).rev;
+    await tapPit(page, (await state(page)).legal[0]);
+    const a = await saved(page);
+    assert.ok(a.rev > r0, 'rev grows: ' + r0 + ' -> ' + a.rev);
+    await tapPit(page, (await state(page)).legal[0]);
+    const b = await saved(page);
+    assert.ok(b.rev > a.rev);
+    const ev = await events(page, 'save');
+    assert.ok(ev.length >= 2, 'one message per write');
+    ev.forEach(e => { assert.deepEqual(Object.keys(e).sort(), ['data', 'event', 'game', 'source']); assert.equal(typeof e.data, 'string'); assert.ok(parse(e.data)); });
+    assert.equal(parse(ev[ev.length - 1].data).rev, b.rev, 'the message carries the save that was written');
+    assert.equal(await page.locator('#wait').isVisible(), false, 'no waiting screen without a host');
+    await context.close();
+  });
+
+  await test('R22: with a host store the progress is found again with localStorage wiped; the host is written once a second at most', async () => {
+    const host = { mode: 'ok', raw: null, saves: [] };
+    const A = await open({ width: 360, height: 640 }, { host });
+    await homeAt(A.page);
+    assert.equal(await A.page.locator('#wait').isVisible(), false);
+    await A.page.evaluate(sd => { window.__game.still(true); window.__game.seed(sd); window.__game.loadLevel(1); }, SEED(1));
+    const t0 = Date.now();
+    const fin = await playByHook(A.page, strongFor(1, (await A.page.evaluate(() => window.__game.levels))[0]));
+    assert.equal(fin.won, true);
+    const n1 = host.saves.length;
+    assert.ok(n1 >= 1 && n1 <= 2 + Math.ceil((Date.now() - t0) / 1000), 'host writes in the first burst: ' + n1);
+    await A.page.waitForTimeout(1300);   // the last state is sent after the delay
+    const last = parse(host.saves[host.saves.length - 1].raw);
+    assert.ok(last.stars[0] >= 1 && last.max === 2, 'the host got the final progress');
+    for (let i = 1; i < host.saves.length; i++) assert.ok(host.saves[i].at - host.saves[i - 1].at >= 950, 'at most one write a second');
+    assert.deepEqual(parse(host.raw).stars, (await saved(A.page)).stars, 'host copy = local copy');
+    // localStorage wiped: the host gives the progress back
+    await A.page.evaluate(k => localStorage.removeItem(k), KEY);
+    await A.page.reload(); await A.page.waitForFunction(() => !!window.__game);
+    await homeAt(A.page);
+    assert.equal(await A.page.locator('#bGo').innerText(), 'Continuer · Niveau 2');
+    assert.equal((await state(A.page)).total, last.stars.reduce((a, b) => a + b, 0));
+    assert.deepEqual((await saved(A.page)).stars, last.stars, 'and it is written back to localStorage');
+    // hiding the page sends what is pending at once
+    const before = host.saves.length;
+    await A.page.evaluate(() => { window.__game.loadLevel(2); window.__game.applyMove(window.__game.state().legal[0]); });
+    await A.page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await A.page.waitForTimeout(100);
+    assert.ok(host.saves.length > before, 'pagehide flushes the pending save');
+    await A.context.close();
+  });
+
+  await test('R22: a host that never answers delays the start by 3 s at most, with a discreet waiting screen; then localStorage is used', async () => {
+    const host = { mode: 'mute', raw: null, saves: [] };
+    const { context, page } = await open({ width: 360, height: 640 }, { host });
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(mkSave({ level: 2, max: 2, rev: 4, stars: [3].concat(stars(N_LEVELS - 1, 0)) }))]);
+    const t0 = Date.now();
+    await page.reload(); await page.waitForFunction(() => !!window.__game);
+    assert.equal(await page.locator('#wait').isVisible(), true, 'waiting screen');
+    assert.equal((await state(page)).screen === 'home', false, 'not started yet');
+    assert.ok(/progression/i.test(await page.locator('#wait').innerText()));
+    await homeAt(page, 6000);
+    const dt = Date.now() - t0;
+    assert.ok(dt >= 2800 && dt <= 4800, 'started after ' + dt + ' ms');
+    assert.equal(await page.locator('#wait').isVisible(), false);
+    assert.equal(await page.locator('#bGo').innerText(), 'Continuer · Niveau 2', 'localStorage progress');
+    await context.close();
+  });
+
+  await test('R22: a host that rejects or throws never breaks the game, which starts at once from localStorage', async () => {
+    for (const mode of ['reject', 'throw']) {
+      const host = { mode, raw: null, saves: [] };
+      const { context, page } = await open({ width: 360, height: 640 }, { host, save: mkSave({ level: 3, max: 3, rev: 2, stars: [3, 2].concat(stars(N_LEVELS - 2, 0)) }) });
+      const t0 = Date.now();
+      await page.reload(); await page.waitForFunction(() => !!window.__game);
+      await homeAt(page, 2500);
+      assert.ok(Date.now() - t0 < 2500, mode + ': started without waiting 3 s');
+      assert.equal(await page.locator('#bGo').innerText(), 'Continuer · Niveau 3', mode);
+      await page.locator('#bGo').tap();
+      await page.evaluate(() => window.__game.still(true));
+      await tapPit(page, (await state(page)).legal[0]);
+      assert.equal((await state(page)).plies, 2, mode + ': plays');
+      await page.waitForTimeout(1200);
+      assert.ok((await saved(page)).rev > 2, mode + ': localStorage still written');
+      await context.close();
+    }
+  });
+
+  await test('R22: a corrupted host save is ignored; the most advanced of the two saves (rev) wins, whichever side it is on', async () => {
+    const local = mkSave({ level: 3, max: 3, rev: 5, stars: [3, 2].concat(stars(N_LEVELS - 2, 0)) });
+    const hostSave = mkSave({ level: 5, max: 5, rev: 9, stars: [3, 3, 3, 2].concat(stars(N_LEVELS - 4, 0)) });
+    const cases = [
+      ['corrupted text', 'not json{', 'Continuer · Niveau 3'],
+      ['an array', '[1,2,3]', 'Continuer · Niveau 3'],
+      ['wrong types: not a save, whatever its rev', JSON.stringify({ level: 'x', max: {}, rev: 99, stars: 'no' }), 'Continuer · Niveau 3'],
+      ['host more advanced', JSON.stringify(hostSave), 'Continuer · Niveau 5'],
+      ['host older', JSON.stringify(Object.assign({}, hostSave, { rev: 2 })), 'Continuer · Niveau 3'],
+      ['same rev: local wins', JSON.stringify(Object.assign({}, hostSave, { rev: 5 })), 'Continuer · Niveau 3'],
+    ];
+    // the host answers with `raw`, localStorage holds `local`
+    const openWith = async (raw, localSave) => {
+      const host = { mode: 'ok', raw: null, saves: [] };
+      const o = await open({ width: 360, height: 640 }, { host });
+      await o.page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(localSave)]);
+      host.raw = raw; host.saves = [];
+      await o.page.reload(); await o.page.waitForFunction(() => !!window.__game);
+      await homeAt(o.page);
+      return { ...o, host };
+    };
+    for (const [name, raw, want] of cases) {
+      const { context, page } = await openWith(raw, local);
+      assert.equal(await page.locator('#bGo').innerText(), want, name);
+      const sv = await saved(page);
+      assert.ok(sv && sv.rev >= (want.endsWith('5') ? 9 : 5), name + ': the kept save is written to localStorage');
+      await context.close();
+    }
+    // the other way round: localStorage ahead of the host
+    const { context, page } = await openWith(JSON.stringify(Object.assign({}, hostSave, { rev: 3 })), Object.assign({}, local, { rev: 30 }));
+    assert.equal(await page.locator('#bGo').innerText(), 'Continuer · Niveau 3');
+    await context.close();
+  });
+
+  await test('R22: a "restore" message from the host during the wait is validated like a save and ends the wait; later ones are ignored', async () => {
+    const host = { mode: 'mute', raw: null, saves: [] };
+    const { context, page } = await open({ width: 360, height: 640 }, { host });
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(mkSave({ level: 2, max: 2, rev: 1, stars: [1].concat(stars(N_LEVELS - 1, 0)) }))]);
+    await page.reload(); await page.waitForFunction(() => !!window.__game);
+    const post = d => page.evaluate(m => window.postMessage(m, '*'), d);
+    const t0 = Date.now();
+    // not for this game / not a save / wrong event: still waiting
+    await post({ target: 'mini-jeu', game: 'autre', event: 'restore', data: JSON.stringify(mkSave({ max: 9, rev: 50 })) });
+    await post({ target: 'mini-jeu', game: 'semailles', event: 'restore', data: 'garbage{' });
+    await post({ target: 'mini-jeu', game: 'semailles', event: 'ping', data: JSON.stringify(mkSave({ max: 9, rev: 50 })) });
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator('#wait').isVisible(), true, 'still waiting');
+    await post({ target: 'mini-jeu', game: 'semailles', event: 'restore', data: JSON.stringify(mkSave({ level: 7, max: 7, rev: 40, stars: stars(6, 2).concat(stars(N_LEVELS - 6, 0)) })) });
+    await homeAt(page, 2000);
+    assert.ok(Date.now() - t0 < 2500, 'the wait ended at once');
+    assert.equal(await page.locator('#bGo').innerText(), 'Continuer · Niveau 7');
+    assert.ok((await saved(page)).rev >= 40, 'written to localStorage');
+    // after the start a restore is ignored
+    await post({ target: 'mini-jeu', game: 'semailles', event: 'restore', data: JSON.stringify(mkSave({ level: 12, max: 12, rev: 500, stars: stars(11, 3).concat(stars(N_LEVELS - 11, 0)) })) });
+    await page.waitForTimeout(200);
+    assert.equal((await state(page)).max, 7);
+    await context.close();
+  });
+
+  await test('50 levels: a save from the 20-level version keeps all its progress and level 21 opens when level 20 was won', async () => {
+    const old = { level: 20, max: 20, stars: [3, 2, 3, 1, 2, 3, 3, 2, 1, 1, 2, 3, 1, 2, 2, 1, 1, 1, 1, 2], best: [30, 27, 30, 26, 28, 33, 31, 27, 25, 25, 28, 32, 25, 27, 26, 25, 25, 25, 25, 27],
+      games: {}, chalGame: null };
+    const { context, page } = await open({ width: 360, height: 640 }, { save: old });
+    await page.reload(); await page.waitForFunction(() => !!window.__game);
+    const s = await state(page);
+    assert.equal(s.total, old.stars.reduce((a, b) => a + b, 0), 'every star is kept');
+    assert.equal(s.max, 21, 'level 21 is open');
+    assert.equal(await page.locator('#bGo').innerText(), 'Continuer · Niveau 21');
+    await page.locator('#bLevels').tap();
+    assert.equal(await page.locator('.cell').count(), N_LEVELS);
+    assert.equal(await page.locator('.cell:not([disabled])').count(), 21);
+    assert.equal(await page.locator('#lTotal').innerText(), old.stars.reduce((a, b) => a + b, 0) + '/' + STAR_MAX);
+    await page.locator('.cell[data-lv="21"]').tap();
+    assert.equal((await state(page)).level, 21);
+    await page.evaluate(() => { window.__game.still(true); const g = window.__game; g.applyMove(g.state().legal[0]); });
+    await page.locator('#bMap').tap();
+    await page.locator('#bLBack').tap();
+    await page.reload(); await page.waitForFunction(() => !!window.__game);
+    const sv = await saved(page);
+    assert.deepEqual(sv.stars.slice(0, 20), old.stars); assert.deepEqual(sv.best.slice(0, 20), old.best);
+    assert.ok(sv.games[21] && sv.games[21].hist.length === 2, 'the game started on level 21 is kept');
+    // a save of the 20-level version with level 20 not won: nothing is opened
+    const b = await open({ width: 360, height: 640 }, { save: Object.assign({}, old, { stars: old.stars.slice(0, 19).concat([0]) }) });
+    await b.page.reload(); await b.page.waitForFunction(() => !!window.__game);
+    assert.equal((await state(b.page)).max, 20);
+    await b.context.close();
+    await context.close();
+  });
+
+  await test('50 levels: the grid of levels scrolls inside itself, the current level is in view, every cell is a 44 px target', async () => {
+    for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }]) {
+      const save = mkSave({ level: 30, max: 38, stars: stars(37, 2).concat(stars(N_LEVELS - 37, 0)) });
+      const { context, page } = await open(vp, { save });
+      await page.reload(); await page.waitForFunction(() => !!window.__game);
+      await page.locator('#bLevels').tap();
+      const g = await page.evaluate(() => {
+        const e = document.getElementById('grid'), cur = e.querySelector('.cur').getBoundingClientRect(), q = e.getBoundingClientRect();
+        const cells = [...e.querySelectorAll('.cell')].map(c => c.getBoundingClientRect());
+        return { sh: e.scrollHeight, ch: e.clientHeight, st: e.scrollTop, inView: cur.top >= q.top - 1 && cur.bottom <= q.bottom + 1, cur: +e.querySelector('.cur').dataset.lv,
+          minW: Math.min(...cells.map(c => c.width)), minH: Math.min(...cells.map(c => c.height)), sw: document.documentElement.scrollWidth, iw: innerWidth };
+      });
+      assert.ok(g.sh > g.ch, 'the grid scrolls inside itself');
+      assert.equal(g.cur, 38, 'the highlighted level is the first not won');
+      assert.ok(g.inView, 'the current level is in view');
+      assert.ok(g.minW >= 44 && g.minH >= 44, `cells ${g.minW}x${g.minH}`);
+      assert.ok(g.sw <= g.iw, 'no horizontal scroll');
+      await page.locator('.cell[data-lv="36"]').tap();
+      assert.equal((await state(page)).level, 36);
+      await context.close();
+    }
+  });
+
+  await test('look: text/background pairs reach WCAG AA (4.5:1) on the home, game, result, help and levels screens', async () => {
+    const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    // for each selector: text colour of the first visible match, and the first opaque background above it
+    const pairs = (page, sels) => page.evaluate(sl => {
+      const rgb = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const p = m[1].split(',').map(parseFloat); return { c: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
+      const vis = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0; };
+      return sl.map(sel => {
+        const el = [...document.querySelectorAll(sel)].find(vis);
+        if (!el) return { sel, missing: true };
+        const fg = rgb(getComputedStyle(el).color);
+        let n = el, bg = null;
+        while (n && !bg) { const b = rgb(getComputedStyle(n).backgroundColor); if (b && b.a >= 0.99) bg = b.c; n = n.parentElement; }
+        return { sel, fg: fg.c, bg };
+      });
+    }, sels);
+    const check = async (page, tag, sels) => {
+      for (const r of await pairs(page, sels)) {
+        assert.ok(!r.missing, `${tag}: ${r.sel} not found`);
+        const k = ratio(r.fg, r.bg);
+        assert.ok(k >= 4.5, `${tag}: ${r.sel} ${k.toFixed(2)}:1 (${r.fg} on ${r.bg})`);
+      }
+    };
+    const { context, page } = await open({ width: 360, height: 640 }, { save: mkSave({ level: 2, max: 3, stars: [3, 1].concat(stars(N_LEVELS - 2, 0)) }) });
+    await page.reload(); await page.waitForFunction(() => !!window.__game);
+    await page.evaluate(() => window.__game.still(true));
+    await check(page, 'home', ['.hd h1', '.pill', '.hbrand h1', '.hbrand .tag', '.stat b', '.stat small', '#bGo', '#bLevels', '#bRules']);
+    await page.locator('#bLevels').tap();
+    await check(page, 'levels', ['.hd h1', '.hd .sub', '.pill', '.cell:not([disabled]) .n', '.cell[disabled] .n', '#bBack', '#bLBack']);
+    await page.evaluate(() => { window.__game.seed(3); window.__game.loadLevel(2); });
+    await page.evaluate(() => { const g = window.__game; g.applyMove(g.state().legal[1]); });
+    await check(page, 'game', ['#lvl', '.brand', '#bHelp', '#bMap', '#goal', '#goal em', '#foeName', '#meN', '.store .cnt small', '#msg', '.pit .nb', '.pit.go .nb', '.pit.empty .nb', '#bUndo', '#bReset']);
+    await page.evaluate(() => document.querySelector('#msg').className = 'warn');
+    await check(page, 'game warning', ['#msg']);
+    await page.locator('#bHelp').tap(); await page.waitForTimeout(350);
+    await check(page, 'help', ['#help h2', '#help li', '#bHelpOk']);
+    await page.locator('#bHelpOk').tap();
+    await page.evaluate(sd => { window.__game.seed(sd); window.__game.loadLevel(1); }, SEED(1));
+    await playByHook(page, strongFor(1, (await page.evaluate(() => window.__game.levels))[0]));
+    await page.locator('#win').waitFor({ state: 'visible' }); await page.waitForTimeout(400);
+    await check(page, 'win', ['#wTitle', '#wSub', '#wScore', '.big small', '.pls', '#bNext', '#bAgain', '#bShare', '#bChal']);
+    await page.evaluate(sd => { window.__game.seed(sd); window.__game.loadLevel(20); }, 3);
+    for (let k = 0; k < 260 && !(await state(page)).over; k++) await page.evaluate(() => { const g = window.__game; g.applyMove(g.state().legal[0]); });
+    await page.locator('#win').waitFor({ state: 'visible' }); await page.waitForTimeout(400);
+    await check(page, 'loss', ['#wTitle', '#wSub', '#wScore', '#bAgain', '#bToLevels']);
+    // challenge banner and result lines
+    await page.goto(URL + '#defi-20-25'); await page.waitForFunction(() => window.__game.state().mode === 'challenge');
+    await check(page, 'challenge', ['#chalT', '#chal']);
+    await context.close();
+  });
+
+  await test('look: only transform and opacity are animated, nothing animates under prefers-reduced-motion, no blur, no external font', async () => {
+    const html = fs.readFileSync(FILE, 'utf8');
+    const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+    const kf = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)];
+    assert.ok(kf.length >= 5);
+    for (const [, name, body] of kf) {
+      const props = [...body.matchAll(/([a-z-]+)\s*:/g)].map(m => m[1]);
+      props.forEach(p => assert.ok(['transform', 'opacity'].includes(p), `keyframes ${name} animates ${p}`));
+    }
+    assert.ok(!/transition\s*:[^;}]*(width|height|left|top|box-shadow|background)/.test(css), 'a transition on a layout property');
+    assert.ok(!/blur\(|filter\s*:|text-shadow/.test(css), 'blur or filter');
+    assert.ok(!/box-shadow\s*:[^;}]*\d+px\s+\d+px\s+[1-9]\d*px/.test(css.replace(/rgba?\([^)]*\)/g, '')), 'a box-shadow with a blur radius');
+    assert.ok(!/font-family\s*:[^;}]*(Google|googleapis)/i.test(css) && !/@font-face/.test(css), 'external font');
+    for (const t of ['--bg:#FFF7EA', '--sf:#FFFFFF', '--sand:#F3E3C8', '--hd:#141010', '--ink:#1B1612', '--ink2:#5A4E44', '--ok:#1E7A46', '--err:#B3261E', '--accent:#2A7D3F', '--on-accent:#FFFFFF', '--accent-text:#2A7D3F'])
+      assert.ok(css.includes(t), 'token ' + t);
+    // every animation lives under the media query "no-preference": under "reduce" the computed animation is none
+    const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' } });
+    await page.evaluate(() => { window.__game.seed(3); window.__game.loadLevel(2); });
+    const anim = await page.evaluate(() => [...document.querySelectorAll('.pit, .store, .over, .card, .stars svg, .cf, #wait i')].map(e => getComputedStyle(e).animationName).filter(n => n !== 'none'));
+    assert.deepEqual(anim, [], 'animations under reduced motion');
+    await context.close();
+  });
+
   // ------------------------------------------------------------------ layout
   for (const vp of VIEWPORTS) {
     const tag = `${vp.width}x${vp.height}`;
@@ -1132,17 +1497,17 @@ const ENDS = [
       await shot(page, `home-${tag}`);
       // grid of levels (some locked)
       await page.locator('#bLevels').tap();
-      checkFit(await measure(page, '.cell, #bLBack, #bBack'), 'levels ' + tag);
+      checkFit(await measure(page, '.cell, #bLBack, #bBack, .pill'), 'levels ' + tag);
       await shot(page, `levels-${tag}`);
       // game: the most loaded start (level 18: a heap of 12) and a position with big numbers
       await page.evaluate(() => { window.__game.seed(2); window.__game.loadLevel(18); });
-      checkFit(await measure(page, '.pit, .btn, .icon'), 'game start ' + tag);
+      checkFit(await measure(page, '.pit, .btn, .rd, .pill'), 'game start ' + tag);
       await shot(page, `game-heap-${tag}`);
       await page.evaluate(() => { const g = window.__game; g.applyMove(2); g.applyMove(g.state().legal[1]); });
-      checkFit(await measure(page, '.pit, .btn, .icon'), 'game later ' + tag);
+      checkFit(await measure(page, '.pit, .btn, .rd, .pill'), 'game later ' + tag);
       await shot(page, `game-later-${tag}`);
       // every adversary name fits on its line, every pit is tappable at its size
-      for (let n = 1; n <= 20; n++) {
+      for (let n = 1; n <= N_LEVELS; n++) {
         await page.evaluate(k => window.__game.loadLevel(k), n);
         const m = await measure(page, '.pit');
         assert.deepEqual(m.clipped, [], `level ${n} ${tag}: clipped ${m.clipped}`);
@@ -1170,7 +1535,7 @@ const ENDS = [
       await page.goto(URL + '#defi-20-25');
       await page.waitForFunction(() => window.__game.state().mode === 'challenge');
       await page.evaluate(() => window.__game.still(true));
-      checkFit(await measure(page, '.pit, .btn, .icon'), 'challenge ' + tag);
+      checkFit(await measure(page, '.pit, .btn, .rd, .pill'), 'challenge ' + tag);
       await shot(page, `challenge-${tag}`);
       await page.evaluate(() => { window.__game.seed(1); });
       await playByHook(page, (s, r, p) => s.legal ? 0 : R.legalMoves(s)[0]);

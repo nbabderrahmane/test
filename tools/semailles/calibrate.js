@@ -1,13 +1,13 @@
 'use strict';
 /*
- * Win rates of the two reference players against the 20 adversaries (node tools/semailles/calibrate.js [games]).
+ * Win rates of the two reference players against the adversaries (node tools/semailles/calibrate.js [games]).
  * Prints the table that goes to docs/contenu/semailles.md.
  */
 const { G, debutant, bonJoueur, hasard, rate } = require('./reference-players');
 const N = +process.argv[2] || 200;
 const only = process.argv[3] ? process.argv[3].split(',').map(Number) : null;
 const rows = [];
-for (let n = 1; n <= 20; n++) {
+for (let n = 1; n <= G.LEVELS.length; n++) {
   if (only && !only.includes(n)) continue;
   const L = G.LEVELS[n - 1], t0 = Date.now();
   const d = Math.round(100 * rate(L, debutant, N)), b = Math.round(100 * rate(L, bonJoueur, N));

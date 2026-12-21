@@ -8,7 +8,8 @@ const G = require('./game-engine').load();
 const R = require('./engine');
 const { strongFor } = require('./player');
 const out = [];
-for (let n = 1; n <= 20; n++) {
+const FROM = +process.argv[2] || 1, TO = +process.argv[3] || G.LEVELS.length;
+for (let n = FROM; n <= TO; n++) {
   const L = G.LEVELS[n - 1], sp = strongFor(n, L);
   let first = 0, wins = 0;
   for (let seed = 100 + n; seed < 140 + n; seed++) {
