@@ -45,6 +45,17 @@ const WORLDS = [
   { name: "L'Atelier",    mech: 'haut + un seul vide',         cap: 5, empty: 1, short: 0, mystery: false, colors: [4, 6],  m: 66, att: 25 },
   { name: 'Pile Poil',    mech: 'tout ensemble',               cap: 5, empty: 1, short: 1, mystery: true,  colors: [6, 8],  m: 72, att: 22 },
 ];
+// Worlds 11 to 15 (the "extension", generated apart with --extend so that levels 1 to 200 and the daily
+// levels never change): the same mechanics combined differently, a little harder at each step.
+const NEW_WORLDS = process.env.GEN_WORLDS ? JSON.parse(process.env.GEN_WORLDS) : [   // GEN_WORLDS: development hook (try other recipes)
+  // seedW: the world number the pools were first tuned under (the worlds were reordered afterwards by measured difficulty)
+  { name: 'Le Cellier',   mech: 'beaucoup de couleurs, court + mystère', cap: 4, empty: 1, short: 1, mystery: true,  colors: [8, 9], m: 80, att: 25, seedW: 10 },
+  { name: 'La Mansarde',  mech: 'beaucoup de couleurs, un seul vide',    cap: 4, empty: 1, short: 0, mystery: false, colors: [8, 9], m: 77, att: 20, seedW: 12 },
+  { name: 'La Réserve',   mech: 'hauts + court',                         cap: 5, empty: 1, short: 1, mystery: false, colors: [7, 8], m: 79, att: 22, seedW: 11 },
+  { name: 'La Malle',     mech: 'hauts, court + mystère',                cap: 5, empty: 1, short: 1, mystery: true,  colors: [7, 8], m: 90, att: 18, seedW: 14 },
+  { name: 'Le Fenil',     mech: 'hauts, un seul vide',                   cap: 5, empty: 1, short: 0, mystery: false, colors: [7, 8], m: 95, att: 20, seedW: 13 },
+];
+const ALL = WORLDS.concat(NEW_WORLDS);
 // World 1: levels 1 to 5 can be small (height 3, so that the first steps stay gentle), levels 4 to 10 climb slowly (a random player loses
 // more and more often as colours are added, so 6 colours is already a lot for a first world).
 const W1_COLORS = [2, 3, 4, 4, 5, 5, 5, 6, 6, 6];
@@ -483,21 +494,24 @@ function curve(i) {
   const peak = 0.5 + 0.5 * g / 3;
   return 0.1 + (peak - 0.1) * j / 4;
 }
-const targetOf = (w, i) => (w === 0 && i < 10) ? W1_TARGETS[i] : (w === 0 ? 30 : WORLDS[w].m) * (i === 19 ? 1.25 : 0.88 + 0.26 * curve(i));
-function poolSpecs() {
+const targetOf = (w, i) => (w === 0 && i < 10) ? W1_TARGETS[i] : (w === 0 ? 30 : ALL[w].m) * (i === 19 ? 1.25 : 0.88 + 0.26 * curve(i));
+function poolSpecs(from, to) {
   const specs = [];
   const add = (w, colors, cap, empty, tries) => {
-    const W = WORLDS[w], tubesN = colors + empty + W.short;
+    const W = ALL[w], tubesN = colors + empty + W.short;
     const heavy = tubesN >= 12 || (cap === 5 && tubesN >= 10);
+    const hardPools = w >= 10;   // worlds 11 to 15 sit near the ceiling of what exists: many candidates are needed to climb
     specs.push({ id: `P${w}:${colors}:${cap}:${empty}`, kind: 'pool', world: w, colors, cap, empty, short: W.short, mystery: W.mystery,
       maxFatal: W.mystery ? 0 : FATAL_MAX, attMin: Math.max(ATT_FLOOR + 0.05, W.att / 100),
-      tries: tries || ([4, 5, 6, 7].includes(w) ? (heavy ? 30 : 56) : heavy || (empty + W.short < 2 && W.mystery && colors >= 8) ? 14 : tubesN >= 9 ? 22 : 28),
-      maxAttempts: 120000, seed: BASE_SEED + 1000 * w + 31 * colors + cap + 7 * empty });
+      tries: tries || (hardPools ? 60 : [4, 5, 6, 7].includes(w) ? (heavy ? 30 : 56) : heavy || (empty + W.short < 2 && W.mystery && colors >= 8) ? 14 : tubesN >= 9 ? 22 : 28),
+      maxAttempts: w >= 10 ? 480000 : 120000, seed: BASE_SEED + 1000 * (W.seedW === undefined ? w : W.seedW) + 31 * colors + cap + 7 * empty });
   };
-  add(0, 2, 3, 1, 12); add(0, 3, 3, 2, 12); add(0, 4, 3, 2, 12); add(0, 5, 3, 2, 12);
-  for (let c = 4; c <= 7; c++) add(0, c, 4, 2);
-  for (let w = 1; w < 10; w++) for (let c = WORLDS[w].colors[0]; c <= WORLDS[w].colors[1]; c++) add(w, c, WORLDS[w].cap, WORLDS[w].empty);
-  for (const c of DAILY_COLORS) specs.push({ id: 'D' + c, kind: 'daily', colors: c, cap: 4, empty: 2, short: 0, mystery: false,
+  if (from === 0) {
+    add(0, 2, 3, 1, 12); add(0, 3, 3, 2, 12); add(0, 4, 3, 2, 12); add(0, 5, 3, 2, 12);
+    for (let c = 4; c <= 7; c++) add(0, c, 4, 2);
+  }
+  for (let w = Math.max(from, 1); w < to; w++) for (let c = ALL[w].colors[0]; c <= ALL[w].colors[1]; c++) add(w, c, ALL[w].cap, ALL[w].empty);
+  if (from === 0) for (const c of DAILY_COLORS) specs.push({ id: 'D' + c, kind: 'daily', colors: c, cap: 4, empty: 2, short: 0, mystery: false,
     tries: 70, maxAttempts: 200000, seed: BASE_SEED + 500000 + c * 977 });
   return specs;
 }
@@ -514,19 +528,66 @@ function allowed(w, i) {
     return out;
   }
   const out = [];
-  for (let c = WORLDS[w].colors[0]; c <= WORLDS[w].colors[1]; c++) out.push(`P${w}:${c}:${WORLDS[w].cap}:${WORLDS[w].empty}`);
+  for (let c = ALL[w].colors[0]; c <= ALL[w].colors[1]; c++) out.push(`P${w}:${c}:${ALL[w].cap}:${ALL[w].empty}`);
   return out;
 }
 
 // ---- selection (sequential, uses the pools) -------------------------------------
+const MED_RISE_EXT = 1.2;                        // worlds 11 to 15: least rise of the median difficulty from one world to the next
+const RISE_EXT = 1.6;                            // worlds 11 to 15: least rise inside a group of 5 (2.5 before; the test tolerates 1.5 of noise, the recount differs by 0.6 at most)
 const STEP = 1.17, STEP_ABS = 3.4;             // generator margins; the check allows 1.25 and +3
-function select(results) {
-  const warnings = [], used = new Set(), byId = {};
+// Worlds 11 to 15 (the extension) climb close to the ceiling of what exists, where a greedy pick runs out of
+// candidates and flattens the curve. Here the 19 first levels of a world are chosen together: dynamic programming
+// over the candidates of each slot, the same rules as the greedy pick (rise of at least 2.5 inside a group of 5, a
+// breather at the start of the next one, a bounded step), the cost being the distance to the target curve.
+function dpChain(w, W, prevD, used, byId, topD, topPar) {
+  const banned = new Set();
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const C = [];
+    for (let i = 0; i < 19; i++) {
+      const maxFatal = i < 3 ? 0 : (W.mystery ? 0 : FATAL_MAX), out = [], seen = new Set();
+      allowed(w, i).forEach(id => byId[id].pool.forEach((c, k) => {
+        const key = canon(c);
+        if (c.fatal <= maxFatal && c.att >= Math.max(ATT_FLOOR + 0.05, W.att / 100) && !used.has(key) && !seen.has(key) &&
+            c.d <= topD && c.par <= topPar && !banned.has(i + ':' + key)) { seen.add(key); out.push({ c, id, k, key }); }
+      }));
+      C.push(out);
+    }
+    const cost = [], back = [];
+    for (let i = 0; i < 19; i++) {
+      cost.push(new Array(C[i].length).fill(Infinity)); back.push(new Array(C[i].length).fill(-1));
+      const t = targetOf(w, i), rising = i % 5 > 0;
+      C[i].forEach((x, a) => {
+        const own = (x.c.d - t) * (x.c.d - t);
+        if (i === 0) { if (x.c.d < prevD - 2) cost[0][a] = own; return; }
+        C[i - 1].forEach((y, b) => {
+          if (cost[i - 1][b] === Infinity) return;
+          const pd = y.c.d;
+          const ok = rising ? (x.c.d >= pd + RISE_EXT && x.c.d <= Math.max(pd * STEP, pd + STEP_ABS)) : x.c.d < pd - 2;
+          if (ok && cost[i - 1][b] + own < cost[i][a]) { cost[i][a] = cost[i - 1][b] + own; back[i][a] = b; }
+        });
+      });
+    }
+    let best = -1;
+    cost[18].forEach((v, a) => { if (v < Infinity && (best < 0 || v < cost[18][best])) best = a; });
+    if (best < 0) return null;
+    const chain = new Array(19);
+    for (let i = 18, a = best; i >= 0; a = back[i][a], i--) chain[i] = C[i][a];
+    const firstAt = {};
+    let dup = -1;
+    chain.forEach((x, i) => { if (firstAt[x.key] !== undefined && dup < 0) dup = i; else if (firstAt[x.key] === undefined) firstAt[x.key] = i; });
+    if (dup < 0) return chain;
+    banned.add(dup + ':' + chain[dup].key);   // the same level twice: forbid it at the later slot, solve again
+  }
+  return null;
+}
+function select(results, from = 0, to = 10, usedInit = [], prevD0 = 0) {
+  const warnings = [], used = new Set(usedInit), byId = {};
   results.forEach(r => { byId[r.id] = r; });
   const levels = [], meta = [];
-  let prevD = 0;
-  for (let w = 0; w < 10; w++) {
-    const W = WORLDS[w], worldD = [], worldPar = [];
+  let prevD = prevD0;
+  for (let w = from; w < to; w++) {
+    const W = ALL[w], worldD = [], worldPar = [];
     // the 20th level must beat every other one: keep the top of the pools for it
     const everything = [];
     for (let i = 3; i < 20; i++) allowed(w, i).forEach(id => byId[id].pool.forEach(c => { if (c.att >= Math.max(ATT_FLOOR + 0.05, W.att / 100) && c.fatal <= (W.mystery ? 0 : FATAL_MAX)) everything.push(c); }));
@@ -539,6 +600,8 @@ function select(results) {
     const better = optimize(lastPick.tubes, lastPick.caps, lastPick.par);
     if (better) { lastPick.moves = better; lastPick.par = better.length; lastPick.d = difficulty(lastPick.par, lastPick.win); }
     const topD = lastPick.d - 3.5, topPar = lastPick.par - 1;
+    const chain = from > 0 ? dpChain(w, W, prevD, used, byId, topD, topPar) : null;
+    if (from > 0 && !chain) warnings.push(`world ${w + 1}: no consistent chain of levels, greedy pick used`);
     for (let i = 0; i < 20; i++) {
       const n = w * 20 + i + 1, target = targetOf(w, i);
       const rising = (w === 0 && i > 0 && i < 10) || (i % 5 > 0), last = i === 19;
@@ -553,7 +616,7 @@ function select(results) {
           : rising ? (x.c.d >= prevD + (prevD < 15 ? 1 : 2.5) && x.c.d <= Math.max(prevD * STEP, prevD + STEP_ABS))
             : (i === 0 && w === 0) || x.c.d < prevD - 2,
       ];
-      let pickFrom = last ? [{ c: lastPick, id: '', k: 0 }] : cands.filter(rules[0]), relaxed = false;
+      let pickFrom = last ? [{ c: lastPick, id: '', k: 0 }] : chain ? [chain[i]] : cands.filter(rules[0]), relaxed = false;
       if (!pickFrom.length) {
         relaxed = true;
         warnings.push(`level ${n}: no candidate satisfies the curve (previous ${prevD.toFixed(1)}, target ${target.toFixed(1)}); relaxed`);
@@ -571,6 +634,7 @@ function select(results) {
       prevD = ch.d;
     }
   }
+  if (from > 0) return { levels, meta, daily: [], dailyMeta: [], warnings, from };
   // daily levels: spread over the colour counts, deterministic order
   const dailyPools = DAILY_COLORS.map(c => byId['D' + c].pool.filter(x => !used.has(canon(x))));
   const daily = [], dailyMeta = [];
@@ -582,31 +646,33 @@ function select(results) {
     daily.push({ par: ch.par, cap: 4, caps: ch.caps, mystery: false, tubes: ch.tubes, moves: ch.moves, optimal: ch.optimal });
     dailyMeta.push({ d: ch.d, win: ch.win, fatal: ch.fatal });
   }
-  return { levels, meta, daily, dailyMeta, warnings };
+  return { levels, meta, daily, dailyMeta, warnings, from: 0 };
 }
 const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 // Checks the curve rules on the final numbers (after the solutions were shortened). Returns problems.
 function check(res) {
-  const out = [];
+  const out = [], from = res.from || 0, nw = res.levels.length / 20;
   let prev = null;
-  const meds = [];
-  for (let w = 0; w < 10; w++) {
-    const m = res.meta.slice(w * 20, w * 20 + 20), p = res.levels.slice(w * 20, w * 20 + 20).map(l => l.par);
-    const d = m.map((x, i) => x.d - (res.levels[w * 20 + i].par0 - res.levels[w * 20 + i].par));   // par shrank: so does d
+  const meds = from ? [BASE_MED] : [], am = from ? [BASE_ATT] : [];
+  for (let k = 0; k < nw; k++) {
+    const w = from + k;
+    const m = res.meta.slice(k * 20, k * 20 + 20), p = res.levels.slice(k * 20, k * 20 + 20).map(l => l.par);
+    const d = m.map((x, i) => x.d - (res.levels[k * 20 + i].par0 - res.levels[k * 20 + i].par));   // par shrank: so does d
     meds.push(median(d));
+    am.push(median(m.map(x => x.att)));
     for (let i = 0; i < 20; i++) {
       if (prev !== null && i < 19 && d[i] > Math.max(prev * 1.25, prev + 3)) out.push(`level ${w * 20 + i + 1}: peak ${d[i].toFixed(1)} after ${prev.toFixed(1)}`);
       prev = d[i];
     }
     if (Math.max.apply(null, d) !== d[19] || Math.max.apply(null, p) !== p[19]) out.push(`world ${w + 1}: level 20 is not the hardest`);
   }
-  const am = [];
-  for (let w = 0; w < 10; w++) am.push(median(res.meta.slice(w * 20, w * 20 + 20).map(x => x.att)));
-  for (let w = 1; w < 10; w++) if (am[w] < am[w - 1] * 2 / 3) out.push(`worlds ${w}-${w + 1}: attentive median ${(100 * am[w - 1]).toFixed(0)} % -> ${(100 * am[w]).toFixed(0)} % (drops by more than a third)`);
-  if (am[9] < 0.15) out.push(`world 10: attentive median ${(100 * am[9]).toFixed(0)} % (< 15 %)`);
-  for (let w = 1; w < 10; w++) if (meds[w] < meds[w - 1] + 2 || meds[w] > 1.3 * meds[w - 1]) out.push(`worlds ${w}-${w + 1}: median ${meds[w - 1].toFixed(1)} -> ${meds[w].toFixed(1)}`);
+  const o = from ? from : 1;   // meds[k] is the world number o + k (o - 1 when a base median was prepended)
+  for (let k = 1; k < am.length; k++) if (am[k] < am[k - 1] * 2 / 3) out.push(`worlds ${o + k - (from ? 1 : 0)}-${o + k + 1 - (from ? 1 : 0)}: attentive median ${(100 * am[k - 1]).toFixed(0)} % -> ${(100 * am[k]).toFixed(0)} % (drops by more than a third)`);
+  if (am[am.length - 1] < 0.15) out.push(`last world: attentive median ${(100 * am[am.length - 1]).toFixed(0)} % (< 15 %)`);
+  for (let k = 1; k < meds.length; k++) if (meds[k] < meds[k - 1] + (from ? MED_RISE_EXT : 2) || meds[k] > 1.3 * meds[k - 1]) out.push(`median ${meds[k - 1].toFixed(1)} -> ${meds[k].toFixed(1)} (world ${o + k - (from ? 1 : 0) + 1})`);
   return out;
 }
+const BASE_MED = 71, BASE_ATT = 0.33;   // medians of world 10 as shipped (the extension continues from them)
 
 // ---- output -------------------------------------------------------------------
 function renderBlock(res) {
@@ -619,12 +685,14 @@ function renderBlock(res) {
 }
 function table(res) {
   const out = ['| Monde | Nom | Mécaniques | Hauteur | Vides | Couleurs | Solution min / médiane / max | Difficulté médiane | Victoire au hasard (moy.) | Victoire du joueur attentif (médiane) | Premiers coups fatals (max) |', '|---|---|---|---|---|---|---|---|---|---|---|'];
-  WORLDS.forEach((w, wi) => {
-    const ls = res.levels.slice(wi * 20, wi * 20 + 20), m = res.meta.slice(wi * 20, wi * 20 + 20);
+  const first = res.from || 0, ws = ALL.slice(first, first + res.levels.length / 20);
+  ws.forEach((w, k) => {
+    const wi = first + k, ls = res.levels.slice(k * 20, k * 20 + 20), m = res.meta.slice(k * 20, k * 20 + 20);
     const pars = ls.map(l => l.par), cols = ls.map(l => new Set(l.tubes.flat()).size);
     const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
     out.push(`| ${wi + 1} | ${w.name} | ${w.mech} | ${wi === 0 ? '4 (3 aux niveaux 1 à 4)' : w.cap} | ${w.empty}${w.short ? ' + 1 tube court' : ''} | ${Math.min(...cols)}-${Math.max(...cols)} | ${Math.min(...pars)} / ${median(pars)} / ${Math.max(...pars)} | ${median(m.map(x => x.d)).toFixed(0)} | ${(100 * avg(m.map(x => x.win))).toFixed(0)} % | ${(100 * median(m.map(x => x.att))).toFixed(0)} % | ${(100 * Math.max(...m.map(x => x.fatal))).toFixed(0)} % |`);
   });
+  if (!res.daily.length) { out.push('', 'Difficulté par niveau : ' + res.meta.map(x => x.d.toFixed(0)).join(' ')); return out.join('\n'); }
   const dp = res.daily.map(l => l.par), dm = res.dailyMeta;
   out.push(`| Jour (120) | | 4 de haut, 2 vides | 4 | 2 | ${Math.min(...res.daily.map(l => new Set(l.tubes.flat()).size))}-${Math.max(...res.daily.map(l => new Set(l.tubes.flat()).size))} | ${Math.min(...dp)} / ${median(dp)} / ${Math.max(...dp)} | ${median(dm.map(x => x.d)).toFixed(0)} | ${(100 * Math.min(...dm.map(x => x.win))).toFixed(0)}-${(100 * Math.max(...dm.map(x => x.win))).toFixed(0)} % | n/a | ${(100 * Math.max(...dm.map(x => x.fatal))).toFixed(0)} % |`);
   out.push('', 'Difficulté par niveau : ' + res.meta.map(x => x.d.toFixed(0)).join(' '));
@@ -672,7 +740,13 @@ if (!isMainThread) {
     const t0 = Date.now();
     const jobsArg = process.argv.indexOf('--jobs');
     const jobs = jobsArg > 0 ? +process.argv[jobsArg + 1] : os.cpus().length;
-    const specs = poolSpecs();
+    const EXT = process.argv.includes('--extend');   // worlds 11-15 only; levels 1-200 and the daily levels are read, never regenerated
+    const file = path.join(__dirname, '..', 'games', 'tri-couleurs', 'index.html');
+    const solFile = path.join(__dirname, 'solutions.json');
+    const html0 = fs.readFileSync(file, 'utf8');
+    const arrayOf = name => JSON.parse(new RegExp('var ' + name + '=(\\[[\\s\\S]*?\\]);').exec(html0)[1]);
+    const usedBase = EXT ? arrayOf('LEVELS').concat(arrayOf('DAILY')).map(x => canon(decode(x))) : [];
+    const specs = EXT ? poolSpecs(10, ALL.length) : poolSpecs(0, 10);
     console.error(`solving ${specs.length} pools on ${jobs} workers...`);
     // GEN_POOLS=<file>: development cache of the pools (tuning the selection without recomputing them)
     const cache = process.env.GEN_POOLS;
@@ -682,8 +756,20 @@ if (!isMainThread) {
       pools = await runJobs(specs, jobs, 'pools');
       if (cache) fs.writeFileSync(cache, JSON.stringify(pools));
     }
+    if (EXT) {
+      // the difficulty of a candidate counts its reference solution: prove it for every candidate before choosing, so that the
+      // chosen levels keep the numbers they were chosen with (the test recounts with the shortest solution)
+      const todo = [];
+      pools.forEach(p => p.pool.forEach(c => { if (!c.optimal && !c.exact) todo.push(c); }));
+      if (todo.length) {
+        console.error(`proving ${todo.length} candidate solutions...`);
+        const done = await runJobs(todo.map((c, k) => ({ kind: 'opt', id: k, tubes: c.tubes, caps: c.caps, par: c.par })), jobs, 'candidates');
+        done.forEach((r, k) => { const c = todo[k]; if (r.moves) { c.moves = r.moves; c.par = r.moves.length; } c.exact = true; c.d = difficulty(c.par, c.win); });
+        if (cache) fs.writeFileSync(cache, JSON.stringify(pools));
+      }
+    }
     pools.forEach(p => { const s = specs.find(x => x.id === p.id); if (p.pool.length < s.tries) console.error(`WARNING pool ${p.id}: ${p.pool.length}/${s.tries} candidates after ${p.attempts} attempts`); });
-    const res = select(pools);
+    const res = EXT ? select(pools, 10, 15, usedBase, 90) : select(pools);
     // spec decision 4: shortest known solution as the star reference
     const all = res.levels.concat(res.daily);
     all.forEach(l => { l.par0 = l.par; });
@@ -695,13 +781,20 @@ if (!isMainThread) {
     console.log(table(res));
     console.error(`done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     if (process.argv.includes('--write')) {
-      const file = path.join(__dirname, '..', 'games', 'tri-couleurs', 'index.html');
-      const html = fs.readFileSync(file, 'utf8');
-      const re = /\/\*LEVELS:BEGIN[\s\S]*?\/\*LEVELS:END\*\//;
-      if (!re.test(html)) throw new Error('LEVELS markers not found in ' + file);
-      fs.writeFileSync(file, html.replace(re, () => renderBlock(res)));
-      fs.writeFileSync(path.join(__dirname, 'solutions.json'),
-        JSON.stringify({ levels: res.levels.map(l => l.moves), daily: res.daily.map(l => l.moves) }) + '\n');
+      const old = fs.existsSync(solFile) ? JSON.parse(fs.readFileSync(solFile, 'utf8')) : { levels: [], daily: [] };
+      if (EXT) {
+        const block = '/*MORE:BEGIN (worlds 11 to 15, generated by tools/gen-levels.js --extend, do not edit by hand)*/\n' +
+          'var MORE=[\n' + res.levels.map(l => '  ' + JSON.stringify(encode(l))).join(',\n') + '\n];\n/*MORE:END*/';
+        const re = /\/\*MORE:BEGIN[\s\S]*?\/\*MORE:END\*\//;
+        const html1 = fs.readFileSync(file, 'utf8');   // read again: the file may have been edited during the long run
+        fs.writeFileSync(file, re.test(html1) ? html1.replace(re, () => block) : html1.replace('/*LEVELS:END*/', () => '/*LEVELS:END*/\n' + block));
+        fs.writeFileSync(solFile, JSON.stringify({ levels: old.levels.slice(0, 200).concat(res.levels.map(l => l.moves)), daily: old.daily }) + '\n');
+      } else {
+        const re = /\/\*LEVELS:BEGIN[\s\S]*?\/\*LEVELS:END\*\//;
+        if (!re.test(html0)) throw new Error('LEVELS markers not found in ' + file);
+        fs.writeFileSync(file, html0.replace(re, () => renderBlock(res)));
+        fs.writeFileSync(solFile, JSON.stringify({ levels: res.levels.map(l => l.moves).concat(old.levels.slice(200)), daily: res.daily.map(l => l.moves) }) + '\n');
+      }
       console.error('written: games/tri-couleurs/index.html and tools/solutions.json');
     }
   })().catch(e => { console.error(e); process.exit(1); });

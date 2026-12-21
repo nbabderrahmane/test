@@ -10,7 +10,13 @@ const data = require('./questions.js');
 const GAME = path.join(root, 'games', 'cinq-sur-cinq', 'index.html');
 const DOC = path.join(root, 'docs', 'contenu', 'cinq-sur-cinq.md');
 
-if (data.length !== 20) throw new Error('20 levels expected');
+if (data.length !== 50) throw new Error('50 levels expected');
+// levels 1-20 are frozen: they must match the copy kept next to this file
+const frozen = require('./niveaux-1-20.json');
+frozen.forEach((l, i) => {
+  const now = { theme: data[i].theme, qs: data[i].qs.map(q => ({ q: q.q, a: q.a, w: q.w })) };
+  if (JSON.stringify(now) !== JSON.stringify(l)) throw new Error('level ' + (i + 1) + ' differs from the frozen copy');
+});
 const seen = new Set();
 data.forEach((l, i) => {
   if (l.qs.length !== 5) throw new Error('level ' + (i + 1) + ': 5 questions expected');
@@ -43,10 +49,11 @@ fs.writeFileSync(GAME, html);
 const stars = c => (c === 3 ? 'certain' : 'très sûr, à vérifier en priorité');
 let md = '# Carton Plein (`cinq-sur-cinq`) — contenu à valider\n\n' +
   '> **À valider par un humain avant publication.**\n' +
-  '> Les 100 questions ci-dessous ont été rédigées par un agent à partir de sa seule mémoire, sans source consultée. ' +
+  '> Les 250 questions ci-dessous (niveaux 1 à 50) ont été rédigées par un agent à partir de sa seule mémoire, sans source consultée. ' +
   'Le degré de certitude est l’estimation de l’auteur, pas une vérification. Écarté d’office : tout ce qui dépend de l’actualité ' +
   '(palmarès « record », titres récents, effectifs). Fichier généré par `tools/cinq-sur-cinq/build.js` : ne pas l’éditer à la main, ' +
   'corriger `tools/cinq-sur-cinq/questions.js`.\n\n' +
+  'Les niveaux 1 à 20 sont figés (copie dans `tools/cinq-sur-cinq/niveaux-1-20.json`). Les niveaux 21 à 50 ont été ajoutés ensuite, avec la même règle : faits anciens et établis, aucun record en cours, aucun effectif, aucun classement, aucun transfert. Chaque réponse est à valider par un humain avant publication.\n\n' +
   'Certitude : **certain** = fait ancien et établi ; **très sûr** = fait établi mais un chiffre ou un détail mérite un contrôle.\n';
 let n = 0;
 data.forEach((l, i) => {

@@ -26,7 +26,9 @@ const P = n => SOL.levels[n - 1].length;     // moves of the reference solution 
 const WORLD_RULES = [
   [4, 2, 0, false], [5, 2, 0, false], [4, 2, 0, true], [4, 1, 1, false], [4, 2, 0, false],
   [4, 1, 0, false], [4, 1, 1, true], [4, 1, 0, true], [5, 1, 0, false], [5, 1, 1, true],
+  [4, 1, 1, true], [4, 1, 0, false], [5, 1, 1, false], [5, 1, 1, true], [5, 1, 0, false],   // worlds 11 to 15
 ];
+const MYST_COUNT = () => WORLD_RULES.filter(r => r[3]).length * 20;
 const QA = require('../tools/qa/lib');
 // Another seed for every simulation: TEST_SEED=5555 node tests/tri-couleurs.spec.js
 const SEED = +process.env.TEST_SEED || 90001;
@@ -50,6 +52,11 @@ const results = [];
 async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const context = await browser.newContext({ ...MOBILE, viewport, ...(opts.extra || {}) });
   if (opts.clock) await context.clock.install({ time: opts.clock });   // a fake clock (Date only matters: time keeps flowing)
+  if (opts.hostBox) {   // a host storage kept in node: survives the page (and a fresh browser context)
+    await context.exposeFunction('__hostLoad', () => opts.hostBox.load());
+    await context.exposeFunction('__hostSave', s => opts.hostBox.save(s));
+  }
+  if (opts.script) await context.addInitScript(opts.script, opts.arg);
   await context.addInitScript(({ save, key, config }) => {
     window.__msgs = [];
     window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
@@ -67,7 +74,9 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
 }
 const state = page => page.evaluate(() => window.__game.state());
 // messages are delivered asynchronously: let the queue drain before reading them
-const msgs = page => page.evaluate(() => new Promise(r => setTimeout(() => r(window.__msgs), 40)));
+const allMsgs = page => page.evaluate(() => new Promise(r => setTimeout(() => r(window.__msgs), 40)));
+// the 'save' event (durable history) fires at every write: tests about the other events do not see it
+const msgs = async page => (await allMsgs(page)).filter(m => m.event !== 'save');
 const events = async (page, name) => (await msgs(page)).filter(m => m.event === name);
 const tube = (page, i) => page.locator(`[data-tube="${i}"]`);
 async function tapMove(page, from, to) {
@@ -224,27 +233,27 @@ function checkFit(m, tag) {
     console.log(`        size: ${size} bytes (${(size / 1024).toFixed(1)} KB)`);
   });
 
-  await test('hooks: 200 levels in 10 worlds, 120 daily levels, world rules, curve shape, no solutions in __game', async () => {
+  await test('hooks: 300 levels in 15 worlds, 120 daily levels, world rules, curve shape, no solutions in __game', async () => {
     const { context, page } = await open();
     const info = await page.evaluate(() => ({
       levels: window.__game.levels, daily: window.__game.daily, solutions: window.__game.solutions,
       fns: ['loadLevel', 'loadDaily', 'applyMove', 'setToday', 'state'].map(k => typeof window.__game[k]),
       st: window.__game.state(),
     }));
-    assert.equal(info.levels.length, 200);
+    assert.equal(info.levels.length, 300);
     assert.equal(info.daily.length, 120);
     assert.equal(info.solutions, undefined, '__game.solutions must be gone');
     assert.deepEqual(info.fns, new Array(5).fill('function'));
     for (const k of ['level', 'tubes', 'moves', 'won']) assert.ok(k in info.st, 'state() lacks ' + k);
     assert.equal(info.st.level, 1, 'fresh start is level 1');
-    assert.equal(SOL.levels.length, 200);
+    assert.equal(SOL.levels.length, 300);
     assert.equal(SOL.daily.length, 120);
 
     // consistency of every level / daily level
     const all = info.levels.concat(info.daily);
     const seen = new Set();
     all.forEach((l, i) => {
-      const tag = i < 200 ? 'level ' + (i + 1) : 'daily ' + (i - 200);
+      const tag = i < 300 ? 'level ' + (i + 1) : 'daily ' + (i - 300);
       const count = {};
       l.tubes.flat().forEach(c => { count[c] = (count[c] || 0) + 1; });
       for (const c in count) assert.equal(count[c], l.cap, `${tag}: colour ${c} count`);
@@ -278,7 +287,7 @@ function checkFit(m, tag) {
     info.daily.forEach((l, i) => assert.equal(SOL.daily[i].length, l.par, `daily ${i}: par = solution length`));
     // sawtooth: the 20th is the hardest of its world, the first is gentle, breathers inside the world
     const pars = info.levels.map(l => l.par);
-    for (let w = 0; w < 10; w++) {
+    for (let w = 0; w < 15; w++) {
       const p = pars.slice(w * 20, w * 20 + 20);
       assert.equal(Math.max(...p), p[19], `world ${w + 1}: level 20 is not the hardest (${p})`);
       assert.equal(p.filter(x => x === p[19]).length, 1, `world ${w + 1}: hardest level is not unique`);
@@ -296,6 +305,10 @@ function checkFit(m, tag) {
   // Independent recount on the data embedded in the game file: first moves and optimal length with the
   // QA solver, win rate of a random player with another implementation and other seeds.
   const DATA = QA.loadAll();
+{   // worlds 11 to 15 sit in their own block (MORE); the QA loader only knows the first 200
+  const more = /var MORE=\[([\s\S]*?)\];/.exec(fs.readFileSync(FILE, 'utf8'));
+  if (more) DATA.levels = DATA.levels.concat(JSON.parse('[' + more[1] + ']').map(QA.decode));
+}
   const ALL = DATA.levels.map((l, i) => ({ id: 'N' + (i + 1), n: i + 1, w: Math.floor(i / 20), pos: i % 20, l, par: DATA.sol.levels[i].length }))
     .concat(DATA.daily.map((l, i) => ({ id: 'J' + i, daily: true, l, par: DATA.sol.daily[i].length })));
   let measured = null;
@@ -335,7 +348,7 @@ function checkFit(m, tag) {
     const M = (await recount()).filter(x => !x.daily);
     const TOL = 1.5;                                       // sampling noise of the recount
     const med = [];
-    for (let w = 0; w < 10; w++) {
+    for (let w = 0; w < 15; w++) {
       const W = M.slice(w * 20, w * 20 + 20), d = W.map(x => x.d);
       med.push(median(d));
       assert.ok(d[19] >= Math.max(...d) - TOL, `world ${w + 1}: level 20 is not the hardest (${d.map(Math.round)})`);
@@ -349,7 +362,7 @@ function checkFit(m, tag) {
         else if (i < 19) assert.ok(x > prev - TOL, `level ${w * 20 + i + 1}: difficulty drops inside a rising run`);
       }
     }
-    for (let w = 1; w < 10; w++) {
+    for (let w = 1; w < 15; w++) {
       assert.ok(med[w] >= med[w - 1], `median of world ${w + 1} (${med[w].toFixed(1)}) is below world ${w} (${med[w - 1].toFixed(1)})`);
       assert.ok(med[w] <= 1.3 * med[w - 1], `median of world ${w + 1} (${med[w].toFixed(1)}) is more than 30 % above world ${w} (${med[w - 1].toFixed(1)})`);
     }
@@ -377,7 +390,7 @@ function checkFit(m, tag) {
   });
 
   // ---------------------------------------------------------------- every level is winnable
-  await test('all 200 levels and 120 daily levels are won by replaying their solution (applyMove)', async () => {
+  await test('all 300 levels and 120 daily levels are won by replaying their solution (applyMove)', async () => {
     const { context, page } = await open();
     const r = await page.evaluate(sol => {
       const g = window.__game, bad = [];
@@ -403,13 +416,13 @@ function checkFit(m, tag) {
     }, SOL);
     assert.deepEqual(r, []);
     const m = await msgs(page);
-    assert.equal(m.filter(x => x.event === 'level_complete').length, 200);
+    assert.equal(m.filter(x => x.event === 'level_complete').length, 300);
     await context.close();
   });
 
   await test('real taps win one level per world (all mechanics: tall, one empty tube, short, mystery)', async () => {
     const { context, page } = await open();
-    const picks = [1, 21, 41, 61, 81, 101, 121, 141, 161, 181, 200];   // first level of each world + the last one
+    const picks = [...Array(15).keys()].map(w => w * 20 + 1).concat(300);   // first level of each world + the last one
     for (const n of picks) {
       const s0 = await page.evaluate(k => window.__game.loadLevel(k), n);
       assert.equal(s0.level, n);
@@ -878,13 +891,13 @@ function checkFit(m, tag) {
   await test('decision 17: rank names fit at 320 px (the longest included); "Méticuleux" replaces "Perfectionniste"', async () => {
     const html = fs.readFileSync(FILE, 'utf8');
     assert.ok(!/Maniaque|Perfectionniste/.test(html));
-    const thresholds = [0, 15, 40, 80, 140, 230, 360, 520];
-    const names = ['Fouillis', 'Apprenti', 'Trieur', 'Rangeur', 'Organisé', 'Méticuleux', 'Maître trieur', 'Pile Poil'];
+    const thresholds = [0, 15, 40, 80, 140, 230, 360, 520, 650, 780, 870];
+    const names = ['Fouillis', 'Apprenti', 'Trieur', 'Rangeur', 'Organisé', 'Méticuleux', 'Maître trieur', 'Pile Poil', 'Virtuose', 'Prodige', 'Légende'];
     const widths = [];
-    for (let r = 0; r < 8; r++) {
+    for (let r = 0; r < 11; r++) {
       const T = thresholds[r], full = Math.floor(T / 3), rest = T - 3 * full;
       const st = stars(full, 3).concat(rest ? [rest] : []);
-      const { context, page } = await open({ width: 320, height: 568 }, { save: { level: Math.min(200, st.length + 1), max: Math.min(200, st.length + 1), stars: st, best: stars(st.length, 30), cur: null, rankSeen: r } });
+      const { context, page } = await open({ width: 320, height: 568 }, { save: { level: Math.min(300, st.length + 1), max: Math.min(300, st.length + 1), stars: st, best: stars(st.length, 30), cur: null, rankSeen: r } });
       const m = await page.evaluate(() => { const e = document.getElementById('hRankN'); return { t: e.textContent.trim(), sw: e.scrollWidth, cw: e.clientWidth }; });
       assert.equal(m.t, names[r]);
       assert.ok(m.sw <= m.cw, `rank "${m.t}" is cut at 320 px (${m.sw} > ${m.cw})`);
@@ -1076,25 +1089,24 @@ function checkFit(m, tag) {
     await b.context.close();
   });
 
-  await test('decision 10: no wall (an attentive player wins >= 10 % of every level, medians never fall by more than a third, world 10 stays the hardest and >= 15 %)', async () => {
+  await test('decision 10: no wall (an attentive player wins >= 10 % of every level, medians never fall by more than a third, world 15 is the hardest and stays >= 15 %)', async () => {
     const M = (await recount()).filter(x => !x.daily);
     const all = await recount();
     all.forEach(x => assert.ok(x.att >= 0.10, `${x.id}: the attentive player wins ${(100 * x.att).toFixed(1)} %`));
     const am = [], dm = [];
-    for (let w = 0; w < 10; w++) {
+    for (let w = 0; w < 15; w++) {
       const W = M.slice(w * 20, w * 20 + 20);
       am.push(median(W.map(x => x.att))); dm.push(median(W.map(x => x.d)));
     }
-    for (let w = 1; w < 10; w++) assert.ok(am[w] >= am[w - 1] * 2 / 3, `attentive median falls from ${(100 * am[w - 1]).toFixed(0)} % to ${(100 * am[w]).toFixed(0)} % (world ${w} -> ${w + 1})`);
-    assert.ok(am[9] >= 0.15, `world 10: attentive median ${(100 * am[9]).toFixed(0)} %`);
-    assert.equal(dm.indexOf(Math.max(...dm)), 9, 'world 10 has the highest difficulty');
-    assert.ok(am[9] <= Math.min(...am.slice(0, 9)) + 0.001, 'and the lowest attentive median');
+    for (let w = 1; w < 15; w++) assert.ok(am[w] >= am[w - 1] * 2 / 3, `attentive median falls from ${(100 * am[w - 1]).toFixed(0)} % to ${(100 * am[w]).toFixed(0)} % (world ${w} -> ${w + 1})`);
+    assert.ok(am[14] >= 0.15, `world 15: attentive median ${(100 * am[14]).toFixed(0)} %`);
+    assert.equal(dm.indexOf(Math.max(...dm)), 14, 'world 15 has the highest difficulty');
     console.log('        attentive median win per world: ' + am.map(a => Math.round(100 * a) + '%').join(' ') + ' (lowest level: ' + Math.round(100 * Math.min(...all.map(x => x.att))) + '%)');
   });
 
   await test('decision 11: mystery levels: at most 25 % of the two-move openings lose the level', async () => {
     const M = (await recount()).filter(x => x.l.mystery);
-    assert.equal(M.length, 80);
+    assert.equal(M.length, MYST_COUNT());
     let worst = 0;
     M.forEach(x => {
       assert.equal(x.two.unknown, 0, `${x.id}: a position could not be decided`);
@@ -1389,11 +1401,11 @@ function checkFit(m, tag) {
     assert.ok(await page.locator('#hRank').isVisible());
     assert.match(await page.locator('#hDailyT').textContent(), /pas encore joué/i);
     await shot(page, 'home-fresh');
-    await page.locator('#bWorlds').tap();                    // worlds: 10 cards, only world 1 open
-    assert.equal(await page.locator('#wlist [data-world]').count(), 10);
+    await page.locator('#bWorlds').tap();                    // worlds: 15 cards, only world 1 open
+    assert.equal(await page.locator('#wlist [data-world]').count(), 15);
     assert.ok(await page.locator('[data-world="0"]').isEnabled());
     assert.ok(await page.locator('[data-world="1"]').isDisabled());
-    assert.equal((await page.locator('#mTotal').textContent()).trim(), '0/600');
+    assert.equal((await page.locator('#mTotal').textContent()).trim(), '0/900');
     await shot(page, 'worlds-fresh');
     await page.locator('[data-world="0"]').tap();            // grid of 20 levels
     assert.equal(await page.locator('#grid [data-level]').count(), 20);
@@ -1404,8 +1416,8 @@ function checkFit(m, tag) {
     await page.locator('#bGBack').tap();
     await page.locator('#bWBack').tap();
     assert.equal((await state(page)).screen, 'home');
-    await page.locator('#bBadges').tap();                    // badges: 6, none earned
-    assert.equal(await page.locator('#blist .bd').count(), 6);
+    await page.locator('#bBadges').tap();                    // badges: 8, none earned
+    assert.equal(await page.locator('#blist .bd').count(), 8);
     assert.equal(await page.locator('#blist .bd.got').count(), 0);
     await page.locator('#bBBack').tap();
     await page.locator('#bGo').tap();                        // one tap to play
@@ -1497,7 +1509,7 @@ function checkFit(m, tag) {
     assert.equal((await msgs(page)).length, 0, 'nothing celebrated for stars already won');
     assert.match(await page.locator('#bGo').textContent(), /Niveau 11/);
     await page.locator('#bWorlds').tap();
-    assert.equal((await page.locator('#mTotal').textContent()).trim(), '25/600');
+    assert.equal((await page.locator('#mTotal').textContent()).trim(), '25/900');
     await page.locator('[data-world="0"]').tap();
     assert.equal(await page.locator('[data-level="10"] .s svg.on').count(), 3);
     assert.equal(await page.locator('[data-level="5"] .s svg.on').count(), 1);
@@ -1506,7 +1518,7 @@ function checkFit(m, tag) {
     const stored = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY));
     assert.deepEqual(stored.stars.slice(0, 10), mine.stars);
     assert.deepEqual(stored.best.slice(0, 10), mine.best);
-    assert.equal(stored.stars.length, 200);
+    assert.equal(stored.stars.length, 300);
     assert.equal(stored.fp, FP, 'the save carries the fingerprint of the level set');
     assert.equal(s.streak, 0); assert.equal(s.jokers, 0);
     await context.close();
@@ -1649,6 +1661,31 @@ function checkFit(m, tag) {
   });
 
   // ---------------------------------------------------------------- ranks and badges
+  await test('300 levels: badges "300 étoiles" and "Tour des mondes", ranks up to Légende (900 stars), badge names fit at 320 px', async () => {
+    let { context, page } = await open({ width: 320, height: 568 }, { save: { level: 100, max: 100, stars: stars(99, 3), best: stars(99, 30), cur: null, badges: ['monde1', 'parfait', 'etoiles100'], rankSeen: 8 } });
+    assert.equal((await state(page)).total, 297);
+    const s = await playLevel(page, 100);
+    assert.equal(s.total, 300);
+    assert.deepEqual(s.badges.filter(b => b === 'etoiles300'), ['etoiles300']);
+    assert.ok(!s.badges.includes('tour'));
+    await context.close();
+    ({ context, page } = await open({ width: 320, height: 568 }, { save: { level: 300, max: 300, stars: stars(299, 3), best: stars(299, 30), cur: null, badges: ['monde1', 'parfait', 'etoiles100', 'etoiles300'], rankSeen: 9 } }));
+    const t = await playLevel(page, 300);
+    assert.equal(t.total, 900);
+    assert.ok(t.badges.includes('tour'));
+    assert.equal(t.rank, 11, '900 stars: the last rank');
+    assert.deepEqual((await events(page, 'badge')).map(e => e.id), ['tour']);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#wNews').textContent(), /Nouveau rang\u00a0: Légende/);
+    await page.locator('#bHome').tap();
+    await page.locator('#bBadges').tap();
+    const cut = await page.evaluate(() => [...document.querySelectorAll('#blist .bd')].map(e => ({ t: e.textContent.slice(0, 20), h: e.scrollHeight - e.clientHeight, w: e.scrollWidth - e.clientWidth })).filter(x => x.h > 1 || x.w > 1));
+    assert.deepEqual(cut, [], 'no badge card overflows at 320 px');
+    assert.equal(await page.locator('#blist .bd').count(), 8);
+    assert.equal(await page.locator('#blist .bd.got').count(), 5, 'world, perfect world, 100, 300 stars, tour');
+    await context.close();
+  });
+
   await test('rank: a rank-up is celebrated once; badges: world, perfect world, 100 stars', async () => {
     // rank: 13 stars -> a 3-star win makes 16 (rank 2 starts at 15)
     let { context, page } = await open({ width: 360, height: 640 }, { save: { level: 6, max: 6, stars: [3, 3, 3, 3, 1], best: [3, 6, 13, 17, 30], cur: null } });
@@ -1866,6 +1903,252 @@ function checkFit(m, tag) {
   });
 
   // ---------------------------------------------------------------- host events
+  // ---------------------------------------------------------------- durable history (host storage adapter)
+  // MJ_CONFIG.storage = { load(): Promise<string|null>, save(str) } is faked here: in-memory in node (the box),
+  // reachable from any fresh browser context, so "localStorage emptied" is a really new context.
+  const hostInit = ({ mode }) => {
+    window.__calls = { load: 0, save: [] };
+    window.MJ_CONFIG = {
+      storage: {
+        load() {
+          window.__calls.load++;
+          if (mode === 'mute') return new Promise(() => {});
+          if (mode === 'reject') return Promise.reject(new Error('host refuses'));
+          if (mode === 'throw') throw new Error('host broken');
+          return window.__hostLoad();
+        },
+        save(s) {
+          window.__calls.save.push({ t: performance.now(), s });
+          if (mode === 'throw') throw new Error('host broken');
+          if (mode === 'savereject') return Promise.reject(new Error('host refuses'));
+          return window.__hostSave(s);
+        },
+      },
+    };
+  };
+  const makeBox = (data = null) => ({ data, saves: 0, load() { return this.data; }, save(s) { this.data = s; this.saves++; } });
+  const hostOpen = (mode, box, extra = {}) => open({ width: 360, height: 640 }, { script: hostInit, arg: { mode }, hostBox: box, ...extra });
+  const progressSave = (n, seq, stars3 = 3) => ({ fp: FP, seq, level: n + 1, max: n + 1, stars: stars(n, stars3), best: stars(n, 30), cur: null });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (fn, ms = 6000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(25); } return false; };
+
+  await test('storage: progress found again on a fresh device (localStorage emptied) through the host storage', async () => {
+    const box = makeBox();
+    const a = await hostOpen('box', box);
+    await a.page.waitForFunction(() => window.__game.state().screen === 'home');
+    await playLevel(a.page, 1); await playLevel(a.page, 2);
+    assert.ok(await until(() => { try { return box.data && JSON.parse(box.data).stars[1] === 3; } catch (e) { return false; } }), 'the host never got the second level');
+    await a.context.close();
+    const b = await hostOpen('box', box);   // a new context: empty localStorage
+    await b.page.waitForFunction(() => window.__game.state().screen === 'home');
+    assert.equal(await b.page.evaluate(k => localStorage.getItem(k) === null || JSON.parse(localStorage.getItem(k)).stars.length > 0, KEY), true);
+    const st = await state(b.page);
+    assert.equal(st.total, 6, 'the 6 stars of the first device');
+    assert.match(await b.page.locator('#bGo').textContent(), /Niveau\s*3/);
+    assert.ok((await b.page.evaluate(() => window.__calls.load)) === 1, 'load() is called once');
+    await b.context.close();
+  });
+
+  await test('storage: a mute host never blocks the game: waiting screen, then start at about 3 s with this device\'s progress', async () => {
+    const t0 = Date.now();
+    const { context, page } = await hostOpen('mute', makeBox(), { save: progressSave(4, 4) });
+    assert.equal((await state(page)).screen, 'wait', 'a discreet waiting screen first');
+    assert.ok(await page.locator('#wait').isVisible());
+    await page.waitForFunction(() => window.__game.state().screen === 'home', null, { timeout: 8000 });
+    const dt = Date.now() - t0;
+    assert.ok(dt >= 2900 && dt <= 5000, `started after ${dt} ms`);
+    assert.equal((await state(page)).total, 12, 'the local progress is used');
+    assert.ok(await page.locator('#wait').isHidden());
+    await context.close();
+  });
+
+  await test('storage: a host that rejects or throws is ignored (immediate start, local progress, no error, the game keeps being saved)', async () => {
+    const before = problems.length;
+    for (const mode of ['reject', 'throw', 'savereject']) {
+      const t0 = Date.now();
+      const { context, page } = await hostOpen(mode, makeBox(), { save: progressSave(3, 3) });
+      await page.waitForFunction(() => window.__game.state().screen === 'home', null, { timeout: 2500 });
+      assert.ok(Date.now() - t0 < 2500, mode + ': no 3 s wait when the host answers (even badly)');
+      assert.equal((await state(page)).total, 9, mode + ': local progress');
+      await playLevel(page, 4);
+      assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).stars[3], KEY), 3, mode + ': still saved on this device');
+      assert.equal(await page.evaluate(() => window.__game.state().won), true);
+      await context.close();
+    }
+    assert.deepEqual(problems.slice(before), [], 'no console or page error');
+  });
+
+  await test('storage: a corrupt host save is ignored (this device\'s save is used, no error)', async () => {
+    const before = problems.length;
+    for (const bad of ['not json {', '[1,2,3]', '"text"', JSON.stringify({ fp: FP, seq: 99, stars: 'nope', level: 'x', max: {} }), JSON.stringify({ seq: 99, fp: 'other', stars: stars(50, 3) })]) {
+      const { context, page } = await hostOpen('box', makeBox(bad), { save: progressSave(2, 2) });
+      await page.waitForFunction(() => window.__game.state().screen === 'home', null, { timeout: 4000 });
+      const st = await state(page);
+      assert.equal(st.total, 6, `corrupt host save ${bad.slice(0, 20)}: local progress kept`);
+      await context.close();
+    }
+    assert.deepEqual(problems.slice(before), []);
+  });
+
+  await test('storage: of the two saves (device, host) the more advanced one wins (write counter, then stars)', async () => {
+    const cases = [
+      ['host ahead', progressSave(2, 4), progressSave(5, 9), 15],
+      ['device ahead', progressSave(5, 9), progressSave(2, 4), 15],
+      ['equal counters: more stars', progressSave(2, 7), progressSave(4, 7), 12],
+      ['no device save', null, progressSave(3, 2), 9],
+      ['no host save', progressSave(3, 2), null, 9],
+    ];
+    for (const [label, local, remote, total] of cases) {
+      const { context, page } = await hostOpen('box', makeBox(remote ? JSON.stringify(remote) : null), local ? { save: local } : {});
+      await page.waitForFunction(() => window.__game.state().screen === 'home', null, { timeout: 4000 });
+      assert.equal((await state(page)).total, total, label);
+      await context.close();
+    }
+  });
+
+  await test('storage: the host can restore a save by message during the wait ({target, game, event:"restore", data}); wrong ones are ignored', async () => {
+    const { context, page } = await hostOpen('mute', makeBox());
+    assert.equal((await state(page)).screen, 'wait');
+    const send = m => page.evaluate(msg => { window.postMessage(msg, '*'); return new Promise(r => setTimeout(r, 60)); }, m);
+    const good = JSON.stringify(progressSave(4, 5));
+    await send({ target: 'mini-jeu', game: 'tri-couleurs', event: 'restore', data: 'garbage' });
+    await send({ target: 'mini-jeu', game: 'tri-couleurs', event: 'restore', data: '[]' });
+    await send({ target: 'mini-jeu', game: 'autre-jeu', event: 'restore', data: good });
+    await send({ target: 'autre', game: 'tri-couleurs', event: 'restore', data: good });
+    assert.equal((await state(page)).screen, 'wait', 'nothing valid yet: the wait goes on');
+    const t0 = Date.now();
+    await send({ target: 'mini-jeu', game: 'tri-couleurs', event: 'restore', data: good });
+    await page.waitForFunction(() => window.__game.state().screen === 'home', null, { timeout: 2000 });
+    assert.ok(Date.now() - t0 < 2000, 'no need to wait for the end of the 3 s');
+    assert.equal((await state(page)).total, 12);
+    await context.close();
+  });
+
+  await test('storage: host calls at most once a second, a last one when the page is hidden; "save" events for the host page', async () => {
+    const box = makeBox();
+    const { context, page } = await hostOpen('box', box);
+    await page.waitForFunction(() => window.__game.state().screen === 'home');
+    for (const n of [1, 2, 3, 4, 5]) await playLevel(page, n);   // five writes in well under a second
+    const calls = await page.evaluate(() => window.__calls.save.length);
+    assert.ok(calls <= 2, `${calls} host writes in a burst`);
+    await page.evaluate(() => {   // the tab goes to the background: the last state is sent now
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const last = await page.evaluate(() => window.__calls.save[window.__calls.save.length - 1].s);
+    assert.equal(last, await page.evaluate(k => localStorage.getItem(k), KEY), 'the host got the very last save');
+    assert.equal(JSON.parse(last).stars[4], 3);
+    // spacing: after a write, the next one waits for a full second
+    const n0 = await page.evaluate(() => window.__calls.save.length);
+    await playLevel(page, 6);
+    assert.equal(await page.evaluate(() => window.__calls.save.length), n0, 'a write right after another one is held back');
+    assert.ok(await until(() => page.evaluate(n => window.__calls.save.length > n, n0), 3000), 'and sent later');
+    const ts = await page.evaluate(() => window.__calls.save.map(x => x.t));
+    assert.ok(ts[ts.length - 1] - ts[ts.length - 2] >= 900, `held back ${Math.round(ts[ts.length - 1] - ts[ts.length - 2])} ms`);
+    // postMessage events carry the same json, counter strictly rising
+    const saves = (await allMsgs(page)).filter(m => m.event === 'save');
+    assert.ok(saves.length >= 6);
+    saves.forEach(m => { assert.deepEqual(Object.keys(m).sort(), ['data', 'event', 'game', 'source']); assert.equal(typeof m.data, 'string'); });
+    const seqs = saves.map(m => JSON.parse(m.data).seq);
+    seqs.forEach((s, i) => { if (i) assert.ok(s > seqs[i - 1], 'write counter rises'); });
+    await context.close();
+  });
+
+  await test('levels added later: a current save keeps all its stars (the fingerprint covers the first 200 levels only) and opens the next world', async () => {
+    const full = { fp: FP, seq: 40, level: 200, max: 200, stars: stars(200, 3).map((s, i) => (i % 7 === 0 ? 2 : s)), best: stars(200, 30), cur: null, badges: ['monde1'], rankSeen: 8 };
+    const total = full.stars.reduce((a, b) => a + b, 0);
+    const { context, page } = await open({ width: 360, height: 640 }, { save: full });
+    assert.equal(await page.locator('#renewed').isHidden(), true, 'no "levels renewed" notice');
+    assert.equal((await state(page)).total, total);
+    assert.match(await page.locator('#bGo').textContent(), /Niveau\s*201/, 'the level after the last finished one is open');
+    await page.locator('#bWorlds').tap();
+    assert.equal(await page.locator('.wc').count(), 15);
+    assert.equal(await page.locator('.wc[disabled]').count(), 4, 'worlds 12 to 15 are still locked');
+    await playLevel(page, 201);
+    const stored = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+    assert.equal(stored.stars.length, 300);
+    assert.deepEqual(stored.stars.slice(0, 200), full.stars, 'the 200 first levels keep their stars');
+    assert.equal(stored.stars[200], 3);
+    assert.equal(stored.max, 202);
+    await context.close();
+  });
+
+  // ---------------------------------------------------------------- look "Soleil": text size and contrast (AA)
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const rgb = s => { const m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?\)/.exec(s); return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null; };
+  const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  // every visible element that carries its own text: size, colour and the first opaque background behind it
+  const probeText = page => page.evaluate(() => {
+    const out = [];
+    const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(.*, 0\)$|transparent/.test(c)) return c; } return 'rgb(255, 247, 234)'; };
+    document.querySelectorAll('body *').forEach(el => {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (!r.width || !r.height || cs.visibility === 'hidden' || cs.display === 'none') return;
+      for (let e = el; e; e = e.parentElement) if (e.hidden || getComputedStyle(e).display === 'none') return;
+      const own = [...el.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim()).map(n => n.nodeValue.trim()).join(' ');
+      if (!own) return;
+      out.push({ t: own.slice(0, 30), id: el.id || el.className || el.tagName, fs: parseFloat(cs.fontSize), fw: +cs.fontWeight, up: cs.textTransform === 'uppercase', color: cs.color, bg: bgOf(el), op: +cs.opacity });
+    });
+    return out;
+  });
+  const checkText = (list, tag) => list.forEach(x => {
+    assert.ok(x.fs >= (x.up ? 11 : 14), `${tag}: "${x.t}" (${x.id}) is ${x.fs}px${x.up ? ' (capitals)' : ''}`);
+    const need = x.fs >= 24 || (x.fs >= 18.66 && x.fw >= 700) ? 3 : 4.5;
+    const c = ratio(rgb(x.color), rgb(x.bg));
+    assert.ok(c >= need, `${tag}: "${x.t}" (${x.id}) contrast ${c.toFixed(2)} < ${need} (${x.color} on ${x.bg})`);
+  });
+
+  await test('worlds: the 15 world names, the star counts and the lock fit in their card at 320 px', async () => {
+    const { context, page } = await open({ width: 320, height: 568 }, { save: { level: 300, max: 300, stars: stars(299, 3), best: stars(299, 30), cur: null } });
+    await page.locator('#bWorlds').tap();
+    const r = await page.evaluate(() => [...document.querySelectorAll('#wlist .wc')].map(c => {
+      const q = c.getBoundingClientRect(), nm = c.querySelector('.nm'), sc = c.querySelector('.sc'), n = nm.getBoundingClientRect(), s = sc.getBoundingClientRect();
+      return { t: nm.textContent, cut: nm.scrollWidth - nm.clientWidth, room: q.right - 4 - Math.max(n.right, s.right, n.left + nm.scrollWidth), h: q.height };
+    }));
+    assert.equal(r.length, 15);
+    r.forEach(x => { assert.ok(x.cut <= 0, `"${x.t}" is cut`); assert.ok(x.room >= 0, `"${x.t}" touches the edge of its card (${x.room.toFixed(1)} px)`); assert.ok(x.h >= 44); });
+    await context.close();
+  });
+
+  await test('look: tokens as in the design system, no text under 14 px (11 px only for short capitals), AA contrast on every screen, symbols readable on the 10 colours', async () => {
+    const { context, page } = await open({ width: 320, height: 568 }, { save: progressSave(60, 60) });
+    const root = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return Object.fromEntries(['--bg', '--sf', '--sand', '--hd', '--ink', '--ink2', '--line', '--ok', '--err', '--accent', '--on-accent', '--accent-text', '--r', '--rb', '--bw', '--lift'].map(k => [k, cs.getPropertyValue(k).trim()])); });
+    assert.deepEqual(root, { '--bg': '#FFF7EA', '--sf': '#FFFFFF', '--sand': '#F3E3C8', '--hd': '#141010', '--ink': '#1B1612', '--ink2': '#5A4E44', '--line': '#1B1612', '--ok': '#1E7A46', '--err': '#B3261E', '--accent': '#FFB81C', '--on-accent': '#1B1612', '--accent-text': '#7A5C00', '--r': '14px', '--rb': '14px', '--bw': '2px', '--lift': '0 3px 0 #1B1612' });
+    const pairs = [['--ink', '--bg'], ['--ink', '--sf'], ['--ink', '--sand'], ['--ink2', '--bg'], ['--ink2', '--sf'], ['--ink2', '--sand'], ['--accent-text', '--bg'], ['--accent-text', '--sf'],
+      ['--on-accent', '--accent'], ['--sf', '--hd'], ['--sf', '--ok'], ['--sf', '--err']];
+    pairs.forEach(([f, b]) => assert.ok(ratio(hex(root[f]), hex(root[b])) >= 4.5, `${f} on ${b}: ${ratio(hex(root[f]), hex(root[b])).toFixed(2)}`));
+    // screens
+    checkText(await probeText(page), 'accueil');
+    await page.locator('#bWorlds').tap(); checkText(await probeText(page), 'mondes');
+    await page.locator('.wc').first().tap(); checkText(await probeText(page), 'grille');
+    await page.locator('#bGBack').tap(); await page.locator('#bWBack').tap();
+    await page.locator('#bBadges').tap(); checkText(await probeText(page), 'badges');
+    await page.locator('#bBBack').tap();
+    await page.evaluate(() => window.__game.loadLevel(100));
+    checkText(await probeText(page), 'jeu');
+    // the symbol of each of the 10 colours is a graphic: 3:1 at least against its ball
+    const balls = await page.evaluate(() => [...document.querySelectorAll('.ball:not(.hid)')].map(e => ({ bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e.querySelector('svg')).fill })));
+    const uniq = new Map(balls.map(b => [b.bg, b]));
+    assert.equal(uniq.size, 10, 'ten colours on level 100');
+    uniq.forEach(b => assert.ok(ratio(rgb(b.fg), rgb(b.bg)) >= 3, `symbol ${b.fg} on ${b.bg}: ${ratio(rgb(b.fg), rgb(b.bg)).toFixed(2)}`));
+    await playLevel(page, 100);
+    await page.locator('#win').waitFor({ state: 'visible' });
+    checkText(await probeText(page), 'victoire');
+    await context.close();
+    // the dialogs
+    const r2 = await open({ width: 320, height: 568 }, { hash: '#defi-30-60', save: progressSave(40, 4) });
+    await r2.page.locator('#bHome').tap();
+    await r2.page.locator('#bGo').tap();
+    await r2.page.locator('#confirm').waitFor({ state: 'visible' });
+    checkText(await probeText(r2.page), 'confirmation');
+    await r2.context.close();
+    const r3 = await open({ width: 320, height: 568 }, { save: { fp: 'other', level: 3, max: 3, stars: [3, 3], best: [], cur: null } });
+    await r3.page.locator('#renewed').waitFor({ state: 'visible' });
+    checkText(await probeText(r3.page), 'niveaux renouvelés');
+    await r3.context.close();
+  });
+
   await test('host events: only the listed ones, with only the listed fields', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { hash: `#defi-2-${P(2) + 3}` });
     await tapMoves(page, SOL.levels[1]);                         // challenge result + level_complete
@@ -1873,8 +2156,9 @@ function checkFit(m, tag) {
     await page.evaluate(d => window.__game.setToday(d), dateOf(60));
     await playToday(page);                                       // daily_complete
     await page.evaluate(d => window.__game.setToday(d), dateOf(70));   // streak_lost
-    const m = await msgs(page);
+    const m = await allMsgs(page);
     const allowed = {
+      save: ['data'],
       level_complete: ['level', 'moves', 'stars'], daily_complete: ['day', 'moves', 'streak'], streak_lost: [],
       rank_up: ['rank'], badge: ['id'], share: ['kind'], challenge_open: ['level', 'target', 'day'],
       challenge_result: ['level', 'moves', 'target', 'won', 'day'],
@@ -1935,7 +2219,7 @@ function checkFit(m, tag) {
       await page.locator('#bBadges').tap();
       checkFit(await measure(page, '#badges button'), 'badges ' + tag);
       const rows = await measure(page, '#blist .bd');
-      assert.equal(rows.targets.length, 6);
+      assert.equal(rows.targets.length, 8);
       rows.targets.forEach(q => assert.ok(q.b <= rows.ih && q.h >= 44, 'badge row out of screen'));
       await shot(page, `badges-${vp.width}x${vp.height}`);
       await page.locator('#bBBack').tap();

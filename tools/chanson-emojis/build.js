@@ -2,7 +2,7 @@
 /*
  * Builds the data block of games/chanson-emojis/index.html and docs/contenu/chanson-emojis.md
  * from tools/chanson-emojis/devinettes.json (the single source of the content).
- * Order in the file = order of play: 3 riddles per level, 20 levels.
+ * Order in the file = order of play: 3 riddles per level, 50 levels (levels 1-20 are frozen: their riddles never change).
  * Usage: node tools/chanson-emojis/build.js
  */
 const fs = require('node:fs');
@@ -14,9 +14,9 @@ const HTML = path.join(ROOT, 'games', 'chanson-emojis', 'index.html');
 const DOC = path.join(ROOT, 'docs', 'contenu', 'chanson-emojis.md');
 
 const list = JSON.parse(fs.readFileSync(SRC, 'utf8'));
-if (list.length !== 60) throw new Error('60 riddles expected, got ' + list.length);
+if (list.length !== 150) throw new Error('150 riddles expected, got ' + list.length);
 const titles = new Set(list.map(x => x.t));
-if (titles.size !== 60) throw new Error('duplicate title');
+if (titles.size !== 150) throw new Error('duplicate title');
 list.forEach(x => {
   if (x.e.split(' ').length > 4) throw new Error('too many emojis: ' + x.t);
   if (!['A', 'M'].includes(x.g)) throw new Error('bad group: ' + x.t);
@@ -39,24 +39,29 @@ fs.writeFileSync(HTML, html);
 
 const dl = y => y >= 2000 ? 'années ' + y : 'années ' + (y % 100);
 const count = f => list.filter(f).length;
-const AFR = ['Pata Pata', 'Soul Makossa', '7 Seconds', 'Sodade', 'Premier Gaou', 'Magic in the Air'];
-const AFR_FR = ['Premier Gaou', 'Magic in the Air', 'Soul Makossa', '7 Seconds'];
+const AFR = list.filter(x => x.af).map(x => x.t);   // artists from Africa or the Maghreb (or of direct African descent, see the notes)
+const AFR_FR = ['Premier Gaou', 'Magic in the Air', 'Soul Makossa', '7 Seconds', 'Aïcha', 'Ya Rayah', 'A Vava Inouva', 'Yéké Yéké', 'Dimanche à Bamako', 'Saga Africa'];
+const MAGHREB = ['Aïcha', 'Ya Rayah', 'A Vava Inouva'];
+AFR_FR.concat(MAGHREB).forEach(t => { if (!titles.has(t)) throw new Error('unknown title: ' + t); });
+const NEW = list.slice(60);
 let md = '# Fredonne (`chanson-emojis`) : contenu\n\n';
-md += '**À valider par un humain avant publication.**\n\n';
-md += `> **Avertissement sur la part d\'Afrique francophone.** Seuls ${AFR_FR.length} titres sur 60 sont d\'artistes d\'Afrique francophone (${AFR_FR.join(', ')}) ; 2 autres viennent d\'Afrique anglophone ou lusophone. Les autres titres du groupe A sont de la chanson francophone (France, Belgique, Canada). C\'est insuffisant pour le public visé : le modèle qui a écrit cette liste ne connaît pas assez de titres africains francophones avec certitude, et n\'a pas voulu remplir avec du douteux. **La liste des titres africains francophones doit être fournie ou validée par une équipe locale.**\n\n`;
+md += '**À valider par un humain avant publication.** Les 90 titres des niveaux 21 à 50 sont en plus **à valider par l\'équipe locale** (colonne « Statut »).\n\n';
+md += `> **Part de l\'Afrique et du Maghreb.** Sur ${list.length} titres, ${AFR.length} sont d\'artistes africains ou maghrébins (${Math.round(AFR.length * 100 / list.length)} %), dont ${AFR_FR.length} d\'Afrique francophone, du Maghreb ou d\'artistes français d\'origine africaine directe (${AFR_FR.join(', ')}). C\'est mieux que les 4 titres sur 60 de la première version, mais c\'est encore peu pour le public visé : le modèle qui a écrit cette liste ne connaît pas assez de titres africains francophones avec une certitude complète, et il n\'a pas voulu remplir avec du douteux. Pour les niveaux 21 à 50, il a écarté les artistes qu\'il sait entourés d\'une controverse grave et les titres aux paroles sensibles (à vérifier par l\'équipe). **Les titres africains et maghrébins doivent être complétés et validés par une équipe locale** (la plupart des succès congolais, ivoiriens récents, sénégalais, marocains et tunisiens manquent).\n\n`;
 md += 'Source unique : `tools/chanson-emojis/devinettes.json`. Ce fichier est généré par `node tools/chanson-emojis/build.js`.\n\n';
 md += 'Règles suivies : titres et noms d\'artistes seulement (ni paroles, ni pochette, ni extrait) ; les emojis évoquent le titre ; seuls des emojis anciens et courants sont utilisés (pas de séquence composée, pas de drapeau, pas de teinte de peau) ; ';
 md += 'rien d\'explicite, de violent, de politique ou de religieux. La « certitude » est mon propre degré de confiance sur le titre, l\'artiste et la date ; elle ne remplace pas la vérification humaine.\n\n';
 md += 'Chaque niveau compte 3 devinettes dans l\'ordre ci-dessous. Les 3 mauvaises réponses de chaque devinette sont tirées au sort (graine) parmi les autres titres du même groupe (A ou M) qui ne sont pas dans le même niveau. Quand la décennie est discutable, l\'indice ne montre que l\'artiste. Un leurre n\'est jamais un titre que les mêmes emojis évoquent aussi : deux devinettes qui partagent un emoji, et les paires listées dans `exclusions.json`, s\'excluent l\'une l\'autre.\n\n';
 md += '## Répartition\n\n';
-md += `- Groupe A (titres africains ou francophones) : ${count(x => x.g === 'A')}, répartis sur les 19 premiers niveaux (2 par niveau).\n`;
-md += `- Groupe M (succès mondiaux) : ${count(x => x.g === 'M')}, 1 par niveau sur les niveaux 1 à 19, puis le niveau 20 en entier.\n`;
-md += `- Dont artistes africains (${AFR.length}) : ${AFR.join(', ')}. Les autres titres du groupe A sont francophones (France, Belgique, Canada) et connus en Afrique francophone.\n`;
-md += '- Par décennie : ' + [...new Set(list.map(x => decade(x.y)))].sort().map(d => `${d} : ${count(x => decade(x.y) === d)}`).join(' · ') + '.\n\n';
+md += `- Niveaux 1 à 20 (60 titres) : inchangés depuis la première version. Niveaux 21 à 50 (90 titres) : ajoutés, la difficulté monte par les titres plus anciens, les emojis plus abstraits et les artistes moins connus.\n`;
+md += `- Groupe A (titres africains ou francophones) : ${count(x => x.g === 'A')}. Groupe M (succès mondiaux) : ${count(x => x.g === 'M')}.\n`;
+md += `- Artistes africains ou maghrébins (${AFR.length}) : ${AFR.join(', ')}. Maghreb : ${MAGHREB.join(', ')}.\n`;
+md += `- Niveaux 21 à 50 : ${NEW.filter(x => x.af).length} titres africains ou maghrébins, un tous les deux niveaux (niveaux impairs de 21 à 47).\n`;
+md += '- Par décennie : ' + [...new Set(list.map(x => decade(x.y)))].sort().map(d => `${d} : ${count(x => decade(x.y) === d)}`).join(' · ') + '.\n';
+md += '- À signaler pour la revue (niveaux 1 à 20, non modifiés) : plusieurs titres de Michael Jackson (Thriller, Heal the World), artiste visé par des accusations graves ; l\'équipe pourra préférer les remplacer.\n\n';
 md += '## Devinettes\n\n';
-md += '| Niv. | N° | Emojis | Titre | Artiste | Année | Décennie affichée (indice) | Région | Certitude | Remarque |\n|---|---|---|---|---|---|---|---|---|---|\n';
+md += '| Niv. | N° | Emojis | Titre | Artiste | Année | Décennie affichée (indice) | Pays / région | Certitude | Statut | Remarque |\n|---|---|---|---|---|---|---|---|---|---|---|\n';
 list.forEach((x, i) => {
-  md += `| ${Math.floor(i / 3) + 1} | ${i % 3 + 1} | ${x.e} | ${x.t} | ${x.a} | ${x.y} | ${x.h ? '(non affichée)' : dl(decade(x.y))} | ${x.r} | ${x.c} | ${x.n || ''} |\n`;
+  md += `| ${Math.floor(i / 3) + 1} | ${i % 3 + 1} | ${x.e} | ${x.t} | ${x.a} | ${x.y} | ${x.h ? '(non affichée)' : dl(decade(x.y))} | ${x.r} | ${x.c} | ${x.v ? 'à valider par l\'équipe locale' : 'revu une fois'} | ${x.n || ''} |\n`;
 });
 md += '\n## À regarder en priorité\n\n';
 list.filter(x => x.c !== 'Très élevée').forEach(x => { md += `- ${x.t} (${x.a}) : certitude ${x.c.toLowerCase()}. ${x.n}\n`; });

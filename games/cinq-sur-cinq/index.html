@@ -3,225 +3,289 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0E1B1C">
+<meta name="theme-color" content="#141010">
 <title>Carton Plein</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#0E1B1C;--panel:#183033;--line:#4C6D70;--ink:#F3F5EC;--dim:#A6BEBC;--acc:#A3E04D;--acc-ink:#1A2A06;
-  --off:#2F4A4D;--warn:#FFB347;--bad:#FF7A7A;--bad-bg:#4A2328;--ok-bg:#33541C;
+  /* surfaces */
+  --bg:#FFF7EA;          /* papier */
+  --sf:#FFFFFF;          /* cartes */
+  --sand:#F3E3C8;        /* pistes, pastilles */
+  --hd:#141010;          /* barre d'entête, noir chaud */
+  /* encre */
+  --ink:#1B1612;
+  --ink2:#5A4E44;
+  --line:#1B1612;
+  /* états */
+  --ok:#1E7A46;
+  --err:#B3261E;
+  /* accent du jeu : violet (Cinq sur cinq, §8 du design system) */
+  --accent:#5B3FA6;
+  --on-accent:#FFFFFF;
+  --accent-text:#5B3FA6;
+  /* formes */
+  --r:14px; --rb:14px; --bw:2px;
+  --lift:0 3px 0 var(--line);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2l12 12-12 12L2 14z' fill='none' stroke='%231B1612' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E");
+  /* extras du jeu */
+  --star:#FFB81C; --hl:#D9CFF2;
 }
-html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;background:var(--bg) var(--pat);overscroll-behavior:none}
 body{
   position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);
-  font:16px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  font:16px/1.25 var(--font);
   touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
 }
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 svg{display:block}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.st{fill:var(--star);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 #app{position:absolute;top:0;right:0;bottom:0;left:0}
 
-.scr{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:var(--bg);
-  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px)}
-.icon{width:48px;height:48px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
-.icon svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.btn{
-  flex:1;min-height:50px;border-radius:14px;background:var(--panel);font-weight:700;font-size:15px;
-  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
+/* screens: black header with an accent line, paper below */
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:var(--bg) var(--pat);
+  padding:0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+.hdr{
+  flex:none;display:flex;align-items:center;gap:8px;min-height:60px;
+  padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);
+  background:var(--hd);color:#fff;border-bottom:4px solid var(--accent);
 }
-.btn:active{transform:scale(.97)}
-.btn.acc{background:var(--acc);color:var(--acc-ink)}
-.btn.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
-.btn[disabled]{color:#6F8D8B;box-shadow:inset 0 0 0 2px var(--off);cursor:default}
-.btn[disabled]:active{transform:none}
+.scr .hdr{margin:0 calc(-14px - env(safe-area-inset-right)) 0 calc(-14px - env(safe-area-inset-left))}
+.icon{width:44px;height:44px;border-radius:50%;border:var(--bw) solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.ttl{flex:1;min-width:0;text-align:center}
+.brand{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap}
+#lvl,.hdr h1{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1{font-size:18px}
+.hdr .sub{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.pill{
+  flex:none;min-width:56px;height:36px;padding:0 10px;border-radius:18px;border:var(--bw) solid #fff;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.pill .st{width:16px;height:16px;stroke:none}
+.pill small{font-size:12px;font-weight:700}
+
+/* buttons: icon + word, 60 main, 52 secondary */
+.btn{
+  flex:1;min-height:52px;border-radius:var(--rb);background:var(--sf);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--lift);
+  font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;white-space:nowrap
+}
+.btn.main{min-height:60px;background:var(--accent);color:var(--on-accent);font-size:18px}
+.btn[disabled]{background:var(--sand);color:var(--ink2);box-shadow:none;border-style:dashed;cursor:default}
+
+/* wait (host storage) */
+#wait{align-items:center;justify-content:center;gap:14px;color:var(--ink2);font-size:14px;font-weight:700}
+.demo{display:flex;gap:6px;justify-content:center}
+.tl{
+  width:44px;height:44px;border-radius:12px;background:var(--sf);border:var(--bw) solid var(--line);box-shadow:var(--lift);
+  font-style:normal;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center
+}
+.tl.ok{background:var(--ok);color:#fff}
+.tl svg{width:24px;height:24px}
 
 /* home */
-#home{justify-content:center;gap:12px}
-.hero{text-align:center}
-.hero svg{width:128px;height:128px;margin:0 auto 6px}
-.hero h1{font-size:38px;font-weight:800;color:var(--acc);letter-spacing:.01em;line-height:1.1}
-.hero .sub{color:var(--dim);font-size:14px;margin-top:4px}
-.total{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--panel);border-radius:16px;min-height:52px;padding:0 14px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
-.total svg{width:22px;height:22px;fill:var(--acc)}
-.total small{font-size:13px;font-weight:600;color:var(--dim)}
-#bGo{flex:none;min-height:58px;font-size:17px}
-#bLevels{flex:none}
+#home .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-top:12px}
+.hbrand{text-align:center}
+.hbrand .demo{margin-bottom:12px}
+.hbrand h1{font-size:40px;font-weight:900;line-height:1.1;display:inline-block;background:linear-gradient(transparent 62%,var(--hl) 62%);padding:0 6px}
+.hbrand .sub{color:var(--ink2);font-size:15px;margin-top:6px}
+.stat{background:var(--sf);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:10px 14px;display:flex;align-items:center;gap:12px;min-height:68px}
+.stat svg{width:34px;height:34px;flex:none}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:14px;color:var(--ink2);margin-top:3px}
+.pbar{height:8px;border-radius:4px;border:var(--bw) solid var(--line);background:var(--sand);margin-top:6px;overflow:hidden;width:150px;max-width:100%}
+.pbar u{display:block;height:100%;width:100%;background:var(--accent);text-decoration:none;transform-origin:left}
+#home .btn{flex:none}
 
-/* level grid */
-.top{flex:none;display:flex;align-items:center;gap:10px}
-.top .tt{flex:1;min-width:0}
-.top h2{font-size:24px;font-weight:800;color:var(--acc);white-space:nowrap}
-.top .sub{font-size:12px;color:var(--dim);margin-top:2px}
-.top .total{min-height:44px;height:44px;border-radius:14px;font-size:16px;flex:none}
-#cells{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 0}
-.cell{position:relative;min-height:48px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
-.cell .n{font-weight:800;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
-.cell .n svg{width:18px;height:18px;fill:#6F8D8B}
+/* level grid: its own scroll zone, never the page */
+#grid .sub{display:block}
+#cells{position:relative;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:66px;gap:10px;margin:12px -4px 0;padding:2px 4px 8px;overscroll-behavior:contain}
+.cell{position:relative;min-height:48px;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--line);box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+.cell .n{font-weight:900;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.cell .n svg{width:20px;height:20px;color:var(--ink2);fill:currentColor}
 .cell .s{display:flex;gap:1px}
-.cell .s svg{width:14px;height:14px;fill:var(--off)}
-.cell .s svg.on{fill:var(--acc)}
-.cell.cur{box-shadow:inset 0 0 0 2px var(--acc)}
-.cell.ok{background:#2E4A22}
-.cell[disabled]{background:#13262A;cursor:default}
-.cell:not([disabled]):active{transform:scale(.96)}
+.cell .s svg{width:14px;height:14px;fill:var(--sand);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.cell .s svg.on{fill:var(--star)}
+.cell.cur{background:var(--accent);color:var(--on-accent)}
+.cell.cur:after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.cell.ok{background:var(--sand)}
+.cell[disabled]{background:var(--sand);color:var(--ink2);box-shadow:none;border-style:dashed;cursor:default}
 
 /* game */
-#game{padding-left:calc(env(safe-area-inset-left) + 12px);padding-right:calc(env(safe-area-inset-right) + 12px)}
-.gh{flex:none;display:flex;align-items:center;gap:8px}
-.gh .ttl{flex:1;min-width:0;text-align:center}
-.brand{display:block;font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lvl{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pts{width:60px;height:48px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
-.pts b{font-size:18px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.pts small{font-size:10px;color:var(--dim);margin-top:2px}
-#chal{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;height:26px;margin-top:6px;border-radius:13px;background:rgba(163,224,77,.15);color:var(--acc);font-size:13px;font-weight:700}
-#chal svg{width:14px;height:14px;fill:var(--acc)}
-.mrow{flex:none;display:flex;align-items:center;gap:10px;margin-top:8px}
+#chal{display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap}
+#chal svg{width:16px;height:16px}
+.mrow{flex:none;display:flex;align-items:center;gap:10px;margin-top:10px}
 #pips{flex:1;display:flex;gap:6px}
-.pip{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--off);flex:none}
-.pip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.pip.ok{background:var(--acc);color:var(--acc-ink)}
-.pip.ko{background:var(--warn);color:#3A2100;border-radius:7px}
-.pip.cur{background:none;box-shadow:inset 0 0 0 3px var(--ink)}
-#secs{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
-#secs.low{color:var(--warn)}
-.bar{flex:none;height:8px;border-radius:4px;background:var(--off);margin-top:6px;overflow:hidden}
-.bar u{display:block;height:100%;width:100%;background:var(--acc);transform-origin:left;text-decoration:none}
-.bar.low u{background:var(--warn)}
-#qwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 4px}
-#q{font-size:20px;font-weight:700;line-height:1.25;text-align:center;overflow:hidden}
-#ans{flex:none;display:flex;flex-direction:column;gap:8px}
-.a{min-height:52px;border-radius:14px;background:var(--panel);display:flex;align-items:center;gap:10px;padding:6px 10px;text-align:left;font-size:16px;font-weight:600;line-height:1.15;box-shadow:inset 0 0 0 2px transparent}
-.a:active{transform:scale(.98)}
-.a .l{width:30px;height:30px;border-radius:9px;background:var(--off);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.pip{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--sand);border:var(--bw) solid var(--line);flex:none}
+.pip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.pip.ok{background:var(--ok);color:#fff}
+.pip.ko{background:var(--err);color:#fff;border-radius:7px}
+.pip.cur{background:var(--sf);box-shadow:0 0 0 2px var(--accent)}
+#secs{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:56px;text-align:right}
+#secs.low{color:var(--err)}
+.bar{flex:none;height:12px;border-radius:6px;border:var(--bw) solid var(--line);background:var(--sand);margin-top:6px;overflow:hidden}
+.bar u{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;text-decoration:none}
+.bar.low u{background:var(--err)}
+#qcard{flex:1;min-height:0;margin-top:10px;background:var(--sf);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--lift);
+  display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 14px;overflow:hidden;text-align:center}
+#theme{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text);white-space:nowrap}
+#q{font-size:20px;font-weight:800;line-height:1.22}
+#ans{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.a{
+  min-height:52px;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--line);box-shadow:0 2px 0 var(--line);
+  display:flex;align-items:center;gap:10px;padding:5px 10px;text-align:left;font-size:16px;font-weight:700;line-height:1.15
+}
+.a .l{width:30px;height:30px;border-radius:9px;background:var(--sand);border:var(--bw) solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex:none}
 .a .t{flex:1;min-width:0}
 .a .m{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;display:none}
-.a.right{background:var(--ok-bg);box-shadow:inset 0 0 0 2px var(--acc)}
-.a.right .l{background:var(--acc);color:var(--acc-ink)}
-.a.right .m{display:block;color:var(--acc)}
-.a.wrong{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--bad)}
-.a.wrong .m{display:block;color:var(--bad)}
-.a.dim{opacity:.55}
-.a.shake{animation:no .28s}
-@keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-#foot{flex:none;height:60px;margin-top:8px;display:flex;align-items:center;gap:10px}
-#goal{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--dim);line-height:1.2}
-#goal b{color:var(--acc);font-weight:800}
+.a.right{background:var(--ok);color:#fff}
+.a.right .l{background:#fff;color:var(--ok)}
+.a.right .m,.a.wrong .m{display:block}
+.a.wrong{background:var(--err);color:#fff}
+.a.wrong .l{background:#fff;color:var(--err)}
+.a.dim{background:var(--sand);color:var(--ink2);box-shadow:none}
+#foot{flex:none;height:60px;margin-top:10px;display:flex;align-items:center;gap:10px}
+#goal{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink2);line-height:1.25}
+#goal b{color:var(--accent-text);font-weight:900}
 #fb{flex:1;min-width:0;line-height:1.2}
-#fb b{display:block;font-size:16px}
-#fb span{display:block;font-size:13px;color:var(--dim);margin-top:2px}
-#fb.good b{color:var(--acc)}
-#fb.bad b{color:var(--warn)}
-#bNext{flex:none;width:138px}
+#fb b{display:block;font-size:17px;font-weight:900}
+#fb span{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+#fb.good b{color:var(--ok)}
+#fb.bad b{color:var(--err)}
+#bNext{flex:none;width:142px;min-height:52px}
 
 /* result */
-.over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(7,16,17,.92);padding:12px 16px;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-.card{width:100%;max-width:330px;background:var(--panel);border-radius:22px;padding:18px 18px 14px;text-align:center;animation:pop .28s cubic-bezier(.2,1.3,.5,1)}
-@keyframes pop{from{transform:translateY(24px) scale(.94);opacity:0}}
-.card h2{font-size:26px;font-weight:800}
-.card p{color:var(--dim);margin-top:4px;font-size:15px}
-.stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 4px}
-.stars svg{width:50px;height:50px;fill:var(--off)}
-.stars svg:nth-child(2){width:62px;height:62px}
-.stars svg.on{fill:var(--acc);animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
-.stars svg.on:nth-child(2){animation-delay:.14s}
-.stars svg.on:nth-child(3){animation-delay:.28s}
-@keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
-.big{font-size:40px;font-weight:800;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
-.big small{font-size:16px;font-weight:600;color:var(--dim);margin-left:6px}
+.over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  background:var(--bg) var(--pat);padding:12px 16px;overflow:hidden}
+.card{position:relative;z-index:1;width:100%;max-width:340px;background:var(--sf);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:18px 16px 16px;text-align:center}
+.card h2{font-size:34px;font-weight:900;line-height:1.2}
+.card p{color:var(--ink2);margin-top:6px;font-size:15px}
+.card .pl{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:14px;background:var(--sand);font-size:14px;font-weight:700;color:var(--ink)}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 2px}
+.stars svg{width:52px;height:52px;fill:var(--sand);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.stars svg:nth-child(2){width:64px;height:64px}
+.stars svg.on{fill:var(--star)}
+.big{font-size:40px;font-weight:900;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;font-weight:700;color:var(--ink2);margin-left:6px}
 #rPips{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.card p.rec{min-height:20px}
-.card p.cres{margin-top:6px;font-weight:800;font-size:16px;color:var(--acc)}
-.card p.cres.lost{color:var(--warn)}
-.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.acts .row{display:flex;gap:8px}
-.acts .btn{min-height:48px}
+.card p.rec{font-size:14px}.card p.rec:empty{display:none}
+.card p.cres{margin-top:6px;font-weight:800;font-size:16px;color:var(--ok)}
+.card p.cres.lost{color:var(--err)}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.acts .row2{display:flex;gap:10px}
+.acts .row2 .btn{min-width:0;padding:0 6px;font-size:16px;gap:6px}
+.bit{position:absolute;top:-24px;width:14px;height:14px}
 
 @media (max-height:600px){
-  .scr{padding-top:calc(env(safe-area-inset-top) + 4px)}
-  .hero h1{font-size:32px}
-  #home{gap:9px}
+  .hbrand h1{font-size:34px}
+  #home .body{gap:10px}
+  .hbrand .demo{margin-bottom:8px}.tl{width:38px;height:38px;font-size:19px}
   #q{font-size:18px}
-  .a{min-height:50px;font-size:15px;padding-top:4px;padding-bottom:4px}
+  #qcard{margin-top:8px;padding:6px 12px}
+  .mrow{margin-top:8px}
+  #ans{gap:6px;margin-top:8px}
+  .a{min-height:50px;font-size:15px;padding-top:3px;padding-bottom:3px}
   .a .l{width:28px;height:28px}
-  #ans{gap:6px}
-  #foot{height:56px;margin-top:6px}
-  .stars svg{width:40px;height:40px}.stars svg:nth-child(2){width:50px;height:50px}
-  .card{padding:14px 16px 12px}.card h2{font-size:22px}
+  #foot{height:56px;margin-top:8px}
+  .stars svg{width:42px;height:42px}.stars svg:nth-child(2){width:52px;height:52px}
+  .card{padding:12px 14px 12px}.card h2{font-size:30px}
   .big{font-size:34px}
-  .acts{gap:6px;margin-top:8px}.acts .btn{min-height:46px}
+  .acts{gap:8px;margin-top:8px}.acts .btn{min-height:48px}.acts .btn.main{min-height:54px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:no-preference){
+  .btn:not([disabled]):active,.cell:not([disabled]):active,.a:not([disabled]):active{transform:translateY(2px)}
+  .over{animation:fade .2s}
+  .card{animation:rise .28s cubic-bezier(.2,1.3,.5,1)}
+  .stars svg.on{animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
+  .stars svg.on:nth-child(2){animation-delay:.14s}
+  .stars svg.on:nth-child(3){animation-delay:.28s}
+  .bit{animation:fall 1.5s cubic-bezier(.3,.2,.6,1) forwards}
+  #wait .tl{animation:hop 1s ease-in-out infinite alternate}
+  #wait .tl:nth-child(2){animation-delay:.2s}#wait .tl:nth-child(3){animation-delay:.4s}#wait .tl:nth-child(4){animation-delay:.6s}
 }
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(24px) scale(.94);opacity:0}}
+@keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
+@keyframes hop{to{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
 <div id="app">
-  <section class="scr" id="home">
-    <div class="hero">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <g transform="rotate(-16 60 60)"><rect x="22" y="14" width="46" height="64" rx="8" fill="#FFC53D"/></g>
-        <g transform="rotate(14 60 60)"><rect x="52" y="14" width="46" height="64" rx="8" fill="#FF6B6B"/></g>
-        <circle cx="60" cy="72" r="34" fill="#F3F5EC"/>
-        <path d="M60 61l10.500 7.600-4 12.400H53.500l-4-12.400z" fill="#0E1B1C"/>
-        <path d="M60 61V44M70.500 68.600l16.100-5.300M66.500 81l10 13.700M53.500 81l-10 13.700M49.500 68.600l-16.100-5.300" stroke="#0E1B1C" stroke-width="3" stroke-linecap="round" fill="none"/>
-      </svg>
-      <h1>Carton Plein</h1>
-      <div class="sub">5 questions, 12 secondes, tout le foot.</div>
+  <section class="scr" id="wait" hidden aria-live="polite">
+    <div class="demo" aria-hidden="true"><i class="tl">A</i><i class="tl">B</i><i class="tl">C</i><i class="tl">D</i></div>
+    <div>Chargement…</div>
+  </section>
+
+  <section class="scr" id="home" hidden>
+    <div class="hdr">
+      <div class="ttl" style="text-align:left"><h1>Carton Plein</h1></div>
+      <div class="pill" aria-label="Étoiles obtenues"><svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg><span id="hPill">0/150</span></div>
     </div>
-    <div class="total" aria-label="Étoiles obtenues"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="hTotal">0</span><small>sur 60</small></div>
-    <button class="btn acc" id="bGo">Continuer · Niveau 1</button>
-    <button class="btn" id="bLevels">Tous les niveaux</button>
+    <div class="body">
+      <div class="hbrand">
+        <div class="demo" aria-hidden="true"><i class="tl">A</i><i class="tl">B</i><i class="tl ok"><svg class="i" viewBox="0 0 24 24" style="stroke-width:3.4"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><i class="tl">D</i></div>
+        <h1>Carton Plein</h1><div class="sub">5 questions, 12 secondes, tout le foot.</div>
+      </div>
+      <div class="stat" aria-label="Étoiles obtenues">
+        <svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg>
+        <div><b id="hTot"><span id="hTotal">0</span>/150</b><small>étoiles</small><div class="pbar"><u id="hBar"></u></div></div>
+      </div>
+      <button class="btn main" id="bGo"><span class="l" id="bGoT">Continuer · Niveau 1</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="btn" id="bLevels"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span class="l">Tous les niveaux</span></button>
+    </div>
   </section>
 
   <section class="scr" id="grid" hidden>
-    <div class="top">
-      <button class="icon" id="bGBack" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tt"><h2>Niveaux</h2><div class="sub">20 niveaux</div></div>
-      <div class="total" aria-label="Étoiles obtenues"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="gTotal">0/60</span></div>
+    <div class="hdr">
+      <button class="icon" id="bGBack" aria-label="Accueil"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl"><span class="sub">50 niveaux</span><h1>Niveaux</h1></div>
+      <div class="pill" aria-label="Étoiles obtenues"><svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg><span id="gTotal">0/150</span></div>
     </div>
     <div id="cells"></div>
   </section>
 
   <section class="scr" id="game" hidden>
-    <div class="gh">
-      <button class="icon" id="bMap" aria-label="Niveaux"><svg viewBox="0 0 24 24" style="fill:var(--ink);stroke:none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-      <div class="ttl"><span class="brand" id="theme">Carton Plein</span><span id="lvl">Niveau 1</span></div>
-      <div class="pts" aria-label="Points"><b id="pts">0</b><small>pts</small></div>
+    <div class="hdr">
+      <button class="icon" id="bMap" aria-label="Niveaux"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+      <div class="ttl">
+        <span class="brand" id="brand">Carton Plein</span>
+        <div id="chal" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 3v18M5 4h13l-3 4.500 3 4.500H5"/></svg><span id="chalT"></span></div>
+        <span id="lvl">Niveau 1</span>
+      </div>
+      <div class="pill" aria-label="Points"><b id="pts">0</b><small>pts</small></div>
     </div>
-    <div id="chal" hidden><svg viewBox="0 0 24 24"><path d="M5 3h2v18H5zM8 4h11l-3 4.500 3 4.500H8z"/></svg><span id="chalT"></span></div>
     <div class="mrow"><div id="pips"></div><div id="secs" aria-label="Secondes restantes">12</div></div>
     <div class="bar" id="bar"><u id="barU"></u></div>
-    <div id="qwrap"><div id="q" role="heading" aria-level="2"></div></div>
+    <div id="qcard"><span id="theme">Carton Plein</span><div id="q" role="heading" aria-level="2"></div></div>
     <div id="ans"></div>
     <div id="foot">
       <div id="goal"></div>
       <div id="fb" hidden role="status" aria-live="polite"><b id="fbT"></b><span id="fbS"></span></div>
-      <button class="btn acc" id="bNext" hidden>Suivante</button>
+      <button class="btn main" id="bNext" hidden><span class="l" id="bNextT">Suivante</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
   </section>
 
   <section class="over" id="res" hidden aria-live="polite">
     <div class="card">
       <h2 id="rTitle">Bravo !</h2>
-      <p id="rSub"></p>
+      <span class="pl" id="rSub"></span>
       <div class="stars" id="rStars"></div>
       <div class="big"><span id="rScore">0</span><small>points</small></div>
       <div id="rPips"></div>
       <p class="rec" id="rRec"></p>
       <p class="cres" id="rChal" hidden></p>
       <div class="acts">
-        <button class="btn acc" id="bRNext">Suivant</button>
-        <div class="row">
-          <button class="btn line" id="bAgain">Rejouer</button>
-          <button class="btn line" id="bShare">Partager</button>
-          <button class="btn line" id="bHome" hidden>Accueil</button>
+        <button class="btn main" id="bRNext"><span class="l">Suivant</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="row2">
+          <button class="btn" id="bAgain"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5"/></svg><span class="l">Rejouer</span></button>
+          <button class="btn" id="bShare"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v6h14v-6"/></svg><span class="l">Partager</span></button>
+          <button class="btn" id="bHome" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><span class="l">Accueil</span></button>
         </div>
-        <button class="btn line" id="bChal">Défier un ami</button>
+        <button class="btn" id="bChal"><svg class="i" viewBox="0 0 24 24"><path d="M5 3v18M5 4h13l-3 4.500 3 4.500H5"/></svg><span class="l">Défier un ami</span></button>
       </div>
     </div>
   </section>
@@ -238,10 +302,10 @@ svg{display:block}
 var GAME = 'cinq-sur-cinq';
 var NAME = 'Carton Plein';
 var KEY = 'mj:' + GAME + ':v1';
-var N = 20, PER = 5, QMS = 12000, NEED = 3, TARGET_MAX = PER * 200;
+var N = 50, PER = 5, QMS = 12000, NEED = 3, TARGET_MAX = PER * 200;
 
 /*DATA:BEGIN (generated by tools/cinq-sur-cinq/build.js, do not edit by hand)*/
-var DATA=[["Les bases",[["Combien de joueurs une équipe aligne-t-elle sur le terrain, gardien compris ?",["OQ==","MTA=","MTE=","MTI="],1],["Qui peut toucher le ballon à la main dans sa surface de réparation, pendant le jeu ?",["TGUgZ2FyZGllbg==","TGUgZMOpZmVuc2V1ciBjZW50cmFs","TOKAmWF0dGFxdWFudA==","TGUgY2FwaXRhaW5l"],2],["Combien de minutes dure un match, sans prolongation ni temps additionnel ?",["NzA=","ODA=","OTA=","MTAw"],3],["Combien de minutes dure une mi-temps ?",["NDU=","NjA=","MzA=","NDA="],0],["Quel carton signifie l’expulsion immédiate d’un joueur ?",["TGUgYmxhbmM=","TGUgcm91Z2U=","TGUgamF1bmU=","TGUgbm9pcg=="],2]]],["Sur le terrain",[["À quelle distance du but est tiré un penalty ?",["MTEgbcOodHJlcw==","MTQgbcOodHJlcw==","OSBtw6h0cmVz","NyBtw6h0cmVz"],2],["Où se joue le coup d’envoi d’un match ?",["RGFucyBsYSBzdXJmYWNlIGRlIHLDqXBhcmF0aW9u","QXUgY2VudHJlIGR1IHRlcnJhaW4=","UHLDqHMgZHUgcG90ZWF1IGRlIGNvcm5lcg==","U3VyIGxhIGxpZ25lIGRlIHRvdWNoZQ=="],0],["Quand le ballon sort sur le côté du terrain, comment le remet-on en jeu ?",["UGFyIHVuIGNvdXAgZGUgcGllZCBkZSBidXQ=","UGFyIHVuIGNvcm5lcg==","UGFyIHVuIHBlbmFsdHk=","UGFyIHVuZSB0b3VjaGUsIMOgIGxhIG1haW4="],3],["Comment appelle-t-on trois buts marqués par un même joueur dans un match ?",["VW4gdHJpcGzDqSAoaGF0LXRyaWNrKQ==","VW4gZ3JhbmQgY2hlbGVt","VW4gcXVhZHJ1cGzDqQ==","VW4gZG91YmzDqQ=="],3],["Que porte le capitaine d’une équipe au bras ?",["VW4gcnViYW4gYmxhbmM=","VW4gYnJhY2VsZXQgcm91Z2U=","VW4gZmlsZXQ=","VW4gYnJhc3NhcmQ="],1]]],["Premiers mondiaux",[["Quel pays a organisé et gagné la toute première Coupe du monde, en 1930 ?",["TGEgRnJhbmNl","TGUgQnLDqXNpbA==","TOKAmVVydWd1YXk=","TOKAmUFyZ2VudGluZQ=="],3],["Combien d’équipes ont joué la première Coupe du monde, en 1930 ?",["MjQ=","MTM=","MzI=","OA=="],1],["Quel fut le premier pays africain à jouer une Coupe du monde, en 1934 ?",["TGUgR2hhbmE=","TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TOKAmcOJZ3lwdGU="],0],["Quel pays a gagné la Coupe du monde en 1934, puis de nouveau en 1938 ?",["TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA==","TOKAmUFuZ2xldGVycmU=","TOKAmVVydWd1YXk="],2],["Quel nom portait le trophée de la Coupe du monde jusqu’en 1970 ?",["Q291cGUgSGVucmktRGVsYXVuYXk=","Q291cGUgUGVsw6k=","Q291cGUgZGVzIE5hdGlvbnM=","Q291cGUgSnVsZXMtUmltZXQ="],2]]],["Les débuts de la CAN",[["Quel pays a gagné la toute première Coupe d’Afrique des Nations, en 1957 ?",["TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGUgR2hhbmE=","TOKAmcOJZ3lwdGU="],3],["Quel pays a gagné la CAN en 1963 puis en 1965 ?",["TGEgVHVuaXNpZQ==","TGUgU8OpbsOpZ2Fs","TGUgR2hhbmE=","TGUgQ2FtZXJvdW4="],1],["Quel pays a gagné la CAN 1970, jouée chez lui ?",["TGUgU291ZGFu","TOKAmcOJZ3lwdGU=","TGUgR2hhbmE=","TGEgR3VpbsOpZQ=="],2],["Quel pays a gagné la CAN 1972, jouée au Cameroun ?",["TGUgTWFsaQ==","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ==","TGUgTmlnZXJpYQ==","TOKAmUFsZ8Opcmll"],0],["Quel pays a accueilli la toute première CAN, en 1957 ?",["TGUgU291ZGFu","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgTWFyb2M=","TGUgTmlnZXJpYQ=="],0]]],["Arbitre et sanctions",[["Que siffle l’arbitre après un hors-jeu ?",["VW4gY291cCBmcmFuYyBpbmRpcmVjdA==","VW4gY29ybmVy","VW4gcGVuYWx0eQ==","VW5lIHRvdWNoZQ=="],3],["Que se passe-t-il quand un joueur reçoit deux cartons jaunes dans le même match ?",["SWwgY29udGludWUgZGUgam91ZXI=","U29uIMOpcXVpcGUgcGVyZCAxIGJ1dA==","SWwgZXN0IGV4cHVsc8Op","SWwgZXN0IHJlbXBsYWPDqSBwYXIgbOKAmWFyYml0cmU="],0],["Combien de minutes dure chaque période de prolongation ?",["MTU=","MTA=","MjA=","NQ=="],1],["Combien de tirs tire chaque équipe au début d’une séance de tirs au but ?",["Mw==","NQ==","MTE=","Nw=="],1],["Combien de joueurs une équipe doit-elle avoir au minimum pour que le match continue ?",["OQ==","MTA=","Nw==","NA=="],1]]],["Surnoms de sélections",[["Quelle sélection est surnommée « les Lions Indomptables » ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGUgU8OpbsOpZ2Fs"],2],["Quelle sélection est surnommée « les Éléphants » ?",["TGUgR2Fib24=","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgTWFsaQ==","TGUgR2hhbmE="],0],["Quelle sélection est surnommée « les Lions de la Teranga » ?",["TGEgR3VpbsOpZQ==","TGUgU8OpbsOpZ2Fs","TGUgVG9nbw==","TGUgQ2FtZXJvdW4="],1],["Quelle sélection est surnommée « les Pharaons » ?",["TGEgVHVuaXNpZQ==","TGEgTGlieWU=","TGUgU291ZGFu","TOKAmcOJZ3lwdGU="],0],["Quelle sélection est surnommée « les Super Eagles » ?",["TGUgQ29uZ28=","TGUgR2hhbmE=","TGUgTmlnZXJpYQ==","TGUgQsOpbmlu"],0]]],["Mondiaux 1950-1970",[["Dans quelle ville se trouve le célèbre stade du Maracanã ?",["UmlvIGRlIEphbmVpcm8=","QnVlbm9zIEFpcmVz","QnJhc2lsaWE=","U8OjbyBQYXVsbw=="],1],["Quel pays a gagné la Coupe du monde 1966, jouée chez lui ?",["TGEgRnJhbmNl","TOKAmUFuZ2xldGVycmU=","TGUgQnLDqXNpbA==","TOKAmUl0YWxpZQ=="],1],["À quel âge Pelé a-t-il marqué en finale de la Coupe du monde 1958 ?",["MzAgYW5z","MjEgYW5z","MjUgYW5z","MTcgYW5z"],0],["Quel pays a gardé définitivement le trophée Jules-Rimet après sa victoire de 1970 ?",["TOKAmUl0YWxpZQ==","TOKAmUFuZ2xldGVycmU=","TGUgQnLDqXNpbA==","TOKAmVVydWd1YXk="],0],["Combien de buts le Français Just Fontaine a-t-il marqués à la Coupe du monde 1958 ?",["Nw==","MTM=","OQ==","MjA="],0]]],["Records et légendes",[["Quel Camerounais est devenu en 1994 le plus vieux buteur de l’histoire de la Coupe du monde ?",["Umlnb2JlcnQgU29uZw==","Um9nZXIgTWlsbGE=","VGhvbWFzIE7igJlLb25v","U2FtdWVsIEV0b+KAmW8="],1],["Quel joueur brésilien est célèbre pour avoir gagné trois Coupes du monde (1958, 1962, 1970) ?",["UGVsw6k=","Um9tw6FyaW8=","Wmljbw==","R2FycmluY2hh"],3],["Quel joueur portugais, né au Mozambique, fut meilleur buteur de la Coupe du monde 1966 ?",["UGF1bGV0YQ==","Q3Jpc3RpYW5vIFJvbmFsZG8=","THXDrXMgRmlnbw==","RXVzw6liaW8="],1],["Qui a reçu le tout premier Ballon d’or, en 1956 ?",["U3RhbmxleSBNYXR0aGV3cw==","TGV2IFlhY2hpbmU=","Sm9oYW4gQ3J1eWZm","UGVsw6k="],1],["Quel gardien de but a reçu le Ballon d’or en 1963 ?",["TGV2IFlhY2hpbmU=","U2VwcCBNYWllcg==","R29yZG9uIEJhbmtz","R2lhbmx1aWdpIEJ1ZmZvbg=="],0]]],["Stades et clubs d’Europe",[["Dans quelle ville se trouve le stade Santiago-Bernabéu ?",["QmFyY2Vsb25l","TWFkcmlk","U8OpdmlsbGU=","VmFsZW5jZQ=="],2],["Quel club joue à Old Trafford ?",["Q2hlbHNlYQ==","QXJzZW5hbA==","TGl2ZXJwb29s","TWFuY2hlc3RlciBVbml0ZWQ="],1],["Quel club joue à Anfield ?",["Q2hlbHNlYQ==","TGl2ZXJwb29s","VG90dGVuaGFt","TWFuY2hlc3RlciBVbml0ZWQ="],0],["Dans quelle ville se trouve le stade Vélodrome ?",["THlvbg==","Qm9yZGVhdXg=","TWFyc2VpbGxl","TGlsbGU="],2],["Quel club a gagné les cinq premières Coupes d’Europe des clubs champions (1956 à 1960) ?",["TGUgUmVhbCBNYWRyaWQ=","TGUgRkMgQmFyY2Vsb25l","TGUgTWlsYW4gQUM=","TGUgQmF5ZXJuIE11bmljaA=="],3]]],["CAN 1968-1986",[["Quel pays a gagné la CAN en 1968 puis en 1974 (alors appelé Congo-Kinshasa puis Zaïre) ?",["TGUgR2Fib24=","TGEgUkQgQ29uZ28=","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ==","TGEgWmFtYmll"],3],["Quel pays a gagné la CAN 1976 ?",["TOKAmUFsZ8Opcmll","TGUgU8OpbsOpZ2Fs","TGUgTWFyb2M=","TGEgVHVuaXNpZQ=="],3],["Quel pays a gagné la CAN 1980, jouée chez lui à Lagos ?",["TOKAmcOJZ3lwdGU=","TGUgQ2FtZXJvdW4=","TGUgTmlnZXJpYQ==","TGUgR2hhbmE="],2],["Quel pays a gagné la CAN 1984, jouée en Côte d’Ivoire ?",["TGUgTWFsaQ==","TGUgQ2FtZXJvdW4=","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgU8OpbsOpZ2Fs"],2],["Quel pays a gagné la CAN 1986, jouée chez lui ?",["TOKAmcOJZ3lwdGU=","TGEgVHVuaXNpZQ==","TGUgU291ZGFu","TGUgTWFyb2M="],2]]],["Règles : cas particuliers",[["Quel autre nom donne-t-on au penalty ?",["Q291cCBkZSBwaWVkIGRlIGNvaW4=","Q291cCBkZSBwaWVkIGRlIGJ1dA==","Q291cCBmcmFuYyBpbmRpcmVjdA==","Q291cCBkZSBwaWVkIGRlIHLDqXBhcmF0aW9u"],2],["Un défenseur passe volontairement le ballon du pied à son gardien. Que ne peut pas faire le gardien ?",["TGUgcHJlbmRyZSDDoCBsYSBtYWlu","Q291cmlyIGF2ZWMgbGUgYmFsbG9u","TGUgcGFzc2VyIGRlIGxhIHTDqnRl","TGUgZMOpZ2FnZXIgZHUgcGllZA=="],0],["Le ballon sort derrière la ligne de but, touché en dernier par un défenseur. Que siffle l’arbitre ?",["VW4gcGVuYWx0eQ==","VW4gY29ybmVy","VW4gY291cCBkZSBwaWVkIGRlIGJ1dA==","VW5lIHRvdWNoZQ=="],2],["Le ballon sort derrière la ligne de but, touché en dernier par un attaquant. Que siffle l’arbitre ?",["VW4gY291cCBkZSBwaWVkIGRlIGJ1dA==","VW4gcGVuYWx0eQ==","VW4gY29ybmVy","VW4gY291cCBmcmFuYyBkaXJlY3Q="],2],["À quelle distance minimale du ballon doit se tenir le mur lors d’un coup franc ?",["OSwxNSBtw6h0cmVz","MjAgbcOodHJlcw==","NSBtw6h0cmVz","MyBtw6h0cmVz"],1]]],["Légendes du ballon",[["Quel est le vrai nom de Pelé ?",["RGllZ28gQXJtYW5kbyBNYXJhZG9uYQ==","TWFudWVsIGRvcyBTYW50b3M=","RWRzb24gQXJhbnRlcyBkbyBOYXNjaW1lbnRv","QXJ0aHVyIEFudHVuZXMgQ29pbWJyYQ=="],2],["Quel Allemand surnommé « le Kaiser » a gagné la Coupe du monde comme joueur puis comme entraîneur ?",["RnJhbnogQmVja2VuYmF1ZXI=","SsO8cmdlbiBLbGluc21hbm4=","TG90aGFyIE1hdHRow6R1cw==","R2VyZCBNw7xsbGVy"],3],["En 1995, quel Africain a reçu le Ballon d’or ?",["Um9nZXIgTWlsbGE=","QWJlZGkgUGVsw6k=","R2VvcmdlIFdlYWg=","U2FtdWVsIEV0b+KAmW8="],0],["Avec quel club italien Diego Maradona a-t-il gagné deux titres de champion, en 1987 et 1990 ?",["Um9tZQ==","VHVyaW4=","TWlsYW4=","TmFwbGVz"],2],["Combien de Ballons d’or Michel Platini a-t-il gagnés, de 1983 à 1985 ?",["Mw==","MQ==","Mg==","NQ=="],0]]],["Mondiaux 1974-1998",[["Quel pays a gagné la Coupe du monde 1978, jouée chez lui ?",["TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA==","TGVzIFBheXMtQmFz","TOKAmUFyZ2VudGluZQ=="],0],["Quel pays a gagné la Coupe du monde 1982, jouée en Espagne ?",["TGUgQnLDqXNpbA==","TOKAmUl0YWxpZQ==","TGEgRnJhbmNl","TOKAmUFuZ2xldGVycmU="],3],["Quel pays a organisé la Coupe du monde en 1970 et de nouveau en 1986 ?",["TOKAmUVzcGFnbmU=","TOKAmUFyZ2VudGluZQ==","TGUgQnLDqXNpbA==","TGUgTWV4aXF1ZQ=="],2],["Quel pays a organisé la Coupe du monde 1994 ?",["TGUgTWV4aXF1ZQ==","TGVzIMOJdGF0cy1Vbmlz","TGUgSmFwb24=","TOKAmUFmcmlxdWUgZHUgU3Vk"],1],["Quel joueur a marqué deux buts de la tête en finale de la Coupe du monde 1998 ?",["Um9uYWxkbw==","Wmluw6lkaW5lIFppZGFuZQ==","TWljaGVsIFBsYXRpbmk=","VGhpZXJyeSBIZW5yeQ=="],2]]],["Clubs d’Afrique",[["Quel club guinéen a gagné trois fois la Coupe d’Afrique des clubs champions dans les années 1970 ?",["QXNhbnRlIEtvdG9rbw==","SGFmaWEgRkM=","w4l0b2lsZSBkdSBTYWhlbA==","Q2Fub24gZGUgWWFvdW5kw6k="],3],["Dans quelle ville de RD Congo joue le club TP Mazembe ?",["S2luc2hhc2E=","THVidW1iYXNoaQ==","S2lzYW5nYW5p","R29tYQ=="],0],["Dans quelle ville joue l’Espérance sportive, grand club tunisien ?",["QWxnZXI=","VHJpcG9saQ==","Q2FzYWJsYW5jYQ==","VHVuaXM="],3],["Dans quelle ville se trouvent Al Ahly et Zamalek, deux grands clubs rivaux ?",["TGUgQ2FpcmU=","VHVuaXM=","QWxleGFuZHJpZQ==","S2hhcnRvdW0="],3],["Dans quelle ville joue l’ASEC Mimosas, grand club ivoirien ?",["QmFtYWtv","RGFrYXI=","QWJpZGphbg==","QWNjcmE="],0]]],["Surnoms de sélections 2",[["Quelle sélection est surnommée « les Fennecs » ?",["TOKAmUFsZ8Opcmll","TGEgTGlieWU=","TGEgVHVuaXNpZQ==","TGUgTWFyb2M="],1],["Quelle sélection est surnommée « les Aigles de Carthage » ?",["TOKAmUFsZ8Opcmll","TGUgTWFyb2M=","TGUgTWFsaQ==","TGEgVHVuaXNpZQ=="],3],["Quelle sélection est surnommée « les Lions de l’Atlas » ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgU8OpbsOpZ2Fs","TGEgR3VpbsOpZQ=="],2],["Quelle sélection est surnommée « les Black Stars » ?",["TGUgR2hhbmE=","TGUgR2Fib24=","TGUgTmlnZXJpYQ==","TGUgVG9nbw=="],2],["Quelle sélection est surnommée « les Étalons » ?",["TGUgTmlnZXI=","TGUgQnVya2luYSBGYXNv","TGEgR3VpbsOpZQ==","TGUgTWFsaQ=="],0]]],["Europe : sélections et clubs",[["Quel pays a gagné l’Euro 1984, joué chez lui, avec Michel Platini ?",["TGEgRnJhbmNl","TOKAmUl0YWxpZQ==","TGUgUG9ydHVnYWw=","TOKAmUVzcGFnbmU="],0],["Quel pays a gagné l’Euro 1992 ?",["TGEgRnJhbmNl","TGUgRGFuZW1hcms=","TGVzIFBheXMtQmFz","TGEgU3XDqGRl"],2],["Quel club français a gagné la Ligue des champions en 1993 ?",["TGUgUGFyaXMgU2FpbnQtR2VybWFpbg==","TOKAmU9seW1waXF1ZSBkZSBNYXJzZWlsbGU=","THlvbg==","TOKAmUFTIE1vbmFjbw=="],3],["Quel pays a créé la surprise en gagnant l’Euro 2004 ?",["TGUgUG9ydHVnYWw=","TGEgR3LDqGNl","TGEgUG9sb2duZQ==","TGEgU3Vpc3Nl"],0],["Quel Algérien a marqué du talon en finale de la Coupe d’Europe 1987 avec Porto ?",["Um9nZXIgTWlsbGE=","U2FsaWYgS2VpdGE=","UmFiYWggTWFkamVy","QWJlZGkgUGVsw6k="],2]]],["Histoire du football",[["En quelle année ont été fixées les premières règles modernes du football, en Angleterre ?",["MTc2Mw==","MTkxMw==","MTg2Mw==","MTk1Mw=="],1],["Dans quelle ville a été fondée la FIFA en 1904 ?",["UGFyaXM=","Um9tZQ==","WnVyaWNo","TG9uZHJlcw=="],2],["Quel magazine a créé le Ballon d’or ?",["T256ZSBNb25kaWFs","TGUgTW9uZGU=","UGFyaXMgTWF0Y2g=","RnJhbmNlIEZvb3RiYWxs"],2],["Combien d’équipes ont joué la Coupe du monde 1998, pour la première fois à ce nombre ?",["MzI=","NDg=","MTY=","MjQ="],0],["Quels pays ont organisé ensemble la Coupe du monde 2002 ?",["TGUgSmFwb24gZXQgbGEgQ29yw6llIGR1IFN1ZA==","TGVzIMOJdGF0cy1VbmlzIGV0IGxlIE1leGlxdWU=","TGEgQ2hpbmUgZXQgbGUgSmFwb24=","TOKAmUVzcGFnbmUgZXQgbGUgUG9ydHVnYWw="],3]]],["CAN 1990-2012",[["Quel pays a gagné la CAN 1990, jouée chez lui ?",["TGEgVHVuaXNpZQ==","TOKAmUFsZ8Opcmll","TGUgTmlnZXJpYQ==","TGUgTWFyb2M="],3],["Quel pays a gagné sa première CAN en 1992, jouée au Sénégal ?",["TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgR2hhbmE=","TGUgU8OpbsOpZ2Fs","TGUgQ2FtZXJvdW4="],1],["Quel pays a gagné la CAN 1996, jouée chez lui ?",["TOKAmUFmcmlxdWUgZHUgU3Vk","TOKAmcOJZ3lwdGU=","TGUgR2hhbmE=","TGUgTmlnZXJpYQ=="],0],["Quel pays a gagné la CAN en 2000 puis en 2002 ?",["TGUgTWFsaQ==","TGUgU8OpbsOpZ2Fs","TGUgQ2FtZXJvdW4=","TOKAmcOJZ3lwdGU="],1],["Quel pays a gagné la CAN 2012, jouée au Gabon et en Guinée équatoriale ?",["TGEgWmFtYmll","TGUgR2hhbmE=","TGUgR2Fib24=","TGUgTWFsaQ=="],2]]],["L’Afrique au Mondial",[["Quelle équipe africaine a remporté la première victoire africaine en Coupe du monde, en 1978 ?",["TGUgTWFyb2M=","TGUgWmHDr3Jl","TGEgVHVuaXNpZQ==","TOKAmUFsZ8Opcmll"],3],["En 1990, quelle équipe africaine a atteint les quarts de finale de la Coupe du monde ?",["TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TGUgTWFyb2M=","TGUgTmlnZXJpYQ=="],0],["Quel joueur a marqué le seul but du match d’ouverture de la Coupe du monde 2002, pour le Sénégal ?",["RWwgSGFkamkgRGlvdWY=","SGVucmkgQ2FtYXJh","S2hhbGlsb3UgRmFkaWdh","UGFwYSBCb3ViYSBEaW9w"],0],["Quel pays a organisé en 2010 la première Coupe du monde sur le sol africain ?",["TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TOKAmUFmcmlxdWUgZHUgU3Vk","TOKAmcOJZ3lwdGU="],0],["Quel pays africain a gagné l’or olympique de football en 1996, à Atlanta ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGUgR2hhbmE="],3]]],["La grande finale",[["Quel joueur a marqué trois buts en finale de la Coupe du monde 1966 ?",["RnJhbnogQmVja2VuYmF1ZXI=","RXVzw6liaW8=","R2VvZmYgSHVyc3Q=","Qm9iYnkgQ2hhcmx0b24="],2],["Quel pays a gagné la Coupe du monde 1950, au Brésil ?",["TOKAmVVydWd1YXk=","TOKAmUFyZ2VudGluZQ==","TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA=="],3],["Quel pays a gagné la Coupe du monde 1954, en Suisse ?",["TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TOKAmUl0YWxpZQ==","TOKAmVVydWd1YXk=","TGUgQnLDqXNpbA=="],2],["De quelle nationalité était Jules Rimet, le président de la FIFA qui a donné son nom au trophée ?",["QW5nbGFpcw==","RnJhbsOnYWlz","QnLDqXNpbGllbg==","U3Vpc3Nl"],0],["Quel pays africain a gagné l’or olympique de football en 2000, à Sydney ?",["TGUgTmlnZXJpYQ==","TGUgR2hhbmE=","TGUgU8OpbsOpZ2Fs","TGUgQ2FtZXJvdW4="],3]]]];
+var DATA=[["Les bases",[["Combien de joueurs une équipe aligne-t-elle sur le terrain, gardien compris ?",["OQ==","MTA=","MTE=","MTI="],1],["Qui peut toucher le ballon à la main dans sa surface de réparation, pendant le jeu ?",["TGUgZ2FyZGllbg==","TGUgZMOpZmVuc2V1ciBjZW50cmFs","TOKAmWF0dGFxdWFudA==","TGUgY2FwaXRhaW5l"],2],["Combien de minutes dure un match, sans prolongation ni temps additionnel ?",["NzA=","ODA=","OTA=","MTAw"],3],["Combien de minutes dure une mi-temps ?",["NDU=","NjA=","MzA=","NDA="],0],["Quel carton signifie l’expulsion immédiate d’un joueur ?",["TGUgYmxhbmM=","TGUgcm91Z2U=","TGUgamF1bmU=","TGUgbm9pcg=="],2]]],["Sur le terrain",[["À quelle distance du but est tiré un penalty ?",["MTEgbcOodHJlcw==","MTQgbcOodHJlcw==","OSBtw6h0cmVz","NyBtw6h0cmVz"],2],["Où se joue le coup d’envoi d’un match ?",["RGFucyBsYSBzdXJmYWNlIGRlIHLDqXBhcmF0aW9u","QXUgY2VudHJlIGR1IHRlcnJhaW4=","UHLDqHMgZHUgcG90ZWF1IGRlIGNvcm5lcg==","U3VyIGxhIGxpZ25lIGRlIHRvdWNoZQ=="],0],["Quand le ballon sort sur le côté du terrain, comment le remet-on en jeu ?",["UGFyIHVuIGNvdXAgZGUgcGllZCBkZSBidXQ=","UGFyIHVuIGNvcm5lcg==","UGFyIHVuIHBlbmFsdHk=","UGFyIHVuZSB0b3VjaGUsIMOgIGxhIG1haW4="],3],["Comment appelle-t-on trois buts marqués par un même joueur dans un match ?",["VW4gdHJpcGzDqSAoaGF0LXRyaWNrKQ==","VW4gZ3JhbmQgY2hlbGVt","VW4gcXVhZHJ1cGzDqQ==","VW4gZG91YmzDqQ=="],3],["Que porte le capitaine d’une équipe au bras ?",["VW4gcnViYW4gYmxhbmM=","VW4gYnJhY2VsZXQgcm91Z2U=","VW4gZmlsZXQ=","VW4gYnJhc3NhcmQ="],1]]],["Premiers mondiaux",[["Quel pays a organisé et gagné la toute première Coupe du monde, en 1930 ?",["TGEgRnJhbmNl","TGUgQnLDqXNpbA==","TOKAmVVydWd1YXk=","TOKAmUFyZ2VudGluZQ=="],3],["Combien d’équipes ont joué la première Coupe du monde, en 1930 ?",["MjQ=","MTM=","MzI=","OA=="],1],["Quel fut le premier pays africain à jouer une Coupe du monde, en 1934 ?",["TGUgR2hhbmE=","TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TOKAmcOJZ3lwdGU="],0],["Quel pays a gagné la Coupe du monde en 1934, puis de nouveau en 1938 ?",["TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA==","TOKAmUFuZ2xldGVycmU=","TOKAmVVydWd1YXk="],2],["Quel nom portait le trophée de la Coupe du monde jusqu’en 1970 ?",["Q291cGUgSGVucmktRGVsYXVuYXk=","Q291cGUgUGVsw6k=","Q291cGUgZGVzIE5hdGlvbnM=","Q291cGUgSnVsZXMtUmltZXQ="],2]]],["Les débuts de la CAN",[["Quel pays a gagné la toute première Coupe d’Afrique des Nations, en 1957 ?",["TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGUgR2hhbmE=","TOKAmcOJZ3lwdGU="],3],["Quel pays a gagné la CAN en 1963 puis en 1965 ?",["TGEgVHVuaXNpZQ==","TGUgU8OpbsOpZ2Fs","TGUgR2hhbmE=","TGUgQ2FtZXJvdW4="],1],["Quel pays a gagné la CAN 1970, jouée chez lui ?",["TGUgU291ZGFu","TOKAmcOJZ3lwdGU=","TGUgR2hhbmE=","TGEgR3VpbsOpZQ=="],2],["Quel pays a gagné la CAN 1972, jouée au Cameroun ?",["TGUgTWFsaQ==","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ==","TGUgTmlnZXJpYQ==","TOKAmUFsZ8Opcmll"],0],["Quel pays a accueilli la toute première CAN, en 1957 ?",["TGUgU291ZGFu","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgTWFyb2M=","TGUgTmlnZXJpYQ=="],0]]],["Arbitre et sanctions",[["Que siffle l’arbitre après un hors-jeu ?",["VW4gY291cCBmcmFuYyBpbmRpcmVjdA==","VW4gY29ybmVy","VW4gcGVuYWx0eQ==","VW5lIHRvdWNoZQ=="],3],["Que se passe-t-il quand un joueur reçoit deux cartons jaunes dans le même match ?",["SWwgY29udGludWUgZGUgam91ZXI=","U29uIMOpcXVpcGUgcGVyZCAxIGJ1dA==","SWwgZXN0IGV4cHVsc8Op","SWwgZXN0IHJlbXBsYWPDqSBwYXIgbOKAmWFyYml0cmU="],0],["Combien de minutes dure chaque période de prolongation ?",["MTU=","MTA=","MjA=","NQ=="],1],["Combien de tirs tire chaque équipe au début d’une séance de tirs au but ?",["Mw==","NQ==","MTE=","Nw=="],1],["Combien de joueurs une équipe doit-elle avoir au minimum pour que le match continue ?",["OQ==","MTA=","Nw==","NA=="],1]]],["Surnoms de sélections",[["Quelle sélection est surnommée « les Lions Indomptables » ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGUgU8OpbsOpZ2Fs"],2],["Quelle sélection est surnommée « les Éléphants » ?",["TGUgR2Fib24=","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgTWFsaQ==","TGUgR2hhbmE="],0],["Quelle sélection est surnommée « les Lions de la Teranga » ?",["TGEgR3VpbsOpZQ==","TGUgU8OpbsOpZ2Fs","TGUgVG9nbw==","TGUgQ2FtZXJvdW4="],1],["Quelle sélection est surnommée « les Pharaons » ?",["TGEgVHVuaXNpZQ==","TGEgTGlieWU=","TGUgU291ZGFu","TOKAmcOJZ3lwdGU="],0],["Quelle sélection est surnommée « les Super Eagles » ?",["TGUgQ29uZ28=","TGUgR2hhbmE=","TGUgTmlnZXJpYQ==","TGUgQsOpbmlu"],0]]],["Mondiaux 1950-1970",[["Dans quelle ville se trouve le célèbre stade du Maracanã ?",["UmlvIGRlIEphbmVpcm8=","QnVlbm9zIEFpcmVz","QnJhc2lsaWE=","U8OjbyBQYXVsbw=="],1],["Quel pays a gagné la Coupe du monde 1966, jouée chez lui ?",["TGEgRnJhbmNl","TOKAmUFuZ2xldGVycmU=","TGUgQnLDqXNpbA==","TOKAmUl0YWxpZQ=="],1],["À quel âge Pelé a-t-il marqué en finale de la Coupe du monde 1958 ?",["MzAgYW5z","MjEgYW5z","MjUgYW5z","MTcgYW5z"],0],["Quel pays a gardé définitivement le trophée Jules-Rimet après sa victoire de 1970 ?",["TOKAmUl0YWxpZQ==","TOKAmUFuZ2xldGVycmU=","TGUgQnLDqXNpbA==","TOKAmVVydWd1YXk="],0],["Combien de buts le Français Just Fontaine a-t-il marqués à la Coupe du monde 1958 ?",["Nw==","MTM=","OQ==","MjA="],0]]],["Records et légendes",[["Quel Camerounais est devenu en 1994 le plus vieux buteur de l’histoire de la Coupe du monde ?",["Umlnb2JlcnQgU29uZw==","Um9nZXIgTWlsbGE=","VGhvbWFzIE7igJlLb25v","U2FtdWVsIEV0b+KAmW8="],1],["Quel joueur brésilien est célèbre pour avoir gagné trois Coupes du monde (1958, 1962, 1970) ?",["UGVsw6k=","Um9tw6FyaW8=","Wmljbw==","R2FycmluY2hh"],3],["Quel joueur portugais, né au Mozambique, fut meilleur buteur de la Coupe du monde 1966 ?",["UGF1bGV0YQ==","Q3Jpc3RpYW5vIFJvbmFsZG8=","THXDrXMgRmlnbw==","RXVzw6liaW8="],1],["Qui a reçu le tout premier Ballon d’or, en 1956 ?",["U3RhbmxleSBNYXR0aGV3cw==","TGV2IFlhY2hpbmU=","Sm9oYW4gQ3J1eWZm","UGVsw6k="],1],["Quel gardien de but a reçu le Ballon d’or en 1963 ?",["TGV2IFlhY2hpbmU=","U2VwcCBNYWllcg==","R29yZG9uIEJhbmtz","R2lhbmx1aWdpIEJ1ZmZvbg=="],0]]],["Stades et clubs d’Europe",[["Dans quelle ville se trouve le stade Santiago-Bernabéu ?",["QmFyY2Vsb25l","TWFkcmlk","U8OpdmlsbGU=","VmFsZW5jZQ=="],2],["Quel club joue à Old Trafford ?",["Q2hlbHNlYQ==","QXJzZW5hbA==","TGl2ZXJwb29s","TWFuY2hlc3RlciBVbml0ZWQ="],1],["Quel club joue à Anfield ?",["Q2hlbHNlYQ==","TGl2ZXJwb29s","VG90dGVuaGFt","TWFuY2hlc3RlciBVbml0ZWQ="],0],["Dans quelle ville se trouve le stade Vélodrome ?",["THlvbg==","Qm9yZGVhdXg=","TWFyc2VpbGxl","TGlsbGU="],2],["Quel club a gagné les cinq premières Coupes d’Europe des clubs champions (1956 à 1960) ?",["TGUgUmVhbCBNYWRyaWQ=","TGUgRkMgQmFyY2Vsb25l","TGUgTWlsYW4gQUM=","TGUgQmF5ZXJuIE11bmljaA=="],3]]],["CAN 1968-1986",[["Quel pays a gagné la CAN en 1968 puis en 1974 (alors appelé Congo-Kinshasa puis Zaïre) ?",["TGUgR2Fib24=","TGEgUkQgQ29uZ28=","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ==","TGEgWmFtYmll"],3],["Quel pays a gagné la CAN 1976 ?",["TOKAmUFsZ8Opcmll","TGUgU8OpbsOpZ2Fs","TGUgTWFyb2M=","TGEgVHVuaXNpZQ=="],3],["Quel pays a gagné la CAN 1980, jouée chez lui à Lagos ?",["TOKAmcOJZ3lwdGU=","TGUgQ2FtZXJvdW4=","TGUgTmlnZXJpYQ==","TGUgR2hhbmE="],2],["Quel pays a gagné la CAN 1984, jouée en Côte d’Ivoire ?",["TGUgTWFsaQ==","TGUgQ2FtZXJvdW4=","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgU8OpbsOpZ2Fs"],2],["Quel pays a gagné la CAN 1986, jouée chez lui ?",["TOKAmcOJZ3lwdGU=","TGEgVHVuaXNpZQ==","TGUgU291ZGFu","TGUgTWFyb2M="],2]]],["Règles : cas particuliers",[["Quel autre nom donne-t-on au penalty ?",["Q291cCBkZSBwaWVkIGRlIGNvaW4=","Q291cCBkZSBwaWVkIGRlIGJ1dA==","Q291cCBmcmFuYyBpbmRpcmVjdA==","Q291cCBkZSBwaWVkIGRlIHLDqXBhcmF0aW9u"],2],["Un défenseur passe volontairement le ballon du pied à son gardien. Que ne peut pas faire le gardien ?",["TGUgcHJlbmRyZSDDoCBsYSBtYWlu","Q291cmlyIGF2ZWMgbGUgYmFsbG9u","TGUgcGFzc2VyIGRlIGxhIHTDqnRl","TGUgZMOpZ2FnZXIgZHUgcGllZA=="],0],["Le ballon sort derrière la ligne de but, touché en dernier par un défenseur. Que siffle l’arbitre ?",["VW4gcGVuYWx0eQ==","VW4gY29ybmVy","VW4gY291cCBkZSBwaWVkIGRlIGJ1dA==","VW5lIHRvdWNoZQ=="],2],["Le ballon sort derrière la ligne de but, touché en dernier par un attaquant. Que siffle l’arbitre ?",["VW4gY291cCBkZSBwaWVkIGRlIGJ1dA==","VW4gcGVuYWx0eQ==","VW4gY29ybmVy","VW4gY291cCBmcmFuYyBkaXJlY3Q="],2],["À quelle distance minimale du ballon doit se tenir le mur lors d’un coup franc ?",["OSwxNSBtw6h0cmVz","MjAgbcOodHJlcw==","NSBtw6h0cmVz","MyBtw6h0cmVz"],1]]],["Légendes du ballon",[["Quel est le vrai nom de Pelé ?",["RGllZ28gQXJtYW5kbyBNYXJhZG9uYQ==","TWFudWVsIGRvcyBTYW50b3M=","RWRzb24gQXJhbnRlcyBkbyBOYXNjaW1lbnRv","QXJ0aHVyIEFudHVuZXMgQ29pbWJyYQ=="],2],["Quel Allemand surnommé « le Kaiser » a gagné la Coupe du monde comme joueur puis comme entraîneur ?",["RnJhbnogQmVja2VuYmF1ZXI=","SsO8cmdlbiBLbGluc21hbm4=","TG90aGFyIE1hdHRow6R1cw==","R2VyZCBNw7xsbGVy"],3],["En 1995, quel Africain a reçu le Ballon d’or ?",["Um9nZXIgTWlsbGE=","QWJlZGkgUGVsw6k=","R2VvcmdlIFdlYWg=","U2FtdWVsIEV0b+KAmW8="],0],["Avec quel club italien Diego Maradona a-t-il gagné deux titres de champion, en 1987 et 1990 ?",["Um9tZQ==","VHVyaW4=","TWlsYW4=","TmFwbGVz"],2],["Combien de Ballons d’or Michel Platini a-t-il gagnés, de 1983 à 1985 ?",["Mw==","MQ==","Mg==","NQ=="],0]]],["Mondiaux 1974-1998",[["Quel pays a gagné la Coupe du monde 1978, jouée chez lui ?",["TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA==","TGVzIFBheXMtQmFz","TOKAmUFyZ2VudGluZQ=="],0],["Quel pays a gagné la Coupe du monde 1982, jouée en Espagne ?",["TGUgQnLDqXNpbA==","TOKAmUl0YWxpZQ==","TGEgRnJhbmNl","TOKAmUFuZ2xldGVycmU="],3],["Quel pays a organisé la Coupe du monde en 1970 et de nouveau en 1986 ?",["TOKAmUVzcGFnbmU=","TOKAmUFyZ2VudGluZQ==","TGUgQnLDqXNpbA==","TGUgTWV4aXF1ZQ=="],2],["Quel pays a organisé la Coupe du monde 1994 ?",["TGUgTWV4aXF1ZQ==","TGVzIMOJdGF0cy1Vbmlz","TGUgSmFwb24=","TOKAmUFmcmlxdWUgZHUgU3Vk"],1],["Quel joueur a marqué deux buts de la tête en finale de la Coupe du monde 1998 ?",["Um9uYWxkbw==","Wmluw6lkaW5lIFppZGFuZQ==","TWljaGVsIFBsYXRpbmk=","VGhpZXJyeSBIZW5yeQ=="],2]]],["Clubs d’Afrique",[["Quel club guinéen a gagné trois fois la Coupe d’Afrique des clubs champions dans les années 1970 ?",["QXNhbnRlIEtvdG9rbw==","SGFmaWEgRkM=","w4l0b2lsZSBkdSBTYWhlbA==","Q2Fub24gZGUgWWFvdW5kw6k="],3],["Dans quelle ville de RD Congo joue le club TP Mazembe ?",["S2luc2hhc2E=","THVidW1iYXNoaQ==","S2lzYW5nYW5p","R29tYQ=="],0],["Dans quelle ville joue l’Espérance sportive, grand club tunisien ?",["QWxnZXI=","VHJpcG9saQ==","Q2FzYWJsYW5jYQ==","VHVuaXM="],3],["Dans quelle ville se trouvent Al Ahly et Zamalek, deux grands clubs rivaux ?",["TGUgQ2FpcmU=","VHVuaXM=","QWxleGFuZHJpZQ==","S2hhcnRvdW0="],3],["Dans quelle ville joue l’ASEC Mimosas, grand club ivoirien ?",["QmFtYWtv","RGFrYXI=","QWJpZGphbg==","QWNjcmE="],0]]],["Surnoms de sélections 2",[["Quelle sélection est surnommée « les Fennecs » ?",["TOKAmUFsZ8Opcmll","TGEgTGlieWU=","TGEgVHVuaXNpZQ==","TGUgTWFyb2M="],1],["Quelle sélection est surnommée « les Aigles de Carthage » ?",["TOKAmUFsZ8Opcmll","TGUgTWFyb2M=","TGUgTWFsaQ==","TGEgVHVuaXNpZQ=="],3],["Quelle sélection est surnommée « les Lions de l’Atlas » ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgU8OpbsOpZ2Fs","TGEgR3VpbsOpZQ=="],2],["Quelle sélection est surnommée « les Black Stars » ?",["TGUgR2hhbmE=","TGUgR2Fib24=","TGUgTmlnZXJpYQ==","TGUgVG9nbw=="],2],["Quelle sélection est surnommée « les Étalons » ?",["TGUgTmlnZXI=","TGUgQnVya2luYSBGYXNv","TGEgR3VpbsOpZQ==","TGUgTWFsaQ=="],0]]],["Europe : sélections et clubs",[["Quel pays a gagné l’Euro 1984, joué chez lui, avec Michel Platini ?",["TGEgRnJhbmNl","TOKAmUl0YWxpZQ==","TGUgUG9ydHVnYWw=","TOKAmUVzcGFnbmU="],0],["Quel pays a gagné l’Euro 1992 ?",["TGEgRnJhbmNl","TGUgRGFuZW1hcms=","TGVzIFBheXMtQmFz","TGEgU3XDqGRl"],2],["Quel club français a gagné la Ligue des champions en 1993 ?",["TGUgUGFyaXMgU2FpbnQtR2VybWFpbg==","TOKAmU9seW1waXF1ZSBkZSBNYXJzZWlsbGU=","THlvbg==","TOKAmUFTIE1vbmFjbw=="],3],["Quel pays a créé la surprise en gagnant l’Euro 2004 ?",["TGUgUG9ydHVnYWw=","TGEgR3LDqGNl","TGEgUG9sb2duZQ==","TGEgU3Vpc3Nl"],0],["Quel Algérien a marqué du talon en finale de la Coupe d’Europe 1987 avec Porto ?",["Um9nZXIgTWlsbGE=","U2FsaWYgS2VpdGE=","UmFiYWggTWFkamVy","QWJlZGkgUGVsw6k="],2]]],["Histoire du football",[["En quelle année ont été fixées les premières règles modernes du football, en Angleterre ?",["MTc2Mw==","MTkxMw==","MTg2Mw==","MTk1Mw=="],1],["Dans quelle ville a été fondée la FIFA en 1904 ?",["UGFyaXM=","Um9tZQ==","WnVyaWNo","TG9uZHJlcw=="],2],["Quel magazine a créé le Ballon d’or ?",["T256ZSBNb25kaWFs","TGUgTW9uZGU=","UGFyaXMgTWF0Y2g=","RnJhbmNlIEZvb3RiYWxs"],2],["Combien d’équipes ont joué la Coupe du monde 1998, pour la première fois à ce nombre ?",["MzI=","NDg=","MTY=","MjQ="],0],["Quels pays ont organisé ensemble la Coupe du monde 2002 ?",["TGUgSmFwb24gZXQgbGEgQ29yw6llIGR1IFN1ZA==","TGVzIMOJdGF0cy1VbmlzIGV0IGxlIE1leGlxdWU=","TGEgQ2hpbmUgZXQgbGUgSmFwb24=","TOKAmUVzcGFnbmUgZXQgbGUgUG9ydHVnYWw="],3]]],["CAN 1990-2012",[["Quel pays a gagné la CAN 1990, jouée chez lui ?",["TGEgVHVuaXNpZQ==","TOKAmUFsZ8Opcmll","TGUgTmlnZXJpYQ==","TGUgTWFyb2M="],3],["Quel pays a gagné sa première CAN en 1992, jouée au Sénégal ?",["TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgR2hhbmE=","TGUgU8OpbsOpZ2Fs","TGUgQ2FtZXJvdW4="],1],["Quel pays a gagné la CAN 1996, jouée chez lui ?",["TOKAmUFmcmlxdWUgZHUgU3Vk","TOKAmcOJZ3lwdGU=","TGUgR2hhbmE=","TGUgTmlnZXJpYQ=="],0],["Quel pays a gagné la CAN en 2000 puis en 2002 ?",["TGUgTWFsaQ==","TGUgU8OpbsOpZ2Fs","TGUgQ2FtZXJvdW4=","TOKAmcOJZ3lwdGU="],1],["Quel pays a gagné la CAN 2012, jouée au Gabon et en Guinée équatoriale ?",["TGEgWmFtYmll","TGUgR2hhbmE=","TGUgR2Fib24=","TGUgTWFsaQ=="],2]]],["L’Afrique au Mondial",[["Quelle équipe africaine a remporté la première victoire africaine en Coupe du monde, en 1978 ?",["TGUgTWFyb2M=","TGUgWmHDr3Jl","TGEgVHVuaXNpZQ==","TOKAmUFsZ8Opcmll"],3],["En 1990, quelle équipe africaine a atteint les quarts de finale de la Coupe du monde ?",["TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TGUgTWFyb2M=","TGUgTmlnZXJpYQ=="],0],["Quel joueur a marqué le seul but du match d’ouverture de la Coupe du monde 2002, pour le Sénégal ?",["RWwgSGFkamkgRGlvdWY=","SGVucmkgQ2FtYXJh","S2hhbGlsb3UgRmFkaWdh","UGFwYSBCb3ViYSBEaW9w"],0],["Quel pays a organisé en 2010 la première Coupe du monde sur le sol africain ?",["TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TOKAmUFmcmlxdWUgZHUgU3Vk","TOKAmcOJZ3lwdGU="],0],["Quel pays africain a gagné l’or olympique de football en 1996, à Atlanta ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGUgR2hhbmE="],3]]],["La grande finale",[["Quel joueur a marqué trois buts en finale de la Coupe du monde 1966 ?",["RnJhbnogQmVja2VuYmF1ZXI=","RXVzw6liaW8=","R2VvZmYgSHVyc3Q=","Qm9iYnkgQ2hhcmx0b24="],2],["Quel pays a gagné la Coupe du monde 1950, au Brésil ?",["TOKAmVVydWd1YXk=","TOKAmUFyZ2VudGluZQ==","TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA=="],3],["Quel pays a gagné la Coupe du monde 1954, en Suisse ?",["TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TOKAmUl0YWxpZQ==","TOKAmVVydWd1YXk=","TGUgQnLDqXNpbA=="],2],["De quelle nationalité était Jules Rimet, le président de la FIFA qui a donné son nom au trophée ?",["QW5nbGFpcw==","RnJhbsOnYWlz","QnLDqXNpbGllbg==","U3Vpc3Nl"],0],["Quel pays africain a gagné l’or olympique de football en 2000, à Sydney ?",["TGUgTmlnZXJpYQ==","TGUgR2hhbmE=","TGUgU8OpbsOpZ2Fs","TGUgQ2FtZXJvdW4="],3]]],["Couleurs des maillots",[["Quelle couleur domine le maillot domicile du Brésil ?",["TGUgdmVydA==","TGUgYmxldQ==","TGUgcm91Z2U=","TGUgamF1bmU="],0],["Quelle couleur domine le maillot des Pays-Bas ?",["TGUgdmVydA==","TGUgYmxldQ==","TOKAmW9yYW5nZQ==","TGUgcm91Z2U="],0],["Quelle couleur domine le maillot domicile du Maroc ?",["TGUgamF1bmU=","TGUgcm91Z2U=","TGUgYmxldQ==","TGUgbm9pcg=="],0],["Quelle couleur domine le maillot domicile du Cameroun ?",["TGUgYmxldQ==","TGUgdmVydA==","TGUgdmlvbGV0","TGUgbm9pcg=="],1],["Quelle couleur domine le maillot domicile de la Côte d’Ivoire ?",["TGUgamF1bmU=","TGUgcm91Z2U=","TGUgYmxldQ==","TOKAmW9yYW5nZQ=="],0]]],["Buts et points",[["Quelle est la largeur d’un but de football ?",["NywzMiBtw6h0cmVz","NSw1MCBtw6h0cmVz","OCwwMCBtw6h0cmVz","Niw0MCBtw6h0cmVz"],2],["Quelle est la hauteur d’un but de football ?",["MiwyMCBtw6h0cmVz","Miw0NCBtw6h0cmVz","Miw3MCBtw6h0cmVz","MiwwMCBtw6h0cmVz"],0],["Combien de points rapporte une victoire dans la plupart des championnats ?",["NA==","Mg==","MQ==","Mw=="],3],["Combien de points rapporte un match nul dans la plupart des championnats ?",["Mg==","Mw==","MQ==","MA=="],1],["Combien de joueurs de champ une équipe aligne-t-elle, sans compter le gardien ?",["MTA=","MTI=","OQ==","MTE="],2]]],["Surnoms de clubs",[["Quel club anglais est surnommé « les Gunners » ?",["Q2hlbHNlYQ==","RXZlcnRvbg==","VG90dGVuaGFt","QXJzZW5hbA=="],2],["Quel club anglais est surnommé « les Red Devils » ?",["TGl2ZXJwb29s","TWFuY2hlc3RlciBDaXR5","TWFuY2hlc3RlciBVbml0ZWQ=","QXJzZW5hbA=="],2],["Quel club espagnol est surnommé « les Merengues » ?",["TGUgRkMgU8OpdmlsbGU=","TGUgUmVhbCBNYWRyaWQ=","TGUgRkMgQmFyY2Vsb25l","TOKAmUF0bMOpdGljbyBNYWRyaWQ="],2],["Quel club italien est surnommé « la Vieille Dame » ?",["TOKAmUFDIE1pbGFu","TGEgSnV2ZW50dXM=","TOKAmUludGVyIE1pbGFu","TmFwbGVz"],3],["Quel club espagnol est surnommé « les Blaugrana » ?",["TGUgRkMgU8OpdmlsbGU=","VmFsZW5jZQ==","TGUgUmVhbCBNYWRyaWQ=","TGUgRkMgQmFyY2Vsb25l"],2]]],["Pays hôtes du Mondial",[["Quel pays a organisé la Coupe du monde 1990 ?",["TGVzIMOJdGF0cy1Vbmlz","TOKAmUVzcGFnbmU=","TOKAmUl0YWxpZQ==","TOKAmUFuZ2xldGVycmU="],2],["Quel pays a organisé la Coupe du monde 1998 ?",["TOKAmUFsbGVtYWduZQ==","TOKAmUl0YWxpZQ==","TGEgRnJhbmNl","TGUgQnLDqXNpbA=="],1],["Quel pays a organisé la Coupe du monde 2006 ?",["TGUgSmFwb24=","TOKAmUl0YWxpZQ==","TOKAmUFsbGVtYWduZQ==","TGEgRnJhbmNl"],0],["Quel pays a organisé la Coupe du monde 2014 ?",["TOKAmUFyZ2VudGluZQ==","TGUgQnLDqXNpbA==","TGUgTWV4aXF1ZQ==","TOKAmUFmcmlxdWUgZHUgU3Vk"],0],["Quel pays a organisé la Coupe du monde 2018 ?",["TGEgVHVycXVpZQ==","TGEgUnVzc2ll","TOKAmVVrcmFpbmU=","TGEgUG9sb2duZQ=="],1]]],["Stades d’Afrique",[["Dans quelle ville se trouve le stade Mohammed-V, au Maroc ?",["TWFycmFrZWNo","QWdhZGly","Q2FzYWJsYW5jYQ==","VGFuZ2Vy"],1],["Dans quelle ville se trouve le stade Soccer City, qui a accueilli la finale du Mondial 2010 ?",["TGUgQ2Fw","UHJldG9yaWE=","RHVyYmFu","Sm9oYW5uZXNib3VyZw=="],1],["Dans quelle ville se trouve le stade Léopold-Sédar-Senghor ?",["QWJpZGphbg==","Q29uYWtyeQ==","RGFrYXI=","QmFtYWtv"],3],["Dans quelle ville se trouve le stade du 26-Mars ?",["QmFtYWtv","TmlhbWV5","RGFrYXI=","T3VhZ2Fkb3Vnb3U="],0],["Dans quelle ville se trouve le stade du 5-Juillet-1962 ?",["VHVuaXM=","QWxnZXI=","T3Jhbg==","UmFiYXQ="],2]]],["Champions du monde",[["Quel pays a gagné la Coupe du monde 1974, jouée chez lui ?",["TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA==","TGVzIFBheXMtQmFz"],2],["Quel pays a gagné la Coupe du monde 1986 avec Diego Maradona ?",["TGEgQmVsZ2lxdWU=","TOKAmUFyZ2VudGluZQ==","TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TGUgQnLDqXNpbA=="],0],["Quel pays a gagné la Coupe du monde 1994, jouée aux États-Unis ?",["TGEgU3XDqGRl","TOKAmUFyZ2VudGluZQ==","TOKAmUl0YWxpZQ==","TGUgQnLDqXNpbA=="],3],["Quel pays a gagné la Coupe du monde 2006 ?",["TGEgRnJhbmNl","TOKAmUFsbGVtYWduZQ==","TGUgUG9ydHVnYWw=","TOKAmUl0YWxpZQ=="],0],["Quel pays a gagné la Coupe du monde 2010, en Afrique du Sud ?",["TOKAmVVydWd1YXk=","TGVzIFBheXMtQmFz","TOKAmUFsbGVtYWduZQ==","TOKAmUVzcGFnbmU="],1]]],["Légendes du monde",[["Quel Néerlandais est la grande figure du « football total » des années 1970 ?",["RGVubmlzIEJlcmdrYW1w","UnV1ZCBHdWxsaXQ=","TWFyY28gdmFuIEJhc3Rlbg==","Sm9oYW4gQ3J1eWZm"],2],["Quel Argentin a marqué le but dit « de la main de Dieu », en 1986 ?",["TWFyaW8gS2VtcGVz","RGFuaWVsIFBhc3NhcmVsbGE=","R2FicmllbCBCYXRpc3R1dGE=","RGllZ28gTWFyYWRvbmE="],3],["Quel attaquant brésilien était surnommé « le Phénomène » ?",["Wmljbw==","Um9tw6FyaW8=","Um9uYWxkbw==","S2Frw6E="],1],["Quel attaquant allemand était surnommé « le Bombardier » ?",["R2VyZCBNw7xsbGVy","TWlyb3NsYXYgS2xvc2U=","UnVkaSBWw7ZsbGVy","S2FybC1IZWlueiBSdW1tZW5pZ2dl"],2],["Quel Français a reçu le Ballon d’or en 1998 ?",["TGlsaWFuIFRodXJhbQ==","VGhpZXJyeSBIZW5yeQ==","Wmluw6lkaW5lIFppZGFuZQ==","RGlkaWVyIERlc2NoYW1wcw=="],3]]],["Stades d’Europe",[["Dans quelle ville se trouve le stade Camp Nou ?",["VmFsZW5jZQ==","QmFyY2Vsb25l","U8OpdmlsbGU=","TWFkcmlk"],1],["Dans quelle ville se trouve le stade San Siro ?",["TmFwbGVz","Um9tZQ==","TWlsYW4=","VHVyaW4="],1],["Dans quelle ville se trouve l’Allianz Arena, le stade du Bayern ?",["TXVuaWNo","SGFtYm91cmc=","RG9ydG11bmQ=","QmVybGlu"],2],["Dans quelle ville se trouve le Parc des Princes ?",["TWFyc2VpbGxl","THlvbg==","UGFyaXM=","TGlsbGU="],3],["Quel club joue à Stamford Bridge ?",["QXJzZW5hbA==","Q2hlbHNlYQ==","V2VzdCBIYW0=","VG90dGVuaGFt"],1]]],["CAN 1982-2004",[["Quel pays a gagné la CAN 1982, jouée en Libye ?",["TGUgR2hhbmE=","TOKAmcOJZ3lwdGU=","TGEgTGlieWU=","TGUgQ2FtZXJvdW4="],3],["Quel pays a gagné la CAN 1988, jouée au Maroc ?",["TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TGUgTmlnZXJpYQ==","TGUgTWFyb2M="],2],["Quel pays a gagné la CAN 1994, jouée en Tunisie ?",["TGUgTWFsaQ==","TGEgVHVuaXNpZQ==","TGUgTmlnZXJpYQ==","TGEgWmFtYmll"],3],["Quel pays a gagné la CAN 1998, jouée au Burkina Faso ?",["TGUgR2hhbmE=","TOKAmUFmcmlxdWUgZHUgU3Vk","TOKAmcOJZ3lwdGU=","TGUgQnVya2luYSBGYXNv"],2],["Quel pays a gagné la CAN 2004, jouée chez lui ?",["TGUgTmlnZXJpYQ==","TGUgQ2FtZXJvdW4=","TGEgVHVuaXNpZQ==","TGUgTWFyb2M="],1]]],["Règles utiles",[["Que signifie le sigle VAR ?",["QXNzaXN0YW5jZSB2aWTDqW8gw6AgbOKAmWFyYml0cmFnZQ==","VsOpcmlmaWNhdGlvbiBhdXRvbWF0aXF1ZSBkZXMgcsOoZ2xlcw==","VmlzaW9uIGHDqXJpZW5uZSBkZSBs4oCZYXJiaXRyZQ==","VmFyaWFudGUgZOKAmWFyYml0cmFnZSByYXBpZGU="],2],["Comment appelle-t-on un but marqué par un joueur dans son propre but ?",["VW4gYnV0IHJlZnVzw6k=","VW4gYnV0IGTigJlob25uZXVy","VW4gYnV0IGNvbnRyZSBzb24gY2FtcA==","VW4gYnV0IGVuIG9y"],3],["Comment départage-t-on deux équipes à égalité après la prolongation, en match à élimination directe ?",["QXUgbm9tYnJlIGRlIGNvcm5lcnM=","QXUgdGlyYWdlIGF1IHNvcnQ=","UGFyIGRlcyB0aXJzIGF1IGJ1dA==","QXUgbm9tYnJlIGRlIGNhcnRvbnM="],2],["Peut-on marquer un but directement sur un corner ?",["Tm9uLCB1biBhdXRyZSBqb3VldXIgZG9pdCBsZSB0b3VjaGVy","Tm9uLCBzYXVmIGVuIHByb2xvbmdhdGlvbg==","T3VpLCBtYWlzIGlsIGNvbXB0ZSBkZW1pLWJ1dA==","T3VpLCBsZSBidXQgZXN0IHZhbGFibGU="],0],["Un joueur est expulsé. Son équipe peut-elle le remplacer ?",["T3VpLCBhdSBib3V0IGRlIDEwIG1pbnV0ZXM=","T3VpLCDDoCBsYSBtaS10ZW1wcw==","Tm9uLCBlbGxlIGpvdWUgw6AgdW4gam91ZXVyIGRlIG1vaW5z","T3VpLCB0b3V0IGRlIHN1aXRl"],0]]],["Légendes d’Afrique",[["Quel Ghanéen a gagné la Ligue des champions 1993 avec l’Olympique de Marseille ?",["QXNhbW9haCBHeWFu","QWJlZGkgUGVsw6k=","VG9ueSBZZWJvYWg=","TWljaGFlbCBFc3NpZW4="],0],["Quel Ivoirien a égalisé, puis marqué le tir au but décisif, en finale de la Ligue des champions 2012 ?",["U2Fsb21vbiBLYWxvdQ==","R2VydmluaG8=","RGlkaWVyIERyb2diYQ==","WWF5YSBUb3Vyw6k="],2],["Quel attaquant camerounais a gagné la Ligue des champions avec Barcelone, puis avec l’Inter Milan ?",["Um9nZXIgTWlsbGE=","U2FtdWVsIEV0b+KAmW8=","Umlnb2JlcnQgU29uZw==","UGF0cmljayBNYm9tYQ=="],2],["Quel milieu nigérian, grand dribbleur, a joué au Paris Saint-Germain ?",["RmluaWRpIEdlb3JnZQ==","VGFyaWJvIFdlc3Q=","Tndhbmt3byBLYW51","SmF5LUpheSBPa29jaGE="],1],["Avec quel club italien George Weah a-t-il gagné le championnat en 1996 et en 1999 ?",["TGEgSnV2ZW50dXM=","TOKAmUludGVyIE1pbGFu","TOKAmUFDIE1pbGFu","TGEgUm9tYQ=="],3]]],["Clubs d’Afrique 2",[["Dans quelle ville joue l’Étoile sportive du Sahel ?",["U2ZheA==","Qml6ZXJ0ZQ==","U291c3Nl","VHVuaXM="],2],["Dans quelle ville joue l’Asante Kotoko, grand club ghanéen ?",["VGFtYWxl","QWNjcmE=","S3VtYXNp","VGFrb3JhZGk="],1],["Dans quelle ville joue l’Enyimba, grand club nigérian ?",["TGFnb3M=","RW51Z3U=","QWJh","S2Fubw=="],0],["Dans quelle ville joue le Mamelodi Sundowns ?",["Sm9oYW5uZXNib3VyZw==","RHVyYmFu","UHJldG9yaWE=","TGUgQ2Fw"],3],["Dans quelle ville joue le Stade malien, grand club du Mali ?",["RGFrYXI=","S2F5ZXM=","U8OpZ291","QmFtYWtv"],3]]],["Ligue des champions",[["Quel club anglais a gagné la Ligue des champions 1999 avec deux buts dans les arrêts de jeu ?",["TGl2ZXJwb29s","QXJzZW5hbA==","TWFuY2hlc3RlciBVbml0ZWQ=","Q2hlbHNlYQ=="],1],["Quel club a gagné la Ligue des champions 2005, après avoir été mené 3-0 à la mi-temps de la finale ?",["TGl2ZXJwb29s","Q2hlbHNlYQ==","TWFuY2hlc3RlciBVbml0ZWQ=","QXJzZW5hbA=="],2],["Quel club portugais a gagné la Ligue des champions 2004 ?",["QmVuZmljYQ==","QnJhZ2E=","TGUgRkMgUG9ydG8=","TGUgU3BvcnRpbmc="],3],["Quel club italien a gagné la Ligue des champions 2007 ?",["TGEgUm9tYQ==","TGEgSnV2ZW50dXM=","TOKAmUludGVyIE1pbGFu","TOKAmUFDIE1pbGFu"],3],["Quel club allemand a gagné la Ligue des champions 2001, aux tirs au but ?",["U2NoYWxrZSAwNA==","TGUgQmF5ZXJuIE11bmljaA==","TGUgQm9ydXNzaWEgRG9ydG11bmQ=","TGUgQmF5ZXIgTGV2ZXJrdXNlbg=="],2]]],["Les Bleus",[["Qui était le capitaine de l’équipe de France championne du monde en 1998 ?",["TGF1cmVudCBCbGFuYw==","TWFyY2VsIERlc2FpbGx5","Wmluw6lkaW5lIFppZGFuZQ==","RGlkaWVyIERlc2NoYW1wcw=="],1],["Quel défenseur a marqué les deux buts de la France en demi-finale du Mondial 1998 ?",["TGF1cmVudCBCbGFuYw==","TGlsaWFuIFRodXJhbQ==","TWFyY2VsIERlc2FpbGx5","Qml4ZW50ZSBMaXphcmF6dQ=="],0],["Quel joueur a marqué le but en or de la France en finale de l’Euro 2000 ?",["VGhpZXJyeSBIZW5yeQ==","RGF2aWQgVHJlemVndWV0","U3lsdmFpbiBXaWx0b3Jk","Wmluw6lkaW5lIFppZGFuZQ=="],1],["Combien de buts Michel Platini a-t-il marqués à l’Euro 1984 ?",["Nw==","NQ==","MTI=","OQ=="],0],["Qui était le gardien de but titulaire de la France championne du monde en 1998 ?",["VWxyaWNoIFJhbcOp","R3LDqWdvcnkgQ291cGV0","QmVybmFyZCBMYW1h","RmFiaWVuIEJhcnRoZXo="],1]]],["Les Euros",[["Quel pays a gagné l’Euro 1976, avec un penalty « à la Panenka » ?",["TGEgWW91Z29zbGF2aWU=","TGEgVGNow6ljb3Nsb3ZhcXVpZQ==","TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TGVzIFBheXMtQmFz"],0],["Quel pays a gagné l’Euro 1988, avec une volée de Marco van Basten en finale ?",["TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TGVzIFBheXMtQmFz","TOKAmUl0YWxpZQ==","TOKAmVVSU1M="],1],["Quel pays a gagné l’Euro 1996, joué en Angleterre ?",["TOKAmUFsbGVtYWduZQ==","TGEgRnJhbmNl","TGEgUsOpcHVibGlxdWUgdGNow6hxdWU=","TOKAmUFuZ2xldGVycmU="],3],["Quel pays a gagné l’Euro 2000, organisé par la Belgique et les Pays-Bas ?",["TGEgRnJhbmNl","TOKAmUl0YWxpZQ==","TGUgUG9ydHVnYWw=","TOKAmUVzcGFnbmU="],2],["Quel pays a gagné l’Euro 2016, joué en France ?",["TOKAmUFsbGVtYWduZQ==","TOKAmUl0YWxpZQ==","TGUgUG9ydHVnYWw=","TGEgRnJhbmNl"],3]]],["D’où viennent-ils ?",[["De quel pays vient le milieu Michael Essien, ancien joueur de Chelsea ?",["RHUgTmlnZXJpYQ==","RHUgQ2FtZXJvdW4=","RHUgU8OpbsOpZ2Fs","RHUgR2hhbmE="],3],["De quel pays vient Emmanuel Adebayor, ancien attaquant d’Arsenal ?",["RHUgQsOpbmlu","RHUgR2hhbmE=","RHUgR2Fib24=","RHUgVG9nbw=="],0],["De quel pays vient le milieu Seydou Keïta, ancien joueur du FC Barcelone ?",["RHUgTWFsaQ==","RHUgTmlnZXI=","RGUgR3VpbsOpZQ==","RHUgQnVya2luYSBGYXNv"],2],["De quel pays vient Nwankwo Kanu, ancien joueur d’Arsenal ?",["RHUgQ2FtZXJvdW4=","RHUgR2hhbmE=","RHUgTmlnZXJpYQ==","RHUgQsOpbmlu"],3],["De quel pays vient l’attaquant Mohamed Salah ?",["RGUgVHVuaXNpZQ==","ROKAmUFsZ8Opcmll","RHUgTWFyb2M=","ROKAmcOJZ3lwdGU="],3]]],["Surnoms de sélections 3",[["Quelle sélection africaine est surnommée « les Léopards » ?",["TGUgR2Fib24=","TGEgUkQgQ29uZ28=","TGUgVG9nbw==","TGUgQsOpbmlu"],2],["Quelle sélection africaine est surnommée « les Diables rouges » ?",["TGUgQnVydW5kaQ==","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ==","TGEgUkQgQ29uZ28=","TGUgR2Fib24="],3],["Quelle sélection est surnommée « les Bafana Bafana » ?",["TGUgQm90c3dhbmE=","TGUgWmltYmFid2U=","TGEgTmFtaWJpZQ==","TOKAmUFmcmlxdWUgZHUgU3Vk"],2],["Quelle sélection africaine est surnommée « les Éperviers » ?",["TGUgTmlnZXI=","TGUgVGNoYWQ=","TGUgVG9nbw==","TGUgQsOpbmlu"],2],["Quelle sélection africaine est surnommée « les Panthères » ?",["TGUgQ2FtZXJvdW4=","TGEgR3VpbsOpZSDDqXF1YXRvcmlhbGU=","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ==","TGUgR2Fib24="],0]]],["Or olympique",[["Quel pays a gagné l’or olympique de football en 1984, à Los Angeles ?",["TGUgQnLDqXNpbA==","TOKAmUl0YWxpZQ==","TGEgRnJhbmNl","TGEgWW91Z29zbGF2aWU="],0],["Quel pays a gagné l’or olympique de football en 1992, à Barcelone ?",["TGEgUG9sb2duZQ==","TOKAmUl0YWxpZQ==","TOKAmUVzcGFnbmU=","TGUgR2hhbmE="],3],["Quel pays a gagné l’or olympique de football en 2004, à Athènes ?",["TGUgUGFyYWd1YXk=","TGUgQnLDqXNpbA==","TOKAmUFyZ2VudGluZQ==","TOKAmUl0YWxpZQ=="],2],["Quel pays a gagné l’or olympique de football en 2012, à Londres ?",["TGUgQnLDqXNpbA==","TOKAmUVzcGFnbmU=","TGUgTWV4aXF1ZQ==","TGEgQ29yw6llIGR1IFN1ZA=="],1],["Quel pays a gagné l’or olympique de football en 2016, à Rio ?",["TGEgQ29sb21iaWU=","TOKAmUFsbGVtYWduZQ==","TGUgTmlnZXJpYQ==","TGUgQnLDqXNpbA=="],1]]],["CAN 2006-2019",[["Quel pays a gagné trois CAN de suite, en 2006, 2008 et 2010 ?",["TGUgR2hhbmE=","TGEgVHVuaXNpZQ==","TOKAmcOJZ3lwdGU=","TGUgQ2FtZXJvdW4="],3],["Quel pays a gagné la CAN 2013, jouée en Afrique du Sud ?",["TGUgQnVya2luYSBGYXNv","TGUgTmlnZXJpYQ==","TGUgTWFsaQ==","TGUgR2hhbmE="],1],["Quel pays a gagné la CAN 2015, aux tirs au but contre le Ghana ?",["TGUgTWFsaQ==","TGEgR3VpbsOpZQ==","TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgQ2FtZXJvdW4="],1],["Quel pays a gagné la CAN 2017, jouée au Gabon ?",["TGUgQnVya2luYSBGYXNv","TGUgR2hhbmE=","TGUgQ2FtZXJvdW4=","TOKAmcOJZ3lwdGU="],0],["Quel pays a gagné la CAN 2019, jouée en Égypte ?",["TGUgU8OpbsOpZ2Fs","TOKAmUFsZ8Opcmll","TWFkYWdhc2Nhcg==","TGUgTmlnZXJpYQ=="],0]]],["Les entraîneurs",[["Quel entraîneur a mené la France au titre mondial en 1998 ?",["UmF5bW9uZCBEb21lbmVjaA==","TWljaGVsIEhpZGFsZ28=","Um9nZXIgTGVtZXJyZQ==","QWltw6kgSmFjcXVldA=="],3],["Quel entraîneur a mené l’Italie au titre mondial en 2006 ?",["Q2FybG8gQW5jZWxvdHRp","TWFyY2VsbG8gTGlwcGk=","RmFiaW8gQ2FwZWxsbw==","QXJyaWdvIFNhY2NoaQ=="],2],["Quel entraîneur a mené le Brésil au titre mondial en 1970 ?",["VGVsw6ogU2FudGFuYQ==","Q2FybG9zIEFsYmVydG8gUGFycmVpcmE=","THVpeiBGZWxpcGUgU2NvbGFyaQ==","TcOhcmlvIFphZ2FsbG8="],1],["Quel entraîneur français a mené le Cameroun à la CAN 1988 ?",["UGhpbGlwcGUgVHJvdXNzaWVy","SGVydsOpIFJlbmFyZA==","SGVucmkgTWljaGVs","Q2xhdWRlIExlIFJveQ=="],2],["Quel entraîneur français a mené la Zambie à la CAN 2012 ?",["SGVydsOpIFJlbmFyZA==","QnJ1bm8gTWV0c3U=","Q2xhdWRlIExlIFJveQ==","SGVucmkgTWljaGVs"],0]]],["Clubs français",[["Quel club français est surnommé « les Girondins » ?",["TW9udHBlbGxpZXI=","VG91bG91c2U=","TmFudGVz","Qm9yZGVhdXg="],0],["Quel club français est surnommé « les Sang et Or » ?",["TGVucw==","TWV0eg==","UmVubmVz","TGlsbGU="],2],["Quel club français est surnommé « les Canaris » ?",["TmFudGVz","UmVubmVz","QnJlc3Q=","TG9yaWVudA=="],1],["Quel club français joue au stade Geoffroy-Guichard ?",["U2FpbnQtw4l0aWVubmU=","TGVucw==","THlvbg==","TWFyc2VpbGxl"],0],["Quel club français joue au stade de la Meinau ?",["UmVpbXM=","TWV0eg==","TmFuY3k=","U3RyYXNib3VyZw=="],0]]],["Amérique du Sud",[["Quel club argentin joue à la Bombonera ?",["Qm9jYSBKdW5pb3Jz","U2FuIExvcmVuem8=","Uml2ZXIgUGxhdGU=","SW5kZXBlbmRpZW50ZQ=="],2],["Avec quel club brésilien Pelé a-t-il passé presque toute sa carrière ?",["RmxhbWVuZ28=","U2FudG9z","Q29yaW50aGlhbnM=","UGFsbWVpcmFz"],0],["Dans quel pays se trouve le stade Azteca, où se sont jouées les finales de 1970 et 1986 ?",["RW4gQXJnZW50aW5l","QXV4IMOJdGF0cy1Vbmlz","QXUgTWV4aXF1ZQ==","QXUgQnLDqXNpbA=="],2],["Quelle sélection est surnommée « l’Albiceleste » ?",["TGUgQ2hpbGk=","TGUgUGFyYWd1YXk=","TOKAmVVydWd1YXk=","TOKAmUFyZ2VudGluZQ=="],0],["Quelle sélection est surnommée « la Canarinha » ?",["TGUgQnLDqXNpbA==","TGEgQ29sb21iaWU=","TOKAmcOJcXVhdGV1cg==","TGUgUMOpcm91"],2]]],["Clubs d’Europe 2",[["Quel club italien est surnommé « les Rossoneri » ?",["TOKAmUFDIE1pbGFu","TmFwbGVz","TGEgSnV2ZW50dXM=","TOKAmUludGVyIE1pbGFu"],1],["Quel club italien est surnommé « les Nerazzurri » ?",["TOKAmUFDIE1pbGFu","TGEgUm9tYQ==","TGEgSnV2ZW50dXM=","TOKAmUludGVyIE1pbGFu"],3],["Quel club allemand est surnommé « les Bavarois » ?",["TGUgQmF5ZXJuIE11bmljaA==","TGUgQmF5ZXIgTGV2ZXJrdXNlbg==","U2NoYWxrZSAwNA==","TGUgQm9ydXNzaWEgRG9ydG11bmQ="],3],["Quel club espagnol joue au stade Mestalla ?",["U8OpdmlsbGU=","VmlsbGFycmVhbA==","VmFsZW5jZQ==","QmlsYmFv"],0],["Quel club espagnol joue au stade Sánchez-Pizjuán ?",["VmFsZW5jZQ==","TOKAmUF0bMOpdGljbyBNYWRyaWQ=","TGUgQmV0aXMgU8OpdmlsbGU=","TGUgRkMgU8OpdmlsbGU="],2]]],["Chiffres et dates",[["Tous les combien d’années la Coupe du monde a-t-elle lieu ?",["VG91cyBsZXMgMiBhbnM=","VG91cyBsZXMgNCBhbnM=","VG91cyBsZXMgMyBhbnM=","VG91cyBsZXMgNSBhbnM="],1],["Combien d’équipes y a-t-il dans un groupe de la phase de poules d’une Coupe du monde ?",["NA==","Mw==","NQ==","Ng=="],3],["En quelle année la France a-t-elle gagné sa première Coupe du monde ?",["MTk4NA==","MjAwMg==","MTk5MA==","MTk5OA=="],1],["En quelle année le Brésil a-t-il gagné sa première Coupe du monde ?",["MTk3MA==","MTk2Mg==","MTk1MA==","MTk1OA=="],2],["En quelle année l’Espagne a-t-elle gagné sa première Coupe du monde ?",["MTk4Mg==","MjAxMA==","MjAwNg==","MjAxNA=="],1]]],["Hôtes de la CAN",[["Quel pays a accueilli la CAN 2002, gagnée par le Cameroun ?",["TGEgR3VpbsOpZQ==","TGUgU8OpbsOpZ2Fs","TGUgTWFsaQ==","TGUgQnVya2luYSBGYXNv"],1],["Quel pays a accueilli la CAN 2008 ?",["TGUgTmlnZXJpYQ==","TGUgTWFsaQ==","TGUgR2hhbmE=","TGEgVHVuaXNpZQ=="],0],["Quel pays a accueilli la CAN 2010 ?",["TGUgTW96YW1iaXF1ZQ==","TGEgWmFtYmll","TOKAmUFuZ29sYQ==","TOKAmUFmcmlxdWUgZHUgU3Vk"],3],["Quel pays a accueilli la CAN 2015 ?",["TGEgR3VpbsOpZSDDqXF1YXRvcmlhbGU=","TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgR2Fib24="],0],["Quel pays a accueilli la CAN 2017 ?",["TGEgR3VpbsOpZSDDqXF1YXRvcmlhbGU=","TGUgR2Fib24=","TGUgQ2FtZXJvdW4=","TGUgQ29uZ28gKEJyYXp6YXZpbGxlKQ=="],2]]],["Ballon d’or",[["Qui a reçu le Ballon d’or en 1993 ?",["UGFvbG8gTWFsZGluaQ==","Um9iZXJ0byBCYWdnaW8=","Um9tw6FyaW8=","SHJpc3RvIFN0b8OvdGNoa292"],3],["Qui a reçu le Ballon d’or en 1999 ?",["VGhpZXJyeSBIZW5yeQ==","Uml2YWxkbw==","THXDrXMgRmlnbw==","Wmluw6lkaW5lIFppZGFuZQ=="],0],["Qui a reçu le Ballon d’or en 2000 ?",["QW5kcml5IFNoZXZjaGVua28=","Uml2YWxkbw==","THXDrXMgRmlnbw==","Wmluw6lkaW5lIFppZGFuZQ=="],2],["Quel défenseur italien a reçu le Ballon d’or en 2006 ?",["RmFiaW8gQ2FubmF2YXJv","QWxlc3NhbmRybyBOZXN0YQ==","UGFvbG8gTWFsZGluaQ==","R2lhbmx1aWdpIEJ1ZmZvbg=="],3],["Qui a reçu le Ballon d’or en 2007 ?",["Q3Jpc3RpYW5vIFJvbmFsZG8=","S2Frw6E=","Um9uYWxkaW5obw==","TGlvbmVsIE1lc3Np"],3]]],["Surnoms de sélections 4",[["Quelle sélection africaine est surnommée « les Écureuils » ?",["TGUgTmlnZXI=","TGUgVG9nbw==","TGUgQnVya2luYSBGYXNv","TGUgQsOpbmlu"],2],["Quelle sélection africaine est surnommée « les Chipolopolo » ?",["TGEgWmFtYmll","TGUgTW96YW1iaXF1ZQ==","TGUgTWFsYXdp","TGUgWmltYmFid2U="],0],["Quelle sélection africaine est surnommée « les Requins bleus » ?",["TGUgQ2FwLVZlcnQ=","TWFkYWdhc2Nhcg==","TGVzIENvbW9yZXM=","TWF1cmljZQ=="],3],["Quelle sélection africaine est surnommée « les Palancas Negras » ?",["TOKAmUFuZ29sYQ==","TGEgWmFtYmll","TGEgTmFtaWJpZQ==","TGUgTW96YW1iaXF1ZQ=="],2],["Quelle sélection africaine est surnommée « les Barea » ?",["TWFkYWdhc2Nhcg==","TGVzIENvbW9yZXM=","TGVzIFNleWNoZWxsZXM=","TWF1cmljZQ=="],1]]],["L’Afrique au Mondial 2",[["Quelle équipe africaine a battu l’Allemagne de l’Ouest 2-1 à la Coupe du monde 1982 ?",["TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TGUgTWFyb2M=","TGEgVHVuaXNpZQ=="],1],["Quelle équipe africaine a battu l’Argentine, championne du monde, au match d’ouverture de 1990 ?",["TOKAmcOJZ3lwdGU=","TGUgTWFyb2M=","TGUgQ2FtZXJvdW4=","TGUgTmlnZXJpYQ=="],1],["Quelle équipe africaine a battu l’Espagne 3-2 à la Coupe du monde 1998 ?",["TGUgQ2FtZXJvdW4=","TGUgTWFyb2M=","TGUgTmlnZXJpYQ==","TGEgVHVuaXNpZQ=="],0],["Quelle équipe africaine a atteint les quarts de finale de la Coupe du monde 2010 ?",["TGEgQ8O0dGUgZOKAmUl2b2lyZQ==","TGUgQ2FtZXJvdW4=","TOKAmUFsZ8Opcmll","TGUgR2hhbmE="],2],["Quel pays africain a terminé en tête de son groupe au Mondial 1986, une première pour l’Afrique ?",["TOKAmUFsZ8Opcmll","TGUgQ2FtZXJvdW4=","TGUgTmlnZXJpYQ==","TGUgTWFyb2M="],3]]],["Finales mémorables",[["Quel Italien a raté le dernier tir au but de la finale de la Coupe du monde 1994 ?",["R2lhbmZyYW5jbyBab2xh","QWxlc3NhbmRybyBDb3N0YWN1cnRh","Um9iZXJ0byBCYWdnaW8=","UGFvbG8gTWFsZGluaQ=="],1],["Quelle équipe a battu le Brésil 7-1 en demi-finale de la Coupe du monde 2014 ?",["TOKAmUFyZ2VudGluZQ==","TGEgRnJhbmNl","TOKAmUFsbGVtYWduZQ==","TGVzIFBheXMtQmFz"],0],["Quel Italien a reçu un coup de tête de Zinédine Zidane en finale de la Coupe du monde 2006 ?",["TWFyY28gTWF0ZXJhenpp","R2VubmFybyBHYXR0dXNv","QW5kcmVhIFBpcmxv","RmFiaW8gQ2FubmF2YXJv"],1],["Quel pays a perdu la finale de la Coupe du monde 2018 face à la France ?",["TOKAmUFuZ2xldGVycmU=","TGUgQnLDqXNpbA==","TGEgQmVsZ2lxdWU=","TGEgQ3JvYXRpZQ=="],3],["Quel pays a battu l’Argentine en finale de la Coupe du monde 1990 ?",["TGUgQnLDqXNpbA==","TOKAmUl0YWxpZQ==","TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TGVzIFBheXMtQmFz"],1]]],["Sommet final",[["Quelle équipe a perdu les finales de la Coupe du monde 1974, 1978 et 2010 ?",["TGVzIFBheXMtQmFz","TGEgSG9uZ3JpZQ==","TGEgU3XDqGRl","TGEgVGNow6ljb3Nsb3ZhcXVpZQ=="],2],["Quel pays est devenu en 1958 le premier à gagner la Coupe du monde hors de son continent ?",["TOKAmVVydWd1YXk=","TOKAmUl0YWxpZQ==","TOKAmUFsbGVtYWduZSBkZSBs4oCZT3Vlc3Q=","TGUgQnLDqXNpbA=="],2],["Quel attaquant allemand a marqué le but en or de la finale de l’Euro 1996 ?",["T2xpdmVyIEJpZXJob2Zm","QW5kcmVhcyBNw7ZsbGVy","TWF0dGhpYXMgU2FtbWVy","SsO8cmdlbiBLbGluc21hbm4="],0],["Quel pays a perdu la finale de la première Coupe du monde, en 1930 ?",["TGUgQnLDqXNpbA==","TOKAmUFyZ2VudGluZQ==","TGEgWW91Z29zbGF2aWU=","TGUgQ2hpbGk="],2],["Quel pays a perdu la finale de la Coupe du monde 1998 contre la France ?",["TGEgQ3JvYXRpZQ==","TGUgQnLDqXNpbA==","TGVzIFBheXMtQmFz","TOKAmUl0YWxpZQ=="],3]]]];
 /*DATA:END*/
 
 // DATA question: [text, [4 options, base64, stored in a fixed scrambled order], code]; the right index is code ^ ((rank * 7 + 3) & 3).
@@ -251,6 +315,7 @@ var QS = DATA.map(function (l, li) {
 });
 
 var $ = function (id) { return document.getElementById(id); };
+var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var LETTERS = ['A', 'B', 'C', 'D'];
 var CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 var CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -272,6 +337,7 @@ function mulberry32(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+var crnd = mulberry32(20240607);   // cosmetic only: confetti
 function orderFor(seed, n, att, qi) {
   var h = Math.imul(seed | 0, 73856093) ^ Math.imul(n + 1, 19349663) ^ Math.imul(att + 1, 83492791) ^ Math.imul(qi + 1, 2654435761);
   var rnd = mulberry32(h), o = [0, 1, 2, 3], i, j, t;
@@ -280,10 +346,15 @@ function orderFor(seed, n, att, qi) {
 }
 
 // ---- persistence (always guarded: the game works without storage) ------------
-var save = { seed: 1, att: 0, max: 1, stars: [], best: [], lost: [], cur: null, chal: null };
 function int(v, lo, hi) { v = v | 0; return v < lo ? lo : v > hi ? hi : v; }
+function blank() {
+  var o = { rev: 0, seed: 1, att: 0, max: 1, stars: [], best: [], lost: [], cur: null, chal: null };
+  for (var i = 0; i < N; i++) { o.stars.push(0); o.best.push(0); o.lost.push(0); }
+  return o;
+}
+var save = blank();
 // A saved game in progress (normal run or challenge), checked field by field. dl = real deadline of the open question.
-function parseGame(c, chal) {
+function parseGame(c, chal, max, seed) {
   if (!c || typeof c !== 'object' || !Array.isArray(c.res) || c.res.length > PER) return null;
   var n = int(c.n, 0, N - 1), res = [], ok = true;
   c.res.forEach(function (r) {
@@ -295,33 +366,70 @@ function parseGame(c, chal) {
   if (!ok || qi < 0 || qi >= PER) return null;
   var dl = Number(c.dl), t = Date.now();
   if (!isFinite(dl) || dl <= 0) dl = t + QMS;
-  var g = { n: n, att: int(c.att, 0, 1e6), seed: int(c.seed, 1, 1e9) || save.seed, res: res, sel: sel, dl: Math.min(dl, t + QMS) };
-  if (chal) { g.target = int(c.target, 0, 1e9); if (g.target < 100 || g.target > TARGET_MAX) return null; } else if (n >= save.max) return null;
+  var g = { n: n, att: int(c.att, 0, 1e6), seed: int(c.seed, 1, 1e9) || seed, res: res, sel: sel, dl: Math.min(dl, t + QMS) };
+  if (chal) { g.target = int(c.target, 0, 1e9); if (g.target < 100 || g.target > TARGET_MAX) return null; } else if (n >= max) return null;
   return g;
 }
-function loadSave() {
-  var i;
-  save.stars = []; save.best = []; save.lost = []; save.cur = null; save.chal = null;
-  for (i = 0; i < N; i++) { save.stars.push(0); save.best.push(0); save.lost.push(0); }
-  save.seed = (Date.now() & 0xFFFF) + 1;
-  try {
-    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && typeof s === 'object') {
-      save.seed = int(s.seed, 1, 1e9) || save.seed;
-      save.att = int(s.att, 0, 1e6);
-      save.max = int(s.max, 1, N) || 1;
-      if (Array.isArray(s.stars)) for (i = 0; i < N && i < s.stars.length; i++) save.stars[i] = int(s.stars[i], 0, 3);
-      if (Array.isArray(s.best)) for (i = 0; i < N && i < s.best.length; i++) save.best[i] = int(s.best[i], 0, TARGET_MAX);
-      if (Array.isArray(s.lost)) for (i = 0; i < N && i < s.lost.length; i++) save.lost[i] = s.lost[i] ? 1 : 0;
-      // kept as stored snapshots once they pass the check; parseGame turns them into game objects when resumed
-      save.cur = parseGame(s.cur, false) ? s.cur : null;
-      save.chal = parseGame(s.chal, true) ? s.chal : null;
-    }
-  } catch (e) { /* no storage or corrupted: start clean */ }
+// Parses and clamps a saved string (from localStorage, the host or a restore message). Returns a clean save or null.
+function parseSave(str) {
+  var s, o = blank(), i;
+  try { s = JSON.parse(str); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || Array.isArray(s) || !Array.isArray(s.stars)) return null;
+  o.rev = int(s.rev, 0, 1000000000);
+  o.seed = int(s.seed, 1, 1e9) || ((Date.now() & 0xFFFF) + 1);
+  o.att = int(s.att, 0, 1e6);
+  o.max = int(s.max, 1, N) || 1;
+  for (i = 0; i < N && i < s.stars.length; i++) o.stars[i] = int(s.stars[i], 0, 3);
+  if (Array.isArray(s.best)) for (i = 0; i < N && i < s.best.length; i++) o.best[i] = int(s.best[i], 0, TARGET_MAX);
+  if (Array.isArray(s.lost)) for (i = 0; i < N && i < s.lost.length; i++) o.lost[i] = s.lost[i] ? 1 : 0;
+  // levels open one after the other: a save made with fewer levels (or with its last level won) opens the next one
+  while (o.max < N && o.stars[o.max - 1] > 0) o.max++;
+  // kept as stored snapshots once they pass the check; parseGame turns them into game objects when resumed
+  o.cur = parseGame(s.cur, false, o.max, o.seed) ? s.cur : null;
+  o.chal = parseGame(s.chal, true, o.max, o.seed) ? s.chal : null;
+  return o;
+}
+function progress(o) {   // tie-break between two saves with the same rev
+  var t = 0, b = 0;
+  for (var i = 0; i < N; i++) { t += o.stars[i]; if (o.best[i] > 0) b++; }
+  return o.max * 100000 + t * 100 + b;
+}
+// The most advanced of the candidate saves: highest rev, then most progress; the first of the list (the local one) wins ties.
+function mergeSaves(list) {
+  var best = null;
+  list.forEach(function (o) {
+    if (!o) return;
+    if (!best || o.rev > best.rev || (o.rev === best.rev && progress(o) > progress(best))) best = o;
+  });
+  return best;
+}
+function adopt(o) { for (var k in o) save[k] = o[k]; }
+function readLocal() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+
+// ---- durable history (R22): optional host storage, MJ_CONFIG.storage = { load(): Promise<string|null>, save(str) } ----
+var hostStore = null, hostOn = false, hostPending = null, hostLast = 0, hostTimer = 0;
+function hostFlush() {
+  clearTimeout(hostTimer); hostTimer = 0;
+  if (!hostStore || !hostOn || hostPending === null) return;
+  var j = hostPending; hostPending = null; hostLast = Date.now();
+  try { var p = hostStore.save(j); if (p && typeof p.then === 'function') p.then(null, function () { /* host error: ignore */ }); } catch (e) { /* ignore */ }
+}
+function hostSave(json) {   // at most one call per second; the last state always goes out
+  if (!hostStore || !hostOn) return;
+  hostPending = json;
+  var d = hostLast + 1000 - Date.now();
+  if (d <= 0) hostFlush(); else if (!hostTimer) hostTimer = setTimeout(hostFlush, d);
 }
 function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  save.rev = (save.rev | 0) + 1;
+  var json = JSON.stringify(save);
+  try { localStorage.setItem(KEY, json); } catch (e) { /* ignore */ }
+  hostSave(json);
+  emit({ event: 'save', data: json });
 }
+window.addEventListener('pagehide', hostFlush);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hostFlush(); });
+
 // "Continuer" always points at the first level not finished yet (replaying an old level moves nothing).
 function firstOpen() {
   for (var i = 0; i < N; i++) if (!save.stars[i]) return Math.min(i + 1, save.max);
@@ -332,7 +440,7 @@ function totalStars() { var t = 0; for (var i = 0; i < N; i++) t += save.stars[i
 // ---- live game ------------------------------------------------------------------
 // G: { n, att, seed, qi, res:[{ok,pts,pick}], sel (null | -1 timeout | displayed index), rem, order, chal, fin }
 var G = null;
-var screen = 'home';
+var screen = 'wait';
 var chalRuns = 0;
 
 function levelScore(res) { var s = 0; res.forEach(function (r) { s += r.pts; }); return s; }
@@ -354,7 +462,7 @@ function persist() {
 
 function startLevel(num, opts) {   // num: 1-based
   opts = opts || {};
-  var c = opts.chal ? null : parseGame(save.cur, false);   // the stored snapshot, checked again and turned into game objects
+  var c = opts.chal ? null : parseGame(save.cur, false, save.max, save.seed);   // the stored snapshot, checked again and turned into game objects
   if (!opts.chal) save.chal = null;   // starting a normal level abandons a challenge left open
   if (!opts.chal && !opts.fresh && c && c.n === num - 1) {   // resume the saved game
     G = { n: c.n, att: c.att, seed: c.seed, qi: c.sel === null ? c.res.length : c.res.length - 1, res: c.res.slice(), sel: c.sel, deadline: c.dl + (now() - Date.now()), chal: null, fin: null };
@@ -370,7 +478,7 @@ function startLevel(num, opts) {   // num: 1-based
   checkExpiry();
 }
 function resumeChallenge() {
-  var c = parseGame(save.chal, true);
+  var c = parseGame(save.chal, true, save.max, save.seed);
   if (!c) { save.chal = null; return; }
   G = { n: c.n, att: c.att, seed: c.seed, qi: c.sel === null ? c.res.length : c.res.length - 1, res: c.res.slice(), sel: c.sel, deadline: c.dl + (now() - Date.now()), chal: { target: c.target }, fin: null };
   G.order = orderFor(G.seed, G.n, G.att, G.qi);
@@ -467,6 +575,12 @@ function renderTimer() {
   $('secs').className = low && G.sel === null ? 'low' : '';
   $('bar').className = 'bar' + (low && G.sel === null ? ' low' : '');
 }
+function fitQuestion() {   // a long question shrinks a little rather than being cut
+  var q = $('q'), card = $('qcard'), size = parseFloat(getComputedStyle(q).fontSize) || 20;
+  q.style.fontSize = '';
+  size = parseFloat(getComputedStyle(q).fontSize) || size;
+  while (card.scrollHeight > card.clientHeight + 1 && size > 14) { size -= 1; q.style.fontSize = size + 'px'; }
+}
 function renderGame() {
   var q = question(), revealed = G.sel !== null, right = G.order.indexOf(q[2]);
   $('lvl').textContent = 'Niveau ' + (G.n + 1);
@@ -485,6 +599,7 @@ function renderGame() {
   var bs = $('ans').children;
   for (d = 0; d < 4; d++) bs[d].querySelector('.t').textContent = q[1][G.order[d]];
   $('chal').hidden = !G.chal;
+  $('brand').hidden = !!G.chal;
   if (G.chal) $('chalT').textContent = 'Défi : ' + G.chal.target + ' points';
   $('goal').hidden = revealed || !!G.chal;
   $('goal').innerHTML = save.stars[G.n] ? 'Étoiles déjà obtenues :<br>elles ne changent pas' :
@@ -496,26 +611,33 @@ function renderGame() {
     $('fb').className = ok ? 'good' : 'bad';
     $('fbT').textContent = ok ? 'Bonne réponse !' : G.sel === -1 ? 'Temps écoulé' : 'Raté';
     $('fbS').textContent = ok ? '+' + last.pts + ' points' : 'Bonne réponse : ' + LETTERS[right];
-    $('bNext').textContent = G.fin ? 'Résultat' : 'Suivante';
+    $('bNextT').textContent = G.fin ? 'Résultat' : 'Suivante';
   }
+  fitQuestion();
   renderTimer();
 }
 function renderHome() {
-  $('hTotal').textContent = totalStars();
-  $('bGo').textContent = 'Continuer · Niveau ' + firstOpen();
+  var t = totalStars();
+  $('hTotal').textContent = t;
+  $('hPill').textContent = t + '/' + (N * 3);
+  $('hBar').style.transform = 'scaleX(' + (t / (N * 3)).toFixed(3) + ')';
+  $('bGoT').textContent = 'Continuer · Niveau ' + firstOpen();
 }
 function renderGrid() {
-  var h = '';
+  var h = '', cur = firstOpen();
   for (var i = 0; i < N; i++) {
     var locked = i + 1 > save.max, st = '';
     for (var k = 0; k < 3; k++) st += '<svg viewBox="0 0 24 24" class="' + (k < save.stars[i] ? 'on' : '') + '"><use href="#star"/></svg>';
-    h += '<button class="cell' + (i + 1 === firstOpen() ? ' cur' : '') + (save.stars[i] ? ' ok' : '') + '" data-n="' + (i + 1) + '"' +
-      (locked ? ' disabled aria-label="Niveau ' + (i + 1) + ' verrouillé"' : ' aria-label="Niveau ' + (i + 1) + ', ' + save.stars[i] + ' étoiles"') + '>' +
+    h += '<button class="cell' + (i + 1 === cur ? ' cur' : '') + (save.stars[i] ? ' ok' : '') + '" data-n="' + (i + 1) + '"' +
+      (locked ? ' disabled aria-label="Niveau ' + (i + 1) + ' verrouillé"' : ' aria-label="Niveau ' + (i + 1) + ', ' + save.stars[i] + ' étoiles' + (i + 1 === cur ? ', à jouer' : '') + '"') + '>' +
       '<span class="n">' + (locked ? LOCK : i + 1) + '</span><span class="s">' + st + '</span></button>';
   }
   $('cells').innerHTML = h;
   $('gTotal').textContent = totalStars() + '/' + (N * 3);
+  var c = $('cells').querySelector('.cur');   // the level to play is brought into the middle of the zone
+  if (c) $('cells').scrollTop = Math.max(0, c.offsetTop - ($('cells').clientHeight - c.offsetHeight) / 2);
 }
+function setLabel(btn, text) { var l = btn.querySelector('.l'); (l || btn).textContent = text; }
 function renderResult() {
   var f = G.fin, c = G.chal, st = '';
   for (var k = 0; k < 3; k++) st += '<svg viewBox="0 0 24 24" class="' + (!c && k < f.stars ? 'on' : '') + '"><use href="#star"/></svg>';
@@ -534,7 +656,7 @@ function renderResult() {
     $('rRec').textContent = '';
   } else {
     $('rTitle').textContent = f.won ? (f.stars === 3 ? 'Carton plein !' : 'Bien joué !') : 'Presque !';
-    $('rSub').textContent = f.good + ' bonne' + (f.good > 1 ? 's' : '') + ' réponse' + (f.good > 1 ? 's' : '') + ' sur ' + PER + (f.won ? '' : ' : il en faut ' + NEED);
+    $('rSub').textContent = f.won ? f.good + ' bonne' + (f.good > 1 ? 's' : '') + ' réponse' + (f.good > 1 ? 's' : '') + ' sur ' + PER : f.good + ' sur ' + PER + ' : il en faut ' + NEED;
     $('rRec').textContent = f.kept ? 'Étoiles déjà acquises : inchangées' : f.capped ? 'Après un échec : 2 étoiles au plus' :
       f.score > f.prevBest && f.prevBest > 0 ? 'Nouveau record !' : f.prevBest > 0 ? 'Record : ' + Math.max(f.prevBest, f.score) : '';
   }
@@ -542,12 +664,26 @@ function renderResult() {
   $('bShare').hidden = !!c;
   $('bChal').disabled = f.score < 1;
   $('bChal').hidden = c ? !f.chalWon : false;
-  $('bChal').textContent = c ? 'Renvoyer le défi' : 'Défier un ami';
+  setLabel($('bChal'), c ? 'Renvoyer le défi' : 'Défier un ami');
   $('bAgain').hidden = !!c;
   $('bHome').hidden = !c;
+  $('bRNext').className = 'btn main';
+  $('bAgain').className = !c && !f.won ? 'btn main' : 'btn';   // after a miss, the way forward is to try again
+  var old = $('res').querySelectorAll('.bit'), i;
+  for (i = 0; i < old.length; i++) $('res').removeChild(old[i]);
+  if (reduced || c || !f.won) return;
+  var cols = ['#D6372B', '#2F6FE0', '#FFC53D', '#1F8A4C'];   // the four marble colours, never red-gold-green bands
+  for (i = 0; i < 22; i++) {
+    var b = document.createElement('div');
+    b.className = 'bit';
+    b.style.cssText = 'left:' + Math.floor(4 + crnd() * 92) + '%;animation-delay:' + Math.floor(crnd() * 400) + 'ms;--dx:' +
+      Math.floor(crnd() * 80 - 40) + 'px;--rot:' + Math.floor(crnd() * 540 - 270) + 'deg;background:' + cols[i % 4] +
+      ';border-radius:' + (i % 3 === 0 ? '50%' : '2px') + (i % 3 === 2 ? ';transform:rotate(45deg)' : '');
+    $('res').appendChild(b);
+  }
 }
 
-var SCREENS = ['home', 'grid', 'game'];
+var SCREENS = ['wait', 'home', 'grid', 'game'];
 function show(name) {
   screen = name;
   SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
@@ -583,7 +719,7 @@ function challengeText() {
 }
 function sendText(text, kind, btn, idle) {
   var done = function () { emit({ event: 'share', kind: kind }); };
-  var copied = function () { btn.textContent = 'Copié !'; setTimeout(function () { btn.textContent = idle; }, 1800); done(); };
+  var copied = function () { setLabel(btn, 'Copié !'); setTimeout(function () { setLabel(btn, idle); }, 1800); done(); };
   var legacy = function () {
     var ok = false;
     try {
@@ -595,8 +731,8 @@ function sendText(text, kind, btn, idle) {
       ok = document.execCommand('copy');
       document.body.removeChild(ta);
     } catch (e) { ok = false; }
-    btn.textContent = ok ? 'Copié !' : 'Copie impossible';
-    setTimeout(function () { btn.textContent = idle; }, 1800);
+    setLabel(btn, ok ? 'Copié !' : 'Copie impossible');
+    setTimeout(function () { setLabel(btn, idle); }, 1800);
     if (ok) done();
   };
   var clip = function () {
@@ -663,22 +799,77 @@ tap($('bAgain'), function () { if (G && !G.chal) startLevel(G.n + 1, { fresh: tr
 tap($('bShare'), function () { if (G && G.fin) sendText(shareText(), 'result', $('bShare'), 'Partager'); });
 tap($('bChal'), function () { if (G && G.fin && G.fin.score > 0) sendText(challengeText(), 'challenge', $('bChal'), G.chal ? 'Renvoyer le défi' : 'Défier un ami'); });
 tap($('bHome'), function () { show('home'); });
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
 document.addEventListener('visibilitychange', function () { checkExpiry(); });
 window.addEventListener('hashchange', function () { if (/^#defi-/.test(location.hash)) openChallenge(); });
 
 // ---- boot -----------------------------------------------------------------------
-loadSave();
-show('home');
-if (/^#defi-/.test(location.hash)) openChallenge();
-else if (save.chal) resumeChallenge();   // a challenge in progress survives a reload
+function startUp() {
+  show('home');
+  if (/^#defi-/.test(location.hash)) openChallenge();
+  else if (save.chal) resumeChallenge();   // a challenge in progress survives a reload
+}
+// On the home screen a more advanced save (late host answer, restore message) replaces the current one.
+function adoptIfAhead(o) {
+  if (!o || screen !== 'home' || mergeSaves([save, o]) !== o) return;
+  adopt(o);
+  save.chal = null;
+  G = null;
+  store();
+  renderHome();
+}
+var cfg = window.MJ_CONFIG && window.MJ_CONFIG.storage;
+var waitDone = false, waitTimer = 0, showTimer = 0, localStr = readLocal();
+function settle(hostStr) {
+  if (waitDone) return;
+  waitDone = true;
+  clearTimeout(waitTimer); clearTimeout(showTimer);
+  var loc = parseSave(localStr), host = typeof hostStr === 'string' ? parseSave(hostStr) : null;
+  var best = mergeSaves([loc, host]);
+  if (best) {
+    adopt(best);
+    var json = JSON.stringify(save);
+    if (best !== loc) { try { localStorage.setItem(KEY, json); } catch (e) { /* ignore */ } }
+    hostOn = true;
+    if (best !== host) hostSave(json);   // the host was behind: catch it up
+  } else save.seed = (Date.now() & 0xFFFF) + 1;
+  hostOn = true;
+  startUp();
+}
+window.addEventListener('message', function (e) {   // restore: accepted while waiting and on the home screen
+  var d = e && e.data;
+  if (!d || typeof d !== 'object' || d.target !== 'mini-jeu' || d.game !== GAME || d.event !== 'restore') return;
+  if (e.source && e.source !== window.parent && e.source !== window) return;
+  var str = typeof d.data === 'string' ? d.data : (d.data && typeof d.data === 'object' ? JSON.stringify(d.data) : null);
+  var o = str === null ? null : parseSave(str);
+  if (!o) return;   // invalid: ignored
+  if (screen === 'wait') settle(str); else adoptIfAhead(o);
+});
+if (cfg && typeof cfg.load === 'function' && typeof cfg.save === 'function') {
+  hostStore = cfg;
+  screen = 'wait';
+  showTimer = setTimeout(function () { if (!waitDone) show('wait'); }, 250);
+  waitTimer = setTimeout(function () { settle(null); }, 3000);
+  var late = function (v) {   // an answer arriving after the wait counts if it is ahead
+    if (!waitDone) settle(typeof v === 'string' ? v : null);
+    else if (typeof v === 'string') adoptIfAhead(parseSave(v));
+  };
+  try { Promise.resolve(cfg.load()).then(late, function () { late(null); }); } catch (e) { late(null); }
+} else {
+  var first = parseSave(localStr);
+  if (first) adopt(first); else save.seed = (Date.now() & 0xFFFF) + 1;
+  waitDone = true;
+  startUp();
+}
 
 // ---- test hooks (never carry the answers) ------------------------------------------
 window.__game = {
   levels: QS.map(function (l, i) { return { n: i + 1, theme: l[0], questions: l[1].length }; }),
   state: function () {
     var o = {
-      screen: screen, max: save.max, level: firstOpen(), stars: save.stars.slice(), best: save.best.slice(),
+      screen: screen, max: save.max, level: firstOpen(), stars: save.stars.slice(), best: save.best.slice(), rev: save.rev,
       totalStars: totalStars(), seed: save.seed, att: save.att, hasSaved: !!save.cur, hasChallenge: !!save.chal, lost: save.lost.slice(), frozen: frozenAt !== null, game: null
     };
     if (G) {

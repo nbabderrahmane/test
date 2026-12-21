@@ -1,9 +1,9 @@
-# Pile Poil — lot A : 200 niveaux et habitude
+# Pile Poil — lot A : 300 niveaux et habitude
 
 Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/index.html` (< 150 Ko), hors ligne.
 
 ## 1. Niveaux
-- **200 niveaux fixes**, en **10 mondes de 20**. Les 10 niveaux actuels restent les niveaux 1 à 10 (la progression des joueurs est conservée).
+- **300 niveaux fixes**, en **15 mondes de 20** (cinquième passe : les mondes 11 à 15 s'ajoutent aux 200 niveaux et aux 120 niveaux du jour, qui n'ont pas changé d'un octet). Les 10 niveaux actuels restent les niveaux 1 à 10 (la progression des joueurs est conservée).
 - Produits hors ligne par `tools/gen-levels.js` : génération en masse, notation par le solveur (longueur de solution, nombre d'impasses rencontrées), sélection.
 - **Courbe en dents de scie** : dans un monde, la difficulté monte, avec une respiration tous les 4 à 5 niveaux ; le dernier niveau d'un monde est son plus dur ; le premier du monde suivant est facile et présente la nouveauté.
 - **Mécaniques**, introduites une par une, puis combinées :
@@ -13,7 +13,7 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
   | Un seul tube vide | moins de marge |
   | Tube court | un tube de capacité 2 remplace un tube vide |
   | Billes mystère | seule la bille du dessus est visible ; les autres se révèlent quand on les découvre, et restent révélées, y compris après Annuler, Recommencer et un rechargement |
-- **Table finale des mondes**, dans l'ordre de jeu (mesurée par `tools/gen-levels.js`, graine fixe, régénérée après la deuxième recette). « Solution » = longueur de la meilleure solution connue (repère des étoiles, prouvée optimale par A*, 320 niveaux sur 320) ; « vides » = tubes vides de pleine hauteur ; « difficulté » = longueur de solution + 40 × (1 − taux de victoire d'un joueur au hasard) ; « victoire au hasard » = taux moyen de la simulation « naïf » ; « attentif » = médiane de victoire du joueur attentif simulé (glouton sur l'information visible, 10 % de bruit, Annuler) ; « premiers coups fatals » = part maximale, dans le monde, des premiers coups légaux qui perdent le niveau :
+- **Table finale des mondes**, dans l'ordre de jeu (mesurée par `tools/gen-levels.js`, graine fixe, régénérée après la deuxième recette). « Solution » = longueur de la meilleure solution connue (repère des étoiles, prouvée optimale par A*, 420 niveaux sur 420) ; « vides » = tubes vides de pleine hauteur ; « difficulté » = longueur de solution + 40 × (1 − taux de victoire d'un joueur au hasard) ; « victoire au hasard » = taux moyen de la simulation « naïf » ; « attentif » = médiane de victoire du joueur attentif simulé (glouton sur l'information visible, 10 % de bruit, Annuler) ; « premiers coups fatals » = part maximale, dans le monde, des premiers coups légaux qui perdent le niveau :
 
   | Monde | Nom | Mécaniques | Hauteur | Vides | Couleurs | Solution min / médiane / max | Difficulté médiane | Victoire au hasard (moy.) | Victoire du joueur attentif (médiane) | Premiers coups fatals (max) |
   |---|---|---|---|---|---|---|---|---|---|---|
@@ -27,6 +27,11 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
   | 8 | Le Hangar | un seul vide + mystère | 4 | 1 | 5-7 | 20 / 25 / 38 | 62 | 9 % | 43 % | 0 % |
   | 9 | L'Atelier | haut + un seul vide | 5 | 1 | 4-6 | 24 / 33.5 / 47 | 67 | 17 % | 46 % | 25 % |
   | 10 | Pile Poil | tout ensemble | 5 | 1 + 1 tube court | 6-8 | 31 / 37.5 / 50 | 72 | 16 % | 33 % | 0 % |
+  | 11 | Le Cellier | beaucoup de couleurs, court + mystère | 4 | 1 + 1 tube court | 8-9 | 32 / 36 / 40 | 72 | 8 % | 35 % | 0 % |
+  | 12 | La Mansarde | beaucoup de couleurs, un seul vide | 4 | 1 | 8-9 | 33 / 39 / 46 | 75 | 10 % | 34 % | 25 % |
+  | 13 | La Réserve | hauts + court | 5 | 1 + 1 tube court | 7-8 | 37 / 43 / 52 | 78 | 14 % | 34 % | 0 % |
+  | 14 | La Malle | hauts, court + mystère | 5 | 1 + 1 tube court | 7-8 | 41 / 45 / 53 | 81 | 10 % | 24 % | 0 % |
+  | 15 | Le Fenil | hauts, un seul vide | 5 | 1 | 7-8 | 43 / 49 / 64 | 86 | 12 % | 41 % | 25 % |
   | Jour (120) | | plat | 4 | 2 | 6-8 | 17 / 26 / 33 | 49 | 34-50 % | n/a | 13 % |
 
   Ordre des mondes : tube haut, mystère, tube court, couleurs, un seul vide, puis les combinaisons (court + mystère, un seul vide + mystère, haut + un seul vide, tout). Difficulté médiane : jamais en baisse d'un monde au suivant (+4 à +6), jamais de plus de +30 % (28, 32, 38, 43, 46, 53, 57, 62, 67, 72).
@@ -34,8 +39,9 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
   Seuils des décisions 1, 10 et 11, tous atteints, aucun relâché : premiers coups fatals ≤ 25 % (maximum recompté : 20 % au monde 6, 25 % au monde 9), 0 % pour les 3 premiers niveaux de chaque monde et tous les niveaux mystère ; deux coups sur les niveaux mystère : au plus 25 % de suites perdantes (maximum atteint : 25 %) ; joueur attentif : tout niveau gagné au moins 10 % du temps (minimum mesuré : 17 à 21 % selon la graine de test), médianes par monde 100, 99, 81, 83, 91, 65, 55, 45, 42, 33 % (aucune chute de plus d'un tiers ; le monde 10 est le plus dur et reste au-dessus de 15 %).
   Pour les mondes 6 à 10 la longueur de solution est restée modeste (médianes 24 à 37 coups) : à joueur attentif exigé, les niveaux très longs et très piégés n'existent plus ; la difficulté monte par l'étroitesse (un seul vide, tube court, mystère) plutôt que par la longueur.
   Niveaux du jour (120) : hauteur 4, 2 tubes vides, sans mécanique, 6 à 8 couleurs, 17 à 33 coups, victoire au hasard visée entre 34 % et 50 % (deux mesures indépendantes de 800 parties) et recomptée entre 32 % et 55 % par les tests, avec 4 graines différentes ; le test accepte 28 % à 57 %.
-  Génération : environ 2 minutes sur 4 cœurs, reproductible (graine fixe).
-  Solutions : rejouées par les tests ; le test refait indépendamment la recherche du plus court chemin (QA, A* sans élagage) et retrouve exactement le repère sur 320 niveaux sur 320.
+  **Mondes 11 à 15 (cinquième passe).** Mêmes mécaniques, combinées autrement, plus étroites (un seul tube vide partout) et avec plus de couleurs (jusqu'à 9) ; difficulté médiane 72, 75, 78, 81, 86 (le monde 10 : 71), chaque pas d'au moins +1,2 et d'au plus +30 %. Ils sont produits à part par `node tools/gen-levels.js --extend [--write]` (graines fixes, environ 8 minutes sur 4 cœurs : les candidats de ces mondes sont rares près du plafond de difficulté) : le mode ne relit que les niveaux 1 à 200 et les niveaux du jour (pour ne jamais les redonner) et n'écrit que le bloc `MORE` du fichier et la suite de `tools/solutions.json`. Les 19 premiers niveaux d'un monde sont choisis ensemble (programmation dynamique, pas de montée de moins de 1,6 dans un groupe de 5, respiration au début du suivant, pic borné) et la référence de chaque candidat est prouvée optimale avant le choix, de sorte que le recomptage des tests retrouve les mêmes chiffres à ±2,5 près. Garanties des décisions 10 à 12 tenues : premiers coups fatals ≤ 25 % (maximum recompté : 25 % aux mondes 12 et 15, 0 % sur tout niveau mystère), niveaux mystère : au plus 25 % de deux-coups perdants (maximum : 25 %), joueur attentif ≥ 10 % sur chaque niveau (minimum recompté : 11 %), médianes attentives 33, 36, 34, 25, 41 % (le monde 14, le plus piégé, reste au-dessus de 15 %), difficulté médiane recomptée 72, 75, 78, 82, 86. Les mondes 11 à 15 portent la difficulté à ce que l'on sait produire (au-delà, il n'existe plus assez de niveaux gagnables par un joueur attentif).
+  Génération des 200 premiers niveaux : environ 2 minutes sur 4 cœurs, reproductible (graine fixe).
+  Solutions : rejouées par les tests ; le test refait indépendamment la recherche du plus court chemin (QA, A* sans élagage) et retrouve exactement le repère sur 420 niveaux sur 420 (300 niveaux + 120 du jour).
 - Le solveur garantit que tout niveau est gagnable. Au-delà de ce qu'un A* optimal résout en temps raisonnable, une solution non optimale suffit : le repère d'étoiles est la longueur de la solution trouvée.
 - **Format compact** dans le fichier (une chaîne par niveau). Les **solutions ne sont pas embarquées** dans le jeu : elles vivent dans `tools/solutions.json`, lu par les tests. `window.__game.solutions` disparaît.
 
@@ -50,8 +56,8 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
 - Visible sur l'accueil (flamme + nombre), et rappel « niveau du jour pas encore joué ».
 
 ## 4. Rangs et badges
-- **Rang** = total d'étoiles (600 possibles), 8 paliers nommés. Passage de rang célébré une fois.
-- **Badges** (6 à 8) : premier monde fini, monde parfait (60 étoiles), série de 7, série de 30, 100 étoiles, premier défi relevé.
+- **Rang** = total d'étoiles (900 possibles), 11 paliers nommés : Fouillis 0, Apprenti 15, Trieur 40, Rangeur 80, Organisé 140, Méticuleux 230, Maître trieur 360, Pile Poil 520, Virtuose 650, Prodige 780, Légende 870. Passage de rang célébré une fois ; aucun nom n'est tronqué à 320 px.
+- **Badges** (8) : premier monde fini, monde parfait (60 étoiles), série de 7, série de 30, 100 étoiles, premier défi relevé, 300 étoiles, tour des mondes (les 300 niveaux finis).
 
 ## 5. Défi à un ami
 - Depuis l'écran de victoire : « Défier un ami » partage un texte sans solution + un lien `…#defi-<niveau>-<coups>` (ou `#defi-jour-<numéro du jour>-<coups>`).
@@ -60,24 +66,29 @@ Aucune dépendance serveur ni super-app. Tout reste dans `games/tri-couleurs/ind
 - Partage : `navigator.share`, repli presse-papiers.
 
 ## 6. Écrans
-Accueil (niveau du jour, série, rang, « Continuer ») · mondes · grille des 20 niveaux d'un monde · jeu · victoire · badges. Un tap depuis l'accueil pour jouer.
+Accueil (niveau du jour, série, rang, « Continuer ») · mondes (15 cartes, 2 colonnes) · grille des 20 niveaux d'un monde · jeu · victoire · badges · écran d'attente discret (« Un instant… », seulement avec un stockage hôte, 3 s au plus). Un tap depuis l'accueil pour jouer.
+
+**Habillage « Soleil »** (cinquième passe, choisi parmi les directions de `docs/design/DESIGN-SYSTEM.md`, §3, §4, §8, §9) : jetons §4.1 repris tels quels (papier `#FFF7EA` à motif de losanges très léger, cartes blanches à trait d'encre de 2 px et ombre portée dure sans flou, entête noire avec filet d'accent `#FFB81C`, boutons à icône + mot, police système, aucune police ni image externe) ; billes à contour d'encre et symbole (rouge, bleu, jaune, vert du design ; violet, orange, rose, turquoise, gris, citron assortis) ; tubes blancs à trait d'encre ; animations limitées à `transform` et `opacity`, sous `prefers-reduced-motion: no-preference`. Texte jamais sous 14 px (11 px seulement pour les très courtes légendes en capitales) ; contrastes AA vérifiés par les tests (jetons, textes réellement affichés sur 8 écrans, symboles des 10 couleurs).
 
 ## 7. Stockage
-Clé `mj:tri-couleurs:v1` conservée et étendue (étoiles par niveau, série, jokers, dernier jour joué, badges, rang vu, événements déjà annoncés à l'hôte, empreinte des 200 niveaux). Une sauvegarde du lot 1, ou toute sauvegarde sans empreinte valide, est remise à zéro (étoiles, records, parties en cours) ; série, jokers, badges de série et de défi et ce qui a déjà été annoncé à l'hôte sont gardés, et le joueur en est prévenu une fois (décision 19).
+Clé `mj:tri-couleurs:v1` conservée et étendue (étoiles par niveau, série, jokers, dernier jour joué, badges, rang vu, événements déjà annoncés à l'hôte, empreinte des 200 premiers niveaux, compteur d'écritures `seq`). **Historique durable (R22).** Par défaut `localStorage`. Si `window.MJ_CONFIG.storage = { load(): Promise<string|null>, save(str) }` existe : au démarrage le jeu attend `load()` (3 s au plus, écran d'attente discret, puis repli sur `localStorage`), garde la plus avancée des deux sauvegardes (compteur d'écritures, puis nombre d'étoiles ; une sauvegarde faite pour d'autres niveaux ne bat jamais une valide), puis à chaque écriture écrit `localStorage` ET appelle `storage.save(json)` (au plus une fois par seconde, le dernier état gagne, avec un envoi final à `pagehide` et quand la page passe en arrière-plan). Aucune erreur de l'hôte (refus, exception, promesse rejetée, réponse mal formée) ne casse le jeu. Un message `{target:'mini-jeu', game:'tri-couleurs', event:'restore', data:<json>}` reçu pendant l'attente est accepté s'il est valide (sinon ignoré, l'attente continue). Une sauvegarde du lot 1, ou toute sauvegarde sans empreinte valide, est remise à zéro (étoiles, records, parties en cours) ; série, jokers, badges de série et de défi et ce qui a déjà été annoncé à l'hôte sont gardés, et le joueur en est prévenu une fois (décision 19).
 
 ## 8. Événements vers la page hôte
-`postMessage({source:'mini-jeu', game:'tri-couleurs', event, …})` pour : `level_complete` (level, moves, stars), `daily_complete` (day, moves, streak), `streak_lost`, `rank_up` (rank), `badge` (id), `share` (kind), `challenge_open` (level, target), `challenge_result` (level, moves, target, won) — pour un défi du jour, `level` vaut 0 et un champ `day` est ajouté. Aucune donnée personnelle.
+`postMessage({source:'mini-jeu', game:'tri-couleurs', event, …})` pour : `level_complete` (level, moves, stars), `daily_complete` (day, moves, streak), `streak_lost`, `rank_up` (rank), `badge` (id), `share` (kind), `challenge_open` (level, target), `challenge_result` (level, moves, target, won) — pour un défi du jour, `level` vaut 0 et un champ `day` est ajouté. Aucune donnée personnelle. Sauvegarde : `save` (data = le JSON de la sauvegarde, à chaque écriture) ; en retour, la page hôte peut envoyer `restore` (voir §7).
 
 ## 9. Crochets de test
-`window.__game` : `state()`, `levels` (200), `daily` (120), `loadLevel(n)`, `loadDaily(i)`, `applyMove(from,to)` (même logique que le tap, sans animation), `setToday('AAAA-MM-JJ')` (date simulée, pour les tests de série).
+`window.__game` : `state()`, `levels` (300), `daily` (120), `loadLevel(n)`, `loadDaily(i)`, `applyMove(from,to)` (même logique que le tap, sans animation), `setToday('AAAA-MM-JJ')` (date simulée, pour les tests de série).
 
 ## 10. Preuves attendues (`npm test`)
-- Les 200 niveaux et les 120 niveaux du jour sont gagnés en rejouant leur solution par `applyMove` ; un niveau par monde et un niveau par mécanique sont gagnés par de vrais taps.
+- Les 300 niveaux et les 120 niveaux du jour sont gagnés en rejouant leur solution par `applyMove` ; un niveau par monde et un niveau par mécanique sont gagnés par de vrais taps.
 - Mystère : une bille cachée n'expose ni couleur ni symbole dans le DOM avant d'être découverte. Tube court : refuse une troisième bille.
 - Série : +1, jour manqué avec et sans joker, gain de joker au 7e jour, date qui recule.
 - Rangs, badges, remise à zéro d'une sauvegarde du lot 1 ou sans empreinte (avec ce qui reste gardé).
 - Défi : lien généré, ouverture par fragment, résultat gagné et perdu.
 - Mise en page à 320x568, 360x640, 430x932 sur l'accueil, la grille d'un monde, et le niveau le plus chargé : aucun défilement de page, cibles ≥ 44 px.
+- Historique durable (stockage hôte simulé en mémoire) : progression retrouvée sur un appareil neuf, hôte muet (départ à 3 s), hôte qui refuse ou lève une exception, sauvegarde hôte corrompue, la plus avancée gagne, restauration par message, au plus un appel par seconde plus un envoi à la mise en arrière-plan, événement `save`.
+- Niveaux ajoutés : une sauvegarde à jour garde toutes ses étoiles et ouvre le niveau 201 sans message de renouvellement ; règles des 15 mondes ; décisions 1 à 4 et 10 à 12 recomptées sur 300 + 120 niveaux.
+- Habillage : jetons, aucune police sous 14 px, contraste AA des textes affichés et des symboles, noms de mondes sans troncature à 320 px.
 - Aucune requête réseau, aucune erreur console, fichier < 150 Ko.
 
 ## Hors périmètre
@@ -118,3 +129,9 @@ Classement, identité, récompenses, son, notifications.
 22. **Bornes d'un défi.** La cible d'un lien est ramenée dans [repère optimal, 3 × repère]. Le badge « Défi relevé » exige une cible ≤ 2 × le repère (sinon victoire affichée, pas de badge). Le seuil « partie mal engagée » en défi ne descend jamais sous celui de la partie normale.
 23. **Textes.** « À toi de faire mieux ! » devient « À toi de faire aussi bien ! » ; une espace insécable (U+00A0) précède « ! », « ? » et « : » dans tous les textes de l'interface ; un test balaie les chaînes du code et les textes affichés.
 24. **Navigation.** Pendant une partie, un bouton « Accueil » direct (un tap, 44 px, sans débordement à 320 px) ; sur le niveau du jour, où « Niveaux » ramenait à l'accueil, ce second bouton disparaît : chaque libellé annonce sa destination.
+
+## Décisions de la cinquième passe
+25. **Historique durable.** Adaptateur de stockage décrit au §7 (`MJ_CONFIG.storage`, attente de 3 s, la plus avancée gagne, écriture double, au plus un appel par seconde, envoi final à `pagehide`/arrière-plan, message `restore`) ; un événement `save` (data) part à chaque écriture. Une réponse de l'hôte qui n'a pas la forme d'une sauvegarde (étoiles qui n'est pas une liste, nombres qui sont du texte…) est ignorée ; la sauvegarde locale, elle, reste lue avec indulgence (champs invalides ignorés un à un).
+26. **300 niveaux, aucune remise à zéro.** L'empreinte (`6b688eb`) ne porte que sur les 200 premiers niveaux : ajouter des mondes ne remet rien à zéro. Une sauvegarde dont le dernier niveau ouvert (200) est fini ouvre le niveau 201 au démarrage. Les 200 niveaux et les 120 niveaux du jour sont identiques au caractère près à ceux de la quatrième passe (vérifié par comparaison des blocs et de `tools/solutions.json`).
+27. **Mondes 11 à 15.** Voir le tableau du §1 ; générés par `--extend` (programmation dynamique sur des candidats prouvés optimaux, pas de montée minimale de 1,6, médiane en hausse d'au moins 1,2). Le niveau 20 de chaque monde reste le plus dur et le plus long. Rangs jusqu'à « Légende » (870) et badges « 300 étoiles » et « Tour des mondes ».
+28. **Habillage Soleil.** Voir le §6. L'écran de victoire s'ouvre sous l'entête (le bouton Accueil reste atteignable), tient dans 320x568 même avec rang, deux badges et résultat de défi ; la ligne de message du jeu a une hauteur fixe pour que le plateau ne change pas de taille quand un conseil s'affiche.

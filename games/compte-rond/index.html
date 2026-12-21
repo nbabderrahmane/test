@@ -3,199 +3,235 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#131A2E">
+<meta name="theme-color" content="#141010">
 <title>Chiffrons</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#131A2E;--panel:#1D2742;--panel2:#26325A;--line:#4A5880;
-  --ink:#F4F1E8;--dim:#A9B4D0;--acc:#3DDBC0;--acc-ink:#042F29;--gold:#FFC53D;--off:#3A4567;--bad:#FFB4BC;
+  /* surfaces */
+  --bg:#FFF7EA;          /* papier */
+  --sf:#FFFFFF;          /* cartes */
+  --sand:#F3E3C8;        /* pistes, pastilles */
+  --hd:#141010;          /* barre d'entête, noir chaud */
+  /* encre */
+  --ink:#1B1612;         /* texte, contours : 16,87:1 sur --bg */
+  --ink2:#5A4E44;        /* texte secondaire : 7,57:1 sur --bg */
+  --line:#1B1612;
+  /* états */
+  --ok:#1E7A46;          /* texte blanc 5,35:1 */
+  --err:#B3261E;         /* texte blanc 6,54:1 */
+  /* accent du jeu : Compte rond */
+  --accent:#0B7A7C;      /* fond de bouton */
+  --on-accent:#FFFFFF;   /* texte sur accent */
+  --accent-text:#0B7A7C; /* accent utilisé comme TEXTE sur --bg (≥ 4,5:1) */
+  /* formes */
+  --r:14px; --rb:14px; --bw:2px;
+  --lift:0 3px 0 var(--line);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2l12 12-12 12L2 14z' fill='none' stroke='%231B1612' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E");
+  /* extras of this game */
+  --hl:#5FD3C9;          /* light accent on the black bar */
+  --band:#9ADDD6;        /* title highlight band */
+  --gold:#FFB81C;
 }
 html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
 body{
-  position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);
-  font:16px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);background:var(--bg) var(--pat);
+  font:16px/1.25 var(--font);
   touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
 }
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 svg{display:block}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-#app{
-  position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;flex:none}
-.icon{width:48px;height:48px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
-.icon svg{width:24px;height:24px;fill:var(--ink)}
-.icon svg.st{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.ttl{flex:1;min-width:0;text-align:center}
-.brand{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lvl{display:block;font-size:20px;font-weight:800;white-space:nowrap}
-.moves{width:48px;height:48px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
-.moves b{font-size:19px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.moves small{font-size:10px;color:var(--dim);margin-top:2px}
+#app{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column}
+/* header: black bar, accent line, round back button, outlined counter */
+.hd{flex:none;display:flex;align-items:center;gap:8px;background:var(--hd);color:#fff;border-bottom:4px solid var(--accent);
+  height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
+.rb{width:44px;height:44px;border-radius:50%;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.rb.ghost{border-color:transparent;pointer-events:none}
+.ttl{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.brand{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--hl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.ttl b,#lvl{display:block;font-size:18px;font-weight:800;white-space:nowrap;line-height:1.15}
+.pill{flex:none;min-width:44px;height:40px;border:2px solid #fff;border-radius:20px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill svg{width:16px;height:16px;fill:var(--gold);stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
 
-#goal{flex:none;display:flex;justify-content:center;gap:6px;margin:2px 10px 0}
-.gc{display:flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:13px;background:var(--panel);font-size:12px;font-weight:700;color:var(--dim);white-space:nowrap}
-.gc b{color:var(--gold);letter-spacing:-.02em;font-size:12px}
-#chal{display:flex;align-items:center;justify-content:center;height:26px;width:100%;border-radius:13px;background:rgba(255,197,61,.14);color:var(--gold);font-size:13px;font-weight:700}
+#goal{flex:none;display:flex;justify-content:center;margin:6px 10px 0}
+.gc{display:flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--sand);border:2px solid var(--ink);font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
+.gc svg{width:15px;height:15px;fill:var(--gold);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;margin-right:-3px}
+#chal{display:flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border-radius:14px;background:var(--sand);border:2px solid var(--ink);color:var(--ink);font-size:14px;font-weight:800;white-space:nowrap}
 
 #play{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-#mid{flex:none;height:142px;display:flex;align-items:center;gap:12px;padding:6px 12px 0}
-.ring{flex:none;width:104px;height:104px;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 4px var(--acc);
+#mid{flex:none;height:142px;display:flex;align-items:center;gap:12px;padding:8px 12px 6px}
+.ring{flex:none;width:104px;height:104px;border-radius:50%;background:var(--sf);border:3px solid var(--ink);box-shadow:var(--lift);
   display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring small{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--acc)}
-.ring b{font-size:38px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
-.ring b.l4{font-size:32px}
-#hist{flex:1;min-width:0;align-self:stretch;max-height:150px;margin:auto 0;background:var(--panel);border-radius:16px;padding:6px 10px;
+.ring small{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--accent-text)}
+.ring b{font-size:36px;line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums}
+.ring b.l4{font-size:30px}
+#hist{flex:1;min-width:0;align-self:stretch;max-height:140px;margin:auto 0 3px;background:var(--sf);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--lift);padding:5px 10px;
   display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 #hist ol{list-style:none}
-#hist li{overflow:hidden;display:flex;align-items:baseline;gap:6px;font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)}
-#hist li.sm{font-size:15px}#hist li.xs{font-size:13px}#hist li.xxs{font-size:11px}
-#hist li i{font-style:normal;font-size:11px;width:14px;text-align:right;color:#7380A8;flex:none}
-#hist li b{color:var(--ink);font-weight:800}
-#hist li:last-child b{color:var(--acc)}
+#hist li{overflow:hidden;display:flex;align-items:baseline;gap:6px;font-size:18px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
+#hist li.sm{font-size:16px}#hist li.xs{font-size:14px}#hist li.xxs{font-size:13px;line-height:22px}
+#hist li i{font-style:normal;font-size:12px;width:14px;text-align:right;color:var(--ink2);flex:none}
+#hist li b{color:var(--ink);font-weight:900}
+#hist li:last-child b{color:var(--accent-text)}
 #hist li:last-child{color:var(--ink)}
-#hist .none{font-size:13px;color:#7380A8;text-align:center;line-height:1.3}
+#hist .none{font-size:14px;color:var(--ink2);text-align:center;line-height:1.3}
 
-#msg{flex:none;height:30px;margin:2px 12px 0;display:flex;align-items:center;justify-content:center;text-align:center;
-  font-size:14px;line-height:1.1;font-weight:700;color:var(--dim);border-radius:10px;padding:0 8px;overflow:hidden}
-#msg.warn{color:#FFD9A0;background:rgba(255,138,61,.14)}
-#msg.expr{color:var(--ink);font-size:17px}
-#msg.stuck{background:#4A2530;color:#FFE1E4}
-#msg.hint{color:var(--ink);font-size:13px}
-#bValid{flex:none;margin:4px 12px 0;min-height:46px}
+#msg{flex:none;height:32px;margin:2px 12px 0;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:14px;line-height:1.1;font-weight:800;color:var(--ink2);border-radius:10px;padding:0 8px;overflow:hidden}
+#msg.warn{color:var(--ink);background:var(--sand);border:2px solid var(--ink)}
+#msg.expr{color:var(--ink);font-size:18px}
+#msg.stuck{background:var(--err);color:#fff}
+#msg.hint{color:var(--ink);font-size:14px}
+#bValid{flex:none;margin:6px 12px 0;min-height:46px}
 #bValid.off{visibility:hidden}
 
-#tiles{flex:0 1 250px;min-height:108px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;padding:6px 12px 0;
+#tiles{flex:0 1 250px;min-height:108px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding:6px 12px 3px;
   max-width:460px;width:100%;align-self:center}
-.tile{min-height:52px;border-radius:16px;background:var(--panel2);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums;
-  display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);transition:transform .1s,background-color .15s}
+.tile{min-height:52px;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--ink);box-shadow:var(--lift);font-weight:900;font-size:30px;font-variant-numeric:tabular-nums;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tile.s5{font-size:24px}.tile.s7{font-size:18px}
-.tile.made{box-shadow:inset 0 0 0 2px var(--line),inset 0 -3px 0 rgba(0,0,0,.25)}
-.tile.sel{background:var(--acc);color:var(--acc-ink);transform:translateY(-3px);box-shadow:0 4px 0 rgba(0,0,0,.3)}
-.tile.empty{background:none;box-shadow:inset 0 0 0 2px #2A3558;border-radius:16px;pointer-events:none;color:transparent}
-.tile.pop{animation:pop .28s cubic-bezier(.2,1.6,.4,1)}
-.tile.no{animation:no .28s}
-.nudge .tile:not(.empty){animation:nud 1.4s ease-in-out infinite}
-@keyframes pop{from{transform:scale(.6)}}
-@keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
-@keyframes nud{50%{transform:translateY(-2px);background:#30407A}}
-#ops{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 12px 0;max-width:460px;width:100%;align-self:center}
-.op{min-height:52px;border-radius:16px;background:var(--panel);font-size:32px;font-weight:700;line-height:1;color:var(--acc);box-shadow:inset 0 0 0 2px var(--line)}
-.op.sel{background:var(--acc);color:var(--acc-ink);box-shadow:none}
-.op:active{transform:scale(.96)}
-footer{flex:none;display:flex;gap:10px;padding:8px 12px 12px;max-width:460px;width:100%;align-self:center}
+.tile.made{background:var(--sand)}
+.tile.sel{background:var(--accent);color:var(--on-accent);transform:translateY(-3px);box-shadow:0 6px 0 var(--line),inset 0 0 0 3px #fff}
+.tile.empty{background:none;border:2px dashed #C9B089;box-shadow:none;pointer-events:none;color:transparent}
+#ops{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:8px 12px 3px;max-width:460px;width:100%;align-self:center}
+.op{min-height:50px;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--ink);box-shadow:var(--lift);font-size:32px;font-weight:900;line-height:1;color:var(--accent-text)}
+.op.sel{background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--line),inset 0 0 0 3px #fff}
+.op:active,.tile:active,.btn:active,.cell:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+footer{flex:none;display:flex;gap:10px;padding:8px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));max-width:484px;width:100%;align-self:center}
 .btn{
-  flex:1;min-height:50px;border-radius:14px;background:var(--panel);font-weight:700;font-size:15px;
-  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
+  flex:1;min-height:52px;border-radius:var(--rb);background:var(--sf);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--lift);
+  font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;white-space:nowrap;min-width:0;
 }
-.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{color:#66739A;cursor:default}
-.btn.acc{background:var(--acc);color:var(--acc-ink)}
-.btn.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
-.btn.need{box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}
+.btn.acc{background:var(--accent);color:var(--on-accent)}
+.btn.big{min-height:60px;font-size:19px}
+.btn[disabled]{color:var(--ink2);cursor:default}
+.btn.need{background:var(--sand);outline:3px solid var(--accent);outline-offset:-5px}
 
-.over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:center;justify-content:center;
-  background:rgba(12,17,32,.92);padding:12px 16px;overflow:hidden;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-.card{position:relative;z-index:1;width:100%;max-width:330px;background:var(--panel);border-radius:22px;padding:18px 18px 14px;text-align:center;animation:cardin .28s cubic-bezier(.2,1.3,.5,1)}
-@keyframes cardin{from{transform:translateY(24px) scale(.94);opacity:0}}
-.card h2{font-size:26px;font-weight:800}
-.card p{color:var(--dim);margin-top:4px;font-size:15px}
-.stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 4px}
-.stars svg{width:50px;height:50px;fill:var(--off)}
-.stars svg:nth-child(2){width:62px;height:62px}
-.stars svg.on{fill:var(--gold);animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
-.stars svg.on:nth-child(2){animation-delay:.14s}
-.stars svg.on:nth-child(3){animation-delay:.28s}
-@keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
-.big{font-size:40px;font-weight:800;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
-.big small{font-size:16px;font-weight:600;color:var(--dim);margin-left:6px}
-.card p.rec{min-height:20px}
-.card p.cres{margin-top:6px;font-weight:800;font-size:16px;color:var(--acc)}
-.card p.cres.lost{color:var(--bad)}
-.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.acts .row{display:flex;gap:8px}
-.acts .btn{min-height:48px}
+/* result */
+.over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;flex-direction:column;background:var(--bg) var(--pat);overflow:hidden}
+.over .ttl{margin-left:52px}
+.wbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));position:relative}
+#conf{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
+#conf i{position:absolute;width:12px;height:12px;border:2px solid var(--ink)}
+#conf i.c1{border-radius:50%}#conf i.c2{transform:rotate(45deg)}
+.card{position:relative;z-index:1;width:100%;max-width:340px;background:var(--sf);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--lift);padding:16px 16px 14px;text-align:center}
+.card h2{font-size:34px;font-weight:900;line-height:1.1}
+.card p{color:var(--ink2);margin-top:4px;font-size:16px}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:0 0 6px}
+.stars svg{width:54px;height:54px;fill:var(--sand);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.stars svg:nth-child(2){width:66px;height:66px}
+.stars svg.on{fill:var(--accent)}
+.pills{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pills span{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:2px solid var(--ink);border-radius:18px;font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.pills svg{width:15px;height:15px;fill:var(--gold);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.pills i{font-style:normal}
+.card p.rec{min-height:20px;color:var(--ink)}
+.card p.rec:empty{display:none}
+.card p.cres{margin-top:6px;font-weight:800;font-size:16px;color:var(--accent-text)}
+.card p.cres.lost{color:var(--err)}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.acts .row{display:flex;gap:10px}
+.acts .row .btn,footer .btn{font-size:15px;gap:6px;padding:0 4px}
+.acts .btn{min-height:52px}
+.acts .btn.big{min-height:60px}
 
-.scr{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
-.top{flex:none;display:flex;align-items:center;gap:10px}
-.top .tt{flex:1;min-width:0}
-.top h1{font-size:24px;font-weight:800;color:var(--acc);letter-spacing:.01em;white-space:nowrap}
-.top .sub{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.2}
-.total{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;height:44px;padding:0 12px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
-.total svg{width:18px;height:18px;fill:var(--gold)}
-
-#home{justify-content:center;gap:12px}
-.hbrand{text-align:center;margin-bottom:4px}
-.hring{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;box-shadow:inset 0 0 0 5px var(--acc);background:var(--panel);display:flex;align-items:center;justify-content:center;
-  font-size:38px;font-weight:800;color:var(--acc)}
-.hbrand h1{font-size:36px;font-weight:800;color:var(--acc);letter-spacing:.01em;line-height:1.1}
-.hbrand .sub{color:var(--dim);font-size:14px;margin-top:4px}
-.stat{background:var(--panel);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-height:66px}
-.stat svg{width:30px;height:30px;fill:var(--gold);flex:none}
-.stat .tx{flex:1;min-width:0}
-.stat b{display:block;font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stat small{display:block;font-size:12px;color:var(--dim);margin-top:3px}
-.pbar{height:6px;border-radius:3px;background:var(--off);margin-top:6px;overflow:hidden}
-.pbar u{display:block;height:100%;background:var(--acc);text-decoration:none}
+/* screens */
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--bg) var(--pat);display:flex;flex-direction:column}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));width:100%;max-width:484px;align-self:center}
+#home .body{justify-content:center;gap:12px}
+.hbrand{text-align:center}
+.hlogo{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.hlogo i{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;font-weight:900;line-height:1;color:var(--ink)}
+.hlogo i:nth-child(1){background:#FFC53D}.hlogo i:nth-child(2){background:#fff}.hlogo i:nth-child(3){background:#9ADDD6}.hlogo i:nth-child(4){background:#F3E3C8}
+.hbrand h1{font-size:40px;font-weight:900;line-height:1.1;display:inline-block;padding:0 6px;background:linear-gradient(transparent 62%,var(--band) 62%)}
+.hbrand .sub{color:var(--ink2);font-size:16px;margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--sf);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--lift);padding:10px 12px 12px;min-width:0}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{display:block;font-size:14px;color:var(--ink2);margin-top:2px;line-height:1.2}
+.pbar{height:12px;border-radius:6px;background:var(--sand);border:2px solid var(--ink);margin-top:8px;overflow:hidden}
+.pbar u{display:block;height:100%;background:var(--accent);text-decoration:none}
 #home .btn{flex:none}
-#bGo{min-height:58px;font-size:17px}
 
-#grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-.cell{position:relative;min-height:48px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
-.cell .n{font-weight:800;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
-.cell .n svg{width:18px;height:18px;fill:#66739A}
-.cell .s{display:flex;gap:1px}
-.cell .s svg{width:14px;height:14px;fill:var(--off)}
-.cell .s svg.on{fill:var(--gold)}
-.cell.cur{box-shadow:inset 0 0 0 2px var(--acc)}
-.cell.ok{background:#1F4A44}
-.cell[disabled]{background:#182036;cursor:default}
-.cell:not([disabled]):active{transform:scale(.96)}
+.top{flex:none;padding:10px 16px 0;text-align:center;font-size:14px;color:var(--ink2);width:100%;max-width:484px;align-self:center}
+#grid{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:78px;gap:10px;padding:6px 4px 8px;margin:0 -4px}
+.cell{position:relative;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--ink);box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;color:var(--ink)}
+.cell .n{display:flex;align-items:center;gap:4px;font-weight:900;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.cell .s{display:flex;gap:1px;height:16px;align-items:center}
+.cell .s svg{width:15px;height:15px;fill:var(--sand);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.cell .s svg.on{fill:var(--accent)}
+.cell .s svg.ic{width:16px;height:16px;fill:none;stroke:var(--ink2);stroke-width:2.4}
+.cell.cur{border-width:4px}
+.cell.cur .n:before{content:"";border:6px solid transparent;border-left:10px solid var(--accent);border-right:0}
+.cell[disabled]{background:var(--sand);border-style:dashed;box-shadow:none;color:var(--ink2);cursor:default}
+.cell[disabled]:active{transform:none}
+#bBack{flex:none;margin-top:6px}
+#wait{position:absolute;top:0;right:0;bottom:0;left:0;z-index:60;background:var(--bg) var(--pat);display:flex;align-items:center;justify-content:center;gap:10px}
+#wait i{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--ink)}
 
 @media (max-height:600px){
-  header{padding-top:4px;padding-bottom:0}
-  #mid{height:128px;padding-top:4px}
-  .ring{width:96px;height:96px}.ring b{font-size:34px}.ring b.l4{font-size:28px}
-  #hist li{font-size:17px;line-height:22px}
+  .hd{height:calc(56px + env(safe-area-inset-top))}
+  #goal{margin-top:4px}
+  #mid{height:126px;padding-top:4px;padding-bottom:4px}
+  .ring{width:96px;height:96px}.ring b{font-size:32px}.ring b.l4{font-size:27px}
+  #hist li{line-height:22px}
   #msg{height:30px}
-  #bValid{min-height:44px;margin-top:2px}
-  #tiles{min-height:108px;padding-top:4px}
+  #bValid{min-height:44px;margin-top:4px}
+  #tiles{min-height:100px;padding-top:4px}
   #ops{padding-top:6px}
-  .op{min-height:48px}
+  .op{min-height:46px}
   footer{padding-bottom:8px;padding-top:6px}
-  .btn{min-height:46px}
-  .stars svg{width:40px;height:40px}.stars svg:nth-child(2){width:50px;height:50px}
-  .card{padding:14px 16px 12px}.card h2{font-size:22px}
-  .big{font-size:34px}
-  .acts{gap:6px;margin-top:8px}.acts .btn{min-height:46px}
-  .hbrand h1{font-size:30px}.hring{width:76px;height:76px;font-size:32px;margin-bottom:6px}
-  #home{gap:9px}
+  footer .btn{min-height:46px}
+  .stars svg{width:44px;height:44px}.stars svg:nth-child(2){width:54px;height:54px}
+  .card{padding:12px 14px 12px}.card h2{font-size:30px}
+  .acts{gap:8px;margin-top:10px}.acts .btn{min-height:48px}.acts .btn.big{min-height:54px}
+  .hbrand h1{font-size:36px}.hlogo i{width:40px;height:40px;font-size:23px}.hlogo{margin-bottom:6px}
+  #home .body{gap:10px;padding-top:8px}
+  .btn.big{min-height:56px}
 }
 @media (max-width:340px){
-  .ring{width:88px;height:88px}.ring b{font-size:30px}.ring b.l4{font-size:26px}
-  #mid{gap:8px}#hist{padding:6px 8px}
+  .ring{width:88px;height:88px}.ring b{font-size:29px}.ring b.l4{font-size:25px}
+  #mid{gap:8px}#hist{padding:5px 8px}
+  #hist li{font-size:17px}#hist li.sm{font-size:15px}
 }
-.card p.rec:empty{display:none}
-@media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important}
+/* motion: only transform and opacity, only when the visitor accepts motion */
+@media (prefers-reduced-motion:no-preference){
+  .tile.pop{animation:pop .28s ease-out}
+  .tile.no{animation:no .28s}
+  .nudge .tile:not(.empty){animation:nud 1.4s ease-in-out infinite}
+  .tile,.op{transition:transform .12s}
+  .card{animation:cardin .3s ease-out}
+  .stars svg.on{animation:star .4s ease-out backwards}
+  .stars svg.on:nth-child(2){animation-delay:.14s}
+  .stars svg.on:nth-child(3){animation-delay:.28s}
+  #conf i{animation:conf .9s ease-out backwards}
+  #wait{animation:wi .3s .4s backwards}
+  #wait i{animation:wb 1s infinite}
+  #wait i:nth-child(2){animation-delay:.15s}#wait i:nth-child(3){animation-delay:.3s}
+  @keyframes pop{from{transform:scale(.6)}}
+  @keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  @keyframes nud{50%{transform:translateY(-3px)}}
+  @keyframes cardin{from{transform:translateY(24px);opacity:0}}
+  @keyframes star{from{transform:scale(.2);opacity:0}}
+  @keyframes conf{from{transform:translateY(-60px);opacity:0}}
+  @keyframes wi{from{opacity:0}}
+  @keyframes wb{50%{transform:translateY(-6px)}}
 }
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
-    <button class="icon" id="bMap" aria-label="Niveaux">
-      <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
-    </button>
+  <header class="hd">
+    <button class="rb" id="bMap" aria-label="Niveaux"><svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
     <div class="ttl"><span class="brand" id="brand">Chiffrons</span><span id="lvl">Niveau 1</span></div>
-    <div class="moves" aria-label="Opérations faites"><b id="mv">0</b><small>op.</small></div>
+    <div class="pill" aria-label="Opérations faites"><b id="mv">0</b> op.</div>
   </header>
   <div id="goal"></div>
   <div id="play">
@@ -213,53 +249,86 @@ footer{flex:none;display:flex;gap:10px;padding:8px 12px 12px;max-width:460px;wid
     <button class="op" data-op="3" aria-label="divisé par">÷</button>
   </div>
   <footer>
-    <button class="btn" id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg>Annuler</button>
-    <button class="btn" id="bReset"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M5 11a8 8 0 1 1 2 7"/></svg>Recommencer</button>
+    <button class="btn" id="bUndo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-undo"/></svg><span>Annuler</span></button>
+    <button class="btn" id="bReset"><svg class="ic" viewBox="0 0 24 24"><use href="#i-redo"/></svg><span>Recommencer</span></button>
   </footer>
   </div>
 
   <section class="over" id="win" hidden aria-live="polite">
-    <div class="card">
-      <h2 id="wTitle">Rond !</h2>
-      <p id="wSub">Niveau 1 terminé</p>
-      <div class="stars" id="wStars"></div>
-      <div class="big"><span id="wMoves">0</span><small id="wUnit">opérations</small></div>
-      <p class="rec" id="wRec"></p>
-      <p class="cres" id="wChal" hidden></p>
-      <div class="acts">
-        <button class="btn acc" id="bNext">Suivant</button>
-        <div class="row">
-          <button class="btn line" id="bAgain">Rejouer</button>
-          <button class="btn line" id="bShare">Partager</button>
+    <header class="hd">
+      <div class="ttl"><span class="brand">Chiffrons</span><b id="wHead">Niveau 1</b></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="wPill">0</span></div>
+    </header>
+    <div class="wbody">
+      <div id="conf" aria-hidden="true"></div>
+      <div class="card">
+        <div class="stars" id="wStars"></div>
+        <h2 id="wTitle">Rond !</h2>
+        <p id="wSub">Niveau 1 terminé</p>
+        <div class="pills"><span id="wOps">2 opérations</span><span id="wTot"><svg viewBox="0 0 24 24"><use href="#star"/></svg><i id="wTotN">0 / 150</i></span></div>
+        <p class="rec" id="wRec"></p>
+        <p class="cres" id="wChal" hidden></p>
+        <div class="acts">
+          <button class="btn acc big" id="bNext"><span>Suivant</span><svg class="ic" viewBox="0 0 24 24"><use href="#i-next"/></svg></button>
+          <div class="row">
+            <button class="btn" id="bAgain"><svg class="ic" viewBox="0 0 24 24"><use href="#i-redo"/></svg><span>Rejouer</span></button>
+            <button class="btn" id="bShare"><svg class="ic" viewBox="0 0 24 24"><use href="#i-share"/></svg><span>Partager</span></button>
+          </div>
+          <button class="btn" id="bChal"><svg class="ic" viewBox="0 0 24 24"><use href="#i-flag"/></svg><span>Défier un ami</span></button>
         </div>
-        <button class="btn line" id="bChal">Défier un ami</button>
       </div>
     </div>
   </section>
 
   <section class="scr" id="home" hidden>
-    <div class="hbrand"><div class="hring">=</div><h1>Chiffrons</h1><div class="sub">Six nombres, une cible : fais le compte.</div></div>
-    <div class="stat" aria-label="Étoiles">
-      <svg viewBox="0 0 24 24"><use href="#star"/></svg>
-      <div class="tx"><b id="hStarsN">0 / 60</b><small>étoiles</small><div class="pbar"><u id="hBar"></u></div></div>
+    <header class="hd">
+      <div class="rb ghost"></div>
+      <div class="ttl"><b>Chiffrons</b></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="hPill">0</span></div>
+    </header>
+    <div class="body">
+      <div class="hbrand">
+        <div class="hlogo" aria-hidden="true"><i>+</i><i>−</i><i>×</i><i>÷</i></div>
+        <h1>Chiffrons</h1>
+        <div class="sub">Six nombres, une cible : fais le compte.</div>
+      </div>
+      <div class="stats">
+        <div class="stat" aria-label="Étoiles"><b id="hStarsN">0 / 150</b><small>étoiles</small><div class="pbar"><u id="hBar"></u></div></div>
+        <div class="stat" aria-label="Niveaux réussis"><b id="hDoneN">0 / 50</b><small>niveaux réussis</small><div class="pbar"><u id="hBar2"></u></div></div>
+      </div>
+      <button class="btn acc big" id="bGo"><svg class="ic" viewBox="0 0 24 24"><use href="#i-play"/></svg><span>Continuer · Niveau 1</span></button>
+      <button class="btn" id="bLevels"><svg class="ic" viewBox="0 0 24 24"><use href="#i-grid"/></svg><span>Tous les niveaux</span></button>
     </div>
-    <button class="btn acc" id="bGo">Continuer · Niveau 1</button>
-    <button class="btn" id="bLevels">Les 20 niveaux</button>
   </section>
 
   <section class="scr" id="levels" hidden>
-    <div class="top">
-      <button class="icon" id="bGBack" aria-label="Accueil"><svg class="st" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tt"><h1>Niveaux</h1><div class="sub">Dans l’ordre</div></div>
-      <div class="total" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="gTotal">0/60</span></div>
+    <header class="hd">
+      <button class="rb" id="bGBack" aria-label="Accueil"><svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
+      <div class="ttl"><b>Niveaux</b></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="gTotal">0/150</span></div>
+    </header>
+    <div class="top">Rejoue pour gagner plus d’étoiles.</div>
+    <div class="body" style="padding-top:4px">
+      <div id="grid" role="list"></div>
+      <button class="btn acc big" id="bBack"><svg class="ic" viewBox="0 0 24 24"><use href="#i-play"/></svg><span>Reprendre</span></button>
     </div>
-    <div id="grid"></div>
-    <button class="btn acc" id="bBack" style="flex:none">Reprendre</button>
   </section>
+  <div id="wait" hidden aria-label="Chargement"><i></i><i></i><i></i></div>
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <path id="star" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>
+  <path id="i-back" d="M15 5l-7 7 7 7"/>
+  <path id="i-next" d="M5 12h14M13 6l6 6-6 6"/>
+  <path id="i-undo" d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>
+  <path id="i-redo" d="M4 5v6h6M5.5 11A8 8 0 1 1 7 18"/>
+  <path id="i-check" d="M5 12.5l4.5 4.5L19 7"/>
+  <path id="i-play" d="M8 5v14l11-7z"/>
+  <path id="i-grid" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>
+  <path id="i-lock" d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/>
+  <path id="i-flag" d="M5 21V4M5 4h12l-2 4 2 4H5"/>
+  <path id="i-home" d="M4 11l8-7 8 7M6 10v10h12V10"/>
+  <path id="i-share" d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
 </defs></svg>
 
 <script>
@@ -292,67 +361,159 @@ var LEVELS=[
   {n:[4,6,8,10,20,60],t:341,p:5},
   {n:[4,6,9,15,36,60],t:247,p:4},
   {n:[1,3,4,5,40,60],t:434,p:5},
-  {n:[1,4,5,18,20,60],t:508,p:5}
+  {n:[1,4,5,18,20,60],t:508,p:5},
+  {n:[1,4,5,7,8,30],t:318,p:4},
+  {n:[2,6,8,10,20,30],t:251,p:4},
+  {n:[1,5,9,10,18,45],t:281,p:4},
+  {n:[1,4,10,15,36,40],t:238,p:4},
+  {n:[4,6,9,15,30,45],t:337,p:5},
+  {n:[4,7,8,12,30,36],t:419,p:5},
+  {n:[1,4,8,20,36,60],t:389,p:4},
+  {n:[1,7,10,18,20,45],t:393,p:5},
+  {n:[2,4,8,18,40,60],t:379,p:5},
+  {n:[2,4,6,12,18,60],t:533,p:4},
+  {n:[2,4,8,36,48,72],t:493,p:5},
+  {n:[5,8,9,36,60,80],t:478,p:5},
+  {n:[6,9,10,15,20,36],t:362,p:4},
+  {n:[4,5,6,15,45,60],t:518,p:5},
+  {n:[8,9,10,30,40,80],t:537,p:5},
+  {n:[2,4,6,15,30,80],t:635,p:4},
+  {n:[1,6,7,15,30,60],t:626,p:5},
+  {n:[1,9,10,18,36,90],t:596,p:5},
+  {n:[1,3,8,24,48,60],t:727,p:5},
+  {n:[4,6,8,12,36,48],t:731,p:5},
+  {n:[2,4,6,15,30,48],t:773,p:5},
+  {n:[8,10,12,18,30,80],t:519,p:5},
+  {n:[3,5,7,15,72,90],t:766,p:5},
+  {n:[5,8,20,36,80,90],t:621,p:5},
+  {n:[1,6,30,36,40,48],t:843,p:5},
+  {n:[8,9,18,36,45,60],t:877,p:5},
+  {n:[2,10,20,24,40,72],t:585,p:5},
+  {n:[1,4,12,45,48,90],t:849,p:5},
+  {n:[2,4,12,30,40,60],t:653,p:5},
+  {n:[2,6,20,30,36,80],t:721,p:5}
 ];
 /*LEVELS:END*/
 var N = LEVELS.length;
 var $ = function (id) { return document.getElementById(id); };
 var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-// ---- host page (only the events listed in the game sheet, no personal data) ----
+// ---- host page (only the events listed in the game sheet, plus the save copy) ----
 function emit(msg) {
   msg.source = 'mini-jeu'; msg.game = GAME;
   try { window.parent.postMessage(msg, '*'); } catch (e) { /* ignore */ }
 }
 
 // ---- persistence (always guarded: the game works without storage) ------------
-var save = { max: 1, stars: [], cur: {} };   // cur: one game in progress per level {n: {hist, sel}} ; chalGame: a friend's challenge in progress
+// A save: {rev, max, stars[N], cur:{<level>:{hist,sel}} (one game in progress per level), chalGame}
+// rev counts every write: it tells the most advanced of two copies (this device, the host) apart.
+var save = blankSave();
+function blankSave() {
+  var r = { rev: 0, max: 1, stars: [], cur: {} };
+  for (var i = 0; i < N; i++) r.stars.push(0);
+  return r;
+}
+function isInt(v, lo, hi) { return typeof v === 'number' && v % 1 === 0 && v >= lo && v <= hi; }
+function nat(v, lo, hi) { v = v | 0; return v < lo ? lo : v > hi ? hi : v; }
 // "Continuer" always points to the first unfinished level (replaying an old level never moves it)
 function firstOpen() {
   for (var i = 0; i < N; i++) if (!save.stars[i]) return i + 1;
   return N;
 }
 function curFor(n) { return save.cur[n] || null; }
-function totalStars() {
+function totalStars() { return sumStars(save); }
+function sumStars(r) {
   var t = 0;
-  for (var i = 0; i < save.stars.length; i++) t += save.stars[i] || 0;
+  for (var i = 0; i < r.stars.length; i++) t += r.stars[i] || 0;
   return t;
 }
-function loadSave() {
-  var i;
-  save.stars = [];
-  for (i = 0; i < N; i++) save.stars.push(0);
-  try {
-    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && typeof s === 'object') {
-      var nat = function (v, lo, hi) { v = v | 0; return v < lo ? lo : v > hi ? hi : v; };
-      save.max = nat(s.max, 1, N);
-      if (Array.isArray(s.stars)) for (i = 0; i < N && i < s.stars.length; i++) save.stars[i] = nat(s.stars[i], 0, 3);
-      var clean = function (g) {
-        if (!g || typeof g !== 'object' || !Array.isArray(g.hist)) return null;
-        var h = [], sl = Array.isArray(g.sel) ? g.sel : [];
-        g.hist.slice(0, 5).forEach(function (m) {
-          if (Array.isArray(m) && m.length === 3) h.push([nat(m[0], 0, 5), nat(m[1], 0, 3), nat(m[2], 0, 5)]);
-        });
-        return { hist: h, sel: sl[0] === undefined || sl[0] < 0 ? [-1, -1] : [nat(sl[0], -1, 5), nat(sl[1] === undefined ? -1 : sl[1], -1, 3)] };
-      };
-      if (s.cur && typeof s.cur === 'object') {
-        if (Array.isArray(s.cur.hist)) {   // older format: a single game
-          var one = clean(s.cur); if (one) save.cur[nat(s.cur.level, 1, N)] = one;
-        } else for (var k in s.cur) if (/^\d{1,2}$/.test(k) && +k >= 1 && +k <= N) { var g1 = clean(s.cur[k]); if (g1) save.cur[+k] = g1; }
-      }
-      if (s.chalGame && typeof s.chalGame === 'object') {
-        var cg = clean(s.chalGame), cl = nat(s.chalGame.level, 0, N), ct = nat(s.chalGame.target, 0, 5);
-        if (cg && cl >= 1 && ct >= LEVELS[cl - 1].p) save.chalGame = { level: cl, target: ct, hist: cg.hist, sel: cg.sel };
-      }
-      // a finished level always opens the next one
-      for (i = 0; i < N - 1; i++) if (save.stars[i] > 0 && save.max < i + 2) save.max = i + 2;
+function doneCount() {
+  var t = 0;
+  for (var i = 0; i < N; i++) if (save.stars[i] > 0) t++;
+  return t;
+}
+// A game in progress -> {hist, sel} or null. strict: any bad element makes it unusable.
+function cleanGame(g, strict) {
+  if (!g || typeof g !== 'object' || !Array.isArray(g.hist) || g.hist.length > 5) return null;
+  var h = [], sl = Array.isArray(g.sel) ? g.sel : [], i, m;
+  for (i = 0; i < g.hist.length; i++) {
+    m = g.hist[i];
+    if (Array.isArray(m) && m.length === 3 && (!strict || (isInt(m[0], 0, 5) && isInt(m[1], 0, 3) && isInt(m[2], 0, 5)))) h.push([nat(m[0], 0, 5), nat(m[1], 0, 3), nat(m[2], 0, 5)]);
+    else if (strict) return null;
+  }
+  if (strict && g.sel !== undefined && !(Array.isArray(sl) && sl.length === 2 && isInt(sl[0], -1, 5) && isInt(sl[1], -1, 3))) return null;
+  return { hist: h, sel: sl[0] === undefined || sl[0] < 0 ? [-1, -1] : [nat(sl[0], -1, 5), nat(sl[1] === undefined ? -1 : sl[1], -1, 3)] };
+}
+// A save as text (this device, the host, a restore message) -> a clean save, or null.
+// strict (host copies): anything out of place makes the whole save unusable, so a damaged copy never replaces real progress.
+// not strict (this device): the bad parts are dropped and the rest is kept (a save made with fewer levels is padded).
+function parseSave(raw, strict) {
+  var s, r = blankSave(), i, bad = false;
+  try { s = typeof raw === 'string' ? JSON.parse(raw) : (raw && typeof raw === 'object' ? JSON.parse(JSON.stringify(raw)) : null); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || Array.isArray(s) || (strict && !Array.isArray(s.stars))) return null;
+  if (Array.isArray(s.stars)) {
+    if (s.stars.length > N) bad = true;
+    for (i = 0; i < N && i < s.stars.length; i++) { if (isInt(s.stars[i], 0, 3)) r.stars[i] = s.stars[i]; else { bad = true; r.stars[i] = nat(s.stars[i], 0, 3); } }
+  } else if (s.stars !== undefined) bad = true;
+  if (s.max !== undefined && !isInt(s.max, 1, N)) bad = true;
+  r.max = isInt(s.max, 1, N) ? s.max : nat(s.max, 1, N);
+  if (s.rev !== undefined && !isInt(s.rev, 0, 1e9)) bad = true;
+  r.rev = isInt(s.rev, 0, 1e9) ? s.rev : 0;
+  if (s.cur && typeof s.cur === 'object') {
+    if (Array.isArray(s.cur.hist)) {   // older format: a single game
+      var one = cleanGame(s.cur, strict); if (one) r.cur[nat(s.cur.level, 1, N)] = one; else bad = true;
+    } else for (var k in s.cur) {
+      var g1 = /^\d{1,2}$/.test(k) && +k >= 1 && +k <= N ? cleanGame(s.cur[k], strict) : null;
+      if (g1) r.cur[+k] = g1; else bad = true;
     }
-  } catch (e) { /* no storage: play without it */ }
+  } else if (s.cur !== undefined && s.cur !== null) bad = true;
+  if (s.chalGame && typeof s.chalGame === 'object') {
+    var cg = cleanGame(s.chalGame, strict), cl = nat(s.chalGame.level, 0, N), ct = s.chalGame.target;
+    if (cg && cl >= 1 && isInt(ct, LEVELS[cl - 1].p, 5)) r.chalGame = { level: cl, target: ct, hist: cg.hist, sel: cg.sel }; else bad = true;
+  }
+  // a finished level always opens the next one
+  for (i = 0; i < N - 1; i++) if (r.stars[i] > 0 && r.max < i + 2) r.max = i + 2;
+  return strict && bad ? null : r;
+}
+function progressOf(r) { return sumStars(r) * 1000 + r.max * 10 + Object.keys(r.cur).length + (r.chalGame ? 1 : 0); }
+// the most advanced of two saves: higher rev, then more progress; the first one when they are equal
+function better(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  if (b.rev !== a.rev) return b.rev > a.rev ? b : a;
+  return progressOf(b) > progressOf(a) ? b : a;
+}
+function readLocal() { try { return parseSave(localStorage.getItem(KEY), false); } catch (e) { return null; } }
+function writeLocal(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* no storage: play without it */ } }
+
+// ---- durable history (R22): this device always, and the host when it offers a store ----------
+// window.MJ_CONFIG.storage = { load(): Promise<string|null>, save(json) }. Without it the game only uses localStorage and
+// sends every save to the host page with postMessage ({event:'save', data}), which may send it back ({event:'restore'}).
+var HOST_WAIT_MS = 3000, HOST_EVERY_MS = 1000;
+var hostStore = (function () {
+  try { var h = window.MJ_CONFIG && window.MJ_CONFIG.storage; return h && typeof h.load === 'function' && typeof h.save === 'function' ? h : null; } catch (e) { return null; }
+})();
+var booted = false, restored = null, hostPending = null, hostTimer = 0, hostLast = -1e9;
+function flushHost() {
+  clearTimeout(hostTimer); hostTimer = 0;
+  if (hostPending === null || !hostStore) return;
+  var j = hostPending; hostPending = null; hostLast = Date.now();
+  try { var p = hostStore.save(j); if (p && typeof p.catch === 'function') p.catch(function () { /* host failed: localStorage has it */ }); } catch (e) { /* ignore */ }
+}
+function queueHost(json) {
+  if (!hostStore) return;
+  hostPending = json;
+  if (!hostTimer) hostTimer = setTimeout(flushHost, Math.max(0, hostLast + HOST_EVERY_MS - Date.now()));
 }
 function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  save.rev++;
+  var json = JSON.stringify(save);
+  try { localStorage.setItem(KEY, json); } catch (e) { /* ignore */ }
+  emit({ event: 'save', data: json });
+  if (booted) queueHost(json);
 }
+window.addEventListener('pagehide', flushHost);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushHost(); });
 
 // ---- game state --------------------------------------------------------------
 var level = 0;        // zero-based index of the level on screen
@@ -364,7 +525,7 @@ var selA = -1, selOp = -1;
 var won = false;
 var chal = null;      // {target, level} while a friend's challenge is on
 var stuck = false;
-var screen = 'home';
+var screen = 'wait';
 var winTimer = 0, msgTimer = 0;
 var tileEls = [];
 var warn = '';        // temporary message
@@ -445,6 +606,9 @@ function buildTiles() {
   tileEls = [].slice.call(t.children);
 }
 function lenClass(v) { var l = String(v).length; return l >= 7 ? ' s7' : l >= 5 ? ' s5' : ''; }
+function ico(name) { return '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + name + '"/></svg>'; }
+function setBtn(el, name, label) { el.innerHTML = (name ? ico(name) : '') + '<span>' + label + '</span>'; }
+function setLabel(el, label) { var s = el.querySelector('span'); if (s) s.textContent = label; else el.textContent = label; }
 function refresh(popSlot) {
   var i;
   for (i = 0; i < 6; i++) {
@@ -462,16 +626,16 @@ function refresh(popSlot) {
   $('mv').textContent = hist.length;
   var tg = $('tgt');
   tg.textContent = L.t; tg.className = String(L.t).length >= 4 ? 'l4' : '';
-  var g = $('goal');
+  var g = $('goal'), st = '<svg viewBox="0 0 24 24"><use href="#star"/></svg>';
   if (chal) g.innerHTML = '<div id="chal">Défi : cible en ' + chal.target + ' op. ou moins</div>';
-  else g.innerHTML = '<span class="gc"><b>★★★</b>≤ ' + L.p + ' op.</span><span class="gc"><b>★★</b>cible exacte</span><span class="gc"><b>★</b>à 5 près</span>';
+  else g.innerHTML = '<span class="gc">' + st + st + st + 'en ' + L.p + ' op. ou moins</span>';
   g.setAttribute('aria-label', chal ? 'Défi' : '3 étoiles en ' + L.p + ' opérations ou moins, 2 étoiles cible exacte, 1 étoile à 5 près');
   // history: rebuilt by replaying the moves on the start numbers
   var h = '', v2 = L.n.slice(), k;
   for (k = 0; k < hist.length; k++) {
     var m = hist[k], c = calc(v2[m[0]], m[1], v2[m[2]]);
     var line = v2[m[0]] + ' ' + OPS[m[1]] + ' ' + v2[m[2]] + ' = ' + c.r;
-    h += '<li' + (line.length > 22 ? ' class="xxs"' : line.length > 18 ? ' class="xs"' : line.length > 15 ? ' class="sm"' : '') + '><i>' + (k + 1) + '</i><span>' + v2[m[0]] + ' ' + OPS[m[1]] + ' ' + v2[m[2]] + ' =</span> <b>' + c.r + '</b></li>';
+    h += '<li' + (line.length >= 20 ? ' class="xxs"' : line.length > 17 ? ' class="xs"' : line.length > 14 ? ' class="sm"' : '') + '><i>' + (k + 1) + '</i><span>' + v2[m[0]] + ' ' + OPS[m[1]] + ' ' + v2[m[2]] + ' =</span> <b>' + c.r + '</b></li>';
     v2[m[0]] = c.r; v2[m[2]] = null;
   }
   $('hist').innerHTML = h ? '<ol>' + h + '</ol>' : '<div class="none">Aucune opération</div>';
@@ -481,7 +645,7 @@ function refresh(popSlot) {
   validOn = canValid;
   vb.classList.toggle('off', !canValid);
   vb.setAttribute('aria-hidden', canValid ? 'false' : 'true'); vb.tabIndex = canValid ? 0 : -1;
-  if (canValid) vb.textContent = 'Valider · à ' + d + ' près';
+  if (canValid) setBtn(vb, 'check', 'Valider · à ' + d + ' près');
   stuck = !won && alive() === 1 && !exact();
   $('bUndo').className = 'btn' + (stuck ? ' need' : '');
   $('app').classList.toggle('nudge', level === 0 && !chal && !hist.length && selA < 0 && save.stars[0] === 0);
@@ -601,16 +765,26 @@ function lose() {
 }
 function starSvg(on) { return '<svg viewBox="0 0 24 24"' + (on ? ' class="on"' : '') + '><use href="#star"/></svg>'; }
 function plural(n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); }
+// confetti: circles, squares and diamonds in the four marble colours (decor only, fixed positions)
+function confetti(on) {
+  var h = '', cols = ['#D6372B', '#2F6FE0', '#FFC53D', '#1F8A4C'], i;
+  if (on) for (i = 0; i < 16; i++) {
+    h += '<i class="c' + (i % 3) + '" style="left:' + ((i * 37 + 8) % 92) + '%;top:' + (4 + (i * 53) % 30) + '%;background:' + cols[i % 4] + ';animation-delay:' + ((i % 5) * 60) + 'ms"></i>';
+  }
+  $('conf').innerHTML = h;
+}
 function showWin() {
   if (!won || screen !== 'game') return;
   var s = info.stars, c = info.chal, last = !chal && level + 1 === N;
   $('wTitle').textContent = c ? (c.ok ? 'Défi relevé !' : 'Pas cette fois') : last && s > 1 ? 'Tout est rond !' : s === 3 ? 'Rond !' : s === 2 ? 'Bien joué !' : 'Presque !';
-  $('wSub').textContent = 'Niveau ' + (level + 1) + (c ? '' : ' terminé');
+  $('wHead').textContent = 'Niveau ' + (level + 1);
+  $('wSub').textContent = c ? 'Défi de ' + c.target + ' op. ou moins' : 'Niveau ' + (level + 1) + ' réussi';
   $('wStars').innerHTML = c ? '' : starSvg(s >= 1) + starSvg(s >= 2) + starSvg(s >= 3);
   $('wStars').hidden = !!c;
   $('wStars').setAttribute('aria-label', s + ' étoile' + (s > 1 ? 's' : '') + ' sur 3');
-  $('wMoves').textContent = info.ops;
-  $('wUnit').textContent = info.ops > 1 ? 'opérations' : 'opération';
+  $('wOps').textContent = plural(info.ops, 'opération');
+  $('wTotN').textContent = totalStars() + ' / ' + (N * 3);
+  $('wPill').textContent = totalStars();
   var rec = '';
   if (c) rec = info.exact ? '' : 'Cible manquée';
   else if (!info.exact) rec = 'À ' + closest() + ' de la cible. Mieux : la cible exacte.';
@@ -622,12 +796,13 @@ function showWin() {
     cr.textContent = c.ok ? 'Tu as égalé ou battu ' + c.target + ' op.' : 'Il fallait ' + c.target + ' opération' + (c.target > 1 ? 's' : '') + ' ou moins';
     cr.className = 'cres' + (c.ok ? '' : ' lost');
   }
-  $('bNext').textContent = c ? 'Accueil' : last ? 'Niveaux' : 'Suivant';
-  $('bShare').textContent = 'Partager';
+  setBtn($('bNext'), c ? 'home' : 'next', c ? 'Accueil' : last ? 'Niveaux' : 'Suivant');
+  setBtn($('bShare'), 'share', 'Partager');
   $('bShare').hidden = !!c;
-  $('bChal').textContent = c ? 'Renvoyer le défi' : 'Défier un ami';
+  setBtn($('bChal'), 'flag', c ? 'Renvoyer le défi' : 'Défier un ami');
   $('bChal').hidden = c ? !c.ok : !info.exact;
   $('bAgain').hidden = !!c;
+  confetti(!c || c.ok);
   $('win').hidden = false;
 }
 
@@ -651,7 +826,7 @@ function challengeText() {
 }
 function sendText(text, kind, btn) {
   var done = function () { emit({ event: 'share', kind: kind }); };
-  var copied = function () { btn.textContent = 'Copié !'; done(); };
+  var copied = function () { setLabel(btn, 'Copié !'); done(); };
   var legacy = function () {   // last resort: hidden textarea + execCommand
     var ok = false;
     try {
@@ -663,7 +838,7 @@ function sendText(text, kind, btn) {
       ok = document.execCommand('copy');
       document.body.removeChild(ta);
     } catch (e) { ok = false; }
-    btn.textContent = ok ? 'Copié !' : 'Copie impossible';
+    setLabel(btn, ok ? 'Copié !' : 'Copie impossible');
     if (ok) done();
   };
   var clip = function () {
@@ -709,23 +884,27 @@ function show(name) {
   if (name === 'home') renderHome();
   else if (name === 'levels') renderGrid();
 }
-var LOCK = '<svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.500v10h-13V10zm2.500 0h5V8a2.500 2.500 0 0 0-5 0z"/></svg>';
 function renderHome() {
-  var t = totalStars();
+  var t = totalStars(), d = doneCount();
   $('hStarsN').textContent = t + ' / ' + (N * 3);
   $('hBar').style.width = Math.round(100 * t / (N * 3)) + '%';
-  $('bGo').textContent = 'Continuer · Niveau ' + firstOpen();
+  $('hDoneN').textContent = d + ' / ' + N;
+  $('hBar2').style.width = Math.round(100 * d / N) + '%';
+  $('hPill').textContent = t;
+  setLabel($('bGo'), 'Continuer · Niveau ' + firstOpen());
 }
 function renderGrid() {
   var html = '';
   for (var i = 0; i < N; i++) {
     var n = i + 1, s = save.stars[i] || 0, open = n <= save.max;
-    html += '<button class="cell' + (n === firstOpen() ? ' cur' : '') + (s ? ' ok' : '') + '" data-level="' + n + '"' + (open ? '' : ' disabled') +
+    html += '<button class="cell' + (n === firstOpen() ? ' cur' : '') + (s ? ' ok' : '') + '" role="listitem" data-level="' + n + '"' + (open ? '' : ' disabled') +
       ' aria-label="Niveau ' + n + (open ? ', ' + s + ' étoile' + (s > 1 ? 's' : '') : ', verrouillé') + '">' +
-      '<span class="n">' + (open ? n : LOCK) + '</span><span class="s">' + starSvg(s >= 1) + starSvg(s >= 2) + starSvg(s >= 3) + '</span></button>';
+      '<span class="n">' + n + '</span><span class="s">' + (open ? starSvg(s >= 1) + starSvg(s >= 2) + starSvg(s >= 3) : ico('lock')) + '</span></button>';
   }
   $('grid').innerHTML = html;
   $('gTotal').textContent = totalStars() + '/' + (N * 3);
+  var cur = $('grid').querySelector('.cur');   // the list scrolls in its own zone: bring the current level into view
+  if (cur) $('grid').scrollTop = Math.max(0, cur.offsetTop - $('grid').offsetTop - 78);
 }
 function goContinue() {
   var n = firstOpen();
@@ -748,13 +927,15 @@ document.addEventListener('pointerdown', function () { pressing = true; }, true)
   document.addEventListener(ev, function () { pressing = false; lastUp = Date.now(); }, true);
 });
 function onTap(el, fn) {
-  var down = false;
-  el.addEventListener('pointerdown', function () { down = true; });
+  var down = false, sy = 0;
+  el.addEventListener('pointerdown', function (e) { down = true; sy = e.clientY; });
   el.addEventListener('pointerleave', function () { down = false; });
   el.addEventListener('pointercancel', function () { down = false; });
   el.addEventListener('pointerup', function (e) {
     if (!down) return;
-    down = false; fn(e);
+    down = false;
+    if (Math.abs(e.clientY - sy) > 12) return;   // a scroll gesture is not a tap
+    fn(e);
   });
   el.addEventListener('click', function (e) { if (!stray()) fn(e); });
 }
@@ -795,18 +976,51 @@ onTap($('bShare'), function () { sendText(shareText(), 'result', $('bShare')); }
 onTap($('bChal'), function () { sendText(challengeText(), 'challenge', $('bChal')); });
 document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
-window.addEventListener('hashchange', function () { if (/^#defi-/.test(location.hash)) openChallenge(); });
+window.addEventListener('hashchange', function () { if (booted && /^#defi-/.test(location.hash)) openChallenge(); });
 
-// ---- boot --------------------------------------------------------------------
-loadSave();
-startLevel(firstOpen(), curFor(firstOpen()));
-show('home');
-if (save.chalGame && !/^#defi-/.test(location.hash)) {   // a challenge in progress is resumed (no new challenge_open)
-  var cgm = save.chalGame;
-  begin(cgm.level, cgm, { target: cgm.target });
-  show('game');
+// ---- host restore message ---------------------------------------------------------
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || typeof d !== 'object' || d.target !== 'mini-jeu' || d.game !== GAME || d.event !== 'restore') return;
+  var r = parseSave(d.data, true);
+  if (!r) return;
+  if (!booted) { restored = better(restored, r); return; }
+  if (screen === 'home' && better(save, r) === r && r !== save) {
+    save = r; writeLocal(r);
+    begin(firstOpen(), curFor(firstOpen()), null);
+    renderHome();
+  }
+});
+
+// ---- start -------------------------------------------------------------------------
+// The most advanced save of this device, of the host (waited for at most 3 s) and of a restore message wins; it is written back
+// where it was missing. Nothing is rewritten when this device already had the winner.
+function boot(host) {
+  if (booted) return;
+  var local = readLocal();
+  var w = better(better(local, restored), host) || blankSave();
+  save = w;
+  booted = true;
+  if (w !== local && (host || restored)) writeLocal(w);
+  if (hostStore && w !== host && w.rev > 0) queueHost(JSON.stringify(w));
+  begin(firstOpen(), curFor(firstOpen()), null);
+  show('home');
+  if (save.chalGame && !/^#defi-/.test(location.hash)) {   // a challenge in progress is resumed (no new challenge_open)
+    var cgm = save.chalGame;
+    begin(cgm.level, cgm, { target: cgm.target });
+    show('game');
+  }
+  if (/^#defi-/.test(location.hash)) openChallenge();
 }
-if (/^#defi-/.test(location.hash)) openChallenge();
+var waitTimer = 0;
+function startNow(host) { clearTimeout(waitTimer); $('wait').hidden = true; boot(host); }
+if (hostStore) {
+  $('wait').hidden = false;   // a quiet screen with three dots
+  waitTimer = setTimeout(function () { startNow(null); }, HOST_WAIT_MS);
+  var pending;
+  try { pending = Promise.resolve(hostStore.load()); } catch (e) { pending = Promise.resolve(null); }
+  pending.then(function (v) { var r = null; try { r = parseSave(v, true); } catch (e) { r = null; } startNow(r); }, function () { startNow(null); });
+} else boot(null);
 
 // Test hooks. Solutions are never embedded: they live in tools/compte-rond/solutions.json.
 window.__game = {
@@ -828,7 +1042,8 @@ window.__game = {
       challenge: chal ? { target: chal.target, level: level + 1 } : null,
       total: totalStars(),
       max: save.max,
-      saved: firstOpen()
+      saved: firstOpen(),
+      rev: save.rev
     };
   },
   levels: LEVELS.map(function (l) { return { numbers: l.n.slice(), target: l.t, par: l.p }; }),

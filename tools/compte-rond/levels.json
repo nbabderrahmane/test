@@ -260,6 +260,396 @@
    "target": 508,
    "par": 5,
    "solutions": 2
+  },
+  {
+   "numbers": [
+    1,
+    4,
+    5,
+    7,
+    8,
+    30
+   ],
+   "target": 318,
+   "par": 4,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    2,
+    6,
+    8,
+    10,
+    20,
+    30
+   ],
+   "target": 251,
+   "par": 4,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    1,
+    5,
+    9,
+    10,
+    18,
+    45
+   ],
+   "target": 281,
+   "par": 4,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    1,
+    4,
+    10,
+    15,
+    36,
+    40
+   ],
+   "target": 238,
+   "par": 4,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    4,
+    6,
+    9,
+    15,
+    30,
+    45
+   ],
+   "target": 337,
+   "par": 5,
+   "solutions": 5
+  },
+  {
+   "numbers": [
+    4,
+    7,
+    8,
+    12,
+    30,
+    36
+   ],
+   "target": 419,
+   "par": 5,
+   "solutions": 9
+  },
+  {
+   "numbers": [
+    1,
+    4,
+    8,
+    20,
+    36,
+    60
+   ],
+   "target": 389,
+   "par": 4,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    1,
+    7,
+    10,
+    18,
+    20,
+    45
+   ],
+   "target": 393,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    2,
+    4,
+    8,
+    18,
+    40,
+    60
+   ],
+   "target": 379,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    2,
+    4,
+    6,
+    12,
+    18,
+    60
+   ],
+   "target": 533,
+   "par": 4,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    2,
+    4,
+    8,
+    36,
+    48,
+    72
+   ],
+   "target": 493,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    5,
+    8,
+    9,
+    36,
+    60,
+    80
+   ],
+   "target": 478,
+   "par": 5,
+   "solutions": 4
+  },
+  {
+   "numbers": [
+    6,
+    9,
+    10,
+    15,
+    20,
+    36
+   ],
+   "target": 362,
+   "par": 4,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    4,
+    5,
+    6,
+    15,
+    45,
+    60
+   ],
+   "target": 518,
+   "par": 5,
+   "solutions": 2
+  },
+  {
+   "numbers": [
+    8,
+    9,
+    10,
+    30,
+    40,
+    80
+   ],
+   "target": 537,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    2,
+    4,
+    6,
+    15,
+    30,
+    80
+   ],
+   "target": 635,
+   "par": 4,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    1,
+    6,
+    7,
+    15,
+    30,
+    60
+   ],
+   "target": 626,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    1,
+    9,
+    10,
+    18,
+    36,
+    90
+   ],
+   "target": 596,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    1,
+    3,
+    8,
+    24,
+    48,
+    60
+   ],
+   "target": 727,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    4,
+    6,
+    8,
+    12,
+    36,
+    48
+   ],
+   "target": 731,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    2,
+    4,
+    6,
+    15,
+    30,
+    48
+   ],
+   "target": 773,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    8,
+    10,
+    12,
+    18,
+    30,
+    80
+   ],
+   "target": 519,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    3,
+    5,
+    7,
+    15,
+    72,
+    90
+   ],
+   "target": 766,
+   "par": 5,
+   "solutions": 4
+  },
+  {
+   "numbers": [
+    5,
+    8,
+    20,
+    36,
+    80,
+    90
+   ],
+   "target": 621,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    1,
+    6,
+    30,
+    36,
+    40,
+    48
+   ],
+   "target": 843,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    8,
+    9,
+    18,
+    36,
+    45,
+    60
+   ],
+   "target": 877,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    2,
+    10,
+    20,
+    24,
+    40,
+    72
+   ],
+   "target": 585,
+   "par": 5,
+   "solutions": 3
+  },
+  {
+   "numbers": [
+    1,
+    4,
+    12,
+    45,
+    48,
+    90
+   ],
+   "target": 849,
+   "par": 5,
+   "solutions": 2
+  },
+  {
+   "numbers": [
+    2,
+    4,
+    12,
+    30,
+    40,
+    60
+   ],
+   "target": 653,
+   "par": 5,
+   "solutions": 1
+  },
+  {
+   "numbers": [
+    2,
+    6,
+    20,
+    30,
+    36,
+    80
+   ],
+   "target": 721,
+   "par": 5,
+   "solutions": 1
   }
  ]
 }

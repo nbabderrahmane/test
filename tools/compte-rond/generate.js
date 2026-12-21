@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Offline generator of the 20 fixed levels of compte-rond (fixed seed, reproducible).
+ * Offline generator of the 50 fixed levels of compte-rond (fixed seed, reproducible).
  *   node tools/compte-rond/generate.js            -> writes levels.json, solutions.json,
  *                                                    injects the levels into games/compte-rond/index.html
  *                                                    and rewrites docs/contenu/compte-rond.md
@@ -29,6 +29,7 @@ const SMALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const MID = [12, 15, 18, 20];
 const BIG = [20, 30, 40, 45, 60];
 const BIG2 = [12, 15, 18, 20, 30, 36, 40, 45, 60];
+const BIG3 = BIG2.concat([24, 48, 72, 80, 90]);   // levels 21-50 only (never 25 / 50 / 75 / 100)
 function sample(r, pool, n) {
   const p = pool.slice(), out = [];
   while (out.length < n) out.push(p.splice(Math.floor(r() * p.length), 1)[0]);
@@ -40,6 +41,8 @@ const pools = {
   B1: r => sample(r, SMALL, 5).concat(sample(r, BIG, 1)),
   B2: r => sample(r, SMALL, 4).concat(sample(r, BIG2, 2)),
   B3: r => sample(r, SMALL, 3).concat(sample(r, BIG2, 3)),
+  B4: r => sample(r, SMALL, 3).concat(sample(r, BIG3, 3)),
+  B5: r => sample(r, SMALL, 2).concat(sample(r, BIG3, 4)),
 };
 
 // k = minimal operations ; pool ; tr = target range ; add = a +-only solution is required (and it is minimal) ;
@@ -66,6 +69,16 @@ const SPECS = [
   { k: 5, pool: 'B2', tr: [180, 480], many: false },
   { k: 5, pool: 'B3', tr: [200, 520], many: false },
 ];
+// Levels 21-50 (appended: levels 1-20 and their seeds never change). The curve rises through the minimal length
+// (4 then more and more 5) and the size of the numbers and of the target (at most 3 digits, so still doable on paper).
+(function () {
+  const pl = ['B1', 'B2', 'B2', 'B3', 'B3', 'B3', 'B3', 'B3', 'B3', 'B3', 'B4', 'B4', 'B4', 'B4', 'B4', 'B4', 'B4', 'B4', 'B4', 'B4', 'B4', 'B5', 'B4', 'B5', 'B5', 'B5', 'B5', 'B5', 'B5', 'B5'];
+  for (let i = 0; i < 30; i++) {
+    const k = i < 3 ? 4 : i % 3 === 0 && i < 18 ? 4 : 5;
+    const lo = Math.min(120 + i * 16, 520), hi = Math.min(lo + 220 + i * 6, 900);
+    SPECS.push({ k, pool: pl[i], tr: [lo, hi], many: false });
+  }
+})();
 
 function makeLevel(idx) {
   const spec = SPECS[idx], r = rng(SEED + 7919 * (idx + 1));
@@ -122,12 +135,23 @@ function main() {
   }
 
   // content table to validate
-  const md = ['# compte-rond — les 20 niveaux', '',
+  const md = ['# compte-rond — les 50 niveaux', '',
     'Contenu à valider par un humain avant publication. Généré par `tools/compte-rond/generate.js` (graine ' + SEED + '), prouvé par solveur exhaustif :',
     '`Opérations min.` = nombre minimal d\'opérations (repère des 3 étoiles). `Solutions` = nombre de solutions minimales distinctes (ensembles d\'opérations).',
     'Les solutions complètes sont dans `tools/compte-rond/solutions.json` (pas dans le jeu).', '',
     '| Niveau | Nombres | Cible | Opérations min. | Solutions | Plus grand nombre |', '|---:|---|---:|---:|---:|---:|'];
   levels.forEach((L, i) => md.push('| ' + (i + 1) + ' | ' + L.numbers.join(', ') + ' | ' + L.target + ' | ' + L.par + ' | ' + L.solutions + ' | ' + Math.max(...L.numbers) + ' |'));
+  // difficulty table: how the curve rises (blocks of five, then the whole)
+  md.push('', '## Courbe de difficulté', '',
+    'Montée par la longueur minimale de la solution (2 à 5 opérations : un niveau utilise au plus les six nombres) et la taille des nombres et de la cible (jamais plus de 3 chiffres : faisable sur papier). Moyennes par bloc de cinq niveaux.', '',
+    '| Niveaux | Opérations min. (moy.) | Plus grand nombre (moy.) | Cible (moy.) | Solutions min. (moy.) |', '|---|---:|---:|---:|---:|');
+  const avg = (a, f) => (a.reduce((x, y) => x + f(y), 0) / a.length);
+  for (let b = 0; b < levels.length; b += 5) {
+    const part = levels.slice(b, b + 5);
+    md.push('| ' + (b + 1) + ' – ' + (b + part.length) + ' | ' + avg(part, L => L.par).toFixed(1) + ' | ' + Math.round(avg(part, L => Math.max(...L.numbers))) + ' | ' + Math.round(avg(part, L => L.target)) + ' | ' + avg(part, L => L.solutions).toFixed(1) + ' |');
+  }
+  md.push('', '## Nouveau contenu (niveaux 21 à 50)', '',
+    '**À valider par un humain avant publication.** Les niveaux 1 à 20 sont inchangés (une sauvegarde faite avec 20 niveaux garde toute sa progression). Les niveaux 21 à 50 : au moins une solution exacte prouvée par le solveur exhaustif ; difficulté par la longueur de la solution (4 puis de plus en plus de 5 opérations) et la taille des nombres (jamais 25, 50, 75 ni 100 : jeu de nombres à nous, avec 24, 48, 72, 80 et 90 en plus) ; cible de 3 chiffres au plus ; aucun calcul hors de portée d\'un adulte sans papier. Pour les valider : jouer chaque niveau, juger si l\'écart de difficulté d\'un niveau au suivant est juste, et si certains nombres (24, 48, 72, 90) paraissent trop durs.');
   md.push('', 'Étoiles : 3 = cible exacte en autant d\'opérations que le repère ou moins ; 2 = cible exacte ; 1 = à 5 près (bouton « Valider »).', '');
   fs.writeFileSync(path.join(ROOT, 'docs', 'contenu', 'compte-rond.md'), md.join('\n'));
 }

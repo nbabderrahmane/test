@@ -1,7 +1,9 @@
 # Carton Plein (`cinq-sur-cinq`) — contenu à valider
 
 > **À valider par un humain avant publication.**
-> Les 100 questions ci-dessous ont été rédigées par un agent à partir de sa seule mémoire, sans source consultée. Le degré de certitude est l’estimation de l’auteur, pas une vérification. Écarté d’office : tout ce qui dépend de l’actualité (palmarès « record », titres récents, effectifs). Fichier généré par `tools/cinq-sur-cinq/build.js` : ne pas l’éditer à la main, corriger `tools/cinq-sur-cinq/questions.js`.
+> Les 250 questions ci-dessous (niveaux 1 à 50) ont été rédigées par un agent à partir de sa seule mémoire, sans source consultée. Le degré de certitude est l’estimation de l’auteur, pas une vérification. Écarté d’office : tout ce qui dépend de l’actualité (palmarès « record », titres récents, effectifs). Fichier généré par `tools/cinq-sur-cinq/build.js` : ne pas l’éditer à la main, corriger `tools/cinq-sur-cinq/questions.js`.
+
+Les niveaux 1 à 20 sont figés (copie dans `tools/cinq-sur-cinq/niveaux-1-20.json`). Les niveaux 21 à 50 ont été ajoutés ensuite, avec la même règle : faits anciens et établis, aucun record en cours, aucun effectif, aucun classement, aucun transfert. Chaque réponse est à valider par un humain avant publication.
 
 Certitude : **certain** = fait ancien et établi ; **très sûr** = fait établi mais un chiffre ou un détail mérite un contrôle.
 
@@ -204,3 +206,303 @@ Certitude : **certain** = fait ancien et établi ; **très sûr** = fait établi
 | 98 | Quel pays a gagné la Coupe du monde 1954, en Suisse ? | **L’Allemagne de l’Ouest** | L’Italie ; L’Uruguay ; Le Brésil | certain |
 | 99 | De quelle nationalité était Jules Rimet, le président de la FIFA qui a donné son nom au trophée ? | **Français** | Anglais ; Brésilien ; Suisse | certain |
 | 100 | Quel pays africain a gagné l’or olympique de football en 2000, à Sydney ? | **Le Cameroun** | Le Nigeria ; Le Ghana ; Le Sénégal | certain |
+
+## Niveau 21 — Couleurs des maillots
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 101 | Quelle couleur domine le maillot domicile du Brésil ? | **Le jaune** | Le bleu ; Le vert ; Le rouge | très sûr, à vérifier en priorité |
+| 102 | Quelle couleur domine le maillot des Pays-Bas ? | **L’orange** | Le rouge ; Le bleu ; Le vert | très sûr, à vérifier en priorité |
+| 103 | Quelle couleur domine le maillot domicile du Maroc ? | **Le rouge** | Le bleu ; Le jaune ; Le noir | très sûr, à vérifier en priorité |
+| 104 | Quelle couleur domine le maillot domicile du Cameroun ? | **Le vert** | Le bleu ; Le noir ; Le violet | très sûr, à vérifier en priorité |
+| 105 | Quelle couleur domine le maillot domicile de la Côte d’Ivoire ? | **L’orange** | Le bleu ; Le rouge ; Le jaune | très sûr, à vérifier en priorité |
+
+## Niveau 22 — Buts et points
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 106 | Quelle est la largeur d’un but de football ? | **7,32 mètres** | 5,50 mètres ; 6,40 mètres ; 8,00 mètres | certain |
+| 107 | Quelle est la hauteur d’un but de football ? | **2,44 mètres** | 2,00 mètres ; 2,20 mètres ; 2,70 mètres | certain |
+| 108 | Combien de points rapporte une victoire dans la plupart des championnats ? | **3** | 1 ; 2 ; 4 | certain |
+| 109 | Combien de points rapporte un match nul dans la plupart des championnats ? | **1** | 0 ; 2 ; 3 | certain |
+| 110 | Combien de joueurs de champ une équipe aligne-t-elle, sans compter le gardien ? | **10** | 9 ; 11 ; 12 | certain |
+
+## Niveau 23 — Surnoms de clubs
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 111 | Quel club anglais est surnommé « les Gunners » ? | **Arsenal** | Chelsea ; Tottenham ; Everton | certain |
+| 112 | Quel club anglais est surnommé « les Red Devils » ? | **Manchester United** | Liverpool ; Manchester City ; Arsenal | certain |
+| 113 | Quel club espagnol est surnommé « les Merengues » ? | **Le Real Madrid** | Le FC Barcelone ; L’Atlético Madrid ; Le FC Séville | certain |
+| 114 | Quel club italien est surnommé « la Vieille Dame » ? | **La Juventus** | L’AC Milan ; L’Inter Milan ; Naples | certain |
+| 115 | Quel club espagnol est surnommé « les Blaugrana » ? | **Le FC Barcelone** | Le Real Madrid ; Valence ; Le FC Séville | certain |
+
+## Niveau 24 — Pays hôtes du Mondial
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 116 | Quel pays a organisé la Coupe du monde 1990 ? | **L’Italie** | L’Espagne ; Les États-Unis ; L’Angleterre | certain |
+| 117 | Quel pays a organisé la Coupe du monde 1998 ? | **La France** | L’Italie ; L’Allemagne ; Le Brésil | certain |
+| 118 | Quel pays a organisé la Coupe du monde 2006 ? | **L’Allemagne** | La France ; L’Italie ; Le Japon | certain |
+| 119 | Quel pays a organisé la Coupe du monde 2014 ? | **Le Brésil** | L’Argentine ; Le Mexique ; L’Afrique du Sud | certain |
+| 120 | Quel pays a organisé la Coupe du monde 2018 ? | **La Russie** | L’Ukraine ; La Pologne ; La Turquie | certain |
+
+## Niveau 25 — Stades d’Afrique
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 121 | Dans quelle ville se trouve le stade Mohammed-V, au Maroc ? | **Casablanca** | Marrakech ; Tanger ; Agadir | certain |
+| 122 | Dans quelle ville se trouve le stade Soccer City, qui a accueilli la finale du Mondial 2010 ? | **Johannesbourg** | Le Cap ; Durban ; Pretoria | certain |
+| 123 | Dans quelle ville se trouve le stade Léopold-Sédar-Senghor ? | **Dakar** | Abidjan ; Bamako ; Conakry | certain |
+| 124 | Dans quelle ville se trouve le stade du 26-Mars ? | **Bamako** | Dakar ; Niamey ; Ouagadougou | certain |
+| 125 | Dans quelle ville se trouve le stade du 5-Juillet-1962 ? | **Alger** | Oran ; Tunis ; Rabat | certain |
+
+## Niveau 26 — Champions du monde
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 126 | Quel pays a gagné la Coupe du monde 1974, jouée chez lui ? | **L’Allemagne de l’Ouest** | Les Pays-Bas ; Le Brésil ; L’Italie | certain |
+| 127 | Quel pays a gagné la Coupe du monde 1986 avec Diego Maradona ? | **L’Argentine** | La Belgique ; L’Allemagne de l’Ouest ; Le Brésil | certain |
+| 128 | Quel pays a gagné la Coupe du monde 1994, jouée aux États-Unis ? | **Le Brésil** | L’Italie ; La Suède ; L’Argentine | certain |
+| 129 | Quel pays a gagné la Coupe du monde 2006 ? | **L’Italie** | La France ; L’Allemagne ; Le Portugal | certain |
+| 130 | Quel pays a gagné la Coupe du monde 2010, en Afrique du Sud ? | **L’Espagne** | Les Pays-Bas ; L’Allemagne ; L’Uruguay | certain |
+
+## Niveau 27 — Légendes du monde
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 131 | Quel Néerlandais est la grande figure du « football total » des années 1970 ? | **Johan Cruyff** | Marco van Basten ; Dennis Bergkamp ; Ruud Gullit | certain |
+| 132 | Quel Argentin a marqué le but dit « de la main de Dieu », en 1986 ? | **Diego Maradona** | Mario Kempes ; Gabriel Batistuta ; Daniel Passarella | certain |
+| 133 | Quel attaquant brésilien était surnommé « le Phénomène » ? | **Ronaldo** | Romário ; Zico ; Kaká | certain |
+| 134 | Quel attaquant allemand était surnommé « le Bombardier » ? | **Gerd Müller** | Miroslav Klose ; Rudi Völler ; Karl-Heinz Rummenigge | certain |
+| 135 | Quel Français a reçu le Ballon d’or en 1998 ? | **Zinédine Zidane** | Thierry Henry ; Didier Deschamps ; Lilian Thuram | certain |
+
+## Niveau 28 — Stades d’Europe
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 136 | Dans quelle ville se trouve le stade Camp Nou ? | **Barcelone** | Madrid ; Valence ; Séville | certain |
+| 137 | Dans quelle ville se trouve le stade San Siro ? | **Milan** | Rome ; Turin ; Naples | certain |
+| 138 | Dans quelle ville se trouve l’Allianz Arena, le stade du Bayern ? | **Munich** | Berlin ; Hambourg ; Dortmund | certain |
+| 139 | Dans quelle ville se trouve le Parc des Princes ? | **Paris** | Lyon ; Marseille ; Lille | certain |
+| 140 | Quel club joue à Stamford Bridge ? | **Chelsea** | Arsenal ; Tottenham ; West Ham | certain |
+
+## Niveau 29 — CAN 1982-2004
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 141 | Quel pays a gagné la CAN 1982, jouée en Libye ? | **Le Ghana** | La Libye ; L’Égypte ; Le Cameroun | certain |
+| 142 | Quel pays a gagné la CAN 1988, jouée au Maroc ? | **Le Cameroun** | Le Nigeria ; Le Maroc ; L’Algérie | certain |
+| 143 | Quel pays a gagné la CAN 1994, jouée en Tunisie ? | **Le Nigeria** | La Zambie ; La Tunisie ; Le Mali | certain |
+| 144 | Quel pays a gagné la CAN 1998, jouée au Burkina Faso ? | **L’Égypte** | L’Afrique du Sud ; Le Burkina Faso ; Le Ghana | certain |
+| 145 | Quel pays a gagné la CAN 2004, jouée chez lui ? | **La Tunisie** | Le Maroc ; Le Nigeria ; Le Cameroun | certain |
+
+## Niveau 30 — Règles utiles
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 146 | Que signifie le sigle VAR ? | **Assistance vidéo à l’arbitrage** | Vérification automatique des règles ; Variante d’arbitrage rapide ; Vision aérienne de l’arbitre | certain |
+| 147 | Comment appelle-t-on un but marqué par un joueur dans son propre but ? | **Un but contre son camp** | Un but en or ; Un but d’honneur ; Un but refusé | certain |
+| 148 | Comment départage-t-on deux équipes à égalité après la prolongation, en match à élimination directe ? | **Par des tirs au but** | Au tirage au sort ; Au nombre de corners ; Au nombre de cartons | certain |
+| 149 | Peut-on marquer un but directement sur un corner ? | **Oui, le but est valable** | Non, un autre joueur doit le toucher ; Non, sauf en prolongation ; Oui, mais il compte demi-but | certain |
+| 150 | Un joueur est expulsé. Son équipe peut-elle le remplacer ? | **Non, elle joue à un joueur de moins** | Oui, tout de suite ; Oui, au bout de 10 minutes ; Oui, à la mi-temps | certain |
+
+## Niveau 31 — Légendes d’Afrique
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 151 | Quel Ghanéen a gagné la Ligue des champions 1993 avec l’Olympique de Marseille ? | **Abedi Pelé** | Asamoah Gyan ; Michael Essien ; Tony Yeboah | certain |
+| 152 | Quel Ivoirien a égalisé, puis marqué le tir au but décisif, en finale de la Ligue des champions 2012 ? | **Didier Drogba** | Yaya Touré ; Salomon Kalou ; Gervinho | certain |
+| 153 | Quel attaquant camerounais a gagné la Ligue des champions avec Barcelone, puis avec l’Inter Milan ? | **Samuel Eto’o** | Roger Milla ; Patrick Mboma ; Rigobert Song | certain |
+| 154 | Quel milieu nigérian, grand dribbleur, a joué au Paris Saint-Germain ? | **Jay-Jay Okocha** | Nwankwo Kanu ; Taribo West ; Finidi George | certain |
+| 155 | Avec quel club italien George Weah a-t-il gagné le championnat en 1996 et en 1999 ? | **L’AC Milan** | La Juventus ; L’Inter Milan ; La Roma | très sûr, à vérifier en priorité |
+
+## Niveau 32 — Clubs d’Afrique 2
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 156 | Dans quelle ville joue l’Étoile sportive du Sahel ? | **Sousse** | Sfax ; Tunis ; Bizerte | certain |
+| 157 | Dans quelle ville joue l’Asante Kotoko, grand club ghanéen ? | **Kumasi** | Accra ; Tamale ; Takoradi | certain |
+| 158 | Dans quelle ville joue l’Enyimba, grand club nigérian ? | **Aba** | Lagos ; Kano ; Enugu | très sûr, à vérifier en priorité |
+| 159 | Dans quelle ville joue le Mamelodi Sundowns ? | **Pretoria** | Johannesbourg ; Le Cap ; Durban | très sûr, à vérifier en priorité |
+| 160 | Dans quelle ville joue le Stade malien, grand club du Mali ? | **Bamako** | Dakar ; Ségou ; Kayes | certain |
+
+## Niveau 33 — Ligue des champions
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 161 | Quel club anglais a gagné la Ligue des champions 1999 avec deux buts dans les arrêts de jeu ? | **Manchester United** | Liverpool ; Arsenal ; Chelsea | certain |
+| 162 | Quel club a gagné la Ligue des champions 2005, après avoir été mené 3-0 à la mi-temps de la finale ? | **Liverpool** | Chelsea ; Arsenal ; Manchester United | certain |
+| 163 | Quel club portugais a gagné la Ligue des champions 2004 ? | **Le FC Porto** | Benfica ; Le Sporting ; Braga | certain |
+| 164 | Quel club italien a gagné la Ligue des champions 2007 ? | **L’AC Milan** | L’Inter Milan ; La Juventus ; La Roma | certain |
+| 165 | Quel club allemand a gagné la Ligue des champions 2001, aux tirs au but ? | **Le Bayern Munich** | Le Borussia Dortmund ; Le Bayer Leverkusen ; Schalke 04 | certain |
+
+## Niveau 34 — Les Bleus
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 166 | Qui était le capitaine de l’équipe de France championne du monde en 1998 ? | **Didier Deschamps** | Zinédine Zidane ; Marcel Desailly ; Laurent Blanc | certain |
+| 167 | Quel défenseur a marqué les deux buts de la France en demi-finale du Mondial 1998 ? | **Lilian Thuram** | Marcel Desailly ; Laurent Blanc ; Bixente Lizarazu | certain |
+| 168 | Quel joueur a marqué le but en or de la France en finale de l’Euro 2000 ? | **David Trezeguet** | Thierry Henry ; Sylvain Wiltord ; Zinédine Zidane | certain |
+| 169 | Combien de buts Michel Platini a-t-il marqués à l’Euro 1984 ? | **9** | 5 ; 7 ; 12 | certain |
+| 170 | Qui était le gardien de but titulaire de la France championne du monde en 1998 ? | **Fabien Barthez** | Bernard Lama ; Grégory Coupet ; Ulrich Ramé | certain |
+
+## Niveau 35 — Les Euros
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 171 | Quel pays a gagné l’Euro 1976, avec un penalty « à la Panenka » ? | **La Tchécoslovaquie** | La Yougoslavie ; L’Allemagne de l’Ouest ; Les Pays-Bas | certain |
+| 172 | Quel pays a gagné l’Euro 1988, avec une volée de Marco van Basten en finale ? | **Les Pays-Bas** | L’URSS ; L’Allemagne de l’Ouest ; L’Italie | certain |
+| 173 | Quel pays a gagné l’Euro 1996, joué en Angleterre ? | **L’Allemagne** | L’Angleterre ; La République tchèque ; La France | certain |
+| 174 | Quel pays a gagné l’Euro 2000, organisé par la Belgique et les Pays-Bas ? | **La France** | L’Italie ; L’Espagne ; Le Portugal | certain |
+| 175 | Quel pays a gagné l’Euro 2016, joué en France ? | **Le Portugal** | La France ; L’Allemagne ; L’Italie | certain |
+
+## Niveau 36 — D’où viennent-ils ?
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 176 | De quel pays vient le milieu Michael Essien, ancien joueur de Chelsea ? | **Du Ghana** | Du Nigeria ; Du Cameroun ; Du Sénégal | certain |
+| 177 | De quel pays vient Emmanuel Adebayor, ancien attaquant d’Arsenal ? | **Du Togo** | Du Bénin ; Du Ghana ; Du Gabon | certain |
+| 178 | De quel pays vient le milieu Seydou Keïta, ancien joueur du FC Barcelone ? | **Du Mali** | De Guinée ; Du Burkina Faso ; Du Niger | très sûr, à vérifier en priorité |
+| 179 | De quel pays vient Nwankwo Kanu, ancien joueur d’Arsenal ? | **Du Nigeria** | Du Ghana ; Du Cameroun ; Du Bénin | certain |
+| 180 | De quel pays vient l’attaquant Mohamed Salah ? | **D’Égypte** | Du Maroc ; D’Algérie ; De Tunisie | certain |
+
+## Niveau 37 — Surnoms de sélections 3
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 181 | Quelle sélection africaine est surnommée « les Léopards » ? | **La RD Congo** | Le Gabon ; Le Togo ; Le Bénin | certain |
+| 182 | Quelle sélection africaine est surnommée « les Diables rouges » ? | **Le Congo (Brazzaville)** | La RD Congo ; Le Gabon ; Le Burundi | certain |
+| 183 | Quelle sélection est surnommée « les Bafana Bafana » ? | **L’Afrique du Sud** | Le Zimbabwe ; La Namibie ; Le Botswana | certain |
+| 184 | Quelle sélection africaine est surnommée « les Éperviers » ? | **Le Togo** | Le Bénin ; Le Niger ; Le Tchad | certain |
+| 185 | Quelle sélection africaine est surnommée « les Panthères » ? | **Le Gabon** | Le Cameroun ; Le Congo (Brazzaville) ; La Guinée équatoriale | très sûr, à vérifier en priorité |
+
+## Niveau 38 — Or olympique
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 186 | Quel pays a gagné l’or olympique de football en 1984, à Los Angeles ? | **La France** | Le Brésil ; L’Italie ; La Yougoslavie | certain |
+| 187 | Quel pays a gagné l’or olympique de football en 1992, à Barcelone ? | **L’Espagne** | La Pologne ; Le Ghana ; L’Italie | certain |
+| 188 | Quel pays a gagné l’or olympique de football en 2004, à Athènes ? | **L’Argentine** | L’Italie ; Le Paraguay ; Le Brésil | certain |
+| 189 | Quel pays a gagné l’or olympique de football en 2012, à Londres ? | **Le Mexique** | Le Brésil ; La Corée du Sud ; L’Espagne | certain |
+| 190 | Quel pays a gagné l’or olympique de football en 2016, à Rio ? | **Le Brésil** | L’Allemagne ; Le Nigeria ; La Colombie | certain |
+
+## Niveau 39 — CAN 2006-2019
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 191 | Quel pays a gagné trois CAN de suite, en 2006, 2008 et 2010 ? | **L’Égypte** | Le Cameroun ; Le Ghana ; La Tunisie | certain |
+| 192 | Quel pays a gagné la CAN 2013, jouée en Afrique du Sud ? | **Le Nigeria** | Le Burkina Faso ; Le Mali ; Le Ghana | certain |
+| 193 | Quel pays a gagné la CAN 2015, aux tirs au but contre le Ghana ? | **La Côte d’Ivoire** | Le Mali ; Le Cameroun ; La Guinée | certain |
+| 194 | Quel pays a gagné la CAN 2017, jouée au Gabon ? | **Le Cameroun** | L’Égypte ; Le Burkina Faso ; Le Ghana | certain |
+| 195 | Quel pays a gagné la CAN 2019, jouée en Égypte ? | **L’Algérie** | Le Sénégal ; Le Nigeria ; Madagascar | certain |
+
+## Niveau 40 — Les entraîneurs
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 196 | Quel entraîneur a mené la France au titre mondial en 1998 ? | **Aimé Jacquet** | Michel Hidalgo ; Roger Lemerre ; Raymond Domenech | certain |
+| 197 | Quel entraîneur a mené l’Italie au titre mondial en 2006 ? | **Marcello Lippi** | Arrigo Sacchi ; Fabio Capello ; Carlo Ancelotti | certain |
+| 198 | Quel entraîneur a mené le Brésil au titre mondial en 1970 ? | **Mário Zagallo** | Telê Santana ; Luiz Felipe Scolari ; Carlos Alberto Parreira | très sûr, à vérifier en priorité |
+| 199 | Quel entraîneur français a mené le Cameroun à la CAN 1988 ? | **Claude Le Roy** | Henri Michel ; Hervé Renard ; Philippe Troussier | très sûr, à vérifier en priorité |
+| 200 | Quel entraîneur français a mené la Zambie à la CAN 2012 ? | **Hervé Renard** | Claude Le Roy ; Henri Michel ; Bruno Metsu | certain |
+
+## Niveau 41 — Clubs français
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 201 | Quel club français est surnommé « les Girondins » ? | **Bordeaux** | Nantes ; Toulouse ; Montpellier | certain |
+| 202 | Quel club français est surnommé « les Sang et Or » ? | **Lens** | Lille ; Rennes ; Metz | certain |
+| 203 | Quel club français est surnommé « les Canaris » ? | **Nantes** | Lorient ; Rennes ; Brest | certain |
+| 204 | Quel club français joue au stade Geoffroy-Guichard ? | **Saint-Étienne** | Lyon ; Marseille ; Lens | certain |
+| 205 | Quel club français joue au stade de la Meinau ? | **Strasbourg** | Metz ; Nancy ; Reims | certain |
+
+## Niveau 42 — Amérique du Sud
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 206 | Quel club argentin joue à la Bombonera ? | **Boca Juniors** | River Plate ; Independiente ; San Lorenzo | certain |
+| 207 | Avec quel club brésilien Pelé a-t-il passé presque toute sa carrière ? | **Santos** | Flamengo ; Corinthians ; Palmeiras | certain |
+| 208 | Dans quel pays se trouve le stade Azteca, où se sont jouées les finales de 1970 et 1986 ? | **Au Mexique** | Au Brésil ; En Argentine ; Aux États-Unis | certain |
+| 209 | Quelle sélection est surnommée « l’Albiceleste » ? | **L’Argentine** | L’Uruguay ; Le Paraguay ; Le Chili | certain |
+| 210 | Quelle sélection est surnommée « la Canarinha » ? | **Le Brésil** | La Colombie ; Le Pérou ; L’Équateur | certain |
+
+## Niveau 43 — Clubs d’Europe 2
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 211 | Quel club italien est surnommé « les Rossoneri » ? | **L’AC Milan** | L’Inter Milan ; La Juventus ; Naples | certain |
+| 212 | Quel club italien est surnommé « les Nerazzurri » ? | **L’Inter Milan** | L’AC Milan ; La Roma ; La Juventus | certain |
+| 213 | Quel club allemand est surnommé « les Bavarois » ? | **Le Bayern Munich** | Le Borussia Dortmund ; Schalke 04 ; Le Bayer Leverkusen | certain |
+| 214 | Quel club espagnol joue au stade Mestalla ? | **Valence** | Séville ; Villarreal ; Bilbao | certain |
+| 215 | Quel club espagnol joue au stade Sánchez-Pizjuán ? | **Le FC Séville** | Le Betis Séville ; Valence ; L’Atlético Madrid | certain |
+
+## Niveau 44 — Chiffres et dates
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 216 | Tous les combien d’années la Coupe du monde a-t-elle lieu ? | **Tous les 4 ans** | Tous les 2 ans ; Tous les 3 ans ; Tous les 5 ans | certain |
+| 217 | Combien d’équipes y a-t-il dans un groupe de la phase de poules d’une Coupe du monde ? | **4** | 3 ; 5 ; 6 | certain |
+| 218 | En quelle année la France a-t-elle gagné sa première Coupe du monde ? | **1998** | 1984 ; 1990 ; 2002 | certain |
+| 219 | En quelle année le Brésil a-t-il gagné sa première Coupe du monde ? | **1958** | 1950 ; 1962 ; 1970 | certain |
+| 220 | En quelle année l’Espagne a-t-elle gagné sa première Coupe du monde ? | **2010** | 1982 ; 2006 ; 2014 | certain |
+
+## Niveau 45 — Hôtes de la CAN
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 221 | Quel pays a accueilli la CAN 2002, gagnée par le Cameroun ? | **Le Mali** | Le Sénégal ; Le Burkina Faso ; La Guinée | certain |
+| 222 | Quel pays a accueilli la CAN 2008 ? | **Le Ghana** | Le Nigeria ; La Tunisie ; Le Mali | certain |
+| 223 | Quel pays a accueilli la CAN 2010 ? | **L’Angola** | L’Afrique du Sud ; La Zambie ; Le Mozambique | certain |
+| 224 | Quel pays a accueilli la CAN 2015 ? | **La Guinée équatoriale** | Le Gabon ; Le Maroc ; Le Cameroun | certain |
+| 225 | Quel pays a accueilli la CAN 2017 ? | **Le Gabon** | La Guinée équatoriale ; Le Congo (Brazzaville) ; Le Cameroun | certain |
+
+## Niveau 46 — Ballon d’or
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 226 | Qui a reçu le Ballon d’or en 1993 ? | **Roberto Baggio** | Paolo Maldini ; Romário ; Hristo Stoïtchkov | certain |
+| 227 | Qui a reçu le Ballon d’or en 1999 ? | **Rivaldo** | Zinédine Zidane ; Thierry Henry ; Luís Figo | certain |
+| 228 | Qui a reçu le Ballon d’or en 2000 ? | **Luís Figo** | Rivaldo ; Zinédine Zidane ; Andriy Shevchenko | certain |
+| 229 | Quel défenseur italien a reçu le Ballon d’or en 2006 ? | **Fabio Cannavaro** | Paolo Maldini ; Alessandro Nesta ; Gianluigi Buffon | certain |
+| 230 | Qui a reçu le Ballon d’or en 2007 ? | **Kaká** | Ronaldinho ; Cristiano Ronaldo ; Lionel Messi | certain |
+
+## Niveau 47 — Surnoms de sélections 4
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 231 | Quelle sélection africaine est surnommée « les Écureuils » ? | **Le Bénin** | Le Togo ; Le Niger ; Le Burkina Faso | certain |
+| 232 | Quelle sélection africaine est surnommée « les Chipolopolo » ? | **La Zambie** | Le Malawi ; Le Zimbabwe ; Le Mozambique | certain |
+| 233 | Quelle sélection africaine est surnommée « les Requins bleus » ? | **Le Cap-Vert** | Les Comores ; Madagascar ; Maurice | très sûr, à vérifier en priorité |
+| 234 | Quelle sélection africaine est surnommée « les Palancas Negras » ? | **L’Angola** | Le Mozambique ; La Namibie ; La Zambie | très sûr, à vérifier en priorité |
+| 235 | Quelle sélection africaine est surnommée « les Barea » ? | **Madagascar** | Les Comores ; Maurice ; Les Seychelles | très sûr, à vérifier en priorité |
+
+## Niveau 48 — L’Afrique au Mondial 2
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 236 | Quelle équipe africaine a battu l’Allemagne de l’Ouest 2-1 à la Coupe du monde 1982 ? | **L’Algérie** | Le Cameroun ; Le Maroc ; La Tunisie | certain |
+| 237 | Quelle équipe africaine a battu l’Argentine, championne du monde, au match d’ouverture de 1990 ? | **Le Cameroun** | Le Nigeria ; Le Maroc ; L’Égypte | certain |
+| 238 | Quelle équipe africaine a battu l’Espagne 3-2 à la Coupe du monde 1998 ? | **Le Nigeria** | Le Cameroun ; Le Maroc ; La Tunisie | certain |
+| 239 | Quelle équipe africaine a atteint les quarts de finale de la Coupe du monde 2010 ? | **Le Ghana** | La Côte d’Ivoire ; Le Cameroun ; L’Algérie | certain |
+| 240 | Quel pays africain a terminé en tête de son groupe au Mondial 1986, une première pour l’Afrique ? | **Le Maroc** | L’Algérie ; Le Cameroun ; Le Nigeria | très sûr, à vérifier en priorité |
+
+## Niveau 49 — Finales mémorables
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 241 | Quel Italien a raté le dernier tir au but de la finale de la Coupe du monde 1994 ? | **Roberto Baggio** | Paolo Maldini ; Gianfranco Zola ; Alessandro Costacurta | certain |
+| 242 | Quelle équipe a battu le Brésil 7-1 en demi-finale de la Coupe du monde 2014 ? | **L’Allemagne** | L’Argentine ; Les Pays-Bas ; La France | certain |
+| 243 | Quel Italien a reçu un coup de tête de Zinédine Zidane en finale de la Coupe du monde 2006 ? | **Marco Materazzi** | Gennaro Gattuso ; Fabio Cannavaro ; Andrea Pirlo | certain |
+| 244 | Quel pays a perdu la finale de la Coupe du monde 2018 face à la France ? | **La Croatie** | La Belgique ; L’Angleterre ; Le Brésil | certain |
+| 245 | Quel pays a battu l’Argentine en finale de la Coupe du monde 1990 ? | **L’Allemagne de l’Ouest** | L’Italie ; Le Brésil ; Les Pays-Bas | certain |
+
+## Niveau 50 — Sommet final
+
+| # | Question | Bonne réponse | Mauvaises réponses | Certitude |
+|---|---|---|---|---|
+| 246 | Quelle équipe a perdu les finales de la Coupe du monde 1974, 1978 et 2010 ? | **Les Pays-Bas** | La Hongrie ; La Suède ; La Tchécoslovaquie | certain |
+| 247 | Quel pays est devenu en 1958 le premier à gagner la Coupe du monde hors de son continent ? | **Le Brésil** | L’Uruguay ; L’Italie ; L’Allemagne de l’Ouest | très sûr, à vérifier en priorité |
+| 248 | Quel attaquant allemand a marqué le but en or de la finale de l’Euro 1996 ? | **Oliver Bierhoff** | Jürgen Klinsmann ; Matthias Sammer ; Andreas Möller | certain |
+| 249 | Quel pays a perdu la finale de la première Coupe du monde, en 1930 ? | **L’Argentine** | Le Brésil ; Le Chili ; La Yougoslavie | certain |
+| 250 | Quel pays a perdu la finale de la Coupe du monde 1998 contre la France ? | **Le Brésil** | L’Italie ; La Croatie ; Les Pays-Bas | certain |
