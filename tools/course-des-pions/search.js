@@ -1,5 +1,5 @@
 'use strict';
-// Looks for a winning seed of the test player on each of the 20 levels (and a few special seeds).
+// Looks for a winning seed of the test player on each level (and a few special seeds).
 // Writes seeds.json, read by tests/course-des-pions.spec.js.      node tools/course-des-pions/search.js
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,7 +7,7 @@ const { playGame, E } = require('./play');
 
 const outcome = (n, seed, opts) => { const S = E.levelGame(n, seed); playGame(S, opts); return S; };
 const seeds = { win: [], expect: [], stars: {}, lose: {}, tries: [] };
-for (let n = 1; n <= 20; n++) {
+for (let n = 1; n <= E.LEVELS.length; n++) {
   let s = 1, S;
   for (;; s++) { S = outcome(n, s); if (S.winner === 0) break; }
   seeds.win.push(s);
