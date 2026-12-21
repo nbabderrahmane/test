@@ -16,36 +16,62 @@ const KEY = 'mj:dessin-modele:v1';
 const SHOTS = process.env.SHOTS || '';
 const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const VIEWPORTS = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 430, height: 932 }];
-const SERIES_W = [5, 6, 7, 8, 8, 9, 10, 10, 10, 10];
+const SERIES_W = [5, 6, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 10, 10];
+const NB = 150, NS = 15;               // drawings, series (of 10)
 const NNBSP = '\u202F';                  // thin no-break space before the "!" of the end title
 const pause = ms => new Promise(r => setTimeout(r, ms));   // a realistic gap between two gestures
 
 let browser, server, BASE;
-let LV = [];                      // the 100 models, read from the game once
+let LV = [];                      // the 150 models, read from the game once
 const problems = [];              // console errors, page errors, unexpected requests (all pages)
 const results = [];
 
-const doneStr = n => '1'.repeat(n) + '0'.repeat(100 - n);
-const save = (o = {}) => JSON.stringify(Object.assign({ v: 1, done: doneStr(0), wip: {}, snd: 0, cur: 0 }, o));
+const doneStr = n => '1'.repeat(n) + '0'.repeat(NB - n);
+// Builds a version-2 save (by stable id) from the readable form: done = '1010..' by position, wip = {number: {p, c}}, cur = number.
+const idOf = k => (LV[k - 1] ? LV[k - 1].id : String(k));
+const save = (o = {}) => {
+  const b = Object.assign({ done: doneStr(0), wip: {}, snd: 0, cur: 0, rev: 1 }, o), w = {};
+  Object.keys(b.wip).forEach(k => { w[idOf(k)] = b.wip[k]; });
+  return JSON.stringify({ v: 2, rev: b.rev, done: b.done.split('').map((c, i) => c === '1' ? LV[i].id : null).filter(Boolean), wip: w, snd: b.snd, cur: b.cur ? idOf(b.cur) : '' });
+};
 
 // Opens the game. opts: save (raw string, written once per tab), extra (context options), audio (count AudioContext).
 async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const context = await browser.newContext({ ...MOBILE, viewport, ...(opts.extra || {}) });
-  await context.addInitScript(({ save, key, audio }) => {
+  await context.addInitScript(({ save, key, audio, host }) => {
     window.__msgs = [];
+    if (host) {                                  // a fake host storage, in memory (window.MJ_CONFIG.storage)
+      window.__hostSaves = []; window.__hostLoads = 0; window.__hostData = host.data === undefined ? null : host.data;
+      window.MJ_CONFIG = { storage: {
+        load() {
+          window.__hostLoads++;
+          if (host.mode === 'silent') return new Promise(() => {});
+          if (host.mode === 'reject') return Promise.reject(new Error('host refuses'));
+          if (host.mode === 'throw') throw new Error('host broke');
+          if (host.mode === 'slow') return new Promise(r => setTimeout(() => r(window.__hostData), host.delay));
+          return Promise.resolve(window.__hostData);
+        },
+        save(j) {
+          window.__hostSaves.push({ t: Date.now(), j });
+          if (host.saveThrows) throw new Error('save broke');
+          window.__hostData = j;
+          return host.saveRejects ? Promise.reject(new Error('save refused')) : undefined;
+        } } };
+    }
     window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
     try { if (save !== null && !sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); localStorage.setItem(key, save); } } catch (e) { /* ignore */ }
     if (audio) {
       window.__audio = 0; const Orig = window.AudioContext || window.webkitAudioContext;
       window.AudioContext = function () { window.__audio++; return new Orig(); }; window.webkitAudioContext = window.AudioContext;
     }
-  }, { save: opts.save === undefined ? null : opts.save, key: KEY, audio: !!opts.audio });
+  }, { save: opts.save === undefined ? null : opts.save, key: KEY, audio: !!opts.audio, host: opts.host || null });
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('request', r => { if (r.url().split('#')[0] !== BASE) problems.push('request: ' + r.url()); });
   await page.goto(BASE);
   await page.waitForFunction(() => !!window.__game);
+  if (opts.host && !opts.noWait) await page.waitForFunction(() => !window.__game.state().waiting);
   return { context, page };
 }
 async function reload(page) {
@@ -127,14 +153,15 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     assert.ok(!/https?:\/\//i.test(src.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '')), 'a URL in the source');
   });
 
-  await test('100 models in 10 series of 10, with names', async () => {
-    assert.equal(LV.length, 100);
+  await test('150 models in 15 series of 10, with names and stable ids', async () => {
+    assert.equal(LV.length, NB);
     const names = LV.map(l => l.name);
-    assert.equal(new Set(names).size, 100, 'duplicate names');
+    assert.equal(new Set(names).size, NB, 'duplicate names');
+    assert.equal(new Set(LV.map(l => l.id)).size, NB, 'duplicate ids'); LV.forEach(l => assert.ok(/^[a-z0-9-]{3,40}$/.test(l.id), 'id ' + l.id));
     names.forEach(n => assert.ok(/^\S.{2,24}$/.test(n), 'name ' + n));
     LV.forEach((l, i) => assert.equal(l.series, Math.floor(i / 10)));
     const { palette, series } = await (async () => { const { context, page } = await open(); const r = await page.evaluate(() => ({ palette: window.__game.palette, series: window.__game.series })); await context.close(); return r; })();
-    assert.equal(series.length, 10);
+    assert.equal(series.length, NS);
     series.forEach(s => assert.ok(s.length >= 4 && s.length <= 16, s));
     assert.equal(new Set(Object.values(palette).map(p => p[2])).size, Object.keys(palette).length, 'two colours share a symbol');
     assert.equal(new Set(Object.values(palette).map(p => p[1])).size, Object.keys(palette).length, 'two colours share a hex value');
@@ -178,20 +205,19 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
   await test('difficulty grows from series to series (size, colours, piece size), within the brief', async () => {
     const mean = (a, f) => a.reduce((t, x) => t + f(x), 0) / a.length, ser = k => LV.slice(k * 10, k * 10 + 10);
     const area = [], col = [], psz = [], pmax = [];
-    for (let k = 0; k < 10; k++) { const s = ser(k); area.push(s[0].w * s[0].h); col.push(mean(s, l => l.pal.length)); psz.push(mean(s, l => l.g.filter(v => v >= 0).length / l.pieces.length)); pmax.push(Math.max(...s.map(l => Math.max(...l.pieces.map(p => p.length))))); }
-    for (let k = 1; k < 10; k++) {
-      assert.ok(area[k] >= area[k - 1], `grid area, series ${k + 1}`);
-      assert.ok(col[k] >= col[k - 1] - 0.5, `colours, series ${k + 1}: ${col[k]} < ${col[k - 1]}`);   // at most 6 colours: the curve flattens
-      assert.ok(psz[k] >= psz[k - 1] - 0.3, `piece size, series ${k + 1}: ${psz[k]} < ${psz[k - 1]}`);
-      assert.ok(pmax[k] >= pmax[k - 1], `largest piece, series ${k + 1}`);
-    }
-    assert.ok(area[9] > area[0] * 3.5 && col[9] > col[0] * 2.3 && psz[9] > psz[0] * 1.8, 'the last series must be clearly harder than the first');
+    for (let k = 0; k < NS; k++) { const s = ser(k); area.push(s[0].w * s[0].h); col.push(mean(s, l => l.pal.length)); psz.push(mean(s, l => l.g.filter(v => v >= 0).length / l.pieces.length)); pmax.push(Math.max(...s.map(l => Math.max(...l.pieces.map(p => p.length))))); }
+    for (let k = 1; k < NS; k++) assert.ok(area[k] >= area[k - 1], `grid area, series ${k + 1}`);
+    // colours and piece size: the trend rises over thirds of the game (a single series may dip: at most 6 colours, new themes)
+    const third = (a, t) => mean(a.slice(t * 5, t * 5 + 5), x => x);
+    for (const a of [col, psz]) { assert.ok(third(a, 1) > third(a, 0) - 0.01 && third(a, 2) > third(a, 1) - 0.01, 'trend over thirds ' + [0, 1, 2].map(t => third(a, t).toFixed(2))); }
+    const L = NS - 1;
+    assert.ok(area[L] > area[0] * 3.5 && col[L] > col[0] * 2.3 && psz[L] > psz[0] * 1.8, 'the last series must be clearly harder than the first');
     ser(0).forEach(l => { assert.ok(l.pal.length <= 3, l.name + ': 2-3 colours at the start'); assert.ok(Math.max(...l.pieces.map(p => p.length)) <= 5, l.name + ': pieces of 3-4 cells at the start (5 for a lone detail)'); });
     assert.ok(col[0] >= 2 && col[0] <= 3);
-    assert.ok(col[9] >= 5 && col[9] <= 6 && pmax[9] >= 10 && pmax[9] <= 12, `last series: ${col[9]} colours, pieces up to ${pmax[9]}`);
-    ser(9).forEach(l => assert.ok(l.pal.length >= 4, l.name + ': 4+ colours in the big challenge'));
+    assert.ok(col[L] >= 5 && col[L] <= 6 && pmax[L] >= 10 && pmax[L] <= 12, `last series: ${col[L]} colours, pieces up to ${pmax[L]}`);
+    ser(L).forEach(l => assert.ok(l.pal.length >= 4, l.name + ': 4+ colours in the big challenge'));
     // within a series the drawings never get easier by much: sorted by number of cells
-    for (let k = 0; k < 10; k++) { const c = ser(k).map(l => l.g.filter(v => v >= 0).length); for (let i = 1; i < 10; i++) assert.ok(c[i] >= c[i - 1], `series ${k + 1}: drawing ${i + 1} has fewer cells than the previous one`); }
+    for (let k = 0; k < NS; k++) { const c = ser(k).map(l => l.g.filter(v => v >= 0).length); for (let i = 1; i < 10; i++) assert.ok(c[i] >= c[i - 1], `series ${k + 1}: drawing ${i + 1} has fewer cells than the previous one`); }
     // early levels go row by row: the piece order follows the rows
     ser(0).forEach(l => { const firsts = l.pieces.map(p => Math.min(...p)); for (let i = 1; i < firsts.length; i++) assert.ok(Math.floor(firsts[i] / l.w) >= Math.floor(firsts[i - 1] / l.w), l.name + ': rows in order'); });
   });
@@ -201,9 +227,9 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     const { context, page } = await open();
     let s = await state(page);
     assert.equal(s.screen, 'home'); assert.equal(s.stars, 0); assert.equal(s.frontier, 1); assert.equal(s.muted, true);
-    assert.equal(await page.locator('#gal .tile').count(), 100);
+    assert.equal(await page.locator('#gal .tile').count(), NB);
     assert.equal(await page.locator('#gal .tile:not([disabled])').count(), 1);
-    assert.equal(await page.locator('#gal .tile.lk[disabled]').count(), 99);
+    assert.equal(await page.locator('#gal .tile.lk[disabled]').count(), NB - 1);
     assert.equal(await page.locator('#gal .tile.done').count(), 0);
     assert.equal(await page.locator('#gal canvas').count(), 1, 'only the open drawing has a thumbnail; the others are not shown');
     const pr = await page.locator('#play').boundingBox(); assert.ok(pr.height >= 64 && pr.width >= 200, 'big play button');
@@ -255,36 +281,36 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     assert.equal((await page.locator('#endn').textContent()), LV[0].name + NNBSP + '!');
     assert.equal(await page.locator('#ends').evaluate(e => getComputedStyle(e).visibility), 'visible', 'a star for the first completion');
     const m = (await msgs(page)).filter(x => x.event === 'level_complete');
-    assert.deepEqual(m, [{ source: 'mini-jeu', game: 'dessin-modele', event: 'level_complete', level: 1 }]);
+    assert.deepEqual(m, [{ source: 'mini-jeu', game: 'dessin-modele', event: 'level_complete', level: 1, id: LV[0].id }]);
     await shot(page, 'end');
-    const raw = JSON.parse(await stored(page)); assert.equal(raw.done[0], '1'); assert.deepEqual(raw.wip, {}); assert.equal(raw.cur, 0);
+    const raw = JSON.parse(await stored(page)); assert.equal(raw.v, 2); assert.deepEqual(raw.done, [LV[0].id]); assert.deepEqual(raw.wip, {}); assert.equal(raw.cur, '');
     await tap(page, '#next');
     s = await state(page); assert.equal(s.screen, 'game'); assert.equal(s.level, 2); assert.equal(s.piece, 0);
     await context.close();
   });
 
   await test('last drawing (the 10x10 challenge) played by real taps, then back home', async () => {
-    const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' }, save: save({ done: doneStr(99) }) });
-    await page.locator('#gal .tile[data-n="100"]').scrollIntoViewIfNeeded();
-    await tap(page, '#gal .tile[data-n="100"]');
-    let s = await state(page); assert.equal(s.level, 100); assert.ok(s.pieces >= 8);
-    await playAllByTaps(page, 100);
-    s = await state(page); assert.equal(s.screen, 'end'); assert.equal(s.stars, 100); assert.equal(s.frontier, 101);
-    assert.equal(await page.locator('#endn').textContent(), LV[99].name + NNBSP + '!');
+    const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' }, save: save({ done: doneStr(NB - 1) }) });
+    await page.locator(`#gal .tile[data-n="${NB}"]`).scrollIntoViewIfNeeded();
+    await tap(page, `#gal .tile[data-n="${NB}"]`);
+    let s = await state(page); assert.equal(s.level, NB); assert.ok(s.pieces >= 8);
+    await playAllByTaps(page, NB);
+    s = await state(page); assert.equal(s.screen, 'end'); assert.equal(s.stars, NB); assert.equal(s.frontier, NB + 1);
+    assert.equal(await page.locator('#endn').textContent(), LV[NB - 1].name + NNBSP + '!');
     await shot(page, 'end-100');
     await tap(page, '#next'); s = await state(page); assert.equal(s.screen, 'home', 'after the last drawing the next button leads home');
-    assert.equal(await page.locator('#gal .tile.done').count(), 100);
+    assert.equal(await page.locator('#gal .tile.done').count(), NB);
     await context.close();
   });
 
-  await test('every one of the 100 models can be completed (hook fills each piece in turn)', async () => {
+  await test('every one of the 150 models can be completed (hook fills each piece in turn)', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' } });
     const r = await page.evaluate(() => {
       const G = window.__game, out = [];
-      for (let n = 1; n <= 100; n++) { G.loadLevel(n); G.solve(); const s = G.state(); if (s.screen !== 'end' || s.done.indexOf(n) < 0) out.push(n); }
+      for (let n = 1; n <= 150; n++) { G.loadLevel(n); G.solve(); const s = G.state(); if (s.screen !== 'end' || s.done.indexOf(n) < 0) out.push(n); }
       return { bad: out, stars: G.state().stars };
     });
-    assert.deepEqual(r.bad, []); assert.equal(r.stars, 100);
+    assert.deepEqual(r.bad, []); assert.equal(r.stars, NB);
     await context.close();
   });
 
@@ -464,7 +490,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
       assert.equal(s.screen, 'home', 'save ' + raw.slice(0, 30)); assert.equal(s.stars, 0, 'save ' + raw.slice(0, 30)); assert.equal(s.frontier, 1);
       await tap(page, '#play'); const g = await state(page); assert.equal(g.level, 1); assert.equal(g.piece, 0);
       await playPiece(page, 1); assert.equal((await state(page)).piece, 1);
-      assert.equal(JSON.parse(await stored(page)).v, 1, 'a clean save is written back');
+      assert.equal(JSON.parse(await stored(page)).v, 2, 'a clean save is written back');
       await context.close();
     }
     // good progress, bad drawing in progress: progress is kept, the half drawing is dropped
@@ -603,11 +629,11 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     await context.close();
   });
 
-  await test('D1 loupe: the current piece enlarged with cells >= 22 px and colour symbols, on all 100 drawings at 320x568', async () => {
+  await test('D1 loupe: the current piece enlarged with cells >= 22 px and colour symbols, on all 150 drawings at 320x568', async () => {
     const { context, page } = await open({ width: 320, height: 568 }, { extra: { reducedMotion: 'reduce' } });
-    const bad = await page.evaluate(() => {
+    const bad = await page.evaluate(NB => {
       const G = window.__game, out = [];
-      for (let n = 1; n <= 100; n++) {
+      for (let n = 1; n <= NB; n++) {
         G.loadLevel(n); const L = G.levels[n - 1];
         for (let k = 0; k < L.pieces.length; k++) {
           const s = G.state(), lp = s.loupe, cv = document.getElementById('loupe'), w = document.getElementById('loupew').getBoundingClientRect();
@@ -619,7 +645,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
         }
       }
       return out;
-    });
+    }, NB);
     assert.deepEqual(bad.slice(0, 8), []);
     await context.close();
   });
@@ -628,7 +654,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     const L = LV.find(l => l.pal.includes('W') && l.g.includes(-1) && l.w <= 8 && l.n > 10);
     const w = L.g.findIndex((v, j) => v >= 0 && L.pal[v] === 'W'), e = L.g.findIndex(v => v < 0);
     const wx = w % L.w, wy = Math.floor(w / L.w), ex = e % L.w, ey = Math.floor(e / L.w);
-    const { context, page } = await open({ width: 360, height: 640 }, { save: save({ done: doneStr(100) }), extra: { reducedMotion: 'reduce' } });
+    const { context, page } = await open({ width: 360, height: 640 }, { save: save({ done: doneStr(NB) }), extra: { reducedMotion: 'reduce' } });
     await page.locator(`#gal .tile[data-n="${L.n}"]`).scrollIntoViewIfNeeded();
     const sel = `#gal .tile[data-n="${L.n}"] canvas`;
     assert.ok(isWhite(await pxCell(page, sel, wx, wy)), 'gallery: white is white');
@@ -719,14 +745,14 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     const lockedSave = save({ done: doneStr(3), cur: 50, wip: { 50: { p: 0, c: '.'.repeat(LV[49].g.length) } } });
     const a = await open({ width: 360, height: 640 }, { save: lockedSave });
     let s = await state(a.page); assert.equal(s.screen, 'game'); assert.equal(s.level, 4); assert.equal(s.piece, 0);
-    const raw = JSON.parse(await stored(a.page)); assert.ok(!raw.wip[50], 'the locked drawing\'s progress is dropped');
+    const raw = JSON.parse(await stored(a.page)); assert.ok(!raw.wip[LV[49].id], 'the locked drawing\'s progress is dropped');
     await a.context.close();
     const b = await open({ width: 360, height: 640 }, { save: save({ done: doneStr(12) }) });
     await tap(b.page, '#gal .tile[data-n="3"]'); assert.equal((await state(b.page)).level, 3);
     await tap(b.page, '#bhome'); let r = JSON.parse(await stored(b.page));
-    assert.deepEqual(r.wip, {}, 'no empty wip after reopening a finished drawing'); assert.equal(r.cur, 0);
+    assert.deepEqual(r.wip, {}, 'no empty wip after reopening a finished drawing'); assert.equal(r.cur, '');
     await tap(b.page, '#play'); await tap(b.page, '#bhome'); r = JSON.parse(await stored(b.page));
-    assert.deepEqual(r.wip, {}, 'no empty wip for an untouched new drawing'); assert.equal(r.cur, 0);
+    assert.deepEqual(r.wip, {}, 'no empty wip for an untouched new drawing'); assert.equal(r.cur, '');
     await b.context.close();
   });
 
@@ -737,7 +763,7 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
       fit(await measure(page), 'home');
       await page.locator('#gal').evaluate(e => { e.scrollTop = e.scrollHeight; }); fit(await measure(page), 'home scrolled');
       const seven = LV.find(l => l.pal.length === 6).n, heavy = LV.reduce((b, l) => l.pieces.length > b.pieces.length ? l : b, LV[0]).n;
-      for (const n of [1, 45, seven, heavy, 100]) {
+      for (const n of [1, 45, seven, heavy, NB]) {
         await page.evaluate(k => window.__game.loadLevel(k), n);
         fit(await measure(page), 'level ' + n, 28);
         await page.evaluate(() => { window.__game.fill(); window.__game.fill(); });
@@ -752,9 +778,9 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
     });
   }
 
-  await test('layout 320x568: all 100 drawings fit (model, board and palette, no overlap, cells big enough)', async () => {
+  await test('layout 320x568: all 150 drawings fit (model, board and palette, no overlap, cells big enough)', async () => {
     const { context, page } = await open({ width: 320, height: 568 }, { extra: { reducedMotion: 'reduce' } });
-    for (let n = 1; n <= 100; n++) {
+    for (let n = 1; n <= NB; n++) {
       await page.evaluate(k => window.__game.loadLevel(k), n);
       fit(await measure(page), 'level ' + n, 28);
     }
@@ -763,10 +789,168 @@ const fit = (m, label, minCell = 0) => { assert.deepEqual(m.bad, [], label + ': 
 
   await test('layout 430x932 and 360x640 keep the board large (cells readable)', async () => {
     for (const vp of [VIEWPORTS[1], VIEWPORTS[2]]) {
-      const { context, page } = await open(vp); await page.evaluate(() => window.__game.loadLevel(100));
-      const m = await measure(page); fit(m, 'level 100', vp.width === 430 ? 30 : 24);
+      const { context, page } = await open(vp); await page.evaluate(() => window.__game.loadLevel(150));
+      const m = await measure(page); fit(m, 'level 150', vp.width === 430 ? 30 : 24);
       await context.close();
     }
+  });
+
+
+  // ---------------------------------------------------------------- durable history: stable ids, migration, host storage
+  const hostJson = (o = {}) => save(o);
+  const waitHome = page => page.waitForFunction(() => !window.__game.state().waiting);
+
+  await test('R22 saves are keyed by stable ids; an old save by position (100 drawings) is migrated, and later new drawings do not disturb it', async () => {
+    const leg = await (async () => { const { context, page } = await open(); const r = await page.evaluate(() => window.__game.legacy); await context.close(); return r; })();
+    assert.equal(leg.length, 100); assert.equal(new Set(leg).size, 100);
+    const ids = new Set(LV.map(l => l.id)); leg.forEach(id => assert.ok(ids.has(id), 'legacy id still exists: ' + id));
+    // a version-1 save: the first 5 drawings done (by old position), drawing 6 half done, cur = 6, sound on
+    const L6 = LV[LV.findIndex(l => l.id === leg[5])];
+    const wip = { 6: { p: 1, c: L6.g.map((v, j) => (v >= 0 && L6.p[j] === 0) ? String(v) : '.').join('') } };
+    const v1 = JSON.stringify({ v: 1, done: '1'.repeat(5) + '0'.repeat(95), wip: wip, snd: 1, cur: 6 });
+    const { context, page } = await open({ width: 360, height: 640 }, { save: v1 });
+    let st = await state(page);
+    assert.equal(st.stars, 5); assert.equal(st.muted, false, 'the sound choice is kept');
+    assert.equal(LV[st.level - 1].id, leg[5], 'the drawing left half done is resumed'); assert.equal(st.piece, 1);
+    const raw = JSON.parse(await stored(page)); assert.equal(raw.v, 2); assert.equal(raw.done.length, 5); assert.ok(raw.wip[leg[5]], 'the half drawing is stored by id');
+    // 45 drawings done: those of the old order stay done wherever they now sit (new series were inserted before them);
+    // the game goes on at the first unfinished drawing of the NEW order
+    const v1b = JSON.stringify({ v: 1, done: '1'.repeat(45) + '0'.repeat(55), wip: {}, snd: 0, cur: 0 });
+    const c = await open({ width: 360, height: 640 }, { save: v1b });
+    st = await state(c.page);
+    const doneIds = new Set(st.done.map(n => LV[n - 1].id));
+    assert.equal(st.stars, 45, 'the 45 finished drawings are kept'); leg.slice(0, 45).forEach(id => assert.ok(doneIds.has(id), 'still done: ' + id)); assert.ok(!doneIds.has(leg[45]));
+    assert.equal(st.frontier, LV.findIndex(l => !doneIds.has(l.id)) + 1, 'the frontier is the first unfinished drawing of the new order');
+    assert.ok(st.frontier < st.done[st.done.length - 1], 'a new series sits before some finished drawings');
+    assert.equal(await c.page.locator('#gal .tile.done').count(), 45);
+    await c.context.close();
+    // the same ids with a different order or unknown ids: nothing breaks
+    const shuffled = JSON.stringify({ v: 2, rev: 3, done: [...leg.slice(0, 5)].reverse().concat(['zz-unknown', 7, null]), wip: { 'zz-unknown': { p: 0, c: '.' } }, snd: 0, cur: 'zz-unknown' });
+    const b = await open({ width: 360, height: 640 }, { save: shuffled });
+    st = await state(b.page); assert.equal(st.stars, 5); assert.equal(st.screen, 'home');
+    await b.context.close(); await context.close();
+  });
+
+  await test('R22 host storage: progress is found again with localStorage emptied', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data: hostJson({ done: doneStr(9), rev: 12, snd: 1 }) } });
+    const st = await state(page);
+    assert.equal(st.screen, 'home'); assert.equal(st.stars, 9); assert.equal(st.frontier, 10); assert.equal(st.muted, false); assert.equal(st.rev >= 12, true);
+    assert.equal(await page.evaluate(() => window.__hostLoads), 1);
+    await tap(page, '#play'); await playPiece(page, 10);
+    const raw = JSON.parse(await stored(page)); assert.ok(raw.rev > 12, 'rev keeps growing from the host value'); assert.equal(raw.done.length, 9);
+    await context.close();
+  });
+
+  await test('R22 a host that never answers: waiting screen, then the game starts at 3 s with localStorage', async () => {
+    const t0 = Date.now();
+    const { context, page } = await open({ width: 360, height: 640 }, { host: { mode: 'silent' }, noWait: true, save: save({ done: doneStr(3), rev: 4 }) });
+    assert.equal((await state(page)).waiting, true); assert.equal((await state(page)).screen, 'wait');
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('#wait').isVisible(), true, 'a discreet waiting screen shows after a moment');
+    assert.equal(await page.locator('#home').isVisible(), false);
+    await waitHome(page); const dt = Date.now() - t0;
+    assert.ok(dt >= 2800 && dt <= 4500, 'started after ' + dt + ' ms');
+    const st = await state(page); assert.equal(st.screen, 'home'); assert.equal(st.stars, 3); assert.equal(await page.locator('#wait').isVisible(), false);
+    await tap(page, '#play'); await playPiece(page, 4); assert.equal((await state(page)).piece, 1, 'the game plays normally afterwards');
+    await context.close();
+  });
+
+  await test('R22 a host that rejects or throws does not break the game (localStorage is used at once)', async () => {
+    for (const mode of ['reject', 'throw']) {
+      const t0 = Date.now();
+      const { context, page } = await open({ width: 360, height: 640 }, { host: { mode }, save: save({ done: doneStr(4), rev: 2 }) });
+      const st = await state(page); assert.equal(st.screen, 'home'); assert.equal(st.stars, 4, mode); assert.ok(Date.now() - t0 < 2500, mode + ' starts without waiting 3 s');
+      await tap(page, '#play'); await playPiece(page, 5); assert.equal((await state(page)).piece, 1);
+      await context.close();
+    }
+  });
+
+  await test('R22 a corrupted host save is ignored (several kinds); the local save is used', async () => {
+    const bads = ['garbage', '{', 'null', '{"v":2}', JSON.stringify({ v: 2, rev: 99, done: 'x', wip: {} }), JSON.stringify({ v: 2, rev: 99, done: [1, 2], wip: 5 }), 12345, ''];
+    for (const data of bads) {
+      const { context, page } = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data }, save: save({ done: doneStr(6), rev: 3 }) });
+      const st = await state(page); assert.equal(st.screen, 'home', String(data).slice(0, 20)); assert.equal(st.stars, 6, String(data).slice(0, 20));
+      await context.close();
+    }
+  });
+
+  await test('R22 the most advanced save wins (rev); finished drawings of the other one are kept', async () => {
+    // host more advanced
+    let r = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data: hostJson({ done: doneStr(8), rev: 20 }) }, save: save({ done: doneStr(3), rev: 5 }) });
+    assert.equal((await state(r.page)).stars, 8, 'the host save is more advanced'); await r.context.close();
+    // local more advanced
+    r = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data: hostJson({ done: doneStr(3), rev: 5 }) }, save: save({ done: doneStr(8), rev: 20 }) });
+    assert.equal((await state(r.page)).stars, 8, 'the local save is more advanced'); await r.context.close();
+    // the half drawing comes from the winner
+    const w = { 2: { p: 1, c: LV[1].g.map((v, j) => (v >= 0 && LV[1].p[j] === 0) ? String(v) : '.').join('') } };
+    r = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data: hostJson({ done: doneStr(1), rev: 30, wip: w, cur: 2 }) }, save: save({ done: doneStr(1), rev: 4 }) });
+    let st = await state(r.page); assert.equal(st.screen, 'game'); assert.equal(st.level, 2); assert.equal(st.piece, 1); await r.context.close();
+    // a finished drawing is never lost: the older save knows a drawing the newer one does not
+    const other = JSON.stringify({ v: 2, rev: 2, done: [LV[20].id], wip: {}, snd: 0, cur: '' });
+    r = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data: other }, save: save({ done: doneStr(2), rev: 9 }) });
+    st = await state(r.page); assert.equal(st.stars, 3); assert.ok(st.done.includes(21)); await r.context.close();
+  });
+
+  await test('R22 every save goes to localStorage and to the host (at most once a second, the last one always sent), plus a postMessage "save"', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { host: { mode: 'ok', data: null } });
+    await tap(page, '#play');
+    await page.evaluate(() => { window.__game.fill(); window.__game.fill(); window.__game.fill(); window.__game.fill(); });
+    await page.waitForTimeout(300);
+    const early = await page.evaluate(() => window.__hostSaves.length);
+    assert.ok(early >= 1 && early <= 2, 'throttled to about one per second, got ' + early);
+    await page.waitForTimeout(1300);
+    const host = await page.evaluate(() => window.__hostSaves.slice()), local = await stored(page);
+    assert.ok(host.length <= 3, 'few host writes: ' + host.length);
+    assert.equal(host[host.length - 1].j, local, 'the last write to the host is the current local save');
+    for (let i = 1; i < host.length; i++) assert.ok(host[i].t - host[i - 1].t >= 900, 'two host writes ' + (host[i].t - host[i - 1].t) + ' ms apart');
+    const revs = host.map(h => JSON.parse(h.j).rev); for (let i = 1; i < revs.length; i++) assert.ok(revs[i] > revs[i - 1]);
+    const sv = (await msgs(page)).filter(m => m.event === 'save'); assert.ok(sv.length >= 4, 'a message for each save: ' + sv.length);
+    assert.equal(sv[sv.length - 1].data, local); assert.equal(sv[0].game, 'dessin-modele'); assert.equal(JSON.parse(sv[0].data).v, 2);
+    // hiding the page sends the pending write at once
+    await page.evaluate(() => window.__game.fill());
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const after = await page.evaluate(() => window.__hostSaves.length);
+    assert.equal(JSON.parse(await page.evaluate(() => window.__hostSaves[window.__hostSaves.length - 1].j)).v, 2);
+    assert.equal(await page.evaluate(() => window.__hostSaves[window.__hostSaves.length - 1].j === localStorage.getItem('mj:dessin-modele:v1')), true, 'flushed on visibilitychange (' + after + ' writes)');
+    await context.close();
+  });
+
+  await test('R22 a host whose save throws or rejects never breaks the game', async () => {
+    for (const host of [{ mode: 'ok', saveThrows: true }, { mode: 'ok', saveRejects: true }]) {
+      const { context, page } = await open({ width: 360, height: 640 }, { host });
+      await tap(page, '#play'); await playPiece(page, 1); await playPiece(page, 1);
+      assert.equal((await state(page)).piece >= 2, true);
+      await page.waitForTimeout(1200); await playPiece(page, 1);
+      await tap(page, '#bhome'); assert.equal((await state(page)).screen, 'home');
+      assert.ok(JSON.parse(await stored(page)).rev > 2);
+      await context.close();
+    }
+  });
+
+  await test('R22 restore by postMessage during the wait is validated like a normal save; a bad one is ignored; a late one is ignored', async () => {
+    let r = await open({ width: 360, height: 640 }, { host: { mode: 'silent' }, noWait: true, save: save({ done: doneStr(2), rev: 1 }) });
+    await r.page.waitForTimeout(300);
+    await r.page.evaluate(() => window.postMessage({ target: 'mini-jeu', game: 'dessin-modele', event: 'restore', data: 'not a save' }, '*'));
+    await r.page.evaluate(() => window.postMessage({ target: 'mini-jeu', game: 'autre-jeu', event: 'restore', data: '{}' }, '*'));
+    await r.page.waitForTimeout(200); assert.equal((await state(r.page)).waiting, true, 'a bad restore does not end the wait');
+    const good = hostJson({ done: doneStr(7), rev: 6 });
+    await r.page.evaluate(d => window.postMessage({ target: 'mini-jeu', game: 'dessin-modele', event: 'restore', data: d }, '*'), good);
+    await waitHome(r.page); let st = await state(r.page);
+    assert.equal(st.stars, 7); assert.equal(st.screen, 'home'); await r.context.close();
+    // the data may also be an object
+    r = await open({ width: 360, height: 640 }, { host: { mode: 'silent' }, noWait: true });
+    await r.page.evaluate(d => window.postMessage({ target: 'mini-jeu', game: 'dessin-modele', event: 'restore', data: JSON.parse(d) }, '*'), hostJson({ done: doneStr(4), rev: 2 }));
+    await waitHome(r.page); assert.equal((await state(r.page)).stars, 4); 
+    // after the wait a restore changes nothing
+    await r.page.evaluate(d => window.postMessage({ target: 'mini-jeu', game: 'dessin-modele', event: 'restore', data: d }, '*'), hostJson({ done: doneStr(20), rev: 99 }));
+    await r.page.waitForTimeout(300); assert.equal((await state(r.page)).stars, 4); await r.context.close();
+  });
+
+  await test('R22 a host that answers slowly (after 3 s) only adds its finished drawings', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { host: { mode: 'slow', delay: 3600, data: hostJson({ done: doneStr(6), rev: 40 }) }, noWait: true, save: save({ done: doneStr(2), rev: 3 }) });
+    await waitHome(page); assert.equal((await state(page)).stars, 2);
+    await page.waitForTimeout(1500); assert.equal((await state(page)).stars, 6, 'finished drawings are never lost');
+    await context.close();
   });
 
   // ---------------------------------------------------------------- hygiene

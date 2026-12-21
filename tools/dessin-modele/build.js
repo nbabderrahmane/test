@@ -19,11 +19,15 @@ const PALETTE = {
   K: ['rose', '#F58FB4', 'cross'], N: ['marron', '#8A5A2E', 'hexagon'], W: ['blanc', '#FFFFFF', 'bar'],
   D: ['noir', '#2B2F3A', 'dtri'], E: ['gris', '#A8B0BC', 'moon'], T: ['beige', '#EBCF8F', 'dots'],
 };
-const MAXP = [4, 5, 5, 6, 7, 8, 9, 10, 10, 11];
-const GRID = [5, 6, 7, 8, 8, 9, 10, 10, 10, 10];     // grid size per series (10x10 at most)
+const MAXP = [4, 5, 5, 5, 6, 7, 7, 8, 8, 8, 9, 10, 10, 10, 11];
+const GRID = [5, 6, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 10, 10, 10];     // grid size per series (10x10 at most)
 const LIMITS = { colours: 6, cells: 90, pieces: 12, bboxW: 7, bboxH: 6, minPiece: 2 };   // see docs/jeux/dessin-modele.md
-const MINF = [0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.75];   // pieces smaller than MINF*MAXP join a neighbour
+const MINF = [0.6, 0.6, 0.6, 0.6, 0.8, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.75];   // pieces smaller than MINF*MAXP join a neighbour
 const ROWS_UNTIL = 2;                               // series 1-2: row by row; then by parts of the drawing
+// Stable identifiers: a drawing keeps its id for ever (saves are keyed by id, not by position). The default id is the
+// slug of the name; LEGACY_IDS is the order of the first 100-drawing version, to migrate saves made with numbers.
+const slug = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const LEGACY_IDS = ["un-plus", "une-fleche", "un-losange", "une-etoile", "un-coeur", "un-triangle", "un-rond", "une-cible", "un-carre", "un-damier", "une-banane", "un-citron", "une-carotte", "un-ananas", "une-poire", "une-pomme", "une-orange", "une-fraise", "une-pasteque", "un-kiwi", "une-tortue", "un-canard", "un-oiseau", "un-chien", "un-chat", "un-papillon", "un-lapin", "une-souris", "une-grenouille", "un-cochon", "une-baleine", "une-etoile-de-mer", "un-poisson", "un-parasol", "un-sous-marin", "un-crabe", "une-meduse", "un-seau", "une-pieuvre", "un-coffre", "une-chaise", "une-lampe", "un-parapluie", "une-bougie", "une-tasse", "un-lit", "une-pile-de-livres", "une-maison", "une-horloge", "un-cadre", "un-avion", "un-helicoptere", "un-bateau", "une-voiture", "un-tracteur", "un-train", "une-montgolfiere", "un-camion", "un-camion-de-pompiers", "un-bus", "un-cactus", "une-tulipe", "un-arc-en-ciel", "une-abeille", "un-soleil", "un-arbre", "une-montagne", "un-champignon", "un-tournesol", "une-coccinelle", "la-lune", "une-comete", "une-etoile-filante", "un-satellite", "un-extraterrestre", "une-fusee", "une-planete", "une-soucoupe", "un-astronaute", "la-terre", "une-glace", "des-ballons", "une-sucette", "une-boule-a-facettes", "un-chapeau-de-fete", "un-petit-gateau", "un-gateau", "une-guirlande", "une-couronne", "un-cadeau", "une-girafe", "un-dinosaure", "un-perroquet", "un-phare", "un-robot", "un-hibou", "une-licorne", "un-elephant", "un-chateau", "un-lion"];
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
 
 function expand(d, w) {
@@ -173,11 +177,14 @@ function build() {
       const pid = new Array(flat.length).fill('.');
       pcs.forEach((p, k) => p.forEach(j => { pid[j] = B36[k]; }));
       pcs.forEach(p => { if (!connected(p, S.w, S.w)) throw new Error(`${d.name}: a piece is not contiguous`); });
-      out.push([d.name, S.w, pal.join(''), g.map(v => v < 0 ? '.' : v).join(''), pid.join('')]);
+      out.push([d.name, S.w, pal.join(''), g.map(v => v < 0 ? '.' : v).join(''), pid.join(''), d.id || slug(d.name)]);
       stats.push({ series: si + 1, name: d.name, w: S.w, colours: pal.length, cells: flat.replace(/\./g, '').length, pieces: pcs.length, maxPiece: Math.max(...pcs.map(p => p.length)), minPiece: Math.min(...pcs.map(p => p.length)) });
       } catch (e) { issues.push(`S${si + 1} ${e.message}`); }
     });
   });
+  const ids = out.map(r => r[5]);
+  ids.forEach((id, i) => { if (ids.indexOf(id) !== i) issues.push('duplicate id ' + id); });
+  LEGACY_IDS.forEach(id => { if (!ids.includes(id)) issues.push('legacy id missing: ' + id); });
   return { out, stats, issues };
 }
 
@@ -186,7 +193,7 @@ if (require.main === module) {
   if (issues.length) { console.log('PROBLEMS:\n  ' + issues.join('\n  ')); if (!process.argv.includes('--check')) process.exit(1); }
   const pal = {}; Object.keys(PALETTE).forEach(k => { pal[k] = PALETTE[k]; });
   const names = SERIES.map(s => s.name);
-  const block = '/*DATA*/\nconst PAL=' + JSON.stringify(pal) + ';\nconst SERIES=' + JSON.stringify(names) + ';\nconst DATA=[\n' + out.map(r => JSON.stringify(r)).join(',\n') + '\n];\n/*END*/';
+  const block = '/*DATA*/\nconst PAL=' + JSON.stringify(pal) + ';\nconst SERIES=' + JSON.stringify(names) + ';\nconst LEGACY=' + JSON.stringify(LEGACY_IDS) + ';\nconst DATA=[\n' + out.map(r => JSON.stringify(r)).join(',\n') + '\n];\n/*END*/';
   if (process.argv.includes('--check')) {
     const per = {}; stats.forEach(s => { (per[s.series] = per[s.series] || []).push(s); });
     for (const k in per) {
@@ -204,4 +211,4 @@ if (require.main === module) {
     console.log('written', out.length, 'drawings,', block.length, 'bytes of data');
   }
 }
-module.exports = { build, PALETTE };
+module.exports = { build, PALETTE, LEGACY_IDS };

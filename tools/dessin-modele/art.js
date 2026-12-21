@@ -2,7 +2,7 @@
 /* Source art of "Petit Pinceau" (games/dessin-modele). One drawing = name + rows of palette letters ('.' = empty).
  * sym = rows only give the left half (centre column included for odd widths); the builder mirrors them. */
 const a = (name, rows, sym) => ({ name, rows, sym: !!sym });
-module.exports = [
+const OLD = [
 { name: 'Formes', w: 5, items: [
   a('Un carré', ['BBB','BCC','BCC','BCC','BBB'], 1),
   a('Un rond', ['.OO','OYY','OYY','OYY','.OO'], 1),
@@ -97,7 +97,7 @@ module.exports = [
   a('Un satellite', ['....RR....','....D.....','BCB.EE.BCB','BCBDEEDBCB','CBCEYYECBC','BCBEYYEBCB','CBCDEEDCBC','.....E....','....EEE...','..........']),
   a('La Terre', ['...BBBB...','..CCGGBB..','.BGGGGWWB.','BBGLGBBGLB','BBBGBBBGGG','BBWWBBBGGG','BGLBBBBBLB','.BGGGBBBB.','..BGGBBB..','...BBBB...']),
   a('Un extraterrestre', ['.Y...','.L...','.GGGG','.GGGG','GDDDG','GDWDG','.GGGG','..GGR','...GG','....G'], 1),
-  a('Une comète', ['.....YYYY.','....YYYYYY','....YWYYYY','..OOYYYYYY','.OOOOYYYY.','ROOOOYYY..','RROO......','RRO.......','R.........','..........']),
+  a('Une comète', ['.....CCCC.','....CCCCCC','....CWCCCC','..BBCCCCCC','.BBBBCCCC.','PBBBBCCC..','PPBB......','PPB.......','P.........','..........']),
 ]},
 { name: 'La fête', w: 10, items: [
   a('Des ballons', ['.RRR......','RWRRR.BBB.','RRRRRBWBBB','RRRRRBBBBB','.RRR.BBBBB','..R...BBB.','..D....B..','..DD..DD..','...DDDD...','....DD....']),
@@ -118,9 +118,76 @@ module.exports = [
   a('Une girafe', ['.N.N......','.YYYY.....','YYDYY.....','YYYYY.....','..YYO.....','..YYO.....','..YYYYYYY.','..YNYYNYYY','..YNYYNYY.','..Y.Y.Y.Y.']),
   a('Un château', ['E.E.R','EEE.N','EDEEE','EEEEE','EEEED','EEEEE','EEENN','EEENN','EEENN','.....'], 1),
   a('Un robot', ['....R','....D','.EEEE','.ECCE','.EEEE','.EDDD','..EEE','EBBBB','EBYYR','.EE..'], 1),
-  a('Une licorne', ['....Y','...YY','.PEYY','PKEWW','PKEWW','PKEDW','PKEWW','PKEWW','.PEWK','..EEE'], 1),
+  a('Une licorne', ['.Y........','.Y..P.....','.WWWWPP...','WWDWWKPP..','WWWWWWKP..','KWWWWWKPP.','.WWWWWWKP.','..WWWWWWK.','..WWWWWW..','..WWWWWW..']),
   a('Un phare', ['....R','...RR','.YYDY','YYYDY','..RRR','...WW','...RR','...WW','..NNN','BBBBB'], 1),
   a('Un dinosaure', ['GG........','GDG.......','.GG.......','..G.......','..GG......','..GGGGGGG.','.GGLGGLGGG','GGGGGGGGG.','.GG..GG...','TTTTTTTTTT']),
   a('Un lion', ['..OOO','.OOOO','OOYYY','OOYDY','OOYYY','OOYYN','OOYWW','.OOYD','.OOOO','..OOO'], 1),
 ]},
 ];
+
+// ---- series added in the third pass (150 drawings): jouets, à table, vêtements, sports et jeux, musique
+const NEW = {
+jouets: { name: 'Les jouets', w: 8, items: [
+  a('Une balle', ['....','..WY','.RWY','BRWY','BRWY','BRWY','.RWY','..WY'], 1),
+  a('Des cubes', ['...GG...','..GGGG..','..YYYY..','..YDDY..','..YYYY..','RRRRBBBB','RWWRBWWB','RRRRBBBB']),
+  a('Une toupie', ['...N','...N','.BBB','RRRR','YYYY','.RRR','..RR','...N'], 1),
+  a('Un cerf-volant', ['...YY...','..RYYB..','.RRYYBB.','.GGYYPP.','..GYYP..','...YY...','....N...','...RNR..']),
+  a('Un hochet', ['..BB','.BYY','BYYR','BYYR','.BYY','..BB','...N','..PP'], 1),
+  a('Un ours en peluche', ['.NN.','.NNN','.NDN','.NTT','.NTD','NNRR','..NN','.NN.'], 1),
+  a('Une poupée', ['..NN','.NNN','.NTT','NTDT','.NTR','..RR','RRRR','..T.'], 1),
+  a('Un soldat de plomb', ['..DD','..DD','..TT','RRRR','RRYR','..BB','.BB.','.DD.'], 1),
+  a('Un clown', ['...Y','..BB','.BBB','OWWW','OWDW','.WWR','.WRR','....'], 1),
+  a('Un pingouin', ['..DD','.DWD','.DDY','.DWW','DDWW','.DWW','..WW','.OO.'], 1),
+]},
+table: { name: 'À table', w: 8, items: [
+  a('Un verre de lait', ['....R...','CCCCRCCC','C...R..C','COOOROOC','COOOROOC','COOOOOOC','.COOOOC.','..CCCC..']),
+  a('Un œuf au plat', ['..EE','.EWW','EWWY','EWWY','EWWW','.EWW','..EE','....'], 1),
+  a('Un fromage', ['......YY','....YYYY','..YYYYYY','YYYYYYYY','YOOYYOOY','YYYYYOOY','YYOOYYYY','YYYYYYYY']),
+  a('Un biscuit', ['..OOOO..','.OONNOO.','OOOOOOOO','ONNOONNO','OOOOOOOO','OOONNOOO','.OOOOOO.','..OOOO..']),
+  a('Un bol de soupe', ['..E.','..EE','.OOO','WWWW','.BBB','.BBB','..BB','..BB'], 1),
+  a('Une casserole', ['...DD...','..RRRR..','.RRRRRR.','NEEEEEEN','NEEEEEEN','.EEEEEE.','.EEEEEE.','..EEEE..']),
+  a('Un pot de confiture', ['..KKKK..','.KKKKKK.','..DDDD..','.RRRRRR.','.RWWWWR.','.RWWWWR.','.RRRRRR.','..RRRR..']),
+  a('Une pizza', ['..TT','.TYR','TYYY','TYRY','TYYR','.TYR','..TT','....'], 1),
+  a('Un hamburger', ['..OO','.OWO','OOOO','GGGG','YYYY','NNNN','OOOO','.OOO'], 1),
+  a('Un hot-dog', ['........','.OOOOOO.','OOOOOOOO','RRRRRRRR','RYYYYYYR','RRRRRRRR','OOOOOOOO','.OOOOOO.']),
+]},
+habits: { name: 'Les vêtements', w: 9, items: [
+  a('Une chaussette', ['BBBBB....','YYYYY....','YYYYY....','YYYYY....','YYYYYYY..','RYYYYYYBB','RRYYYYYBB','.RRYYYYBB','.........']),
+  a('Une moufle', ['.........','...RRRR..','..RRRRRR.','..RRRRRR.','.RRKRKRR.','.RRRKRRR.','..RRRRRR.','..WWWWWW.','..WWWWWW.']),
+  a('Un bonnet', ['...WW','..WWW','..RRR','.RRRR','.WWWW','.RRRR','BBBBB','BBDBB','.....'], 1),
+  a('Une casquette', ['..RRRR...','.RRRRRR..','RRRRRRRR.','RRRWWRRRR','RRRRRRRRR','EEEEEEEEE','...DDDDDD','.........','.........']),
+  a('Un t-shirt', ['.BB...BB.','BBBBBBBBB','BBBBBBBBB','WWBBBBBWW','..BBYBB..','..BBBBB..','..BBBBB..','..BBBBB..','.........']),
+  a('Un short', ['.........','.WWWWWWW.','.BBBDBBB.','.BBBBBBB.','.BBBBBBB.','.BBB.BBB.','.BB...BB.','.BB...BB.','.WW...WW.']),
+  a('Un pantalon', ['.DDDYDDD.','.BBBBBBB.','.BCBBBCB.','.BBBBBBB.','.BBB.BBB.','.BBB.BBB.','.BBB.BBB.','.BBB.BBB.','.........']),
+  a('Une robe', ['.R...','.R...','.RRRR','..RRR','..YYY','.RRRR','.RRRR','RRRRR','KKKKK'], 1),
+  a('Une chaussure', ['DDD......','BBB......','BBBY.....','BBBYY....','BBBBBYBB.','BBBBBBBBB','WWWWWWWWW','EEEEEEEEE','.........']),
+  a('Un manteau', ['.WW..','.RRRR','RRRRY','RRRRR','RRRRY','.RRRR','.RRRY','.RRRR','.....'], 1),
+]},
+sports: { name: 'Sports et jeux', w: 9, items: [
+  a('Un ballon de foot', ['..WDD','.WWWW','WWWWW','WWWDD','DWDDD','WWWDD','WWWWW','.WWWW','..WDD'], 1),
+  a('Un ballon de basket', ['..OOD','.OOOD','ODOOD','ODOOD','DDDDD','ODOOD','ODOOD','.OOOD','..OOD'], 1),
+  a('Un ballon de rugby', ['.........','...NNN...','.NWNNNWN.','NNWNNNWNN','NNWWWWWNN','NNWNNNWNN','.NWNNNWN.','...NNN...','.........']),
+  a('Une raquette', ['.RRRRRRR.','RCWCWCWCR','RCWCWCWCR','RCWCWCWCR','RCWCWCWCR','.RRRRRRR.','....D....','....D....','....D....']),
+  a('Un dé', ['.........','.RRRRRRR.','RRWRRRWRR','RRRRRRRRR','RRRRWRRRR','RRRRRRRRR','RRWRRRWRR','.RRRRRRR.','.........']),
+  a('Une quille', ['...WW','...WW','...RR','..WWW','.WWWW','.WWWW','.RRRR','..WWW','..WWW'], 1),
+  a('Une carte à jouer', ['.EEEEEEE.','.EWWWWWE.','.EWRWWWE.','.EWWWWWE.','.ERRWRRE.','.ERRRRRE.','.EWRRRWE.','.EWWRWWE.','.EEEEEEE.']),
+  a('Une coupe', ['.YYYY','YYYYY','Y.YYY','..YYR','...YY','...YY','..NNN','.NNNN','NNNNN'], 1),
+  a('Une médaille', ['..RBB','..RBB','..RBB','..YYY','.YYYY','.YOOO','.YOOO','.YYYY','..YYY'], 1),
+  a('Un patin à roulettes', ['RRR......','RRR......','RRRY.....','RRRYY....','RRRRRRRR.','RRRRRRRRR','DDDDDDDDD','KK.KK.KK.','KK.KK.KK.']),
+]},
+musique: { name: 'La musique', w: 10, items: [
+  a('Une note de musique', ['..BBBBBBBB','..BBBBBBBB','..DD....DD','..DD....DD','..DD....DD','..DD....DD','BBBB..BBBB','BBBB..BBBB','BBBB..BBBB','.BB....BB.']),
+  a('Un micro', ['...EEEE...','.EEEEEEEE.','.DDDDDDDD.','.EEEEEEEE.','.DDDDDDDD.','..EEEEEE..','...RRRR...','...DDDD...','...DDDD...','....DD....']),
+  a('Un casque', ['..DDDDDD..','.DDDDDDDD.','DD......DD','DD......DD','RRK....KRR','RRK....KRR','RRK....KRR','RRK....KRR','RRK....KRR','.RR....RR.']),
+  a('Des maracas', ['.RR....BB.','RRYR..BYBB','RYRR..BBYB','RRRY..YBBB','RYRR..BBYB','.RR....BB.','..NN..NN..','..NN..NN..','..NN..NN..','..DD..DD..']),
+  a('Une guitare', ['...DD','....N','....N','..OOO','..OOO','...OO','.OOOO','OOODD','OOOOO','.OOOO'], 1),
+  a('Un violon', ['...DD.....','...DD...E.','...DD...E.','.NNNNNN.E.','.NNNNNN.E.','.NDNNDN.E.','..NNNN..E.','.NNNNNN.E.','.NDNNDN.E.','.NNNNNN.D.']),
+  a('Une trompette', ['.D.D.D...Y','.Y.Y.Y..YY','.Y.Y.Y.YYY','DYYYYYYYYY','DDYYYYYYYY','DYYYYYYYYY','.......YYY','........YY','.........Y','..........']),
+  a('Un tambourin', ['...RY','..RTT','.RTTT','RTTTT','YTTTT','YTTTT','RTTTT','.RTTT','..RTT','...RY'], 1),
+  a('Une cloche', ['....Y','...YY','..YYY','.YWYY','.YYYY','.YYYY','YYYYY','OOOOO','....R','....R'], 1),
+  a('Un tambour', ['.N...','.N...','.N...','TTTTT','RRRWW','RRWWR','RWWRR','WWRRR','TTTTT','.....'], 1),
+]},
+};
+const BY = {}; OLD.forEach(s => { BY[s.name] = s; });
+module.exports = [BY['Formes'], BY['Au marché'], BY['Animaux'], NEW.jouets, BY['La mer'], BY['La maison'], NEW.table, NEW.habits,
+  BY['Les véhicules'], NEW.sports, BY['La nature'], NEW.musique, BY['L’espace'], BY['La fête'], BY['Grand défi']];
