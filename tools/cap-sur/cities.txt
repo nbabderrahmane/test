@@ -122,3 +122,41 @@ Ghardaïa|Algérie|32.5|3.7
 Lobito|Angola|-12.4|13.5
 Huambo|Angola|-12.8|15.7
 Bujumbura|Burundi|-3.4|29.4
+# monde (drapeau w : hors d'Afrique ; c : capitale au statut stable)
+Paris|France|48.9|2.4|cw
+Marseille|France|43.3|5.4|w
+Lyon|France|45.8|4.8|w
+Bruxelles|Belgique|50.8|4.4|cw
+Genève|Suisse|46.2|6.1|w
+Londres|Royaume-Uni|51.5|-0.1|cw
+Madrid|Espagne|40.4|-3.7|cw
+Barcelone|Espagne|41.4|2.2|w
+Lisbonne|Portugal|38.7|-9.1|cw
+Rome|Italie|41.9|12.5|cw
+Berlin|Allemagne|52.5|13.4|cw
+Istanbul|Turquie|41.0|29.0|w
+Athènes|Grèce|38.0|23.7|cw
+Moscou|Russie|55.8|37.6|cw
+Dubaï|Émirats arabes unis|25.3|55.3|w
+Riyad|Arabie saoudite|24.7|46.7|cw
+Mumbai|Inde|19.1|72.9|w
+Delhi|Inde|28.6|77.2|cw
+Pékin|Chine|39.9|116.4|cw
+Shanghai|Chine|31.2|121.5|w
+Tokyo|Japon|35.7|139.7|cw
+Séoul|Corée du Sud|37.6|127.0|cw
+Bangkok|Thaïlande|13.8|100.5|cw
+Jakarta|Indonésie|-6.2|106.8|w
+Sydney|Australie|-33.9|151.2|w
+Montréal|Canada|45.5|-73.6|w
+New York|États-Unis|40.7|-74.0|w
+Washington|États-Unis|38.9|-77.0|cw
+Miami|États-Unis|25.8|-80.2|w
+Mexico|Mexique|19.4|-99.1|cw
+Bogota|Colombie|4.7|-74.1|cw
+Lima|Pérou|-12.0|-77.0|cw
+Rio de Janeiro|Brésil|-22.9|-43.2|w
+São Paulo|Brésil|-23.6|-46.6|w
+Buenos Aires|Argentine|-34.6|-58.4|cw
+Los Angeles|États-Unis|34.1|-118.2|w
+Port-au-Prince|Haïti|18.5|-72.3|cw

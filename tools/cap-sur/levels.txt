@@ -19,3 +19,33 @@
 18|Durban
 19|Bobo-Dioulasso
 20|Toamasina
+21|Abidjan
+22|Tunis
+23|Bamako
+24|Ouagadougou
+25|Yaoundé
+26|Libreville
+27|Rabat
+28|Cotonou
+29|Lomé
+30|Conakry
+31|Oran
+32|Antananarivo
+33|Pointe-Noire
+34|Saint-Louis
+35|Paris
+36|Bruxelles
+37|Madrid
+38|Lisbonne
+39|Rome
+40|Istanbul
+41|Montréal
+42|Dubaï
+43|Moscou
+44|Mumbai
+45|New York
+46|Rio de Janeiro
+47|Pékin
+48|Tokyo
+49|Mexico
+50|Sydney

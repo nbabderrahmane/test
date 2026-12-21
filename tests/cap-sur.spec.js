@@ -18,7 +18,7 @@ const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 
 // ---- source data, read independently of the game
 const lines = f => fs.readFileSync(path.join(__dirname, '..', 'tools', 'cap-sur', f), 'utf8').split('\n').filter(l => l.trim() && l[0] !== '#');
-const CITIES = lines('cities.txt').map(l => { const [name, country, lat, lon, c] = l.split('|'); return { name, country, lat: +lat, lon: +lon, cap: c === 'c' }; });
+const CITIES = lines('cities.txt').map(l => { const [name, country, lat, lon, c] = l.split('|'); return { name, country, lat: +lat, lon: +lon, cap: (c || '').includes('c'), world: (c || '').includes('w') }; });
 const ANSWERS = lines('levels.txt').map(l => l.split('|')[1]);
 const strip = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const city = name => CITIES.find(c => c.name === name);
@@ -37,7 +37,10 @@ function dir8(a, b) {
   for (let i = 0; i < 8; i++) { const d = Math.min(Math.abs(deg - i * 45), 360 - Math.abs(deg - i * 45)); if (d < bd) { bd = d; best = i; } }
   return best;
 }
-const pctOf = km => Math.max(0, Math.min(99, Math.round(100 * (1 - km / 9000))));
+const scaleOf = n => n >= 35 ? 20000 : 9000;
+const pctOf = (km, n) => Math.max(0, Math.min(99, Math.round(100 * (1 - km / scaleOf(n)))));
+// The first 20 levels, frozen: they must never change (the content of pass 1).
+const FROZEN20 = ['Nairobi', 'Dakar', 'Le Caire', 'Alger', 'Kinshasa', 'Windhoek', 'Niamey', 'Lilongwe', 'Casablanca', 'Lagos', 'Le Cap', 'Douala', 'Dar es Salaam', 'Alexandrie', 'Kumasi', 'Lubumbashi', 'Marrakech', 'Durban', 'Bobo-Dioulasso', 'Toamasina'];
 
 let browser;
 const problems = [];
@@ -74,9 +77,11 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
     else Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
     if (clip) Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__shared.push(t); return Promise.resolve(); } }, configurable: true });
   }, { save: opts.save || null, raw: opts.raw === undefined ? null : opts.raw, key: KEY, config: opts.config || null, share: !!opts.share, clip: !!opts.clip, nostore: !!opts.nostore });
+  if (opts.hostScript) await context.addInitScript(opts.hostScript);
   const page = await newPage(context);
   await page.goto(URL + (opts.hash || ''));
   await page.waitForFunction(() => !!window.__game);
+  if (!opts.noWait) await page.waitForFunction(() => window.__game.state().ready, null, { timeout: 6000 });
   return { context, page };
 }
 // Reload = same storage content, new browser context. (In headless Chromium a file:// page that is reloaded, or
@@ -91,7 +96,7 @@ const msgs = page => page.evaluate(() => new Promise(r => setTimeout(() => r(win
 const events = async (page, name) => (await msgs(page)).filter(m => m.event === name);
 const savedData = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
 const winShown = page => page.waitForSelector('#win:not([hidden])', { timeout: 4000 });
-const FULL = { max: 20, stars: new Array(20).fill(0), best: new Array(20).fill(0) };   // everything unlocked, nothing won
+const FULL = { max: 50, stars: new Array(50).fill(0), best: new Array(50).fill(0) };   // everything unlocked, nothing won
 
 // Real taps: type in the field, tap the suggestion, tap Valider.
 async function playName(page, name, how = 'fill') {
@@ -124,7 +129,7 @@ const measure = page => page.evaluate(() => {
   const vis = el => {
     const q = el.getBoundingClientRect();
     if (!(q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden')) return false;
-    const box = el.closest('#sugg');   // scrolled out of its list = not on screen
+    const box = el.closest('#sugg, #grid, #list');   // scrolled out of its list = not on screen
     if (box) { const c = box.getBoundingClientRect(); if (q.top >= c.bottom - 1 || q.bottom <= c.top + 1) return false; }
     return true;
   };
@@ -166,15 +171,17 @@ function checkFit(m, tag) {
   });
 
   // ---------------------------------------------------------------- content
-  await test('content: embedded cities = source, ~120 cities in Africa, 20 levels (8 capitals first), no disputed territory', async () => {
+  await test('content: embedded cities = source, 123 African + 37 world cities, 50 levels (20 frozen, 8 capitals first), no disputed territory', async () => {
     const { context, page } = await open();
     const info = await page.evaluate(() => ({ cities: window.__game.cities, levels: window.__game.levels, fns: ['loadLevel', 'guess', 'seed', 'state'].map(k => typeof window.__game[k]) }));
     assert.deepEqual(info.fns, ['function', 'function', 'function', 'function']);
-    assert.ok(CITIES.length >= 110 && CITIES.length <= 135, 'city count ' + CITIES.length);
+    assert.equal(CITIES.filter(c => !c.world).length, 123, 'African cities');
+    assert.ok(CITIES.filter(c => c.world).length >= 30 && CITIES.length <= 200, 'city count ' + CITIES.length);
     assert.deepEqual(info.cities.map(c => [c.name, c.country, c.lat, c.lon, c.capital]), CITIES.map(c => [c.name, c.country, c.lat, c.lon, c.cap]));
     assert.equal(new Set(CITIES.map(c => strip(c.name).replace(/[^a-z]/g, ''))).size, CITIES.length, 'duplicate names');
     CITIES.forEach(c => {
-      assert.ok(c.lat >= -35.5 && c.lat <= 37.5 && c.lon >= -26 && c.lon <= 58, c.name + ' is outside Africa');
+      if (!c.world) assert.ok(c.lat >= -35.5 && c.lat <= 37.5 && c.lon >= -26 && c.lon <= 58, c.name + ' is outside Africa');
+      else assert.ok(!/Madagascar|Maroc|Algérie|Tunisie|Égypte|Nigeria|Sénégal/.test(c.country), c.name + ' flagged world');
       const dec = ['Kinshasa', 'Brazzaville'].includes(c.name) ? 100 : 10;   // R16: two decimals for the two twin capitals only
       assert.ok(Math.abs(c.lat * dec - Math.round(c.lat * dec)) < 1e-6 && Math.abs(c.lon * dec - Math.round(c.lon * dec)) < 1e-6, c.name + ': decimals');
     });
@@ -184,15 +191,20 @@ function checkFit(m, tag) {
     assert.ok(!city('Malabo').cap, 'R16: Malabo (capital in transition) must not be marked capital');
     const banned = /laayoune|laâyoune|dakhla|hargeisa|sahara|sahrawi|el aaiun|\bsmara\b|boujdour|berbera/i;
     CITIES.forEach(c => assert.ok(!banned.test(c.name + ' ' + c.country), 'disputed territory: ' + c.name));
-    assert.equal(ANSWERS.length, 20);
-    assert.equal(info.levels.length, 20);
+    assert.equal(ANSWERS.length, 50);
+    assert.equal(info.levels.length, 50);
+    assert.deepEqual(ANSWERS.slice(0, 20), FROZEN20, 'the first 20 levels changed');
+    const invented = /Jérusalem|Taipei|Pristina|Hong Kong|Macao|Crimée|Gaza|Laâyoune|Fort-de-France|Saint-Denis|Papeete|Nouméa|Cayenne|Mayotte|Nusantara/i;
+    CITIES.forEach(c => assert.ok(!invented.test(c.name), 'contested or overseas place: ' + c.name));
+    assert.ok(!city('Jakarta').cap, 'Jakarta: capital in transition, not marked');
     assert.deepEqual(Object.keys(info.levels[0]), ['n', 'kind'], 'levels must not carry an answer');
     ANSWERS.forEach((a, i) => {
       assert.ok(city(a), 'unknown answer ' + a);
-      assert.equal(info.levels[i].kind, i < 8 ? 'capitale' : 'ville', 'level ' + (i + 1) + ' kind');
+      assert.equal(info.levels[i].kind, city(a).cap ? 'capitale' : 'ville', 'level ' + (i + 1) + ' kind');
+      if (i >= 8 && i < 20) assert.ok(!city(a).cap, 'levels 9-20 are large cities');
       if (i < 8) assert.ok(city(a).cap, a + ' is not a capital');
     });
-    assert.equal(new Set(ANSWERS).size, 20, 'repeated answer');
+    assert.equal(new Set(ANSWERS).size, 50, 'repeated answer');
     const sheet = fs.readFileSync(path.join(__dirname, '..', 'docs', 'contenu', 'cap-sur.md'), 'utf8');
     assert.match(sheet, /à valider par un humain avant publication/i);
     CITIES.forEach(c => assert.ok(sheet.includes('| ' + c.name + ' |'), 'missing from the content sheet: ' + c.name));
@@ -200,12 +212,12 @@ function checkFit(m, tag) {
     await context.close();
   });
 
-  await test('haversine, 8 arrows and proximity agree with an independent computation (20 levels x 6 guesses)', async () => {
+  await test('haversine, 8 arrows and proximity agree with an independent computation (50 levels x 6 guesses)', async () => {
     const { context, page } = await open();
     // a known real-world figure: Le Caire - Le Cap is about 7 200 km
     const cc = hav(city('Le Caire'), city('Le Cap'));
     assert.ok(cc > 7000 && cc < 7400, 'Cairo-Cape Town ' + cc);
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= 50; n++) {
       const t = city(ANSWERS[n - 1]);
       const guesses = CITIES.filter((c, i) => c.name !== t.name && (i * 7 + n * 3) % 20 === 0).slice(0, 6);
       assert.ok(guesses.length >= 3);
@@ -216,7 +228,7 @@ function checkFit(m, tag) {
         const g = guesses[i], km = Math.round(hav(g, t));
         assert.equal(row.km, km, `level ${n} ${g.name}: km`);
         assert.equal(row.dir, dir8(g, t), `level ${n} ${g.name}: direction`);
-        assert.equal(row.pct, pctOf(km), `level ${n} ${g.name}: pct`);
+        assert.equal(row.pct, pctOf(km, n), `level ${n} ${g.name}: pct`);
         assert.equal(row.arrow, '↑↗→↘↓↙←↖'[row.dir]);
         dirsSeen.add(row.dir);
       });
@@ -240,12 +252,12 @@ function checkFit(m, tag) {
     await context.close();
   });
 
-  // ---------------------------------------------------------------- real taps, 20 levels
-  await test('the 20 levels are won by real taps (type, tap a suggestion, tap Valider), chained with Suivant', async () => {
+  // ---------------------------------------------------------------- real taps, 50 levels
+  await test('levels 1-4 and 21, 50 are won by real taps (type, tap a suggestion, tap Valider), chained with Suivant', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { save: FULL });
     await page.locator('#bLevels').tap();
     await page.locator('[data-level="1"]').tap();
-    for (let n = 1; n <= 20; n++) {
+    for (const n of [1, 2, 3, 4]) {
       let st = await state(page);
       assert.equal(st.level, n); assert.equal(st.attempts, 0);
       await playName(page, ANSWERS[n - 1], n === 1 ? 'type' : 'fill');
@@ -254,18 +266,47 @@ function checkFit(m, tag) {
       assert.ok(st.found && st.over && st.guesses[0].hit && st.guesses[0].pct === 100, 'level ' + n);
       assert.equal(st.stars, 3);
       assert.equal(await page.locator('#wStars svg.on').count(), 3);
-      if (n < 20) { await page.locator('#bNext').tap(); } else { assert.equal(await page.locator('#bNext').innerText(), 'Niveaux'); await page.locator('#bNext').tap(); assert.equal((await state(page)).screen, 'levels'); }
+      if (n < 4) await page.locator('#bNext').tap();
+    }
+    for (const n of [21, 50]) {   // the grid scrolls in its own area and opens far levels
+      await page.locator('#bNext').tap();
+      await page.locator('#bMap').tap();
+      await page.locator(`[data-level="${n}"]`).scrollIntoViewIfNeeded();
+      await page.locator(`[data-level="${n}"]`).tap();
+      assert.equal((await state(page)).level, n);
+      await playName(page, ANSWERS[n - 1]);
+      await winShown(page);
+      const st = await state(page);
+      assert.ok(st.found && st.stars === 3, 'level ' + n);
+      if (n === 50) { assert.equal(await page.locator('#bNext').innerText(), 'Niveaux'); await page.locator('#bNext').tap(); assert.equal((await state(page)).screen, 'levels'); }
     }
     const ev = await events(page, 'level_complete');
-    assert.equal(ev.length, 20);
-    ev.forEach((e, i) => assert.deepEqual([e.level, e.score, e.stars], [i + 1, 1, 3]));
+    assert.deepEqual(ev.map(e => [e.level, e.score, e.stars]), [1, 2, 3, 4, 21, 50].map(n => [n, 1, 3]));
     await context.close();
   });
 
-  await test('fresh game: levels 2+ locked, home shows "Continuer · Niveau 1" and 0/60, one sentence on level 1', async () => {
+  await test('all 50 levels are winnable (the answer is accepted, 3 stars, one event each, next level opens)', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { extra: { reducedMotion: 'reduce' } });
+    for (let n = 1; n <= 50; n++) {
+      assert.equal((await state(page)).max >= n, true, 'level ' + n + ' is open');
+      await page.evaluate(k => window.__game.loadLevel(k), n);
+      assert.ok(await page.evaluate(x => window.__game.guess(x), ANSWERS[n - 1]));
+      if (n % 10 === 0) await winShown(page);   // the card is checked every 10th level, the state on all of them
+      const st = await state(page);
+      assert.ok(st.found && st.stars === 3, 'level ' + n);
+      assert.equal(st.max, Math.min(50, n + 1));
+    }
+    const ev = await events(page, 'level_complete');
+    assert.equal(ev.length, 50);
+    ev.forEach((e, i) => assert.deepEqual([e.level, e.score, e.stars], [i + 1, 1, 3]));
+    assert.equal((await state(page)).total, 150);
+    await context.close();
+  });
+
+  await test('fresh game: levels 2+ locked, home shows "Continuer · Niveau 1" and 0 / 150, one sentence on level 1', async () => {
     const { context, page } = await open();
     const home = await page.locator('#home').innerText();
-    assert.match(home, /Girouette/); assert.match(home, /Continuer · Niveau 1/); assert.match(home, /0 \/ 60/);
+    assert.match(home, /Girouette/); assert.match(home, /Continuer · Niveau 1/); assert.match(home, /0 \/ 150/);
     await page.locator('#bLevels').tap();
     assert.equal(await page.locator('.cell:not([disabled])').count(), 1);
     await page.locator('[data-level="2"]').tap({ force: true });
@@ -425,7 +466,7 @@ function checkFit(m, tag) {
       const { context, page } = await open({ width: 360, height: 640 }, { raw });
       let st = await state(page);
       assert.equal(st.screen, 'home', raw);
-      assert.ok(st.level >= 1 && st.level <= 20 && st.max >= 1 && st.max <= 20 && st.attempts < 6 && !st.over && !st.challenge, raw);
+      assert.ok(st.level >= 1 && st.level <= 50 && st.max >= 1 && st.max <= 50 && st.attempts < 6 && !st.over && !st.challenge, raw);
       await page.locator('#bGo').tap();
       await playName(page, ANSWERS[(await state(page)).level - 1]);
       assert.ok((await state(page)).found, raw);
@@ -561,7 +602,7 @@ function checkFit(m, tag) {
   });
 
   await test('malformed challenge fragments are ignored without error', async () => {
-    const bad = ['#defi-', '#defi-0-3', '#defi-21-3', '#defi-5-x', '#defi-5-0', '#defi-5-7', '#defi-5-3-9', '#defi--3', '#defi-5', '#defi-%3Cb%3E-1', '#defi-005-3', '#defi-1-2;alert(1)', '#defi-jour-4-3', '#defi-1e3-2'];
+    const bad = ['#defi-', '#defi-0-3', '#defi-51-3', '#defi-99-3', '#defi-100-3', '#defi-5-x', '#defi-5-0', '#defi-5-7', '#defi-5-3-9', '#defi--3', '#defi-5', '#defi-%3Cb%3E-1', '#defi-005-3', '#defi-1-2;alert(1)', '#defi-jour-4-3', '#defi-1e3-2'];
     for (const hash of bad) {
       const { context, page } = await open({ width: 360, height: 640 }, { hash });
       const st = await state(page);
@@ -584,9 +625,10 @@ function checkFit(m, tag) {
     await page.locator('#bShare').tap(); await page.locator('#bChal').tap();
     await page.waitForFunction(() => window.__shared.length === 2);
     const all = await msgs(page);
-    assert.deepEqual(all.map(m => m.event), ['level_complete', 'share', 'share']);
+    assert.deepEqual(all.filter(m => m.event !== 'save').map(m => m.event), ['level_complete', 'share', 'share']);
+    assert.ok(all.some(m => m.event === 'save'), 'a save event is emitted');
     all.forEach(m => { assert.equal(m.source, 'mini-jeu'); assert.equal(m.game, 'cap-sur'); });
-    const allowed = { level_complete: ['level', 'score', 'stars'], share: ['kind'], challenge_open: ['level', 'target'], challenge_result: ['level', 'score', 'target', 'won'] };
+    const allowed = { level_complete: ['level', 'score', 'stars'], share: ['kind'], save: ['data'], challenge_open: ['level', 'target'], challenge_result: ['level', 'score', 'target', 'won'] };
     all.forEach(m => assert.deepEqual(Object.keys(m).filter(k => !['source', 'game', 'event'].includes(k)).sort(), allowed[m.event].slice().sort()));
     await context.close();
   });
@@ -679,9 +721,9 @@ function checkFit(m, tag) {
     await context.close();
   });
 
-  await test('R5: the answer cannot be read in the DOM, attributes, state, storage or share text (20 levels)', async () => {
+  await test('R5: the answer cannot be read in the DOM, attributes, state, storage or share text (50 levels)', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { save: FULL, share: true });
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= 50; n++) {
       const t = ANSWERS[n - 1];
       await page.evaluate(k => window.__game.loadLevel(k), n);
       const wrong = CITIES.filter(c => c.name !== t && c.name !== ANSWERS[n - 1]).slice(n, n + 2);
@@ -790,6 +832,315 @@ function checkFit(m, tag) {
     await context.close();
   });
 
+  // ---------------------------------------------------------------- durable history (R22)
+  // A fake in-memory host storage, installed before the page runs. loadBody is the body of load().
+  const hostScript = (loadBody, saveBody = 'window.__hostStore = s;', initial = null) => `
+    window.__hostLog = []; window.__hostStore = ${JSON.stringify(initial)};
+    window.MJ_CONFIG = Object.assign(window.MJ_CONFIG || {}, { storage: {
+      load: function () { ${loadBody} },
+      save: function (s) { window.__hostLog.push({ t: Date.now(), s: s }); ${saveBody} }
+    } });`;
+  const LOAD_STORE = 'return Promise.resolve(window.__hostStore);';
+  const mk = (rev, stars, max, extra = {}) => ({ rev, max, stars: stars.concat(new Array(50 - stars.length).fill(0)), best: new Array(50).fill(0), prior: new Array(50).fill(0), runs: {}, chalGame: null, ...extra });
+  const hostLog = page => page.evaluate(() => window.__hostLog);
+  const local = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  await test('host storage: progress is found again with localStorage emptied; the host gets caught up', async () => {
+    const hostSave = mk(5, [3, 3, 2], 4);
+    const { context, page } = await open({ width: 360, height: 640 }, { hostScript: hostScript(LOAD_STORE, undefined, JSON.stringify(hostSave)) });
+    const st = await state(page);
+    assert.equal(st.screen, 'home'); assert.equal(st.total, 8); assert.equal(st.continueLevel, 4);
+    assert.match(await page.locator('#bGo').innerText(), /Niveau 4/);
+    const lc = await local(page);
+    assert.deepEqual(lc.stars.slice(0, 4), [3, 3, 2, 0]); assert.ok(lc.rev > 5, 'rev goes on from the host one: ' + lc.rev);
+    const log = await hostLog(page);
+    assert.ok(log.length >= 1, 'the host receives the merged save');
+    assert.deepEqual(JSON.parse(log[log.length - 1].s).stars.slice(0, 3), [3, 3, 2]);
+    await context.close();
+  });
+
+  await test('host storage: a silent host delays the start by about 3 s, then the local save is used; nothing empty is written over it', async () => {
+    const t0 = Date.now();
+    const { context, page } = await open({ width: 360, height: 640 }, { noWait: true, save: mk(4, [3, 3], 3), hostScript: hostScript('return new Promise(function () {});') });
+    assert.equal((await state(page)).screen, 'wait');
+    assert.match(await page.locator('#wait').innerText(), /Chargement/);
+    assert.equal(await page.locator('#wait').isVisible(), true);
+    await page.waitForFunction(() => window.__game.state().ready, null, { timeout: 6000 });
+    const dt = Date.now() - t0;
+    assert.ok(dt >= 2800 && dt <= 5200, 'started after ' + dt + ' ms');
+    const st = await state(page);
+    assert.equal(st.screen, 'home'); assert.equal(st.total, 6); assert.equal(st.continueLevel, 3);
+    await context.close();
+    // a brand new player with a silent host: the empty save is not sent (the host may hold real progress)
+    const b = await open({ width: 360, height: 640 }, { hostScript: hostScript('return new Promise(function () {});') });
+    assert.equal((await hostLog(b.page)).length, 0, 'no empty save written over an unknown host');
+    await b.page.locator('#bGo').tap();
+    await playName(b.page, 'Nairobi'); await winShown(b.page);
+    await b.page.waitForFunction(() => window.__hostLog.length >= 1, null, { timeout: 3000 });
+    assert.equal(JSON.parse((await hostLog(b.page))[0].s).stars[0], 3, 'real progress is sent');
+    await b.context.close();
+  });
+
+  await test('host storage: a host that rejects, throws, answers garbage or fails to save never breaks the game', async () => {
+    const loads = [
+      'return Promise.reject(new Error("no"));',
+      'throw new Error("boom");',
+      'return "{not json";',
+      'return Promise.resolve(JSON.stringify({ rev: 99999, max: 1e9, stars: "zz", best: [1], runs: { 1: [0, 0] }, chalGame: 4 }));',
+      'return Promise.resolve(12345);',
+      'return null;',
+    ];
+    for (const lb of loads) {
+      const { context, page } = await open({ width: 360, height: 640 }, { save: mk(2, [3], 2), hostScript: hostScript(lb, 'if (s) throw new Error("save boom");') });
+      const st = await state(page);
+      assert.equal(st.screen, 'home', lb);
+      assert.ok(st.total >= 3 && st.max >= 2, 'local progress kept: ' + lb + ' ' + JSON.stringify([st.total, st.max]));
+      await page.locator('#bGo').tap();
+      const lvl = (await state(page)).level;
+      assert.ok(await page.evaluate(x => window.__game.guess(x), ANSWERS[lvl - 1]), lb);
+      assert.ok((await state(page)).found, lb);
+      await context.close();
+    }
+    const { context, page } = await open({ width: 360, height: 640 }, { hostScript: hostScript(LOAD_STORE, 'return Promise.reject(new Error("x"));') });
+    await page.locator('#bGo').tap();
+    await playName(page, 'Nairobi'); await winShown(page);
+    assert.ok((await state(page)).found);
+    await context.close();
+  });
+
+  await test('host storage: the most advanced save wins in both directions; a tie keeps the local one', async () => {
+    // host ahead (higher rev)
+    let r = await open({ width: 360, height: 640 }, { save: mk(3, [3], 2), hostScript: hostScript(LOAD_STORE, undefined, JSON.stringify(mk(9, [3, 3, 3, 3], 5))) });
+    assert.equal((await state(r.page)).continueLevel, 5);
+    await r.context.close();
+    // local ahead: host receives it
+    r = await open({ width: 360, height: 640 }, { save: mk(9, [3, 3, 3, 3], 5), hostScript: hostScript(LOAD_STORE, undefined, JSON.stringify(mk(2, [3], 2))) });
+    assert.equal((await state(r.page)).continueLevel, 5);
+    const log = await hostLog(r.page);
+    assert.ok(log.length >= 1 && JSON.parse(log[log.length - 1].s).stars.slice(0, 4).join() === '3,3,3,3', 'the host is caught up');
+    await r.context.close();
+    // same rev, host has more progress
+    r = await open({ width: 360, height: 640 }, { save: mk(4, [3], 2), hostScript: hostScript(LOAD_STORE, undefined, JSON.stringify(mk(4, [3, 3, 3], 4))) });
+    assert.equal((await state(r.page)).continueLevel, 4);
+    await r.context.close();
+    // exact tie in rev and progress: the local one stays
+    r = await open({ width: 360, height: 640 }, { save: mk(4, [0, 3], 3), hostScript: hostScript(LOAD_STORE, undefined, JSON.stringify(mk(4, [3, 0], 3))) });
+    assert.equal((await state(r.page)).continueLevel, 1, 'tie: local save');
+    assert.equal((await state(r.page)).total, 3);
+    assert.deepEqual((await local(r.page)).stars.slice(0, 2), [0, 3]);
+    await r.context.close();
+  });
+
+  await test('host storage: at most one write per second, the last value always goes out, immediate send on pagehide, save events', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { hostScript: hostScript('return Promise.resolve(null);'), extra: { reducedMotion: 'reduce' } });
+    await page.locator('#bGo').tap();
+    await page.evaluate(() => { ['Lagos', 'Le Cap', 'Dakar'].forEach(n => window.__game.guess(n)); });
+    const early = (await hostLog(page)).length;
+    assert.ok(early <= 2, 'burst of saves: ' + early + ' host call(s) so far');
+    await page.waitForTimeout(1300);
+    let log = await hostLog(page);
+    assert.ok(log.length <= 3, 'calls: ' + log.length);
+    for (let i = 1; i < log.length; i++) assert.ok(log[i].t - log[i - 1].t >= 950, `calls ${i - 1} and ${i} are ${log[i].t - log[i - 1].t} ms apart`);
+    assert.equal(log[log.length - 1].s, await page.evaluate(k => localStorage.getItem(k), KEY), 'the last value always goes out');
+    // a guess right after: held back, then sent at once on pagehide
+    await page.evaluate(() => { window.__game.guess('Tunis'); });
+    const n0 = (await hostLog(page)).length;
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    log = await hostLog(page);
+    assert.equal(log[log.length - 1].s, await page.evaluate(k => localStorage.getItem(k), KEY));
+    assert.ok(log.length >= n0, 'sent');
+    assert.equal(JSON.parse(log[log.length - 1].s).runs[1].length, 4);
+    // postMessage "save" events carry the same json
+    const saves = (await msgs(page)).filter(m => m.event === 'save');
+    assert.ok(saves.length >= 4);
+    assert.equal(saves[saves.length - 1].data, await page.evaluate(k => localStorage.getItem(k), KEY));
+    assert.equal(typeof JSON.parse(saves[0].data).rev, 'number');
+    await context.close();
+  });
+
+  await test('restore message: accepted during the wait and on the home screen only if more advanced and valid; other games and bad data ignored', async () => {
+    const post = (page, msg) => page.evaluate(m => window.postMessage(m, '*'), msg);
+    const good = JSON.stringify(mk(7, [3, 3, 3], 4));
+    // during the wait: starts at once
+    const t0 = Date.now();
+    let r = await open({ width: 360, height: 640 }, { noWait: true, hostScript: hostScript('return new Promise(function () {});') });
+    assert.equal((await state(r.page)).screen, 'wait');
+    await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'restore', data: '{bad' });   // ignored, still waiting
+    await post(r.page, { target: 'mini-jeu', game: 'tri-couleurs', event: 'restore', data: good });
+    await r.page.waitForTimeout(150);
+    assert.equal((await state(r.page)).screen, 'wait', 'bad or foreign restore ignored');
+    await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'restore', data: good });
+    await r.page.waitForFunction(() => window.__game.state().ready, null, { timeout: 2000 });
+    assert.ok(Date.now() - t0 < 2800, 'a valid restore ends the wait');
+    assert.equal((await state(r.page)).continueLevel, 4);
+    await r.context.close();
+    // on the home screen
+    r = await open({ width: 360, height: 640 }, { save: mk(2, [3], 2) });
+    const lvl = async () => (await state(r.page)).continueLevel;
+    assert.equal(await lvl(), 2);
+    await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'restore', data: JSON.stringify(mk(1, [3, 3, 3, 3], 5)) });
+    await r.page.waitForTimeout(100); assert.equal(await lvl(), 2, 'older rev ignored');
+    for (const bad of ['{bad', '[]', '123', JSON.stringify({ rev: 50, stars: 'zz', max: 'x' }), { rev: 50, stars: [3, 3] }.toString()])
+      await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'restore', data: bad });
+    await post(r.page, { target: 'other', game: 'cap-sur', event: 'restore', data: good });
+    await post(r.page, { game: 'cap-sur', event: 'restore', data: good });
+    await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'noop', data: good });
+    await r.page.waitForTimeout(100); assert.equal(await lvl(), 2, 'invalid or foreign messages ignored');
+    await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'restore', data: good });
+    await r.page.waitForFunction(() => window.__game.state().continueLevel === 4, null, { timeout: 2000 });
+    assert.equal((await state(r.page)).screen, 'home');
+    assert.deepEqual((await local(r.page)).stars.slice(0, 4), [3, 3, 3, 0], 'stored');
+    // not while a game is on screen
+    await r.page.locator('#bGo').tap();
+    await post(r.page, { target: 'mini-jeu', game: 'cap-sur', event: 'restore', data: JSON.stringify(mk(80, new Array(30).fill(3), 31)) });
+    await r.page.waitForTimeout(100);
+    assert.equal((await state(r.page)).screen, 'game'); assert.equal((await state(r.page)).level, 4);
+    await r.context.close();
+  });
+
+  // ---------------------------------------------------------------- 50 levels
+  await test('old 20-level saves keep everything; a won level 20 opens level 21; the level grid scrolls in its own area', async () => {
+    const old = { max: 20, stars: new Array(20).fill(3), best: new Array(20).fill(1), prior: new Array(20).fill(0), runs: {}, chalGame: null };   // no rev, 20 entries
+    let r = await open({ width: 320, height: 568 }, { save: old });
+    let st = await state(r.page);
+    assert.equal(st.total, 60); assert.equal(st.max, 21); assert.equal(st.continueLevel, 21);
+    assert.match(await r.page.locator('#bGo').innerText(), /Niveau 21/);
+    assert.match(await r.page.locator('#home').innerText(), /60 \/ 150/);
+    await r.page.locator('#bLevels').tap();
+    assert.equal(await r.page.locator('.cell:not([disabled])').count(), 21);
+    assert.equal(await r.page.locator('[data-level="21"]').isDisabled(), false);
+    assert.equal(await r.page.locator('[data-level="22"]').isDisabled(), true);
+    const g = await r.page.evaluate(() => { const e = document.getElementById('grid'); return { sh: e.scrollHeight, ch: e.clientHeight, cs: getComputedStyle(e).overflowY }; });
+    assert.ok(g.sh > g.ch + 100 && g.cs === 'auto', 'the grid scrolls: ' + JSON.stringify(g));
+    await r.page.evaluate(() => { document.getElementById('grid').scrollTop = 99999; });
+    const m = await measure(r.page);
+    assert.equal(m.sy, 0); assert.ok(m.sh <= m.ih, 'the page does not scroll');
+    assert.equal(await r.page.locator('[data-level="50"]').isVisible(), true);
+    const last = await r.page.locator('[data-level="50"]').boundingBox();
+    assert.ok(last.y + last.height <= 568, 'level 50 reachable');
+    await r.context.close();
+    // level 20 not won: 21 stays locked
+    r = await open({ width: 360, height: 640 }, { save: { max: 20, stars: new Array(19).fill(3).concat([0]), best: [], prior: [], runs: {} } });
+    st = await state(r.page);
+    assert.equal(st.max, 20); assert.equal(st.continueLevel, 20);
+    await r.page.locator('#bLevels').tap();
+    assert.equal(await r.page.locator('[data-level="21"]').isDisabled(), true);
+    // winning level 20 then opens 21
+    await r.page.locator('#bLBack').tap(); await r.page.locator('#bGo').tap();
+    await playName(r.page, ANSWERS[19]); await winShown(r.page);
+    assert.equal((await state(r.page)).max, 21);
+    assert.equal((await local(r.page)).max, 21);
+    await r.context.close();
+  });
+
+  await test('levels 21-50: no answer sits on an arrow boundary; the margin is documented', async () => {
+    const R2 = Math.PI / 180;
+    const brg = (a, b) => { const y = Math.sin((b.lon - a.lon) * R2) * Math.cos(b.lat * R2); const x = Math.cos(a.lat * R2) * Math.sin(b.lat * R2) - Math.sin(a.lat * R2) * Math.cos(b.lat * R2) * Math.cos((b.lon - a.lon) * R2); return (Math.atan2(y, x) / R2 + 360) % 360; };
+    let min = 99, n05 = 0, total = 0;
+    for (let n = 21; n <= 50; n++) {
+      const t = city(ANSWERS[n - 1]);
+      CITIES.forEach(g => {
+        if (g === t) return;
+        const m = Math.abs(brg(g, t) % 45 - 22.5);
+        total++; if (m < 0.5) n05++; if (m < min) min = m;
+      });
+    }
+    assert.ok(min > 0.001, 'an answer sits on a boundary: ' + min);
+    const sheet = fs.readFileSync(path.join(__dirname, '..', 'docs', 'contenu', 'cap-sur.md'), 'utf8');
+    assert.ok(sheet.includes('**' + min.toFixed(3) + '°**'), 'the minimal margin is documented: ' + min.toFixed(3));
+    assert.ok(sheet.includes('Paires mesurées : ' + total), 'pair count documented');
+    assert.ok(sheet.includes('Paires à moins de 0,5° d\'une frontière : ' + n05), '<0.5 deg count documented');
+    ANSWERS.slice(20).forEach(a => assert.ok(sheet.includes('| ' + a + ' |')));
+    // every far level is far enough from the previous ones in difficulty order: Africa, then Europe, then the world
+    ANSWERS.slice(20, 34).forEach(a => assert.ok(!city(a).world, a + ' should be African'));
+    ANSWERS.slice(34).forEach(a => assert.ok(city(a).world, a + ' should be a world city'));
+    console.log(`        margin: min ${min.toFixed(3)} deg, ${n05}/${total} pairs under 0.5 deg`);
+  });
+
+  // ---------------------------------------------------------------- look: tokens, motion, contrast
+  await test('CSS: Soleil tokens present, no blur, no filter, animations only on transform/opacity inside no-preference', async () => {
+    const html = fs.readFileSync(FILE, 'utf8');
+    const css = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>'));
+    const toks = {
+      '--bg': '#FFF7EA', '--sf': '#FFFFFF', '--sand': '#F3E3C8', '--hd': '#141010', '--ink': '#1B1612', '--ink2': '#5A4E44', '--line': '#1B1612',
+      '--ok': '#1E7A46', '--err': '#B3261E', '--accent': '#0B6FA4', '--on-accent': '#FFFFFF', '--accent-text': '#0B6FA4',
+    };
+    Object.entries(toks).forEach(([k, v]) => assert.ok(new RegExp(k.replace(/-/g, '\\-') + '\\s*:\\s*' + v, 'i').test(css), 'token ' + k + ':' + v));
+    ['--r:14px', '--rb:14px', '--bw:2px', '--lift:0 3px 0 var(--line)', '--font:system-ui', '--pat:url("data:image/svg+xml'].forEach(t => assert.ok(css.includes(t), 'token ' + t));
+    assert.ok(!/blur\s*\(|filter\s*:|backdrop-filter|drop-shadow/i.test(css), 'no blur / filter');
+    (css.match(/box-shadow\s*:[^;}]+/g) || []).forEach(d => {
+      const nums = d.replace(/box-shadow\s*:/, '').replace(/var\([^)]*\)|#[0-9a-f]+|rgba?\([^)]*\)|inset/gi, ' ').trim().split(/\s+/).filter(Boolean);
+      if (nums.length >= 3) assert.ok(parseFloat(nums[2]) === 0, 'box-shadow with a blur radius: ' + d);
+    });
+    assert.ok(!/transition\s*:/.test(css), 'no transitions');
+    // keyframes: transform / opacity only
+    const kf = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)];
+    assert.ok(kf.length >= 3);
+    kf.forEach(m => {
+      const props = [...m[2].matchAll(/([\w-]+)\s*:/g)].map(x => x[1]);
+      props.forEach(pn => assert.ok(['transform', 'opacity'].includes(pn), `@keyframes ${m[1]} animates ${pn}`));
+    });
+    // every animation declaration lives inside @media (prefers-reduced-motion:no-preference)
+    const mi = css.indexOf('@media (prefers-reduced-motion:no-preference)');
+    assert.ok(mi > 0, 'motion media query');
+    let depth = 0, end = mi;
+    for (let i = css.indexOf('{', mi); i < css.length; i++) { if (css[i] === '{') depth++; if (css[i] === '}') { depth--; if (!depth) { end = i; break; } } }
+    const outside = css.slice(0, mi) + css.slice(end + 1);
+    assert.ok(!/animation[\w-]*\s*:/.test(outside.replace(/@keyframes[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, '')), 'animation declared outside no-preference');
+    assert.ok(!/(^|[;{\s])transform\s*:[^;}]*\}?/.test(outside.replace(/@keyframes[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, '')) || /\.btn:active|rotate/.test(css), 'sanity');
+  });
+
+  await test('contrast: every visible text is at least 4.5:1 on its background, on every screen', async () => {
+    const probe = page => page.evaluate(() => {
+      const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+      const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+      const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a > 0.5) return c; } return { r: 255, g: 247, b: 234, a: 1 }; };   // paper
+      const out = [];
+      document.querySelectorAll('body *').forEach(el => {
+        const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        if (!own && !(el.tagName === 'INPUT')) return;
+        const r = el.getBoundingClientRect();
+        if (!(r.width > 0 && r.height > 0) || getComputedStyle(el).visibility === 'hidden' || el.closest('[hidden]')) return;
+        let fg = parse(getComputedStyle(el).color);
+        if (el.tagName === 'INPUT') { const ph = getComputedStyle(el, '::placeholder'); fg = parse(ph.color); }
+        const bg = bgOf(el);
+        const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+        out.push({ tag: el.id || el.className || el.tagName, text: (el.textContent || el.placeholder || '').trim().slice(0, 24), ratio: Math.round(ratio * 100) / 100 });
+      });
+      return out;
+    });
+    const check = async (page, tag) => {
+      const rows = await probe(page);
+      assert.ok(rows.length > 0, tag + ': no text found');
+      rows.forEach(x => assert.ok(x.ratio >= 4.5, `${tag}: "${x.text}" (${x.tag}) is ${x.ratio}:1`));
+    };
+    const { context, page } = await open({ width: 360, height: 640 }, { save: { max: 12, stars: [3, 2, 1, 3, 3, 3, 3, 3, 3, 0, 0, 0] }, share: true });
+    await check(page, 'home');
+    await page.locator('#bLevels').tap(); await check(page, 'levels');
+    await page.locator('#bLBack').tap(); await page.locator('#bGo').tap();
+    await page.evaluate(() => { window.__game.loadLevel(10); ['Dakar', 'Abuja'].forEach(n => window.__game.guess(n)); });
+    await check(page, 'game');
+    await page.locator('#inp').fill('a'); await check(page, 'game + suggestions');
+    await page.locator('#inp').fill('');
+    await page.evaluate(() => window.__game.guess('Lagos'));
+    await winShown(page); await check(page, 'win');
+    await page.evaluate(() => window.__game.loadLevel(11));
+    await page.evaluate(() => ['Dakar', 'Abuja', 'Tunis', 'Alger', 'Accra', 'Lomé'].forEach(n => window.__game.guess(n)));
+    await winShown(page); await check(page, 'lost');
+    await page.locator('#bShare').isVisible().catch(() => {});
+    await context.close();
+    const c2 = await open({ width: 360, height: 640 }, { hash: '#defi-9-3' });
+    await check(c2.page, 'challenge'); await c2.context.close();
+    const w = await open({ width: 360, height: 640 }, { noWait: true, hostScript: hostScript('return new Promise(function () {});') });
+    await check(w.page, 'wait'); await w.context.close();
+    // disabled and hit rows
+    const h = await open({ width: 360, height: 640 });
+    await h.page.locator('#bGo').tap();
+    await h.page.evaluate(() => { window.__game.guess('Lagos'); });
+    await check(h.page, 'game fresh (disabled Valider)');
+    await h.context.close();
+  });
+
   // ---------------------------------------------------------------- layout
   await test('layout: every screen at 320x568, 360x640, 430x932 (no page scroll, targets >= 44 px, keyboard case)', async () => {
     const longest = ['Sao Tomé-et-Principe', 'Guinée équatoriale', 'Afrique du Sud', 'Bobo-Dioulasso', 'Dar es Salaam'];
@@ -827,7 +1178,7 @@ function checkFit(m, tag) {
         assert.ok(g.sg.length >= 3, 'suggestions present');
         g.sg.slice(0, 2).forEach(r => assert.ok(r.top >= g.header.b - 0.5 && r.bottom <= g.inp.t + 0.5, 'a suggestion is hidden or under the input'));
         assert.ok(g.sugg.b <= g.inp.t + 0.5, 'suggestions end above the input');
-        const sb = await page.evaluate(() => { const b = document.querySelector('#sugg').getBoundingClientRect(); return { t: b.top, b: b.bottom, st: document.querySelector('#sugg').scrollTop, items: [...document.querySelectorAll('.sg')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }) }; });
+        const sb = await page.evaluate(() => { const e = document.querySelector('#sugg'), b = e.getBoundingClientRect(); return { t: b.top + e.clientTop, b: b.top + e.clientTop + e.clientHeight, st: document.querySelector('#sugg').scrollTop, items: [...document.querySelectorAll('.sg')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }) }; });
         assert.equal(sb.st, 0);
         sb.items.forEach(([t, b], i) => {
           const inside = t >= sb.t - 0.5 && b <= sb.b + 0.5, outside = t >= sb.b - 0.5 || b <= sb.t + 0.5;
