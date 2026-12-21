@@ -18,7 +18,9 @@ const MOBILE = { hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const VIEWPORTS = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 430, height: 932 }];
 const GRIDS = ['2x2', '2x3', '3x3', '3x4', '4x4', '4x5', '5x5', '5x6'];
 const NAMES = ['Le requin', 'La tortue', 'Le lion', "L'éléphant", 'La girafe', 'Le perroquet', 'La baleine', 'Le manchot', 'Le singe', 'Le zèbre',
-  "L'hippopotame", 'Le crocodile', 'Le papillon', 'Le hibou', 'Le renard', 'Le dauphin', 'La pieuvre', 'Le chameau', 'Le flamant rose', 'Le coq'];
+  "L'hippopotame", 'Le crocodile', 'Le papillon', 'Le hibou', 'Le renard', 'Le dauphin', 'La pieuvre', 'Le chameau', 'Le flamant rose', 'Le coq',
+  'Le koala', 'Le panda', 'Le tigre', 'Le kangourou', "L'écureuil", 'La grenouille', "L'abeille", 'La coccinelle', "L'escargot", 'La vache', 'Le mouton', 'Le cheval', 'Le chat', 'Le chien', 'Le lapin', "L'autruche"];
+const NL = 108, NA = 36;
 
 let browser, server, ORIGIN;
 const problems = [];   // console errors, page errors, unexpected requests (all pages)
@@ -50,7 +52,8 @@ async function reload(page) {
 }
 const st = page => page.evaluate(() => window.__game.state());
 const load = async (page, n) => { await page.evaluate(n => window.__game.loadLevel(n), n); await page.waitForTimeout(40); };
-const msgs = page => page.evaluate(() => window.__msgs.slice());
+const msgs = page => page.evaluate(() => window.__msgs.filter(m => m.event !== 'save'));
+const rawMsgs = page => page.evaluate(() => window.__msgs.slice());
 async function test(name, fn) {
   const t = Date.now();
   try { await fn(); results.push(true); console.log(`  ok    ${name} (${Date.now() - t} ms)`); }
@@ -103,7 +106,9 @@ const measure = page => page.evaluate(() => {
   return {
     iw: window.innerWidth, ih: window.innerHeight,
     sw: Math.max(de.scrollWidth, b.scrollWidth), sh: Math.max(de.scrollHeight, b.scrollHeight),
-    buttons: [...document.querySelectorAll('button')].filter(vis).map(r),
+    // the album scrolls inside its own box: only the cells fully in that box are measured as buttons
+    buttons: [...document.querySelectorAll('button')].filter(vis).filter(e => { const a = document.getElementById('albumW'); if (!a || !e.classList.contains('cell')) return true; const q = e.getBoundingClientRect(), w = a.getBoundingClientRect(); return q.top >= w.top - 0.5 && q.bottom <= w.bottom + 0.5; }).map(r),
+    alb: (() => { const a = document.getElementById('albumW'); if (!a || !vis(a)) return null; const w = a.getBoundingClientRect(); return { b: w.bottom, scrolls: a.scrollHeight > a.clientHeight + 1, cells: document.querySelectorAll('.cell').length, seen: [...document.querySelectorAll('.cell')].filter(e => { const q = e.getBoundingClientRect(); return q.top >= w.top - 0.5 && q.bottom <= w.bottom + 0.5; }).length }; })(),
     board: sel('#board'), reserve: sel('#reserve'), winp: sel('#winp'), bar: sel('#bar'),
     rps: [...document.querySelectorAll('.rp')].map(r)
   };
@@ -114,6 +119,7 @@ function checkFit(m, where) {
     assert.ok(b.l >= -0.5 && b.r <= m.iw + 0.5 && b.t >= -0.5 && b.b <= m.ih + 0.5, `${where}: button ${b.id} outside the screen`);
     assert.ok(b.w >= 44 && b.h >= 44, `${where}: button ${b.id} too small ${b.w.toFixed(0)}x${b.h.toFixed(0)}`);
   }
+  if (m.alb) { assert.ok(m.alb.b <= m.ih + 0.5, `${where}: album outside the screen`); assert.ok(m.alb.seen >= 8, `${where}: at least two rows of the album are visible (${m.alb.seen})`); assert.equal(m.alb.scrolls, m.alb.cells > m.alb.seen, `${where}: the album scrolls exactly when some cells are out of its box`); }
   if (m.board) {
     assert.ok(m.board.l >= 0 && m.board.r <= m.iw && m.board.t >= 0 && m.board.b <= m.ih, `${where}: board outside the screen`);
     if (m.reserve) assert.ok(m.board.b <= m.reserve.t + 0.5, `${where}: board overlaps the reserve`);
@@ -140,10 +146,10 @@ function checkFit(m, where) {
     assert.ok(!/<img|data:image|url\((?!#)|@import|<link|<script[^>]+src=|\.png|\.jpg|\.webp/i.test(HTML), 'no external or bitmap resource');
   });
 
-  await test('the 60 levels: 20 animals x 3 cuts, growing cut, piece counts, nothing in place at the start', async () => {
+  await test('the 108 levels: 36 animals x 3 cuts, growing cut, piece counts, nothing in place at the start', async () => {
     const { context, page } = await open();
     const g = await page.evaluate(() => ({ levels: window.__game.levels, animals: window.__game.animals }));
-    assert.equal(g.levels.length, 60);
+    assert.equal(g.levels.length, NL);
     assert.deepEqual(g.animals, NAMES);
     const seen = new Set(); let prev = 0;
     for (const lv of g.levels) {
@@ -154,15 +160,15 @@ function checkFit(m, where) {
     }
     assert.equal(seen.size, 8, 'all 8 cuts are used');
     assert.deepEqual([g.levels[0].cols, g.levels[0].rows, g.levels[0].name], [2, 2, 'Le requin']);
-    assert.ok(g.levels.slice(0, 20).every(l => l.count <= 9), 'the first 20 levels use big pieces');
-    assert.deepEqual([g.levels[59].cols, g.levels[59].rows], [5, 6]);
-    for (let a = 0; a < 20; a++) {
-      const c = [a, a + 20, a + 40].map(i => g.levels[i]);
-      assert.ok(c.every(l => l.animal === a), 'one animal per 20 levels');
+    assert.ok(g.levels.slice(0, NA).every(l => l.count <= 9), 'the first 36 levels use big pieces');
+    assert.deepEqual([g.levels[NL - 1].cols, g.levels[NL - 1].rows], [5, 6]);
+    for (let a = 0; a < NA; a++) {
+      const c = [a, a + NA, a + 2 * NA].map(i => g.levels[i]);
+      assert.ok(c.every(l => l.animal === a), 'one animal per 36 levels');
       assert.ok(c[0].count < c[1].count && c[1].count < c[2].count || (c[0].count <= c[1].count && c[1].count < c[2].count), `animal ${a}: 3 growing sizes`);
       assert.ok(c[0].count < c[2].count);
     }
-    for (let n = 1; n <= 60; n++) {
+    for (let n = 1; n <= NL; n++) {
       await load(page, n);
       const s = await st(page);
       assert.equal(s.screen, 'play'); assert.equal(s.count, g.levels[n - 1].count);
@@ -182,7 +188,7 @@ function checkFit(m, where) {
 
   await test('every level can be won (pieces placed one by one), progress and unlocking follow', async () => {
     const { context, page } = await open();
-    for (let n = 1; n <= 60; n++) {
+    for (let n = 1; n <= NL; n++) {
       await load(page, n);
       const s = await st(page);
       for (const i of s.reserve) assert.equal(await page.evaluate(i => window.__game.place(i), i), true);
@@ -190,9 +196,9 @@ function checkFit(m, where) {
       assert.equal(e.complete, true, 'level ' + n); assert.deepEqual(e.placed.length, e.count);
       assert.ok(e.done.includes(n));
     }
-    assert.equal((await st(page)).done.length, 60);
+    assert.equal((await st(page)).done.length, NL);
     const m = await msgs(page);
-    assert.equal(m.length, 60);
+    assert.equal(m.length, NL);
     assert.deepEqual(m[0], { source: 'mini-jeu', game: 'puzzle-animaux', event: 'level_complete', level: 1 });
     await context.close();
   });
@@ -201,7 +207,7 @@ function checkFit(m, where) {
     const { context, page } = await open();
     const s = await st(page);
     assert.equal(s.screen, 'home'); assert.equal(s.sound, false);
-    assert.equal(await page.locator('.cell').count(), 20);
+    assert.equal(await page.locator('.cell').count(), NA);
     assert.equal(await page.locator('.cell:not(.lock)').count(), 1);
     assert.equal(await page.locator('#starN').textContent(), '0');
     const b = await page.locator('#bPlay').boundingBox();
@@ -234,14 +240,14 @@ function checkFit(m, where) {
 
   await test('real touch drag and drop: the 5x6 level (30 pieces) is completed', async () => {
     const { context, page } = await open();
-    await load(page, 60);
+    await load(page, NL);
     const s0 = await st(page);
     assert.deepEqual([s0.cols, s0.rows, s0.count], [5, 6, 30]);
     await solveByDrag(page);
     const s = await st(page);
     assert.equal(s.complete, true); assert.equal(s.placed.length, 30);
     await page.locator('#winp').waitFor({ state: 'visible' });
-    assert.equal(await page.locator('#wName').textContent(), 'Le coq\u202F!');
+    assert.equal(await page.locator('#wName').textContent(), NAMES[NA - 1] + '\u202F!');
     assert.equal(await page.locator('#bNext').count(), 1);
     await page.locator('#bNext').tap();               // last level: back to the album
     assert.equal((await st(page)).screen, 'home');
@@ -415,7 +421,7 @@ function checkFit(m, where) {
       await context.close();
     }
     // partly valid: the valid parts are kept
-    const { context, page } = await open({ width: 360, height: 640 }, { save: JSON.stringify({ v: 1, done: [1, 2, 99, 'a', 2], cur: { n: 4, placed: [0, 2] }, scr: 'play', sound: 'yes' }) });
+    const { context, page } = await open({ width: 360, height: 640 }, { save: JSON.stringify({ v: 1, lv: NL, done: [1, 2, 999, 'a', 2], cur: 4, pr: { 4: { placed: [0, 2], used: [0, 2] } }, scr: 'play', sound: 'yes' }) });
     const s = await st(page);
     assert.deepEqual(s.done, [1, 2]); assert.equal(s.sound, false);
     assert.deepEqual([s.screen, s.level, s.placed], ['play', 4, [0, 2]]);
@@ -455,16 +461,16 @@ function checkFit(m, where) {
     await page.locator('.tier:not([disabled])').first().tap();
     assert.equal((await st(page)).level, 2);
     await context.close();
-    // after the 20 first animals, the finer cuts open one by one
-    const c = await open({ width: 360, height: 640 }, { save: JSON.stringify({ v: 1, done: Array.from({ length: 20 }, (_, i) => i + 1), cur: null, scr: 'home', sound: false }) });
-    assert.equal(await c.page.locator('.cell:not(.lock)').count(), 20);
+    // after the 36 first animals, the finer cuts open one by one
+    const c = await open({ width: 360, height: 640 }, { save: JSON.stringify({ v: 1, lv: NL, done: Array.from({ length: NA }, (_, i) => i + 1), cur: null, scr: 'home', sound: false }) });
+    assert.equal(await c.page.locator('.cell:not(.lock)').count(), NA);
     await c.page.locator('.cell[data-a="0"]').tap();
     assert.equal(await c.page.locator('.tier:not([disabled])').count(), 2);
-    await c.page.locator('.tier[data-n="21"]').tap();
-    s = await st(c.page); assert.deepEqual([s.level, s.name, s.count], [21, 'Le requin', 9]);
+    await c.page.locator('.tier[data-n="' + (NA + 1) + '"]').tap();
+    s = await st(c.page); assert.deepEqual([s.level, s.name, s.count], [NA + 1, 'Le requin', 9]);
     await c.page.locator('#bHome').tap();
     await c.page.locator('#bPlay').tap();
-    assert.equal((await st(c.page)).level, 21, 'play resumes the open puzzle');
+    assert.equal((await st(c.page)).level, NA + 1, 'play resumes the open puzzle');
     await c.context.close();
   });
 
@@ -504,45 +510,51 @@ function checkFit(m, where) {
     const { context, page } = await open();
     const lv = await page.evaluate(() => window.__game.levels.map(l => ({ n: l.n, count: l.count, cls: l.cls })));
     for (const l of lv) assert.deepEqual(l.cls, real[l.n] || Array.from({ length: l.count }, (_, i) => i), 'classes of level ' + l.n + ' are stale');
-    for (const n of [18, 27, 28, 38, 39, 43, 45, 46, 47, 48, 50, 54, 56, 57, 58, 59, 60]) assert.ok(groups(lv[n - 1].cls).length > 0, 'level ' + n + ' has twins');
-    // level 60: piece 2 on slot 4, by a real touch drag; then piece 4 on slot 2
-    await load(page, 60);
+    const withTw = lv.filter(l => groups(l.cls).length > 0).map(l => l.n);
+    assert.ok(withTw.length >= 20, 'levels with twins: ' + withTw.length);
+    const pick = n => groups(lv[n - 1].cls)[0].slice(0, 2);
+    const T1 = withTw[withTw.length - 1], T2 = withTw[Math.floor(withTw.length / 2)];
+    const [a1, b1] = pick(T1), [a2, b2] = pick(T2);
+    // level T1: piece a1 on slot b1, by a real touch drag; then piece b1 on slot a1
+    await load(page, T1);
     let s = await st(page);
-    assert.equal(s.cls[2], s.cls[4]);
+    assert.equal(s.cls[a1], s.cls[b1]);
     const lift = await page.evaluate(() => window.__game.LIFT);
-    await touchDrag(page, center(await pieceBox(page, 2)), (b => ({ x: center(b).x, y: center(b).y + lift }))(await slotBox(page, 4)));
+    const x = s.cls.findIndex((c, i) => i !== a1 && i !== b1), y = s.cls.findIndex((c, i) => i !== a1 && i !== b1 && c !== s.cls[x]);
+    assert.ok(x >= 0 && y >= 0);
+    await touchDrag(page, center(await pieceBox(page, a1)), (b => ({ x: center(b).x, y: center(b).y + lift }))(await slotBox(page, b1)));
     s = await st(page);
-    assert.deepEqual([s.placed, s.used], [[4], [2]], 'piece 2 sits on slot 4');
+    assert.deepEqual([s.placed, s.used], [[b1], [a1]], `piece ${a1} sits on slot ${b1}`);
     assert.equal(await page.locator('.pc.placed').count(), 1);
-    await touchDrag(page, center(await pieceBox(page, 4)), (b => ({ x: center(b).x, y: center(b).y + lift }))(await slotBox(page, 2)));
+    await touchDrag(page, center(await pieceBox(page, b1)), (b => ({ x: center(b).x, y: center(b).y + lift }))(await slotBox(page, a1)));
     s = await st(page);
-    assert.deepEqual([s.placed.sort((a, b) => a - b), s.used.sort((a, b) => a - b)], [[2, 4], [2, 4]]);
+    assert.deepEqual([s.placed.sort((p, q) => p - q), s.used.sort((p, q) => p - q)], [[a1, b1].sort((p, q) => p - q), [a1, b1].sort((p, q) => p - q)]);
     // a piece that is not a twin is still refused
-    assert.equal(await page.evaluate(() => window.__game.place(0, 3)), false);
-    assert.equal(await page.evaluate(() => window.__game.place(2, 0)), false);
+    assert.equal(await page.evaluate(([x, y]) => window.__game.place(x, y), [x, y]), false);
+    assert.equal(await page.evaluate(([x, y]) => window.__game.place(y, x), [x, y]), false);
     // touch then touch
-    await load(page, 60);
-    await tapAt(page, center(await pieceBox(page, 2))); await tapAt(page, center(await slotBox(page, 4)));
-    s = await st(page); assert.deepEqual([s.placed, s.used], [[4], [2]]);
-    // level 56: piece 26 on slot 28 (the bottom row is one band of water)
-    await load(page, 56);
-    s = await st(page); assert.equal(s.cls[26], s.cls[28]);
-    await touchDrag(page, center(await pieceBox(page, 26)), (b => ({ x: center(b).x, y: center(b).y + lift }))(await slotBox(page, 28)));
-    s = await st(page); assert.deepEqual([s.placed, s.used], [[28], [26]]);
+    await load(page, T1);
+    await tapAt(page, center(await pieceBox(page, a1))); await tapAt(page, center(await slotBox(page, b1)));
+    s = await st(page); assert.deepEqual([s.placed, s.used], [[b1], [a1]]);
+    // another level with twins
+    await load(page, T2);
+    s = await st(page); assert.equal(s.cls[a2], s.cls[b2]);
+    await touchDrag(page, center(await pieceBox(page, a2)), (b => ({ x: center(b).x, y: center(b).y + lift }))(await slotBox(page, b2)));
+    s = await st(page); assert.deepEqual([s.placed, s.used], [[b2], [a2]]);
     // saved and resumed with the exchange
-    await load(page, 60);
-    assert.equal(await page.evaluate(() => window.__game.place(2, 4)), true);
+    await load(page, T1);
+    assert.equal(await page.evaluate(([a, b]) => window.__game.place(a, b), [a1, b1]), true);
     await reload(page);
     s = await st(page);
-    assert.deepEqual([s.level, s.placed, s.used], [60, [4], [2]]);
-    assert.ok(s.reserve.includes(4) && !s.reserve.includes(2));
+    assert.deepEqual([s.level, s.placed, s.used], [T1, [b1], [a1]]);
+    assert.ok(s.reserve.includes(b1) && !s.reserve.includes(a1));
     assert.equal(await page.locator('.pc.placed').count(), 1);
     await context.close();
   });
 
-  await test('D1 the picture is complete when every slot is covered, whatever twin sits where (all 60 levels)', async () => {
+  await test('D1 the picture is complete when every slot is covered, whatever twin sits where (all 108 levels)', async () => {
     const { context, page } = await open();
-    for (let n = 1; n <= 60; n++) {
+    for (let n = 1; n <= NL; n++) {
       await load(page, n);
       const s = await st(page);
       // swap every twin with the next one of its class: a different, visually identical, assembly
@@ -556,7 +568,7 @@ function checkFit(m, where) {
 
   await test('D2 a move starting up to ~20 degrees above the horizontal lifts the piece, others scroll, a held press lifts', async () => {
     const { context, page } = await open({ width: 320, height: 568 });
-    await load(page, 60);
+    await load(page, NL);
     const i = (await st(page)).reserve[0], from = center(await pieceBox(page, i));
     let seen = 0;
     await gesture(page, from, ang(25, 96), { probe: async () => { seen = await ghosts(page); } });
@@ -605,7 +617,7 @@ function checkFit(m, where) {
   await test('D3 the reserve stays still: placing a piece moves no other piece by more than one column, never to another row', async () => {
     for (const vp of [{ width: 320, height: 568 }, { width: 430, height: 932 }]) {
       const { context, page } = await open(vp);
-      for (const n of [4, 15, 31, 60]) {
+      for (const n of [4, 15, 31, NL]) {
         await load(page, n);
         const rects = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.rp')].map(e => { const r = e.getBoundingClientRect(), b = document.getElementById('rin').getBoundingClientRect(); return [e.dataset.i, [Math.round(r.left - b.left), Math.round(r.top - b.top), Math.round(r.width)]]; })));
         const gap = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById('rin')).columnGap));
@@ -627,7 +639,7 @@ function checkFit(m, where) {
 
   await test('D3 hints that more pieces wait offscreen, and the strip edge cuts a piece, never an empty gap', async () => {
     const { context, page } = await open({ width: 320, height: 568 });
-    await load(page, 60);
+    await load(page, NL);
     const fade = () => page.evaluate(() => ({ l: getComputedStyle(document.getElementById('fadeL')).display, r: getComputedStyle(document.getElementById('fadeR')).display }));
     assert.deepEqual(await fade(), { l: 'none', r: 'block' });
     await page.evaluate(() => { const r = document.getElementById('rs'); r.scrollLeft = r.scrollWidth; });
@@ -636,7 +648,7 @@ function checkFit(m, where) {
     await context.close();
     for (const vp of VIEWPORTS) {
       const c = await open(vp);
-      for (let n = 1; n <= 60; n++) {
+      for (let n = 1; n <= NL; n++) {
         await load(c.page, n);
         const r = await c.page.evaluate(() => {
           const rs = document.getElementById('rs'), q = rs.getBoundingClientRect();
@@ -644,7 +656,7 @@ function checkFit(m, where) {
           return { over: rs.scrollWidth > rs.clientWidth + 1, edge: q.right, ps: ps.map(p => [p.left, p.right]), vis: ps.filter(p => p.left < q.right - 10 && p.right > q.left).length };
         });
         if (r.over) assert.ok(r.ps.some(([l, rr]) => l + 3 < r.edge && r.edge < rr - 3), `${vp.width} level ${n}: the strip edge falls in a gap`);
-        if (n === 8 && vp.width === 320) assert.ok(r.vis >= 3, '2x3 at 320 shows at least 3 pieces: ' + r.vis);
+        if (n === 13 && vp.width === 320) assert.ok(r.vis >= 3, '2x3 at 320 shows at least 3 pieces: ' + r.vis);
       }
       await c.context.close();
     }
@@ -652,7 +664,7 @@ function checkFit(m, where) {
 
   await test('D4 help: the piece AND its slot pulse, and the strip scrolls to a piece that is offscreen', async () => {
     const { context, page } = await open({ width: 320, height: 568 });
-    await load(page, 60);
+    await load(page, NL);
     await page.evaluate(() => { const r = document.getElementById('rs'); r.scrollLeft = r.scrollWidth; });
     const first = (await st(page)).reserve[0];
     assert.equal(await page.evaluate(() => window.__game.hintNow()) >= 0, true);
@@ -692,9 +704,9 @@ function checkFit(m, where) {
     await context.close();
   });
 
-  await test('D6 end screen: the name of each of the 20 animals fits on one line at 320x568, narrow space before "!"', async () => {
+  await test('D6 end screen: the name of each of the 36 animals fits on one line at 320x568, narrow space before "!"', async () => {
     const { context, page } = await open({ width: 320, height: 568 });
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= NA; n++) {
       await load(page, n);
       await page.evaluate(() => window.__game.state().reserve.forEach(i => window.__game.place(i)));
       await page.locator('#winp').waitFor({ state: 'visible' });
@@ -731,7 +743,7 @@ function checkFit(m, where) {
 
   await test('D8 a piece taken again while it flies back leaves no duplicate; a drag is cancelled cleanly by blur, visibility change and lost capture', async () => {
     const { context, page } = await open({ width: 360, height: 640 });
-    await load(page, 31);
+    await load(page, 55);
     const lift = await page.evaluate(() => window.__game.LIFT);
     const i = (await st(page)).reserve[0], far = i === 15 ? 0 : 15;
     // far drop, then take the same piece again at once
@@ -777,7 +789,7 @@ function checkFit(m, where) {
   await test('D8 double tap on "next": the second tap selects nothing on the next level', async () => {
     const { context, page } = await open({ width: 320, height: 568 });
     let meaningful = 0;
-    for (const n of [1, 7, 8, 14, 15, 22, 30, 38, 46, 53]) {
+    for (const n of [1, 12, 13, 24, 25, 40, 54, 68, 82, 95]) {
       await load(page, n);
       await page.evaluate(() => window.__game.state().reserve.forEach(i => window.__game.place(i)));
       await page.locator('#winp').waitFor({ state: 'visible' });
@@ -815,7 +827,7 @@ function checkFit(m, where) {
 
   await test('D10 no drop shadow on the reserve pieces, a light one on the held piece only', async () => {
     const { context, page } = await open({ width: 360, height: 640 });
-    await load(page, 60);
+    await load(page, NL);
     const sh = await page.evaluate(() => [...document.querySelectorAll('.rp')].map(e => getComputedStyle(e).boxShadow));
     assert.equal(sh.length, 30); assert.ok(sh.every(x => x === 'none'), 'reserve shadows: ' + [...new Set(sh)]);
     const i = (await st(page)).reserve[0], from = center(await pieceBox(page, i));
@@ -832,13 +844,13 @@ function checkFit(m, where) {
       const t = vp.width + 'x' + vp.height;
       const { context, page } = await open(vp);
       checkFit(await measure(page), t + ' home');
-      for (const n of [1, 8, 15, 23, 31, 39, 47, 54, 60]) {
+      for (const n of [1, 13, 25, 41, 55, 69, 83, 96, 108]) {
         await load(page, n);
         const m = await measure(page);
         checkFit(m, `${t} level ${n}`);
         assert.ok(m.rps.length > 0);
       }
-      await load(page, 60);
+      await load(page, NL);
       await page.evaluate(() => window.__game.state().reserve.forEach(i => window.__game.place(i)));
       await page.locator('#winp').waitFor({ state: 'visible' });
       await page.waitForTimeout(400);
@@ -855,9 +867,9 @@ function checkFit(m, where) {
     }
   });
 
-  await test('layout: every one of the 60 levels at 320x568 has a board in the screen and reserve pieces of 44 px or more', async () => {
+  await test('layout: every one of the 108 levels at 320x568 has a board in the screen and reserve pieces of 44 px or more', async () => {
     const { context, page } = await open({ width: 320, height: 568 });
-    for (let n = 1; n <= 60; n++) { await load(page, n); checkFit(await measure(page), 'level ' + n); }
+    for (let n = 1; n <= NL; n++) { await load(page, n); checkFit(await measure(page), 'level ' + n); }
     await context.close();
   });
 
@@ -876,6 +888,199 @@ function checkFit(m, where) {
     await page.locator('#winp').waitFor({ state: 'visible' });
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#full use.an-swim')).animationName), 'none');
     await context.close();
+  });
+
+  // ------------------------------------------------------------ R22: durable history, migration
+  // A fake host: window.MJ_CONFIG.storage kept in memory; `mode` decides how it answers.
+  async function openHost(init, vp = { width: 360, height: 640 }) {
+    const context = await browser.newContext({ ...MOBILE, viewport: vp });
+    await context.addInitScript(([i, key]) => {
+      window.__msgs = [];
+      window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
+      if (i.local !== undefined && !localStorage.getItem('__seeded')) { localStorage.setItem('__seeded', '1'); localStorage.setItem(key, i.local); }
+      if (i.noHost) return;
+      const h = window.__host = { db: i.db === undefined ? null : i.db, saves: [], loads: 0, mode: i.mode || 'ok' };
+      window.MJ_CONFIG = { storage: {
+        load() { h.loads++; if (h.mode === 'never') return new Promise(() => {}); if (h.mode === 'reject') return Promise.reject(new Error('host down')); if (h.mode === 'throw') throw new Error('host broken'); return Promise.resolve(h.db); },
+        save(j) { h.saves.push([Date.now(), j]); h.db = j; if (h.mode === 'throw' || h.mode === 'saveerr') throw new Error('host broken'); if (h.mode === 'reject') return Promise.reject(new Error('host down')); }
+      } };
+    }, [init, KEY]);
+    const page = await context.newPage();
+    page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
+    page.on('pageerror', e => problems.push('pageerror: ' + e.message));
+    page.on('request', r => { if (r.url() !== ORIGIN + '/') problems.push('request: ' + r.url()); });
+    const t0 = Date.now();
+    await page.goto(ORIGIN + '/');
+    await page.waitForFunction(() => !!window.__game);
+    return { context, page, t0 };
+  }
+  const started = page => page.waitForFunction(() => document.getElementById('wait').hidden && !document.getElementById('home').hidden || !document.getElementById('play').hidden, null, { timeout: 8000 });
+  const saveJson = o => JSON.stringify(Object.assign({ v: 1, lv: NL, rev: 1, done: [], cur: null, pr: {}, scr: 'home', sound: false }, o));
+  const hostDb = page => page.evaluate(() => window.__host.db);
+  const localDb = page => page.evaluate(k => localStorage.getItem(k), KEY);
+
+  await test('R22 the progress is found again from the host alone (localStorage cleared), and written to both', async () => {
+    const A = await openHost({});
+    await started(A.page);
+    assert.ok(Date.now() - A.t0 < 2500, 'a host that answers does not delay the start');
+    await A.page.locator('#bPlay').tap();
+    await A.page.evaluate(() => window.__game.state().reserve.forEach(i => window.__game.place(i)));
+    await A.page.waitForTimeout(1300);
+    const json = await hostDb(A.page);
+    assert.equal(JSON.parse(json).v, 1);
+    assert.deepEqual(JSON.parse(json).done, [1]);
+    assert.equal(await localDb(A.page), json, 'the same save is in localStorage');
+    await A.context.close();
+    const B = await openHost({ db: json });                      // another browser: empty localStorage
+    await started(B.page);
+    const s = await st(B.page);
+    assert.deepEqual([s.screen, s.done], ['home', [1]]);
+    assert.equal(await B.page.locator('.cell.done').count(), 1);
+    assert.deepEqual(JSON.parse(await localDb(B.page)).done, [1], 'written back to localStorage');
+    await B.context.close();
+  });
+
+  await test('R22 a host that never answers: waiting screen, then the game starts after 3 s on localStorage', async () => {
+    const local = saveJson({ rev: 4, done: [1, 2] });
+    const { context, page, t0 } = await openHost({ mode: 'never', local });
+    await page.waitForTimeout(1200);
+    assert.equal(await page.evaluate(() => document.getElementById('wait').hidden), false, 'a discreet waiting screen');
+    assert.equal(await page.evaluate(() => window.__host.saves.length), 0, 'nothing written while waiting');
+    await started(page);
+    const dt = Date.now() - t0;
+    assert.ok(dt >= 2800 && dt < 5500, 'started after about 3 s: ' + dt);
+    assert.deepEqual((await st(page)).done, [1, 2]);
+    await page.locator('#bPlay').tap();
+    assert.equal((await st(page)).level, 3);
+    await context.close();
+  });
+
+  await test('R22 a host that rejects or throws: the game starts at once and keeps working', async () => {
+    for (const mode of ['reject', 'throw', 'saveerr']) {
+      const { context, page, t0 } = await openHost({ mode, local: saveJson({ rev: 2, done: [1] }) });
+      await started(page);
+      assert.ok(Date.now() - t0 < 2500, mode + ' does not wait');
+      assert.deepEqual((await st(page)).done, [1]);
+      await page.locator('#bPlay').tap();
+      await page.evaluate(() => window.__game.state().reserve.forEach(i => window.__game.place(i)));
+      await page.waitForTimeout(1200);
+      const s = await st(page);
+      assert.deepEqual([s.complete, s.done], [true, [1, 2]]);
+      assert.deepEqual(JSON.parse(await localDb(page)).done, [1, 2]);
+      await context.close();
+    }
+  });
+
+  await test('R22 a corrupted host save is ignored', async () => {
+    for (const db of ['{nope', 'null', '[]', '"x"', '{"v":2,"lv":108,"done":[5]}', '{"v":1,"lv":108,"rev":99,"done":"x","pr":7,"cur":"?"}', '', 42]) {
+      const { context, page } = await openHost({ db, local: saveJson({ rev: 2, done: [1, 2] }) });
+      await started(page);
+      const s = await st(page);
+      assert.deepEqual([s.screen, s.done], ['home', [1, 2]], 'host save ' + JSON.stringify(db));
+      await context.close();
+    }
+  });
+
+  await test('R22 the most advanced of the two saves wins, and the other store is brought up to date', async () => {
+    const lo = saveJson({ rev: 3, done: [1] }), hi = saveJson({ rev: 9, done: [1, 2, 3] });
+    let r = await openHost({ db: lo, local: hi });
+    await started(r.page);
+    assert.deepEqual((await st(r.page)).done, [1, 2, 3], 'local is ahead');
+    await r.page.waitForTimeout(200);
+    assert.deepEqual(JSON.parse(await hostDb(r.page)).done, [1, 2, 3], 'the host receives it');
+    await r.context.close();
+    r = await openHost({ db: hi, local: lo });
+    await started(r.page);
+    assert.deepEqual((await st(r.page)).done, [1, 2, 3], 'host is ahead');
+    assert.deepEqual(JSON.parse(await localDb(r.page)).done, [1, 2, 3], 'localStorage receives it');
+    await r.context.close();
+    r = await openHost({ db: saveJson({ rev: 5, done: [1] }), local: saveJson({ rev: 5, done: [1, 2] }) });
+    await started(r.page);
+    assert.deepEqual((await st(r.page)).done, [1, 2], 'same revision: more finished levels');
+    await r.context.close();
+  });
+
+  await test('R22 host writes: at most one per second, the last state always arrives, pagehide sends at once', async () => {
+    const { context, page } = await openHost({});
+    await started(page);
+    await page.waitForTimeout(100);
+    await page.locator('#bPlay').tap();
+    await page.evaluate(() => window.__host.saves.length = 0);
+    await page.evaluate(() => { const r = window.__game.state().reserve; for (let k = 0; k < 3; k++) window.__game.place(r[k]); });
+    const early = await page.evaluate(() => window.__host.saves.length);
+    assert.ok(early <= 1, 'a burst makes at most one immediate write: ' + early);
+    await page.waitForTimeout(1300);
+    let h = await page.evaluate(() => window.__host.saves.map(x => x[0]));
+    assert.ok(h.length <= 2, 'burst coalesced: ' + h.length);
+    for (let k = 1; k < h.length; k++) assert.ok(h[k] - h[k - 1] >= 950, 'one write per second at most');
+    assert.equal(JSON.parse(await hostDb(page)).pr['1'].placed.length, 3, 'the host holds the last state');
+    // pagehide: immediate
+    await page.evaluate(() => { window.__game.place(window.__game.state().reserve[0]); });
+    const before = await page.evaluate(() => window.__host.saves.length);
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    assert.equal(await hostDb(page), await localDb(page), 'pagehide flushed the last state');
+    assert.ok(await page.evaluate(() => window.__host.saves.length) >= before);
+    await context.close();
+  });
+
+  await test('R22 no host object: save messages go out, restore messages are accepted (and only valid ones)', async () => {
+    const { context, page } = await openHost({ noHost: true });
+    await started(page);
+    await page.locator('#bPlay').tap();
+    await page.evaluate(() => window.__game.place(window.__game.state().reserve[0]));
+    const m = (await rawMsgs(page)).filter(x => x.event === 'save');
+    assert.ok(m.length >= 2, 'a save message per save');
+    assert.equal(m[0].game, 'puzzle-animaux'); assert.equal(typeof m[0].data, 'string');
+    assert.deepEqual(JSON.parse(m[m.length - 1].data).pr['1'].placed.length, 1);
+    await page.locator('#bHome').tap();
+    const post = d => page.evaluate(d => window.postMessage(d, '*'), d);
+    const good = saveJson({ rev: 50, done: [1, 2, 3, 4] });
+    for (const bad of [{ target: 'mini-jeu', game: 'autre', event: 'restore', data: good }, { target: 'host', game: 'puzzle-animaux', event: 'restore', data: good },
+      { game: 'puzzle-animaux', event: 'restore', data: good }, { target: 'mini-jeu', game: 'puzzle-animaux', event: 'save', data: good },
+      { target: 'mini-jeu', game: 'puzzle-animaux', event: 'restore', data: '{nope' }, { target: 'mini-jeu', game: 'puzzle-animaux', event: 'restore', data: 12 }, 'restore', null]) {
+      await post(bad); await page.waitForTimeout(40);
+      assert.deepEqual((await st(page)).done, [], 'ignored: ' + JSON.stringify(bad));
+    }
+    await post({ target: 'mini-jeu', game: 'puzzle-animaux', event: 'restore', data: good });
+    await page.waitForTimeout(80);
+    assert.deepEqual((await st(page)).done, [1, 2, 3, 4]);
+    assert.equal(await page.locator('.cell.done').count(), 4);
+    assert.deepEqual(JSON.parse(await localDb(page)).done, [1, 2, 3, 4]);
+    await context.close();
+  });
+
+  await test('R22 a restore message that arrives during the wait is used', async () => {
+    const { context, page } = await openHost({ mode: 'never' });
+    await page.waitForTimeout(400);
+    await page.evaluate(d => window.postMessage(d, '*'), { target: 'mini-jeu', game: 'puzzle-animaux', event: 'restore', data: saveJson({ rev: 7, done: [1, 2] }) });
+    await started(page);
+    assert.deepEqual((await st(page)).done, [1, 2]);
+    await context.close();
+  });
+
+  await test('R22 a first-release save (60 levels) is migrated by animal and cut, not by level number', async () => {
+    const old = JSON.stringify({ v: 1, done: [1, 2, 20, 21, 41, 60], cur: { n: 5, placed: [0] }, pr: { 5: { placed: [0], used: [0] } }, scr: 'play', sound: true });
+    const want = [1, 2, 20, 37, 73, 92];
+    const { context, page } = await openHost({ noHost: true, local: old });
+    await started(page);
+    let s = await st(page);
+    assert.deepEqual(s.done, want);
+    assert.deepEqual([s.screen, s.sound, s.cur, s.progress], ['home', true, null, {}]);
+    const lvl = await page.evaluate(() => window.__game.levels);
+    assert.deepEqual(want.map(n => lvl[n - 1].name), ['Le requin', 'La tortue', 'Le coq', 'Le requin', 'Le requin', 'Le coq'], 'same animal as before');
+    const w = JSON.parse(await localDb(page));
+    assert.equal(w.lv, NL); assert.deepEqual(w.done, want);
+    await reload(page);
+    assert.deepEqual((await st(page)).done, want, 'not converted twice');
+    await page.locator('.cell[data-a="0"]').tap();
+    assert.equal(await page.locator('.tier:not([disabled])').count(), 3, 'the 3 cuts of the shark are open');
+    await context.close();
+    // the host gets the converted save too
+    const h = await openHost({ local: old });
+    await started(h.page);
+    await h.page.waitForTimeout(300);
+    assert.deepEqual(JSON.parse(await hostDb(h.page)).done, want);
+    await h.context.close();
   });
 
   await test('no console error, no page error, no network request in the whole run', async () => {
