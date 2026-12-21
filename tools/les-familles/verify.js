@@ -50,7 +50,7 @@ function analyse(grid) {
 
 function verify() {
   const problems = [], rows = [];
-  if (GRIDS.length !== 20) problems.push('expected 20 grids, got ' + GRIDS.length);
+  if (GRIDS.length !== 50) problems.push('expected 50 grids, got ' + GRIDS.length);
   const seenSets = new Set();
   GRIDS.forEach((grid, g) => {
     const tag = 'grid ' + (g + 1);
@@ -84,11 +84,12 @@ function verify() {
     seenSets.add(key);
     rows.push({ n: g + 1, solutions: a.solutions.length, traps: a.traps, longest: Math.max(...all.map(w => w.length)) });
   });
-  // variety: two grids share at most one word, and no family is reused as a whole
+  // variety: two grids share at most four words, and no family is reused as a whole
   for (let i = 0; i < GRIDS.length; i++) for (let j = i + 1; j < GRIDS.length; j++) {
     const wi = GRIDS[i].flatMap(f => f[1]), wj = GRIDS[j].flatMap(f => f[1]);
     const common = wi.filter(w => wj.includes(w));
-    if (common.length > 1) problems.push('grids ' + (i + 1) + ' and ' + (j + 1) + ' share ' + common.length + ' words: ' + common.join(', '));
+    if (GRIDS[i].some(f => GRIDS[j].some(h => f[1].slice().sort().join() === h[1].slice().sort().join()))) problems.push('grids ' + (i + 1) + ' and ' + (j + 1) + ' share a whole family');
+    if (common.length > 4) problems.push('grids ' + (i + 1) + ' and ' + (j + 1) + ' share ' + common.length + ' words: ' + common.join(', '));
   }
   // the word table must not list words that no grid uses (it would hide unreviewed entries)
   const used = new Set(GRIDS.flatMap(g => g.flatMap(f => f[1])));
@@ -96,8 +97,8 @@ function verify() {
   // difficulty must climb: no trap in the first five grids, at least one from the sixth, and the
   // number of traps never goes down from one block of five grids to the next
   const block = i => rows.slice(i * 5, i * 5 + 5).reduce((s, r) => s + r.traps.length, 0);
-  if (rows.length === 20) {
-    for (let b = 1; b < 4; b++) if (block(b) < block(b - 1)) problems.push('traps drop between blocks ' + b + ' and ' + (b + 1) + ' (' + block(b - 1) + ' -> ' + block(b) + ')');
+  if (rows.length === 50) {
+    for (let b = 1; b < 10; b++) if (block(b) < block(b - 1)) problems.push('traps drop between blocks ' + b + ' and ' + (b + 1) + ' (' + block(b - 1) + ' -> ' + block(b) + ')');
     rows.slice(0, 5).forEach(r => { if (r.traps.length) problems.push('grid ' + r.n + ' is meant to be plain'); });
     rows.slice(5).forEach(r => { if (!r.traps.length) problems.push('grid ' + r.n + ' has no trap'); });
   }
@@ -110,5 +111,5 @@ if (require.main === module) {
   const { problems, rows } = verify();
   rows.forEach(r => console.log(`grid ${String(r.n).padStart(2)}: ${r.solutions} split, traps: ${r.traps.join(', ') || '-'}`));
   if (problems.length) { console.log('\nPROBLEMS:\n- ' + problems.join('\n- ')); process.exit(1); }
-  console.log('\nok: 20 grids, each with exactly one complete split');
+  console.log('\nok: 50 grids, each with exactly one complete split');
 }

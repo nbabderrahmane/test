@@ -3,161 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#17121F">
+<meta name="theme-color" content="#141010">
 <title>Qui va où</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#17121F;--panel:#261D36;--line:#5B4B7A;--ink:#F6F0E6;--dim:#B9AECF;--off:#3B2F52;
-  --acc:#FF7A59;--acc-ink:#2A0E05;--gold:#FFC53D;--bad:#FFB4BC;
-  --c0:#FFB27A;--c1:#F06A8D;--c2:#C77E5C;--c3:#F6D9C9;--cink:#1E1630;
+  /* surfaces */
+  --bg:#FFF7EA;          /* papier */
+  --sf:#FFFFFF;          /* cartes */
+  --sand:#F3E3C8;        /* pistes, pastilles */
+  --hd:#141010;          /* barre d'entête, noir chaud */
+  /* encre */
+  --ink:#1B1612;         /* texte, contours : 16,87:1 sur --bg */
+  --ink2:#5A4E44;        /* texte secondaire : 7,57:1 sur --bg */
+  --line:#1B1612;
+  /* états */
+  --ok:#1E7A46;          /* texte blanc 5,35:1 */
+  --err:#B3261E;         /* texte blanc 6,54:1 */
+  /* accent du jeu : à redéfinir dans chaque jeu (§4.5) */
+  --accent:#FFB81C;      /* fond de bouton */
+  --on-accent:#1B1612;   /* texte sur accent */
+  --accent-text:#7A5C00; /* accent utilisé comme TEXTE sur --bg (≥ 4,5:1) */
+  /* formes */
+  --r:14px; --rb:14px; --bw:2px;
+  --lift:0 3px 0 var(--line);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2l12 12-12 12L2 14z' fill='none' stroke='%231B1612' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E");
+}
+/* Les familles (accent du jeu, §8) */
+:root{
+  --accent:#7A5C00;--on-accent:#FFFFFF;--accent-text:#7A5C00;
+  --accent-lt:#F0C75A;   /* the accent on the dark header */
+  --gold:#FFB81C;        /* stars */
+  /* the four families: warm tints, each with its own shape (never the colour alone) */
+  --c0:#FFC59A;--c1:#FF9FB5;--c2:#D9A066;--c3:#FFE08A;
 }
 html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
 body{
-  position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);
-  font:16px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);background:var(--bg) var(--pat);
+  font:16px/1.25 var(--font);
   touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
 }
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 svg{display:block}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 #app{
   position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-header{display:flex;align-items:center;gap:8px;padding:8px 12px 4px;flex:none}
-.icon{width:48px;height:48px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
-.icon svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.sp{width:48px;height:48px;flex:none}
+/* header: black bar, accent line, round 44 px buttons */
+.hd{
+  flex:none;display:flex;align-items:center;gap:8px;color:#fff;background:var(--hd);border-bottom:4px solid var(--accent);
+  height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;
+}
+.rnd{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center}
+.rnd:active{transform:translateY(2px)}
+.sp{width:44px;height:44px;flex:none}
 .ttl{flex:1;min-width:0;text-align:center}
-.brand{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lvl{display:block;font-size:20px;font-weight:800;white-space:nowrap}
-
-#info{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:0 12px;font-size:12px;color:var(--dim)}
-#goal{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
-#goal span{display:inline-flex;align-items:center;gap:3px}
-#goal svg{width:12px;height:12px;fill:var(--gold)}
-#goal.chal{background:rgba(255,122,89,.16);color:var(--acc);border-radius:13px;padding:5px 10px;font-weight:700;font-size:13px;white-space:normal;line-height:1.1}
-#pips{display:flex;align-items:center;gap:5px;flex:none}
-#pips svg{width:20px;height:20px}
-#pips .p{fill:none;stroke:var(--line);stroke-width:2.4}
-#pips .x{display:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round}
-#pips svg.used .p{fill:#4A2530;stroke:var(--bad)}
+.brand{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-lt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{display:block;font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap}
+.pill{
+  min-width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;
+  border:2px solid #fff;border-radius:22px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:#fff;
+}
+.pill svg{width:16px;height:16px;fill:var(--gold);stroke:var(--gold);stroke-width:1}
+.pill.off{visibility:hidden}
+#pips{display:flex;align-items:center;gap:5px}
+#pips svg{width:18px;height:18px}
+#pips .p{fill:none;stroke:#fff;stroke-width:2.4}
+#pips .x{display:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round}
+#pips svg.used .p{fill:var(--err);stroke:#fff}
 #pips svg.used .x{display:block}
 
+#info{flex:none;display:flex;align-items:center;justify-content:center;min-height:34px;margin:0 12px;padding-top:4px;font-size:13px;font-weight:700;color:var(--ink2)}
+#goal{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;white-space:nowrap}
+#goal span{display:inline-flex;align-items:center;gap:2px}
+#goal svg{width:13px;height:13px;fill:var(--gold);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+#goal.chal{background:var(--sf);border:2px solid var(--ink);color:var(--accent-text);border-radius:14px;padding:4px 10px;font-weight:800;font-size:14px;white-space:normal;line-height:1.15;text-align:center}
+
 #board{flex:1;min-height:0;display:flex;align-items:center;margin:0 12px}
-#grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(52px,92px));gap:8px}
+#grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(52px,92px));gap:8px;padding-bottom:3px}
 .tile{
-  position:relative;min-width:0;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line);
-  display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:800;line-height:1;
-  transition:background-color .12s,box-shadow .12s;
+  position:relative;min-width:0;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--line);box-shadow:var(--lift);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;padding:0 3px;font-weight:800;line-height:1;
 }
 .tile span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.35}
-#grid.l1 .tile{font-size:20px}#grid.l2 .tile{font-size:18px}#grid.l3 .tile{font-size:17px}#grid.l4 .tile{font-size:15px}
-.tile:active{transform:scale(.97)}
-.tile.sel{background:#4A3466;box-shadow:inset 0 0 0 3px var(--ink)}
+#grid.l1 .tile{font-size:20px}#grid.l2 .tile{font-size:18px}#grid.l3 .tile{font-size:15.5px}#grid.l4 .tile{font-size:14px}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tile.sel{background:var(--sand);border-width:3px;padding:0 3px}
 .tile .ck{display:none;position:absolute;top:4px;right:4px;width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .tile.sel .ck{display:block}
-.tile.no{animation:no .3s}
-@keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.tile[disabled]{color:var(--ink2);cursor:default}
 
 .band{
-  grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px;color:var(--cink);min-width:0;overflow:hidden;
+  grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:var(--r);color:var(--ink);min-width:0;overflow:hidden;
+  border:var(--bw) solid var(--line);box-shadow:var(--lift);
 }
-.band.new{animation:pop .3s cubic-bezier(.2,1.3,.5,1)}
-@keyframes pop{from{transform:scale(.9);opacity:0}}
-.band svg{width:28px;height:28px;flex:none;fill:var(--cink)}
+.band svg{width:28px;height:28px;flex:none;fill:var(--ink)}
 .band .tx{min-width:0;flex:1}
-.band b{display:block;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.band span{display:block;font-size:13px;margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band b{display:block;font-size:16px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band span{display:block;font-size:14px;margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .band.c0{background:var(--c0)}.band.c1{background:var(--c1)}.band.c2{background:var(--c2)}.band.c3{background:var(--c3)}
 
 #msg{
   flex:none;height:42px;margin:0 12px;display:flex;align-items:center;justify-content:center;text-align:center;
-  font-size:14px;line-height:1.15;font-weight:700;color:var(--dim);border-radius:12px;padding:3px 10px;overflow:hidden;
+  font-size:14px;line-height:1.15;font-weight:700;color:var(--ink2);border-radius:12px;padding:3px 10px;overflow:hidden;
 }
-#msg.good{color:var(--ink)}
-#msg.warn{color:#FFD9A0}
-#msg.bad{background:#4A2530;color:#FFE1E4}
+#msg.good{color:var(--ok)}
+#msg.warn{color:var(--accent-text)}
+#msg.bad{background:var(--err);color:#fff}
 footer{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 12px}
 #bQuit{flex:1 1 100%;min-height:46px}
 .btn{
-  flex:1;min-height:50px;border-radius:14px;background:var(--panel);font-weight:700;font-size:15px;
-  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
+  flex:1;min-height:52px;border-radius:var(--r);background:var(--sf);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--lift);
+  font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
 }
-.btn:active{transform:scale(.97)}
-.btn[disabled]{color:#7B6C99;cursor:default;transform:none}
-.btn.acc{background:var(--acc);color:var(--acc-ink)}
-.btn.acc[disabled]{background:#4A3250;color:#8E7BA8}
-.btn.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn[disabled]{background:var(--sand);color:var(--ink2);border-color:var(--ink2);box-shadow:none;cursor:default;transform:none}
+.btn.acc{background:var(--accent);color:var(--on-accent)}
+.btn.acc[disabled]{background:var(--sand);color:var(--ink2)}
+.btn.big{min-height:60px;font-size:19px}
+.btn.line{background:var(--sf)}
 
 .over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:center;justify-content:center;
-  background:rgba(14,10,22,.92);padding:12px 16px;overflow:hidden;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-.card{width:100%;max-width:330px;background:var(--panel);border-radius:22px;padding:18px 18px 14px;text-align:center;animation:up .28s cubic-bezier(.2,1.3,.5,1)}
-@keyframes up{from{transform:translateY(24px) scale(.94);opacity:0}}
-.card h2{font-size:26px;font-weight:800}
-.card p{color:var(--dim);margin-top:4px;font-size:15px}
+  background:rgba(27,22,18,.6);padding:12px 16px;overflow:hidden}
+.confetti{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;width:11px;height:11px;transform:rotate(var(--rot,0deg))}
+.confetti i.o{border-radius:50%}
+.card{position:relative;width:100%;max-width:340px;background:var(--sf);border:var(--bw) solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:var(--r);padding:16px 16px 14px;text-align:center}
+.card h2{font-size:34px;font-weight:900;line-height:1.1}
+.card p{color:var(--ink2);margin-top:4px;font-size:15px}
 .stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 4px}
-.stars svg{width:50px;height:50px;fill:var(--off)}
-.stars svg:nth-child(2){width:62px;height:62px}
-.stars svg.on{fill:var(--gold);animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
-.stars svg.on:nth-child(2){animation-delay:.14s}
-.stars svg.on:nth-child(3){animation-delay:.28s}
-@keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
-.card p.res{font-weight:800;font-size:16px;color:var(--acc);min-height:20px}
-.card p.res.lost{color:var(--bad)}
+.stars svg{width:54px;height:54px;fill:var(--sand);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.stars svg:nth-child(2){width:66px;height:66px}
+.stars svg.on{fill:var(--gold)}
+.card p.res{font-weight:800;font-size:16px;color:var(--accent-text);min-height:20px}
+.card p.res.lost{color:var(--err)}
+.chips{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border:2px solid var(--ink);border-radius:17px;background:var(--bg);font-weight:800;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.chip svg{width:14px;height:14px;fill:var(--gold);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .acts .row{display:flex;gap:8px}
-.acts .btn{min-height:48px}
+.acts .btn{min-height:50px;font-size:16px}
+.acts .btn.big{min-height:56px;font-size:18px}
 
-.scr{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
-.top{flex:none;display:flex;align-items:center;gap:10px}
-.top .tt{flex:1;min-width:0}
-.top h1{font-size:24px;font-weight:800;color:var(--acc);white-space:nowrap}
-.top .sub{font-size:12px;color:var(--dim);margin-top:2px}
-.total{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;height:44px;padding:0 12px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
-.total svg{width:18px;height:18px;fill:var(--gold)}
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--bg) var(--pat);display:flex;flex-direction:column;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pad{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
 
-#home{justify-content:center;gap:14px}
-.logo{display:flex;justify-content:center;gap:10px;margin-bottom:2px}
-.logo svg{width:34px;height:34px}
-.logo .a{fill:var(--c0)}.logo .b{fill:var(--c1)}.logo .c{fill:var(--c2)}.logo .d{fill:var(--c3)}
+#home .pad{justify-content:center;gap:12px}
+.logo{display:flex;justify-content:center;gap:8px}
+.logo svg{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:50%;padding:9px;fill:var(--ink)}
+.logo svg:nth-child(1){background:var(--c0)}.logo svg:nth-child(2){background:var(--c1)}.logo svg:nth-child(3){background:var(--c2)}.logo svg:nth-child(4){background:var(--c3)}
 .hbrand{text-align:center}
-.hbrand h1{font-size:40px;font-weight:800;color:var(--acc);line-height:1.1}
-.hbrand .sub{color:var(--dim);font-size:14px;margin-top:6px}
-.stat{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--panel);border-radius:16px;padding:10px 12px;min-height:56px}
-.stat svg{width:26px;height:26px;fill:var(--gold)}
-.stat b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.stat small{font-size:13px;color:var(--dim)}
+.hbrand h1{display:inline-block;font-size:40px;font-weight:900;line-height:1.15;background:linear-gradient(transparent 62%,var(--accent-lt) 62%)}
+.hbrand .sub{color:var(--ink2);font-size:15px;margin-top:6px}
+.card.stat{max-width:none;display:flex;flex-direction:column;gap:8px;padding:12px 14px;text-align:left}
+.stat .big{display:flex;align-items:center;gap:10px}
+.stat .big svg{width:30px;height:30px;fill:var(--gold);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.stat b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.stat small{font-size:14px;color:var(--ink2);font-weight:700}
+.bar{height:14px;border:2px solid var(--ink);border-radius:7px;background:var(--sand);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
 #home .btn{flex:none}
-#bGo{min-height:58px;font-size:17px}
 
-#cells{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,92px));align-content:start;gap:8px;margin:12px 0}
-.cell{min-height:48px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
-.cell .n{font-weight:800;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.cell .n svg{width:18px;height:18px;fill:#7B6C99}
+#cells{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:60px;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px 6px;margin:0 -3px;align-content:start;-webkit-overflow-scrolling:touch}
+.cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border-radius:var(--r);background:var(--sf);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--lift);overflow:hidden}
+.cell .n{font-weight:900;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.cell .n svg{width:18px;height:18px;fill:var(--ink2)}
 .cell .s{display:flex;gap:1px}
-.cell .s svg{width:14px;height:14px;fill:var(--off)}
+.cell .s svg{width:12px;height:12px;fill:var(--sand);stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
 .cell .s svg.on{fill:var(--gold)}
-.cell.cur{box-shadow:inset 0 0 0 2px var(--acc)}
-.cell.ok{background:#3A2A55}
-.cell[disabled]{background:#1D1629;cursor:default}
-.cell:not([disabled]):active{transform:scale(.96)}
+.cell.ok{background:var(--bg)}
+.cell.cur{background:var(--accent);color:var(--on-accent);border-color:var(--ink)}
+.cell.cur .s svg{stroke:#fff}
+.cell.cur .s svg.on{stroke:var(--ink)}
+.cell[disabled]{background:var(--sand);color:var(--ink2);border-color:var(--ink2);box-shadow:none;cursor:default}
+.cell:not([disabled]):active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.note{flex:none;text-align:center;font-size:13px;font-weight:700;color:var(--ink2);padding-top:6px}
+
+#wait{position:absolute;top:0;right:0;bottom:0;left:0;z-index:60;background:var(--bg) var(--pat);display:flex;align-items:center;justify-content:center;gap:10px}
+#wait i{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--ink)}
+
+/* motion: transform and opacity only, and only when the player has not asked for less */
+@media (prefers-reduced-motion:no-preference){
+  .tile.no{animation:no .3s}
+  .band.new{animation:pop .3s cubic-bezier(.2,1.3,.5,1)}
+  .over{animation:fade .2s}
+  .card{animation:up .28s cubic-bezier(.2,1.3,.5,1)}
+  .card.stat{animation:none}
+  .stars svg.on{animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
+  .stars svg.on:nth-child(2){animation-delay:.14s}
+  .stars svg.on:nth-child(3){animation-delay:.28s}
+  .confetti i{animation:drop .6s ease-out backwards}
+  #wait{opacity:0;animation:wi .3s .4s forwards}
+  #wait i{animation:wb 1s infinite}
+  #wait i:nth-child(2){animation-delay:.15s}#wait i:nth-child(3){animation-delay:.3s}
+  @keyframes no{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  @keyframes pop{from{transform:scale(.9);opacity:0}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes up{from{transform:translateY(24px) scale(.94);opacity:0}}
+  @keyframes star{from{transform:scale(.2);opacity:0}}
+  @keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(var(--rot,0deg))}}
+  @keyframes wi{to{opacity:1}}
+  @keyframes wb{50%{transform:translateY(-8px)}}
+}
 
 @media (max-height:600px){
-  header{padding-top:4px}
-  #msg{height:40px;padding:2px 10px}
+  .hd{height:calc(56px + env(safe-area-inset-top))}
+  #info{min-height:28px;padding-top:2px}
+  #msg{height:38px;padding:2px 10px}
   footer{padding-bottom:8px}
-  .btn{min-height:46px}
-  .stars svg{width:40px;height:40px}.stars svg:nth-child(2){width:50px;height:50px}
-  .card{padding:14px 16px 12px}.card h2{font-size:22px}
-  .acts{gap:6px;margin-top:8px}.acts .btn{min-height:46px}
+  .btn{min-height:48px}
+  .stars svg{width:42px;height:42px}.stars svg:nth-child(2){width:52px;height:52px}
+  .card{padding:12px 14px 12px}.card h2{font-size:28px}
+  .acts{gap:6px;margin-top:8px}.acts .btn{min-height:46px}.acts .btn.big{min-height:50px}
   .hbrand h1{font-size:34px}
-  #home{gap:10px}
+  #home .pad{gap:9px}
+  .logo svg{width:38px;height:38px;padding:8px}
   #grid{gap:6px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -167,20 +233,18 @@ footer{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 12px}
 </head>
 <body>
 <div id="app">
-  <header>
-    <button class="icon" id="bMap" aria-label="Niveaux">
-      <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
-    </button>
-    <div class="ttl"><span class="brand">Qui va où</span><span id="lvl">Niveau 1</span></div>
-    <div class="sp" aria-hidden="true"></div>
+  <header class="hd">
+    <button class="rnd" id="bMap" aria-label="Niveaux"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl"><span class="brand">Qui va où</span><b id="lvl">Niveau 1</b></div>
+    <div class="pill" id="pills"><div id="pips" role="img"></div></div>
   </header>
-  <div id="info"><div id="goal"></div><div id="pips" role="img"></div></div>
+  <div id="info"><div id="goal"></div></div>
   <main id="board"><div id="grid"></div></main>
   <div id="msg" role="status" aria-live="polite"></div>
   <footer>
-    <button class="btn" id="bClear">Effacer</button>
-    <button class="btn acc" id="bOk">Valider</button>
-    <button class="btn line" id="bQuit" hidden>Abandonner le défi</button>
+    <button class="btn" id="bClear"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h9a5.500 5.500 0 0 1 0 11h-3"/></svg><span class="t">Effacer</span></button>
+    <button class="btn acc" id="bOk"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></svg><span class="t">Valider</span></button>
+    <button class="btn line" id="bQuit" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Abandonner le défi</span></button>
   </footer>
 
   <section class="over" id="quit" hidden>
@@ -188,53 +252,69 @@ footer{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 12px}
       <h2>Abandonner ?</h2>
       <p>Le défi comptera comme perdu.</p>
       <div class="acts">
-        <button class="btn acc" id="bQuitNo">Continuer le défi</button>
-        <button class="btn line" id="bQuitYes">Abandonner</button>
+        <button class="btn acc big" id="bQuitNo"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg><span class="t">Continuer le défi</span></button>
+        <button class="btn line" id="bQuitYes"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Abandonner</span></button>
       </div>
     </div>
   </section>
 
   <section class="over" id="win" hidden aria-live="polite">
+    <div class="confetti" id="conf" aria-hidden="true"></div>
     <div class="card">
       <h2 id="wTitle">Bravo !</h2>
       <p id="wSub"></p>
       <div class="stars" id="wStars"></div>
       <p class="res" id="wRes"></p>
+      <div class="chips" id="wChips"><span class="chip" id="wC1"></span><span class="chip" id="wC2"></span></div>
       <div class="acts">
-        <button class="btn acc" id="bNext">Suivant</button>
+        <button class="btn acc big" id="bNext"><span class="t">Suivant</span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <div class="row" id="rowS">
-          <button class="btn line" id="bShare">Partager</button>
-          <button class="btn line" id="bChal">Défier un ami</button>
+          <button class="btn line" id="bShare"><svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/></svg><span class="t">Partager</span></button>
+          <button class="btn line" id="bChal"><svg class="ic" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="t">Défier un ami</span></button>
         </div>
         <div class="row" id="rowA">
-          <button class="btn line" id="bAgain">Rejouer</button>
-          <button class="btn line" id="bBack">Niveaux</button>
+          <button class="btn line" id="bAgain"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.400-5.700"/><path d="M20 4v6h-6"/></svg><span class="t">Rejouer</span></button>
+          <button class="btn line" id="bBack"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span class="t">Niveaux</span></button>
         </div>
       </div>
     </div>
   </section>
 
   <section class="scr" id="home" hidden>
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path class="a" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg>
-      <svg viewBox="0 0 24 24"><path class="b" d="M12 22C4 15 2 11 2 7.500A5.500 5.500 0 0 1 12 5a5.500 5.500 0 0 1 10 2.500C22 11 20 15 12 22z"/></svg>
-      <svg viewBox="0 0 24 24"><path class="c" d="M12 1l2.600 8.400L23 12l-8.400 2.600L12 23l-2.600-8.400L1 12l8.400-2.600z"/></svg>
-      <svg viewBox="0 0 24 24"><path class="d" d="M12 2 23 21H1z"/></svg>
+    <header class="hd">
+      <div class="sp" aria-hidden="true"></div>
+      <div class="ttl"><span class="brand">Les familles</span><b>Qui va où</b></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="hPill">0</span></div>
+    </header>
+    <div class="pad">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 22C4 15 2 11 2 7.500A5.500 5.500 0 0 1 12 5a5.500 5.500 0 0 1 10 2.500C22 11 20 15 12 22z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 1l2.600 8.400L23 12l-8.400 2.600L12 23l-2.600-8.400L1 12l8.400-2.600z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z"/></svg>
+      </div>
+      <div class="hbrand"><h1>Qui va où</h1><div class="sub">Trois par trois, chacun sa famille.</div></div>
+      <div class="card stat">
+        <div class="big"><svg viewBox="0 0 24 24"><use href="#star"/></svg><b id="hStars">0</b><small id="hMax">/ 150 étoiles</small></div>
+        <div class="bar" aria-hidden="true"><i id="hBar"></i></div>
+      </div>
+      <button class="btn acc big" id="bGo"><span class="t">Continuer · Niveau 1</span><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="btn" id="bLevels"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span class="t">Niveaux</span></button>
     </div>
-    <div class="hbrand"><h1>Qui va où</h1><div class="sub">Trois par trois, chacun sa famille.</div></div>
-    <div class="stat"><svg viewBox="0 0 24 24"><use href="#star"/></svg><b id="hStars">0</b><small>/ 60 étoiles</small></div>
-    <button class="btn acc" id="bGo">Continuer · Niveau 1</button>
-    <button class="btn" id="bLevels">Niveaux</button>
   </section>
 
   <section class="scr" id="levels" hidden>
-    <div class="top">
-      <button class="icon" id="bLBack" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tt"><h1>Niveaux</h1><div class="sub">20 grilles</div></div>
-      <div class="total" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="lTotal">0/60</span></div>
+    <header class="hd">
+      <button class="rnd" id="bLBack" aria-label="Accueil"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl"><span class="brand" id="lSub">50 grilles</span><b>Niveaux</b></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="lTotal">0/150</span></div>
+    </header>
+    <div class="pad">
+      <div id="cells"></div>
     </div>
-    <div id="cells"></div>
   </section>
+
+  <div id="wait" hidden aria-label="Chargement"><i></i><i></i><i></i></div>
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -248,7 +328,6 @@ footer{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 12px}
 var GAME = 'les-familles';
 var NAME = 'Qui va où';
 var KEY = 'mj:' + GAME + ':v1';
-var N = 20;
 var MAX_ERR = 3;   // errors allowed: the 4th one ends the game
 
 /*GRIDS:BEGIN (generated by tools/les-familles/build.js, do not edit by hand)*/
@@ -272,9 +351,40 @@ var GRIDS=[
   [["Fruits",["citron","pastèque","plantain"]],["Couleurs",["turquoise","doré","orange"]],["Féculents",["manioc","igname","patate"]],["Animaux sauvages",["singe","léopard","buffle"]]],
   [["Percussions",["cymbale","maracas","batterie"]],["Pièces d'un véhicule",["moteur","frein","klaxon"]],["Matériel de sport",["raquette","haltère","ballon"]],["Au football",["but","arbitre","corner"]]],
   [["Matériel de sport",["corde","tapis","ballon"]],["Au football",["dribble","carton","gardien"]],["Métiers",["forgeron","potier","menuisier"]],["Jours de la semaine",["lundi","mardi","samedi"]]],
-  [["Fruits",["raisin","datte","orange"]],["Couleurs",["pourpre","bordeaux","crème"]],["Fleurs",["orchidée","lys","rose"]],["Métiers",["coiffeur","infirmier","avocat"]]]
+  [["Fruits",["raisin","datte","orange"]],["Couleurs",["pourpre","bordeaux","crème"]],["Fleurs",["orchidée","lys","rose"]],["Métiers",["coiffeur","infirmier","avocat"]]],
+  [["Les mois",["mars","juin","novembre"]],["Les planètes",["neptune","jupiter","terre"]],["Métaux",["mercure","plomb","fer"]],["Parties d'une maison",["plafond","fenêtre","porte"]]],
+  [["Insectes",["papillon","mouche","abeille"]],["Les jeux",["marelle","ludo","billes"]],["Les nages",["brasse","crawl","dos"]],["Sports",["pétanque","course","rugby"]]],
+  [["Légumes",["radis","carotte","courgette"]],["Couleurs",["aubergine","argent","acajou"]],["Poissons",["saumon","sardine","requin"]],["Pour assaisonner",["curry","basilic","thym"]]],
+  [["Reliefs",["vallée","désert","montagne"]],["Ustensiles de cuisine",["plateau","couteau","mortier"]],["Percussions",["triangle","batterie","bongo"]],["Les formes",["cercle","losange","rectangle"]]],
+  [["Pour pêcher",["filet","pirogue","hameçon"]],["Transports",["tracteur","camion","taxi"]],["Au football",["penalty","carton","buteur"]],["Chaussures",["crampon","babouche","botte"]]],
+  [["Boissons",["tisane","sirop","lait"]],["Cultures à vendre",["cacao","café","arachide"]],["Aux échecs",["tour","pion","fou"]],["Les éléments",["feu","air","terre"]]],
+  [["Arbres",["palmier","bananier","oranger"]],["Métiers",["maître","fromager","avocat"]],["Fruits",["pomme","ananas","tomate"]],["Dans la classe",["craie","pupitre","bureau"]]],
+  [["Pièces d'un véhicule",["bougie","volant","moteur"]],["Jours de la semaine",["lundi","jeudi","dimanche"]],["Pour s'éclairer",["lampe","lanterne","ampoule"]],["Sur un vélo",["pneu","roue","guidon"]]],
+  [["À la ferme",["dinde","canard","âne"]],["Métiers",["tailleur","cuisinier","facteur"]],["Habits",["jupe","boubou","short"]],["Oiseaux",["cigogne","hibou","aigle"]]],
+  [["Pour se laver",["brosse","savon","shampoing"]],["Dans la mer",["éponge","requin","baleine"]],["Poissons",["capitaine","sardine","tilapia"]],["Couleurs",["saumon","marron","ocre"]]],
+  [["Tissus",["satin","soie","velours"]],["Cultures à vendre",["coton","cacao","arachide"]],["Boissons",["lait","bissap","limonade"]],["Produits laitiers",["yaourt","beurre","crème"]]],
+  [["À la ferme",["bélier","agneau","vache"]],["Aux cartes",["trèfle","carreau","pique"]],["Dans le corps",["cœur","foie","estomac"]],["Oiseaux",["coq","pintade","moineau"]]],
+  [["Pour s'éclairer",["ampoule","torche","lampe"]],["Pièces d'un véhicule",["batterie","phare","bougie"]],["Reptiles",["caméléon","serpent","python"]],["Ustensiles de cuisine",["bol","pilon","tasse"]]],
+  [["Légumes",["piment","tomate","oignon"]],["Pour assaisonner",["thym","basilic","cumin"]],["Fruits",["avocat","poire","plantain"]],["Pour construire",["brique","sable","bois"]]],
+  [["Les jeux",["ludo","cartes","toupie"]],["Sports",["pétanque","tennis","rugby"]],["Au football",["crampon","carton","tribune"]],["Chaussures",["basket","babouche","sabot"]]],
+  [["Les mois",["février","août","mai"]],["Les planètes",["mars","uranus","vénus"]],["Les éléments",["terre","eau","air"]],["Métaux",["mercure","plomb","argent"]]],
+  [["Dans la classe",["élève","craie","bureau"]],["Sur un vélo",["selle","sonnette","guidon"]],["Métiers",["maître","chauffeur","cuisinier"]],["Pièces d'un véhicule",["pneu","pédale","volant"]]],
+  [["Poissons",["dorade","silure","maquereau"]],["Couleurs",["crème","saumon","violet"]],["Produits laitiers",["yaourt","fromage","beurre"]],["Fleurs",["lilas","violette","tournesol"]]],
+  [["On souffle dedans",["sifflet","flûte","trombone"]],["Au football",["arbitre","gardien","tribune"]],["Habits",["tailleur","veste","pagne"]],["Métiers",["vendeur","avocat","plombier"]]],
+  [["Percussions",["triangle","batterie","djembé"]],["Les formes",["rectangle","ovale","cercle"]],["Pièces d'un véhicule",["phare","volant","bougie"]],["Sur un vélo",["pédale","pneu","chaîne"]]],
+  [["Produits laitiers",["lait","beurre","fromage"]],["Couleurs",["acajou","crème","marron"]],["Légumes",["aubergine","concombre","chou"]],["Arbres",["oranger","palmier","teck"]]],
+  [["Pour assaisonner",["oignon","ail","laurier"]],["Reliefs",["plateau","désert","colline"]],["Ustensiles de cuisine",["mortier","cuillère","calebasse"]],["Légumes",["épinard","radis","salade"]]],
+  [["Pièces de la maison",["bureau","véranda","cave"]],["Dans la classe",["maître","tableau","pupitre"]],["Métiers",["gardien","arbitre","facteur"]],["Au football",["crampon","sifflet","filet"]]],
+  [["Fleurs",["rose","lilas","violette"]],["Couleurs",["acajou","noir","bleu"]],["Métaux",["argent","plomb","zinc"]],["Les planètes",["mercure","neptune","saturne"]]],
+  [["Reliefs",["plateau","montagne","colline"]],["Ustensiles de cuisine",["calebasse","pilon","poêle"]],["Pièces d'un véhicule",["roue","pneu","batterie"]],["Sur un vélo",["chaîne","guidon","selle"]]],
+  [["Au football",["gardien","filet","arbitre"]],["Métiers",["fromager","tailleur","facteur"]],["Arbres",["bambou","baobab","oranger"]],["Pour pêcher",["appât","canne","hameçon"]]],
+  [["Légumes",["tomate","oignon","ail"]],["Pour assaisonner",["thym","curry","poivre"]],["Fruits",["citron","mangue","corossol"]],["Métiers",["avocat","chauffeur","fromager"]]],
+  [["Fleurs",["lilas","rose","tulipe"]],["Couleurs",["aubergine","argent","jaune"]],["Légumes",["patate","niébé","épinard"]],["Métaux",["acier","plomb","fer"]]],
+  [["Sur un vélo",["guidon","sonnette","chaîne"]],["Pour assaisonner",["ail","piment","cannelle"]],["Légumes",["betterave","concombre","chou"]],["Pièces d'un véhicule",["pneu","frein","phare"]]],
+  [["Sports",["tennis","rugby","natation"]],["Au football",["gardien","arbitre","tir"]],["Habits",["robe","short","veste"]],["Métiers",["tailleur","pilote","couturier"]]]
 ];
 /*GRIDS:END*/
+var N = GRIDS.length;   // the number of levels is the number of grids
 
 // colour index -> symbol (colours never stand alone) and the matching characters of the shared text
 var SYMBOLS = [
@@ -323,10 +433,11 @@ function shuffled(n, roll) {
 function famOf(id) { return Math.floor(id / 3); }
 
 // ---- persistence (always guarded: the game works without storage) -----------------
-var save = { max: 1, stars: [], errs: [], acc: [], games: {}, chal: null };
+var save = { max: 1, stars: [], errs: [], acc: [], games: {}, chal: null, rev: 0 };
 // stars: frozen at the first victory; errs: errors of that victory (capped at 3, base of the friend challenge);
 // acc: errors accumulated by lost games and challenges until the first victory (R11);
-// games: one game in progress per level (R12); chal: the friend challenge in progress (R15)
+// games: one game in progress per level (R12); chal: the friend challenge in progress (R15);
+// rev: counts every write, so that the most advanced of two copies of a save (this device, the host) can be told (R22)
 function totalStars() { var t = 0; for (var i = 0; i < save.stars.length; i++) t += save.stars[i]; return t; }
 function intIn(v, lo, hi) { return typeof v === 'number' && v === Math.floor(v) && v >= lo && v <= hi; }
 // A saved game stores words, never tile numbers: nothing in the storage groups the words by family.
@@ -367,32 +478,93 @@ function cutToWords(c) {
   return { n: c.n, roll: c.roll, err: c.err, order: c.order.map(function (i) { return idWord(c.n, i); }), found: c.found.slice(),
     tried: c.tried.slice(), sel: c.sel.map(function (i) { return idWord(c.n, i); }) };
 }
-function loadSave() {
-  var i;
-  save.max = 1; save.stars = []; save.errs = []; save.acc = []; save.games = {}; save.chal = null;
-  for (i = 0; i < N; i++) { save.stars.push(0); save.errs.push(0); save.acc.push(0); }
-  try {
-    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && typeof s === 'object') {
-      if (Array.isArray(s.stars)) for (i = 0; i < N && i < s.stars.length; i++) save.stars[i] = intIn(s.stars[i], 0, 3) ? s.stars[i] : 0;
-      if (Array.isArray(s.errs)) for (i = 0; i < N && i < s.errs.length; i++) save.errs[i] = intIn(s.errs[i], 0, 3) ? s.errs[i] : 0;
-      if (Array.isArray(s.acc)) for (i = 0; i < N && i < s.acc.length; i++) save.acc[i] = intIn(s.acc[i], 0, 99) ? s.acc[i] : 0;
-      save.max = intIn(s.max, 1, N) ? s.max : 1;
-      for (i = 0; i < N; i++) if (save.stars[i] > 0 && save.max < Math.min(N, i + 2)) save.max = Math.min(N, i + 2);
-      if (s.games && typeof s.games === 'object') {
-        for (var k in s.games) {
-          var vc = /^\d{1,2}$/.test(k) ? validCur(s.games[k]) : null;
-          if (vc && vc.n === +k) save.games[k] = cutToWords(vc);
-        }
-      }
-      var cc = s.chal && validCur(s.chal);
-      if (cc && intIn(s.chal.target, 0, 3) && cc.err <= s.chal.target) { save.chal = cutToWords(cc); save.chal.target = s.chal.target; }
+function blankSave() {
+  var r = { max: 1, stars: [], errs: [], acc: [], games: {}, chal: null, rev: 0 };
+  for (var i = 0; i < N; i++) { r.stars.push(0); r.errs.push(0); r.acc.push(0); }
+  return r;
+}
+// A save as text (this device, the host, a restore message) -> a clean save object, or null.
+// strict: anything out of place makes the whole save unusable (a damaged host copy must never replace real progress);
+// not strict (this device): the bad parts are dropped and the rest is kept.
+function parseSave(raw, strict) {
+  var s, r = blankSave(), i, bad = false;
+  try { s = typeof raw === 'string' ? JSON.parse(raw) : (raw && typeof raw === 'object' ? JSON.parse(JSON.stringify(raw)) : null); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || Array.isArray(s) || (strict && !Array.isArray(s.stars))) return null;
+  function fill(key, hi) {
+    var a = s[key];
+    if (!Array.isArray(a)) { if (a !== undefined) bad = true; return; }
+    if (a.length > N) bad = true;
+    for (i = 0; i < N && i < a.length; i++) { if (intIn(a[i], 0, hi)) r[key][i] = a[i]; else bad = true; }
+  }
+  fill('stars', 3); fill('errs', 3); fill('acc', 99);
+  if (s.max !== undefined && !intIn(s.max, 1, N)) bad = true;
+  r.max = intIn(s.max, 1, N) ? s.max : 1;
+  for (i = 0; i < N; i++) if (r.stars[i] > 0 && r.max < Math.min(N, i + 2)) r.max = Math.min(N, i + 2);
+  if (s.games && typeof s.games === 'object') {
+    for (var k in s.games) {
+      var vc = /^\d{1,2}$/.test(k) ? validCur(s.games[k]) : null;
+      if (vc && vc.n === +k) r.games[k] = cutToWords(vc); else bad = true;
     }
-  } catch (e) { /* no storage: play without it */ }
+  } else if (s.games !== undefined) bad = true;
+  if (s.chal) {
+    var cc = validCur(s.chal);
+    if (cc && intIn(s.chal.target, 0, 3) && cc.err <= s.chal.target) { r.chal = cutToWords(cc); r.chal.target = s.chal.target; } else bad = true;
+  }
+  if (s.rev !== undefined && !intIn(s.rev, 0, 1e9)) bad = true;
+  r.rev = intIn(s.rev, 0, 1e9) ? s.rev : 0;
+  return strict && bad ? null : r;
+}
+function progressOf(r) {
+  var t = 0, i;
+  for (i = 0; i < N; i++) t += r.stars[i];
+  return t * 1000 + r.max * 10 + Object.keys(r.games).length + (r.chal ? 1 : 0);
+}
+// the most advanced of two saves: higher rev, then more progress; the first one when they are equal
+function better(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  if (b.rev !== a.rev) return b.rev > a.rev ? b : a;
+  return progressOf(b) > progressOf(a) ? b : a;
+}
+function readLocal() { try { return parseSave(localStorage.getItem(KEY), false); } catch (e) { return null; } }
+function writeLocal(r) { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) { /* no storage: play without it */ } }
+
+// ---- durable history (R22): this device always, and the host when it offers a store ----------
+// window.MJ_CONFIG.storage = { load(): Promise<string|null>, save(json) }. Without it the game only uses localStorage and
+// sends every save to the host page with postMessage ({event:'save', data}), which may send it back ({event:'restore'}).
+var HOST_WAIT_MS = 3000, HOST_EVERY_MS = 1000;
+var hostStore = (function () {
+  try { var h = window.MJ_CONFIG && window.MJ_CONFIG.storage; return h && typeof h.load === 'function' && typeof h.save === 'function' ? h : null; } catch (e) { return null; }
+})();
+var booted = false, restored = null, hostPending = null, hostTimer = 0, hostLast = -1e9;
+function flushHost() {
+  clearTimeout(hostTimer); hostTimer = 0;
+  if (hostPending === null || !hostStore) return;
+  var j = hostPending; hostPending = null; hostLast = Date.now();
+  try { var p = hostStore.save(j); if (p && typeof p.catch === 'function') p.catch(function () { /* host failed: localStorage has it */ }); } catch (e) { /* ignore */ }
+}
+function queueHost(json) {
+  if (!hostStore) return;
+  hostPending = json;
+  if (!hostTimer) hostTimer = setTimeout(flushHost, Math.max(0, hostLast + HOST_EVERY_MS - Date.now()));
 }
 function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  save.rev++;
+  var json = JSON.stringify(save);
+  try { localStorage.setItem(KEY, json); } catch (e) { /* ignore */ }
+  emit({ event: 'save', data: json });
+  if (booted) queueHost(json);
 }
+window.addEventListener('pagehide', flushHost);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushHost(); });
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || typeof d !== 'object' || d.target !== 'mini-jeu' || d.game !== GAME || d.event !== 'restore') return;
+  var r = parseSave(d.data, true);
+  if (!r) return;
+  if (!booted) { restored = better(restored, r); return; }
+  if (screen === 'home' && better(save, r) === r && r !== save) { save = r; writeLocal(r); renderHome(); }
+});
 
 // ---- game state ----------------------------------------------------------------
 var g = null;        // {n, mode:'level'|'chal', target, roll, order, found, err, tried, sel, status, stars}
@@ -448,6 +620,7 @@ function persist() {
   store();
 }
 
+function setLabel(el, text) { (typeof el === 'string' ? $(el) : el).querySelector('.t').textContent = text; }
 function say(text, kind) { msgText = text; msgKind = kind || ''; }
 
 function tapWord(id) {
@@ -544,7 +717,7 @@ function render() {
     pips += '<svg class="' + (i < g.err ? 'used' : '') + '" viewBox="0 0 24 24"><circle class="p" cx="12" cy="12" r="9"/><path class="x" d="M8 8l8 8M16 8l-8 8"/></svg>';
   }
   $('pips').innerHTML = pips;
-  $('pips').hidden = g.mode === 'chal';   // one counter on screen: a challenge has its own
+  $('pills').className = 'pill' + (g.mode === 'chal' ? ' off' : '');   // one counter on screen: a challenge has its own
   $('bMap').style.visibility = g.mode === 'chal' ? 'hidden' : '';
   $('bQuit').hidden = !(g.mode === 'chal' && g.status === 'play');   // the way out of a challenge: give it up
   $('pips').setAttribute('aria-label', 'Erreurs : ' + Math.min(g.err, MAX_ERR) + ' sur ' + MAX_ERR);
@@ -590,11 +763,15 @@ function nextLevel() {
   return N;
 }
 function renderHome() {
-  $('hStars').textContent = totalStars();
-  $('bGo').textContent = 'Continuer · Niveau ' + nextLevel();
+  var t = totalStars();
+  $('hStars').textContent = t; $('hPill').textContent = t;
+  $('hMax').textContent = '/ ' + N * 3 + ' étoiles';
+  $('hBar').style.width = Math.round(100 * t / (N * 3)) + '%';
+  setLabel('bGo', 'Continuer · Niveau ' + nextLevel());
 }
 function renderLevels() {
-  $('lTotal').textContent = totalStars() + '/60';
+  $('lTotal').textContent = totalStars() + '/' + N * 3;
+  $('lSub').textContent = N + ' grilles';
   var h = '', cur = nextLevel();
   for (var n = 1; n <= N; n++) {
     var s = save.stars[n - 1], open = n <= save.max;
@@ -604,6 +781,8 @@ function renderLevels() {
       '<span class="s">' + [1, 2, 3].map(function (k) { return '<svg class="' + (s >= k ? 'on' : '') + '" viewBox="0 0 24 24"><use href="#star"/></svg>'; }).join('') + '</span></button>';
   }
   $('cells').innerHTML = h;
+  var c = $('cells'), el = c.querySelector('.cur');   // the level to play next is shown, not the top of the list
+  if (el) c.scrollTop = Math.max(0, el.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop - (c.clientHeight - el.offsetHeight) / 2);
 }
 
 // ---- result screen, sharing, challenges -----------------------------------------------
@@ -627,16 +806,32 @@ function showResult() {
   $('wRes').textContent = res;
   // a challenge is played once per opening: no retry, only "Renvoyer le défi" (when met) and "Accueil"
   $('bNext').hidden = !(won && !chal);
-  $('bNext').textContent = g.n < N ? 'Suivant' : 'Niveaux';
+  setLabel('bNext', g.n < N ? 'Suivant' : 'Niveaux');
   $('bShare').hidden = chal || !won; $('bChal').hidden = !(won && (!chal || good));
   $('rowS').hidden = $('bShare').hidden && $('bChal').hidden;
-  $('bChal').textContent = chal ? 'Renvoyer le défi' : 'Défier un ami';
-  $('bShare').textContent = 'Partager';
+  setLabel('bChal', chal ? 'Renvoyer le défi' : 'Défier un ami');
+  setLabel('bShare', 'Partager');
   $('bAgain').hidden = chal;
-  $('bAgain').textContent = won ? 'Rejouer' : 'Réessayer';
+  setLabel('bAgain', won ? 'Rejouer' : 'Réessayer');
   $('bAgain').className = 'btn ' + (won ? 'line' : 'acc');
-  $('bBack').textContent = chal ? 'Accueil' : 'Niveaux';
+  setLabel('bBack', chal ? 'Accueil' : 'Niveaux');
+  var done = 0; for (i = 0; i < N; i++) if (save.stars[i]) done++;
+  $('wChips').hidden = chal;
+  $('wC1').innerHTML = STAR + totalStars() + ' / ' + N * 3;
+  $('wC2').textContent = done + ' / ' + N + ' niveaux';
+  confetti(good);
   $('win').hidden = false;
+}
+// A few geometric pieces fall behind the result card (only when it is a success); nothing moves when motion is reduced.
+var CONF = [[6, 10, 0, 'o', 0], [18, 4, 1, '', 40], [34, 14, 2, 'o', 80], [52, 5, 3, '', 20], [68, 12, 0, '', 100], [84, 6, 1, 'o', 60], [94, 16, 2, '', 120],
+  [8, 28, 3, '', 90], [90, 30, 0, 'o', 30], [4, 56, 2, 'o', 110], [95, 52, 3, '', 70], [10, 80, 1, '', 50], [24, 90, 0, 'o', 130], [60, 92, 2, '', 10], [78, 86, 3, 'o', 90], [92, 76, 1, '', 140]];
+var CONF_COLORS = ['#D6372B', '#2F6FE0', '#FFC53D', '#1F8A4C'];
+function confetti(on) {
+  var h = '';
+  if (on) CONF.forEach(function (c, k) {
+    h += '<i class="' + c[3] + '" style="left:' + c[0] + '%;top:' + c[1] + '%;background:' + CONF_COLORS[c[2]] + ';--rot:' + (k % 3 === 0 ? 45 : k * 23 % 90) + 'deg;animation-delay:' + c[4] + 'ms"></i>';
+  });
+  $('conf').innerHTML = h;
 }
 function shareText() {
   var st = ''; for (var i = 0; i < g.stars; i++) st += '⭐';
@@ -659,7 +854,7 @@ function challengeText() {
 }
 function sendText(text, kind, btn) {
   var done = function () { emit({ event: 'share', kind: kind }); };
-  var copied = function () { btn.textContent = 'Copié !'; done(); };
+  var copied = function () { setLabel(btn, 'Copié !'); done(); };
   var legacy = function () {   // last resort: hidden textarea + execCommand
     var ok = false;
     try {
@@ -671,7 +866,7 @@ function sendText(text, kind, btn) {
       ok = document.execCommand('copy');
       document.body.removeChild(ta);
     } catch (e) { ok = false; }
-    btn.textContent = ok ? 'Copié !' : 'Copie impossible';
+    setLabel(btn, ok ? 'Copié !' : 'Copie impossible');
     if (ok) done();
   };
   var clip = function () {
@@ -766,7 +961,7 @@ onTap($('bBack'), function () { show(g && g.mode === 'chal' ? 'home' : 'levels')
 onTap($('bShare'), function () { sendText(shareText(), 'result', $('bShare')); });
 onTap($('bChal'), function () { sendText(challengeText(), 'challenge', $('bChal')); });
 document.addEventListener('animationend', function (e) { if (e.target.classList) e.target.classList.remove('no'); });
-window.addEventListener('hashchange', function () { if (/^#defi-/.test(location.hash)) openChallenge(); });
+window.addEventListener('hashchange', function () { if (booted && /^#defi-/.test(location.hash)) openChallenge(); });
 
 // ---- test hooks (no solution leaves the game) --------------------------------------
 function publicState() {
@@ -779,7 +974,7 @@ function publicState() {
     found: g ? g.found.map(function (f) { return { name: grid()[f][0], color: f, words: grid()[f][1].slice() }; }) : [],
     errors: g ? g.err : 0, stars: g ? g.stars : 0, roll: g ? g.roll : 0,
     challenge: g && g.mode === 'chal' ? { target: g.target } : null,
-    max: save.max, total: totalStars(), seed: seedBase, msg: msgText
+    max: save.max, total: totalStars(), seed: seedBase, msg: msgText, rev: save.rev, ready: booted
   };
 }
 var LEVELS = GRIDS.map(function (gr, i) {
@@ -802,10 +997,29 @@ window.__game = {
 };
 
 // ---- start --------------------------------------------------------------------
-loadSave();
-show('home');
-var opened = /^#defi-/.test(location.hash) ? openChallenge() : false;
-if (!opened && save.chal) resumeChal();
+// The most advanced save of this device, of the host (waited for at most 3 s) and of a restore message wins; it is written back
+// where it was missing. Nothing is rewritten when this device already had the winner.
+function boot(host) {
+  if (booted) return;
+  var local = readLocal();
+  var w = better(better(local, restored), host) || blankSave();
+  save = w;
+  booted = true;
+  if (w !== local && (host || restored)) writeLocal(w);
+  if (hostStore && w !== host && w.rev > 0) queueHost(JSON.stringify(w));
+  show('home');
+  var opened = /^#defi-/.test(location.hash) ? openChallenge() : false;
+  if (!opened && save.chal) resumeChal();
+}
+var waitTimer = 0;
+function startNow(host) { clearTimeout(waitTimer); $('wait').hidden = true; boot(host); }
+if (hostStore) {
+  $('wait').hidden = false;   // a quiet screen with three dots (shown after 0.4 s only)
+  waitTimer = setTimeout(function () { startNow(null); }, HOST_WAIT_MS);
+  var pending;
+  try { pending = Promise.resolve(hostStore.load()); } catch (e) { pending = Promise.resolve(null); }
+  pending.then(function (v) { var r = null; try { r = parseSave(v, true); } catch (e) { r = null; } startNow(r); }, function () { startNow(null); });
+} else boot(null);
 })();
 </script>
 </body>

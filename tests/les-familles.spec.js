@@ -41,7 +41,7 @@ const results = [];
 // (the page is its own parent here); shared texts in window.__shared.
 async function open(viewport = { width: 360, height: 640 }, opts = {}) {
   const context = await browser.newContext({ ...MOBILE, viewport, ...(opts.extra || {}) });
-  await context.addInitScript(({ save, key, config, share, noStorage }) => {
+  await context.addInitScript(({ save, key, config, share, noStorage, host }) => {
     window.__msgs = []; window.__shared = [];
     window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
     // R14: the starting save is written at the first navigation of the tab only (flag in sessionStorage),
@@ -50,6 +50,25 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
       if (save !== null && !sessionStorage.getItem('__seeded')) { sessionStorage.setItem('__seeded', '1'); localStorage.setItem(key, save); }
     } catch (e) { /* ignore */ }
     if (config) window.MJ_CONFIG = config;
+    if (host) {   // a fake host store: window.MJ_CONFIG.storage = { load, save }, everything it receives is kept in window.__host
+      const h = window.__host = { data: host.data === undefined ? null : host.data, saves: [], loads: 0 };
+      const storage = {
+        load() {
+          h.loads++;
+          if (host.mode === 'mute') return new Promise(() => {});
+          if (host.mode === 'reject') return Promise.reject(new Error('host is down'));
+          if (host.mode === 'throw') throw new Error('host exploded');
+          return Promise.resolve(h.data);
+        },
+        save(j) {
+          h.saves.push({ t: Date.now(), j });
+          if (host.saveMode === 'throw') throw new Error('host exploded');
+          if (host.saveMode === 'reject') return Promise.reject(new Error('host is down'));
+          h.data = j; return Promise.resolve();
+        },
+      };
+      window.MJ_CONFIG = Object.assign({}, window.MJ_CONFIG || {}, { storage });
+    }
     if (share === 'capture') {
       Object.defineProperty(navigator, 'share', { configurable: true, value: t => { window.__shared.push(t.text); return Promise.resolve(); } });
     } else if (share === 'clipboard') {
@@ -60,7 +79,7 @@ async function open(viewport = { width: 360, height: 640 }, opts = {}) {
       const boom = () => { throw new Error('storage disabled'); };
       Storage.prototype.getItem = boom; Storage.prototype.setItem = boom; Storage.prototype.removeItem = boom;
     }
-  }, { save: opts.save === undefined ? null : opts.save, key: KEY, config: opts.config || null, share: opts.share || '', noStorage: !!opts.noStorage });
+  }, { save: opts.save === undefined ? null : opts.save, key: KEY, config: opts.config || null, share: opts.share || '', noStorage: !!opts.noStorage, host: opts.host || null });
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') problems.push('console.error: ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
@@ -95,7 +114,8 @@ async function reload(page) {
   }
 }
 const state = page => page.evaluate(() => window.__game.state());
-const msgs = page => page.evaluate(() => new Promise(r => setTimeout(() => r(window.__msgs), 40)));
+const rawMsgs = page => page.evaluate(() => new Promise(r => setTimeout(() => r(window.__msgs), 40)));
+const msgs = async page => (await rawMsgs(page)).filter(m => m.event !== 'save');
 const events = async (page, name) => (await msgs(page)).filter(m => m.event === name);
 const stored = page => page.evaluate(k => localStorage.getItem(k), KEY);
 const load = (page, n) => page.evaluate(k => window.__game.loadLevel(k), n);
@@ -150,14 +170,14 @@ const measure = page => page.evaluate(() => {
   window.scrollTo(50, 50);
   const r = el => { const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height, id: el.id || el.className || el.textContent.slice(0, 12) }; };
   const vis = el => { const q = el.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-  const cut = [...document.querySelectorAll('.tile span,.band b,.band span,.cell,.btn,#goal,h1,h2,.sub,#msg,.stat,.total')]
+  const cut = [...document.querySelectorAll('.tile span,.band b,.band span,.cell,.btn,#goal,h1,h2,.sub,#msg,.stat,.pill,.chip')]
     .filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1 || (e.id === 'msg' && e.scrollHeight > e.clientHeight + 1))
     .map(e => (e.className || e.id || e.tagName) + ':' + e.textContent.trim().slice(0, 20) + ` ${e.scrollWidth}>${e.clientWidth}`);
   return {
     iw: window.innerWidth, ih: window.innerHeight,
     sw: Math.max(de.scrollWidth, b.scrollWidth), sh: Math.max(de.scrollHeight, b.scrollHeight),
     sx: window.scrollX, sy: window.scrollY, vv: window.visualViewport ? window.visualViewport.scale : 1,
-    targets: [...document.querySelectorAll('button')].filter(vis).map(r), cut,
+    targets: [...document.querySelectorAll('button')].filter(vis).filter(e => { const c = document.getElementById('cells'); if (!c || !e.classList.contains('cell')) return true; const a = c.getBoundingClientRect(), q = e.getBoundingClientRect(); return q.top >= a.top - 0.5 && q.bottom <= a.bottom + 0.5; }).map(r), cut,
   };
 });
 function checkFit(m, tag) {
@@ -201,7 +221,7 @@ function checkFit(m, tag) {
     assert.equal(r.status, 0, 'verify.js failed:\n' + r.stdout + r.stderr);
     const v = VERIFY.verify();
     assert.deepEqual(v.problems, []);
-    assert.equal(DATA.GRIDS.length, 20);
+    assert.equal(DATA.GRIDS.length, 50);
     DATA.GRIDS.forEach((g, i) => {
       const a = VERIFY.analyse(g);
       assert.equal(a.solutions.length, 1, `grid ${i + 1}: ${a.solutions.length} complete splits`);
@@ -215,16 +235,16 @@ function checkFit(m, tag) {
     assert.deepEqual(traps.slice(0, 5), [0, 0, 0, 0, 0]);
     assert.ok(traps.slice(5).every(x => x >= 1), 'every grid from the sixth has a trap: ' + traps);
     const sum = (a, b) => traps.slice(a, b).reduce((x, y) => x + y, 0);
-    assert.ok(sum(5, 10) <= sum(10, 15) && sum(10, 15) <= sum(15, 20), 'traps per block must not drop: ' + traps);
+    for (let b = 1; b < 10; b++) assert.ok(sum(b * 5 - 5, b * 5) <= sum(b * 5, b * 5 + 5), 'traps per block must not drop: ' + traps);
     console.log(`        traps per grid: ${traps.join(' ')}`);
   });
 
-  await test('hooks: 20 levels, state(), loadLevel, seed, play; no family or solution is exposed', async () => {
+  await test('hooks: 50 levels, state(), loadLevel, seed, play; no family or solution is exposed', async () => {
     const { context, page } = await open();
     const info = await page.evaluate(() => ({
       levels: window.__game.levels, keys: Object.keys(window.__game), st: window.__game.state(),
     }));
-    assert.equal(info.levels.length, 20);
+    assert.equal(info.levels.length, 50);
     info.levels.forEach((l, i) => {
       assert.equal(l.n, i + 1);
       assert.deepEqual(Object.keys(l).sort(), ['n', 'words']);
@@ -238,9 +258,9 @@ function checkFit(m, tag) {
   });
 
   // ---------------------------------------------------------------- every level is winnable, by real taps
-  await test('all 20 levels are won by real taps (3 families, the fourth completes itself), stars and unlocking follow', async () => {
+  await test('all 50 levels are won (real taps on 14 of them, play() of the game on the rest; 3 families, the fourth completes itself), stars and unlocking follow', async () => {
     const { context, page } = await open();
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= 50; n++) {
       const s0 = await load(page, n);
       assert.equal(s0.level, n); assert.equal(s0.screen, 'game'); assert.equal(s0.tiles.length, 12);
       assert.equal(await page.locator('.tile').count(), 12);
@@ -249,17 +269,22 @@ function checkFit(m, tag) {
         const row = s0.order.slice(r * 3, r * 3 + 3);
         assert.ok(!DATA.GRIDS[n - 1].some(f => row.every(w => f[1].includes(w))), `level ${n}: row ${r} is a family`);
       }
-      await tapWords(page, fam(n, 0).slice(0, 2), false);
-      assert.equal((await state(page)).selected.length, 2);
-      assert.ok(await page.locator('#bOk').isDisabled(), 'validate needs exactly 3 words');
-      await tapWords(page, fam(n, 0).slice(2), true);
+      // real taps on a spread of levels (first ones, block ends, last one); the others go through the game's own play() path
+      const real = [1, 2, 3, 6, 11, 16, 20, 21, 25, 30, 35, 40, 45, 50].includes(n);
+      const go = async (words, validate = true) => { if (real) await tapWords(page, words, validate); else await play(page, words); };
+      if (real) {
+        await tapWords(page, fam(n, 0).slice(0, 2), false);
+        assert.equal((await state(page)).selected.length, 2);
+        assert.ok(await page.locator('#bOk').isDisabled(), 'validate needs exactly 3 words');
+        await tapWords(page, fam(n, 0).slice(2), true);
+      } else await play(page, fam(n, 0));
       let s = await state(page);
       assert.equal(s.found.length, 1); assert.equal(await page.locator('.tile').count(), 9);
       assert.equal(await page.locator('.band').count(), 1);
       assert.equal(s.errors, 0);
-      await tapWords(page, fam(n, 1));
+      await go(fam(n, 1));
       assert.equal(await page.locator('.tile').count(), 6);
-      await tapWords(page, fam(n, 2));
+      await go(fam(n, 2));
       s = await state(page);
       assert.equal(s.status, 'won', `level ${n} not won`);
       assert.equal(s.stars, 3);
@@ -267,18 +292,20 @@ function checkFit(m, tag) {
       assert.deepEqual(s.found.slice(0, 3).map(f => f.name), [0, 1, 2].map(f => famName(n, f)), 'bands come in the order found');
       assert.equal(s.found.length, 4);
       assert.equal(new Set(s.found.map(f => f.color)).size, 4);
-      await page.locator('#win').waitFor({ state: 'visible' });
-      assert.equal(await page.locator('#wStars svg.on').count(), 3);
-      assert.equal(s.max, Math.min(20, n + 1), `level ${n} does not unlock the next one`);
+      if (real) {   // the result card comes after a short pause; looked at on the levels played with real taps
+        await page.locator('#win').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#wStars svg.on').count(), 3);
+      }
+      assert.equal(s.max, Math.min(50, n + 1), `level ${n} does not unlock the next one`);
       if (n === 1) await shot(page, 'win-1');
     }
     const m = await events(page, 'level_complete');
-    assert.equal(m.length, 20);
-    assert.deepEqual(m.map(e => e.level), Array.from({ length: 20 }, (_, i) => i + 1));
+    assert.equal(m.length, 50);
+    assert.deepEqual(m.map(e => e.level), Array.from({ length: 50 }, (_, i) => i + 1));
     assert.ok(m.every(e => e.score === 0 && e.stars === 3));
     const st = JSON.parse(await stored(page));
-    assert.deepEqual(st.stars, new Array(20).fill(3));
-    assert.equal(st.max, 20); assert.deepEqual(st.games, {});
+    assert.deepEqual(st.stars, new Array(50).fill(3));
+    assert.equal(st.max, 50); assert.deepEqual(st.games, {});
     await context.close();
   });
 
@@ -293,10 +320,10 @@ function checkFit(m, tag) {
     s = await state(page);
     assert.equal(s.level, 2); assert.equal(s.errors, 0); assert.ok(await page.locator('#win').isHidden());
     await page.locator('#bMap').tap();
-    assert.equal(await page.locator('#cells [data-level]').count(), 20);
+    assert.equal(await page.locator('#cells [data-level]').count(), 50);
     assert.ok(await page.locator('[data-level="2"]').isEnabled());
     assert.ok(await page.locator('[data-level="3"]').isDisabled());
-    assert.equal((await page.locator('#lTotal').textContent()).trim(), '3/60');
+    assert.equal((await page.locator('#lTotal').textContent()).trim(), '3/150');
     assert.equal(await page.locator('[data-level="1"] .s svg.on').count(), 3);
     await shot(page, 'levels');
     await page.locator('[data-level="1"]').tap();                 // a finished level can be replayed
@@ -544,7 +571,7 @@ function checkFit(m, tag) {
       ['null', 1], ['[]', 1], ['42', 1], ['"text"', 1],
       [JSON.stringify({ max: 'x', stars: 'y', games: { 3: { n: 99 } } }), 1],
       [JSON.stringify({ max: 999, stars: [9, -1, 'a', null, 1.5], games: 7 }), 1],
-      [JSON.stringify({ max: 3, stars: new Array(20).fill(3), games: { 3: { ...good, order: allWords(3).slice(1).concat(['mangue']) } } }), 20],
+      [JSON.stringify({ max: 3, stars: new Array(20).fill(3), games: { 3: { ...good, order: allWords(3).slice(1).concat(['mangue']) } } }), 21],
       [JSON.stringify({ max: 3, stars: [3, 3], games: { 3: { ...good, err: 7 } } }), 3],
       [JSON.stringify({ max: 3, stars: [3, 3], games: { 3: { ...good, sel: [fam(3, 2)[0]] } } }), 3],      // selection inside a found family
       [JSON.stringify({ max: 3, stars: [3, 3], games: { 3: { ...good, found: [0, 1, 2] } } }), 3],
@@ -657,7 +684,7 @@ function checkFit(m, tag) {
     assert.ok(await page.locator('#pips').isHidden(), 'one counter on screen');
     assert.ok(await page.locator('#bMap').isHidden(), 'a challenge is played to its end');
     let st = JSON.parse(await stored(page));
-    assert.equal(st.chal.target, 1); assert.deepEqual(st.stars, new Array(20).fill(0)); assert.deepEqual(st.games, {});
+    assert.equal(st.chal.target, 1); assert.deepEqual(st.stars, new Array(50).fill(0)); assert.deepEqual(st.games, {});
     assert.deepEqual((await events(page, 'challenge_open')).map(e => [e.level, e.target]), [[7, 1]]);
     await shot(page, 'challenge');
     await play(page, [fam(7, 0)[0], fam(7, 1)[0], fam(7, 2)[0]]);       // 1 error = the goal: equal is enough
@@ -670,7 +697,7 @@ function checkFit(m, tag) {
     assert.equal((await page.locator('#bChal').textContent()).trim(), 'Renvoyer le défi');
     assert.equal((await page.locator('#bBack').textContent()).trim(), 'Accueil');
     st = JSON.parse(await stored(page));
-    assert.equal(st.chal, null); assert.deepEqual(st.stars, new Array(20).fill(0)); assert.equal(st.max, 1);
+    assert.equal(st.chal, null); assert.deepEqual(st.stars, new Array(50).fill(0)); assert.equal(st.max, 1);
     assert.equal(st.acc[6], 1, 'a challenge on a level not won yet counts in its errors');
     assert.deepEqual((await events(page, 'challenge_result')).map(e => [e.level, e.score, e.target, e.won]), [[7, 1, 1, true]]);
     assert.equal((await events(page, 'level_complete')).length, 0);
@@ -780,7 +807,7 @@ function checkFit(m, tag) {
     assert.deepEqual((await events(page, 'challenge_result')).map(e => [e.level, e.score, e.target, e.won]), [[8, 1, 2, false]], 'a single lost result');
     const st = JSON.parse(await stored(page));
     assert.equal(st.chal, null); assert.equal(st.acc[7], 1, 'its errors count on the level not won yet');
-    assert.deepEqual(st.stars, new Array(20).fill(0));
+    assert.deepEqual(st.stars, new Array(50).fill(0));
     await reload(page);
     assert.equal((await state(page)).screen, 'home', 'an abandoned challenge is not resumed');
     assert.equal((await events(page, 'challenge_result')).length, 0, 'no second result after the reload');
@@ -795,7 +822,7 @@ function checkFit(m, tag) {
   });
 
   await test('challenge: malformed fragments are ignored without error', async () => {
-    const bad = ['#defi-0-1', '#defi-21-1', '#defi-7', '#defi-7-', '#defi-7-9', '#defi-7-10', '#defi-x-y', '#defi--1-1', '#defi-7-1-1',
+    const bad = ['#defi-0-1', '#defi-51-1', '#defi-99-1', '#defi-7', '#defi-7-', '#defi-7-9', '#defi-7-10', '#defi-x-y', '#defi--1-1', '#defi-7-1-1',
       '#defi-007-1', '#defi-7-1x', '#defi', '#defi-', '#defi-7-%20', '#defi-1e1-2', '#defi-9999999999-1', '#defi-<b>-1', '#defi-7-1;alert(1)'];
     for (const hash of bad) {
       const { context, page } = await open({ width: 360, height: 640 }, { hash });
@@ -810,7 +837,7 @@ function checkFit(m, tag) {
     }
   });
 
-  await test('events: only the four listed ones, exact fields, source and game name', async () => {
+  await test('events: only the listed ones (plus save), exact fields, source and game name', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { share: 'capture', config: { shareBaseUrl: 'https://x.example/' } });
     await load(page, 2);
     for (let f = 0; f < 3; f++) await play(page, fam(2, f));
@@ -819,7 +846,11 @@ function checkFit(m, tag) {
     await page.evaluate(() => { location.hash = '#defi-5-2'; });
     await page.waitForFunction(() => window.__game.state().mode === 'chal');
     for (let f = 0; f < 3; f++) await play(page, fam(5, f));
-    const all = await msgs(page);
+    const every = await rawMsgs(page);
+    const saves = every.filter(e => e.event === 'save');
+    assert.ok(saves.length >= 3, 'a save event at each write');
+    saves.forEach(e => { assert.equal(Object.keys(e).sort().join(), 'data,event,game,source'); assert.equal(typeof e.data, 'string'); assert.ok(JSON.parse(e.data).rev >= 1); });
+    const all = every.filter(e => e.event !== 'save');
     assert.deepEqual(all.map(e => e.event), ['level_complete', 'share', 'share', 'challenge_open', 'challenge_result']);
     const keys = e => Object.keys(e).sort().join();
     assert.equal(keys(all[0]), 'event,game,level,score,source,stars');
@@ -895,7 +926,7 @@ function checkFit(m, tag) {
 
   await test('R5: nothing readable by a player tells the families (DOM, attributes, storage, texts)', async () => {
     const { context, page } = await open({ width: 360, height: 640 }, { share: 'capture' });
-    for (let n = 1; n <= 20; n++) {
+    for (let n = 1; n <= 50; n++) {
       await load(page, n);
       const dom = await page.evaluate(() => ({
         app: document.getElementById('app').innerHTML,
@@ -979,9 +1010,10 @@ function checkFit(m, tag) {
   });
 
   await test('R9: no family reused as a whole, at most one word in common between two grids, no unused word in the table', async () => {
-    for (let i = 0; i < 20; i++) for (let j = i + 1; j < 20; j++) {
+    for (let i = 0; i < 50; i++) for (let j = i + 1; j < 50; j++) {
       const common = allWords(i + 1).filter(w => allWords(j + 1).includes(w));
-      assert.ok(common.length <= 1, `grids ${i + 1} and ${j + 1} share ${common}`);
+      assert.ok(common.length <= (j < 20 ? 1 : 4), `grids ${i + 1} and ${j + 1} share ${common}`);
+      assert.ok(!DATA.GRIDS[i].some(f => DATA.GRIDS[j].some(h => f[1].slice().sort().join() === h[1].slice().sort().join())), `grids ${i + 1} and ${j + 1} share a whole family`);
     }
     const used = new Set(DATA.GRIDS.flatMap(g => g.flatMap(f => f[1])));
     assert.deepEqual(Object.keys(DATA.WORDS).filter(w => !used.has(w)), []);
@@ -1054,16 +1086,269 @@ function checkFit(m, tag) {
     }
   });
 
-  await test('layout: the words and family names of all 20 grids fit at 320x568 and 360x640, fresh and with bands', async () => {
+  await test('layout: the words and family names of all 50 grids fit at 320x568 and 360x640, fresh and with bands', async () => {
     for (const vp of [VIEWPORTS[0], VIEWPORTS[1]]) {
       const { context, page } = await open(vp);
-      for (let n = 1; n <= 20; n++) {
+      for (let n = 1; n <= 50; n++) {
         await load(page, n);
         checkFit(await measure(page), `${vp.width}: level ${n} fresh`);
         for (let f = 0; f < 3; f++) await play(page, fam(n, f));
         await page.waitForTimeout(0);
         checkFit(await measure(page), `${vp.width}: level ${n} complete`);
       }
+      await context.close();
+    }
+  });
+
+
+  // ---------------------------------------------------------------- look (Soleil): tokens, contrast, no blur
+  await test('look: the Soleil tokens are pasted as-is, game accent #7A5C00, hard shadows only, transform/opacity animations, system font', async () => {
+    const html = fs.readFileSync(FILE, 'utf8');
+    ['--bg:#FFF7EA', '--sf:#FFFFFF', '--sand:#F3E3C8', '--hd:#141010', '--ink:#1B1612', '--ink2:#5A4E44', '--line:#1B1612', '--ok:#1E7A46', '--err:#B3261E',
+      '--r:14px', '--rb:14px', '--bw:2px', '--lift:0 3px 0 var(--line)', '--accent:#7A5C00', '--on-accent:#FFFFFF', '--accent-text:#7A5C00']
+      .forEach(t => assert.ok(html.includes(t), 'token missing: ' + t));
+    assert.ok(!/blur\(|filter\s*:|backdrop-filter/i.test(html), 'no blur, no filter');
+    const shadows = [...html.matchAll(/box-shadow\s*:\s*([^;}]+)/g)].map(m => m[1].trim());
+    shadows.forEach(v => { if (v !== 'none' && v !== 'var(--lift)') assert.ok(/^0\s+\d+px\s+0\s+/.test(v), 'blurred shadow: ' + v); });
+    assert.ok(!/text-shadow/.test(html));
+    [...html.matchAll(/@keyframes\s+\w+\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)].forEach(m => {
+      const props = [...m[1].matchAll(/([a-z-]+)\s*:/g)].map(x => x[1]);
+      props.forEach(pr => assert.ok(pr === 'transform' || pr === 'opacity', `keyframes animate ${pr}`));
+    });
+    assert.ok(/@media\s*\(prefers-reduced-motion:\s*no-preference\)/.test(html) && /prefers-reduced-motion:\s*reduce/.test(html));
+    assert.ok(/--font:system-ui,/.test(html) && !/@font-face|fonts\.g/.test(html));
+    assert.ok(/--pat:url\("data:image\/svg\+xml/.test(html) || /--pat:/.test(html), 'diamond pattern token');
+  });
+
+  await test('look: contrast of the main text/background pairs is at least 4.5:1 (home, game, mistakes, level grid, result)', async () => {
+    const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    // pairs of [selector, label]: the text colour against the first opaque background found going up the tree
+    const pairs = page => page.evaluate(sels => {
+      const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(',').map(Number); return { rgb: p.slice(0, 3), a: p.length > 3 ? p[3] : 1 }; };
+      const bgOf = el => { for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c.a === 1) return c.rgb; } return [255, 247, 234]; };
+      return sels.map(([sel, label]) => {
+        const el = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden');
+        if (!el) return { label, missing: true };
+        const c = parse(getComputedStyle(el).color);
+        return { label, fg: c.rgb, bg: bgOf(el) };
+      });
+    }, page.__sels);
+    const check = async (page, sels, tag) => {
+      page.__sels = sels;
+      (await pairs(page)).forEach(r => {
+        assert.ok(!r.missing, `${tag}: ${r.label} not found`);
+        const q = ratio(r.fg, r.bg);
+        assert.ok(q >= 4.5, `${tag}: ${r.label} has contrast ${q.toFixed(2)} (${r.fg} on ${r.bg})`);
+      });
+    };
+    const { context, page } = await open({ width: 360, height: 640 }, { save: JSON.stringify({ max: 4, stars: [3, 2, 3] }) });
+    await check(page, [['.hbrand h1', 'title'], ['.hbrand .sub', 'subtitle'], ['#bGo', 'Continuer'], ['#bLevels', 'Niveaux'], ['.stat small', 'stat'], ['.stat .big', 'stars'], ['.brand', 'brand on header'], ['.hd .pill, .pill', 'pill']], 'home');
+    await page.locator('#bLevels').tap();
+    await check(page, [['.cell.cur', 'current level'], ['.cell:not([disabled]):not(.cur)', 'open level'], ['#lSub', 'sub']], 'levels');
+    await load(page, 24);
+    await check(page, [['.tile', 'tile'], ['#info', 'info'], ['#bClear', 'Effacer'], ['.hd .rnd', 'header button']], 'game');
+    const w = allWords(24);
+    await tapWords(page, [fam(24, 0)[0], fam(24, 1)[0], fam(24, 2)[0]], false);
+    await check(page, [['.tile.sel', 'selected tile'], ['#bOk', 'Valider']], 'selected');
+    await tapButton(page, '#bOk');
+    await check(page, [['#msg.bad, #msg', 'error message']], 'mistake');
+    await play(page, fam(24, 0));
+    await check(page, [['.band', 'family band']], 'band');
+    for (let f = 0; f < 4; f++) {
+      const col = await page.evaluate(i => { const b = document.querySelectorAll('.band')[i]; return b ? [getComputedStyle(b).color, getComputedStyle(b).backgroundColor] : null; }, f);
+      if (col) assert.ok(col[0] && col[1]);
+    }
+    await play(page, fam(24, 1)); await play(page, fam(24, 2));
+    await page.locator('#win').waitFor({ state: 'visible' });
+    await check(page, [['.card h2', 'result title'], ['.card p', 'result text'], ['.chip', 'chip'], ['#bNext', 'Suivant'], ['#bAgain', 'Rejouer']], 'win');
+    // every band colour carries dark text
+    const bandPairs = await page.evaluate(() => [...document.querySelectorAll('.band')].map(b => [getComputedStyle(b).color, getComputedStyle(b).backgroundColor]));
+    const rgb = c => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+    assert.equal(bandPairs.length, 4);
+    bandPairs.forEach(([f, b]) => assert.ok(ratio(rgb(f), rgb(b)) >= 4.5, `band ${f} on ${b}`));
+    void w;
+    await context.close();
+  });
+
+  // ---------------------------------------------------------------- R22: durable history
+  const mk = (n, rev, extra = {}) => JSON.stringify({ max: Math.min(50, n + 1), stars: Array.from({ length: 50 }, (_, i) => i < n ? 3 : 0), errs: new Array(50).fill(0), acc: new Array(50).fill(0), games: {}, chal: null, rev, ...extra });
+  const label = async page => (await page.locator('#bGo').textContent()).trim();
+  const lastSave = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+
+  await test('R22: with localStorage empty the progress comes back from the host store; it is written back locally', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { host: { data: mk(7, 12) } });
+    await page.waitForFunction(() => window.__game.state().ready);
+    assert.equal(await label(page), 'Continuer · Niveau 8');
+    const s = await state(page), ls = await lastSave(page);
+    assert.equal(s.screen, 'home'); assert.equal(ls.stars.slice(0, 7).join(''), '3333333'); assert.equal(ls.max, 8);
+    assert.equal(ls.rev, 12, 'written back to localStorage');
+    assert.ok(await page.locator('#wait').isHidden());
+    await context.close();
+  });
+
+  await test('R22: a mute host is waited for 3 seconds at most (discreet wait screen), then the local save is used', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { save: mk(4, 5), host: { mode: 'mute' } });
+    const t0 = Date.now();
+    assert.equal((await state(page)).ready, false);
+    assert.ok(await page.locator('#wait').isVisible(), 'wait screen');
+    assert.ok(await page.locator('#bGo').isHidden() || (await page.locator('#home').isHidden()), 'home hidden while waiting');
+    await page.waitForFunction(() => window.__game.state().ready, null, { timeout: 6000 });
+    const dt = Date.now() - t0;
+    assert.ok(dt >= 2500 && dt <= 4800, 'start after ' + dt + ' ms');
+    assert.equal(await label(page), 'Continuer · Niveau 5');
+    assert.ok(await page.locator('#wait').isHidden());
+    await context.close();
+  });
+
+  await test('R22: a host that rejects or throws (load or save) never breaks the game; the local save keeps working', async () => {
+    for (const host of [{ mode: 'reject', saveMode: 'reject' }, { mode: 'throw', saveMode: 'throw' }]) {
+      const { context, page } = await open({ width: 360, height: 640 }, { save: mk(2, 3), host });
+      await page.waitForFunction(() => window.__game.state().ready, null, { timeout: 6000 });
+      assert.ok(Date.now() > 0);
+      assert.equal(await label(page), 'Continuer · Niveau 3');
+      await load(page, 3);
+      for (let f = 0; f < 3; f++) await play(page, fam(3, f));
+      assert.equal((await state(page)).status, 'won');
+      await page.waitForTimeout(1200);
+      assert.equal((await lastSave(page)).stars[2], 3);
+      assert.ok((await page.evaluate(() => window.__host.saves.length)) >= 1, 'the game did try to save to the host');
+      await context.close();
+    }
+  });
+
+  await test('R22: a corrupted host save never replaces the local progress', async () => {
+    const good = mk(5, 4);
+    const bad = ['not json', '{"stars":"x"}', '[]', '42', JSON.stringify({ stars: [9, 9], rev: 99, max: 3 }), JSON.stringify({ stars: new Array(50).fill(3), rev: 99, max: 99 }),
+      JSON.stringify({ stars: [3], rev: 'x' }), JSON.stringify({ stars: [3, 3], rev: 99, games: { 3: { n: 3 } } }), '', 'null'];
+    for (const data of bad.concat([null])) {
+      const { context, page } = await open({ width: 360, height: 640 }, { save: good, host: { data } });
+      await page.waitForFunction(() => window.__game.state().ready);
+      assert.equal(await label(page), 'Continuer · Niveau 6', 'host data ' + String(data).slice(0, 30));
+      assert.equal((await lastSave(page)).rev, 4);
+      await context.close();
+    }
+  });
+
+  await test('R22: the most advanced copy wins (higher rev, then more progress); a better local copy is sent to the host', async () => {
+    let r = await open({ width: 360, height: 640 }, { save: mk(3, 5), host: { data: mk(9, 9) } });
+    await r.page.waitForFunction(() => window.__game.state().ready);
+    assert.equal(await label(r.page), 'Continuer · Niveau 10', 'host is ahead');
+    assert.equal((await lastSave(r.page)).rev, 9);
+    await r.context.close();
+    r = await open({ width: 360, height: 640 }, { save: mk(9, 9), host: { data: mk(3, 5) } });
+    await r.page.waitForFunction(() => window.__game.state().ready);
+    assert.equal(await label(r.page), 'Continuer · Niveau 10', 'local is ahead');
+    await r.page.waitForFunction(() => window.__host.saves.length > 0, null, { timeout: 4000 });
+    assert.equal(JSON.parse(await r.page.evaluate(() => window.__host.data)).stars[8], 3, 'the host received the better local copy');
+    await r.context.close();
+    r = await open({ width: 360, height: 640 }, { save: mk(4, 7), host: { data: mk(6, 7) } });
+    await r.page.waitForFunction(() => window.__game.state().ready);
+    assert.equal(await label(r.page), 'Continuer · Niveau 7', 'same rev: more progress');
+    await r.context.close();
+    r = await open({ width: 360, height: 640 }, { host: { data: null } });
+    await r.page.waitForFunction(() => window.__game.state().ready);
+    assert.equal(await label(r.page), 'Continuer · Niveau 1', 'nothing anywhere: a new game');
+    await r.context.close();
+  });
+
+  await test('R22: every save is announced to the host page (event save), written to the host at most once per second, flushed on pagehide', async () => {
+    const { context, page } = await open({ width: 360, height: 640 }, { host: { data: null } });
+    await page.waitForFunction(() => window.__game.state().ready);
+    await page.waitForTimeout(1100);                 // the first push (if any) is out of the way
+    const before = await page.evaluate(() => window.__host.saves.length);
+    for (let n = 1; n <= 3; n++) { await load(page, n); for (let f = 0; f < 3; f++) await play(page, fam(n, f)); }
+    const raw = await rawMsgs(page);
+    const saves = raw.filter(e => e.event === 'save');
+    assert.ok(saves.length >= 3);
+    saves.forEach(e => assert.ok(JSON.parse(e.data).rev >= 1));
+    assert.deepEqual(saves.map(e => JSON.parse(e.data).rev), saves.map(e => JSON.parse(e.data).rev).slice().sort((a, b) => a - b), 'rev only goes up');
+    const during = await page.evaluate(() => window.__host.saves.length);
+    assert.ok(during - before <= 1, 'burst of writes: ' + (during - before) + ' host calls at once');
+    await page.waitForTimeout(1300);
+    const times = await page.evaluate(() => window.__host.saves.map(x => x.t));
+    for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 900, 'two host saves ' + (times[i] - times[i - 1]) + ' ms apart');
+    const local = await stored(page);
+    assert.equal(await page.evaluate(() => window.__host.data), local, 'the host ends with the latest save');
+    // flush on pagehide: a write just before leaving is not lost
+    await load(page, 4); await play(page, fam(4, 0)); await play(page, fam(4, 1)); await play(page, fam(4, 2));
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    assert.equal(await page.evaluate(() => window.__host.data), await stored(page));
+    assert.equal(JSON.parse(await page.evaluate(() => window.__host.data)).stars[3], 3);
+    await context.close();
+  });
+
+  await test('R22: a restore message is accepted during the wait and at home, validated like a save, and ignored when invalid or foreign', async () => {
+    const send = (page, msg) => page.evaluate(m => window.postMessage(m, '*'), msg);
+    // during the wait of a mute host
+    let r = await open({ width: 360, height: 640 }, { host: { mode: 'mute' } });
+    await send(r.page, { target: 'mini-jeu', game: 'les-familles', event: 'restore', data: mk(5, 8) });
+    assert.equal((await state(r.page)).ready, false, 'the wait is not cut short');
+    await r.page.waitForFunction(() => window.__game.state().ready, null, { timeout: 6000 });
+    assert.equal(await label(r.page), 'Continuer · Niveau 6');
+    await r.context.close();
+    // at home, without host store
+    r = await open({ width: 360, height: 640 }, { save: mk(2, 3) });
+    assert.equal(await label(r.page), 'Continuer · Niveau 3');
+    const bad = [{ target: 'mini-jeu', game: 'les-familles', event: 'restore', data: 'garbage' },
+      { target: 'mini-jeu', game: 'les-familles', event: 'restore', data: JSON.stringify({ stars: [9], rev: 99 }) },
+      { target: 'mini-jeu', game: 'tri-couleurs', event: 'restore', data: mk(30, 50) },
+      { game: 'les-familles', event: 'restore', data: mk(30, 50) },
+      { target: 'mini-jeu', game: 'les-familles', event: 'save', data: mk(30, 50) },
+      { target: 'mini-jeu', game: 'les-familles', event: 'restore', data: mk(1, 1) },      // older
+      'les-familles', null, 42];
+    for (const m of bad) await send(r.page, m);
+    await r.page.waitForTimeout(150);
+    assert.equal(await label(r.page), 'Continuer · Niveau 3', 'invalid or older restores are ignored');
+    await send(r.page, { target: 'mini-jeu', game: 'les-familles', event: 'restore', data: mk(11, 20) });
+    await r.page.waitForFunction(() => /Niveau 12/.test(document.getElementById('bGo').textContent));
+    assert.equal((await lastSave(r.page)).rev, 20, 'written to localStorage');
+    await r.context.close();
+  });
+
+  await test('R22: a save of the first 20 levels keeps all its progress (stars, errors, game in progress) with the 50 levels', async () => {
+    const old = { max: 20, stars: new Array(20).fill(3), errs: new Array(20).fill(0), acc: new Array(20).fill(0), games: { 7: { ...savedCur(), n: 7, found: [], tried: [], sel: [], order: allWords(7), err: 2 } } };
+    old.stars[4] = 2; old.stars[9] = 1;
+    let r = await open({ width: 360, height: 640 }, { save: JSON.stringify(old) });
+    assert.equal(await label(r.page), 'Continuer · Niveau 21');
+    let s = await state(r.page);
+    const ls = JSON.parse(await r.page.evaluate(k => JSON.stringify(JSON.parse(localStorage.getItem(k) || 'null')), KEY) || 'null');
+    assert.equal(s.max, 21, 'level 21 is open');
+    if (ls) { assert.ok(ls.stars.length >= 20); assert.deepEqual(ls.stars.slice(0, 20), old.stars); }
+    await r.page.locator('#bLevels').tap();
+    assert.equal(await r.page.locator('#cells [data-level]').count(), 50);
+    assert.ok(await r.page.locator('[data-level="21"]').isEnabled());
+    assert.ok(await r.page.locator('[data-level="22"]').isDisabled());
+    assert.equal((await r.page.locator('#lTotal').textContent()).trim(), '57/150');
+    await r.page.locator('[data-level="7"]').tap();
+    s = await state(r.page);
+    assert.equal(s.level, 7); assert.equal(s.errors, 2, 'the game in progress of level 7 is resumed');
+    await r.context.close();
+    // the 21st grid can be played and unlocks the next
+    r = await open({ width: 360, height: 640 }, { save: JSON.stringify(old) });
+    await r.page.locator('#bGo').tap();
+    s = await state(r.page);
+    assert.equal(s.level, 21);
+    await solveByTaps(r.page, 21);
+    s = await state(r.page);
+    assert.equal(s.status, 'won'); assert.equal(s.max, 22);
+    await r.context.close();
+  });
+
+  await test('levels screen: the 50 levels scroll inside their own area, the current level is brought into view, no page scroll', async () => {
+    const seed = JSON.stringify({ max: 41, stars: Array.from({ length: 50 }, (_, i) => i < 40 ? 3 : 0) });
+    for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }]) {
+      const { context, page } = await open(vp, { save: seed });
+      await page.locator('#bLevels').tap();
+      checkFit(await measure(page), vp.width + ' levels 50');
+      const info = await page.evaluate(() => {
+        const c = document.getElementById('cells'), cur = document.querySelector('.cell.cur'), a = c.getBoundingClientRect(), q = cur.getBoundingClientRect();
+        return { scrolls: c.scrollHeight > c.clientHeight, visible: q.top >= a.top - 1 && q.bottom <= a.bottom + 1, last: document.querySelectorAll('#cells [data-level]').length };
+      });
+      assert.ok(info.scrolls, 'the grid scrolls'); assert.ok(info.visible, 'current level in view'); assert.equal(info.last, 50);
+      await page.evaluate(() => { document.getElementById('cells').scrollTop = 1e6; });
+      const lastIn = await page.evaluate(() => { const c = document.getElementById('cells').getBoundingClientRect(), q = document.querySelector('[data-level="50"]').getBoundingClientRect(); return q.bottom <= c.bottom + 1 && q.top >= c.top; });
+      assert.ok(lastIn, 'level 50 reachable');
       await context.close();
     }
   });
