@@ -3,62 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#131A2E">
+<meta name="theme-color" content="#141010">
 <title>Mot Tapi</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#131A2E;--panel:#1D2742;--line:#4A5880;--ink:#F4F1E8;--dim:#A9B4D0;--off:#3A4567;
-  --acc:#FF8A5B;--acc-ink:#2B1006;--gold:#FFC53D;--lav:#B9A2FF;--lav-ink:#1B1240;--abs:#2A3453;--abs-ink:#8D9AC0;
+  --bg:#FFF7EA; --sf:#FFFFFF; --sand:#F3E3C8; --hd:#141010;
+  --ink:#1B1612; --ink2:#5A4E44; --line:#1B1612;
+  --ok:#1E7A46; --err:#B3261E;
+  --accent:#C73E1D; --on-accent:#fff; --accent-text:#C73E1D;
+  --r:14px; --rb:14px; --bw:2px; --lift:0 3px 0 var(--line);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 2l12 12-12 12L2 14z' fill='none' stroke='%231B1612' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E");
+  /* game extras: star yellow, accent highlight band, letter-state colours */
+  --star:#FFB81C; --hl:#F7C1AE; --s-here:#C73E1D; --s-else:#2F6FE0; --s-none:#5A4E44;
 }
-html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+html,body{height:100%;overflow:hidden;background:var(--bg) var(--pat);overscroll-behavior:none}
 body{
   position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);
-  font:16px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+  font:16px/1.25 var(--font);
   touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
 }
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 svg{display:block}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.st{fill:var(--star);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 
 #app{
   position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-header{display:flex;align-items:center;gap:8px;padding:6px 12px 2px;flex:none}
-.icon{width:48px;height:48px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
-.icon svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* black header with accent underline */
+.hdr{
+  flex:none;display:flex;align-items:center;gap:8px;min-height:60px;
+  padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);
+  background:var(--hd);color:#fff;border-bottom:4px solid var(--accent);
+}
+.icon{width:44px;height:44px;border-radius:50%;border:var(--bw) solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .ttl{flex:1;min-width:0;text-align:center}
-.brand{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);white-space:nowrap}
-#lvl{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;opacity:.85;white-space:nowrap}
+#lvl,.hdr h1{display:block;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr h1{font-size:18px}
+.pill{
+  flex:none;min-width:56px;height:36px;padding:0 10px;border-radius:18px;border:var(--bw) solid #fff;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.pill .st{width:16px;height:16px;stroke:none;fill:var(--star)}
 
-#goal,#chal{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;height:26px;margin:0 12px;font-size:13px;color:var(--dim);white-space:nowrap}
+#goal,#chal{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;height:30px;margin:4px 12px 0;font-size:14px;font-weight:700;color:var(--ink2);white-space:nowrap}
 #goal span{display:flex;align-items:center;gap:3px}
-#goal svg{width:13px;height:13px;fill:var(--gold)}
-#chal{border-radius:13px;background:rgba(255,138,91,.15);color:var(--acc);font-weight:700}
-#chal svg{width:14px;height:14px;fill:var(--acc);flex:none}
+#goal svg{width:14px;height:14px}
+#chal{border-radius:15px;background:var(--accent);color:var(--on-accent);font-weight:800;padding:0 12px;align-self:center;margin-left:auto;margin-right:auto}
+#chal svg{width:16px;height:16px;flex:none}
 
 #board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:0 8px;overflow:hidden}
 #rows{display:flex;flex-direction:column;gap:var(--gap,5px)}
 .row{display:grid;grid-template-columns:repeat(var(--n),var(--t));gap:var(--gap,5px)}
 .row.off{visibility:hidden}
-.row.no{animation:no .3s}
-@keyframes no{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 .t{
-  position:relative;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.2);background:var(--panel);
-  box-shadow:inset 0 0 0 2px var(--off);display:flex;align-items:center;justify-content:center;
-  font-weight:800;font-size:calc(var(--t)*.55);line-height:1;padding-top:calc(var(--t)*.06);text-transform:uppercase;color:var(--ink);
+  position:relative;width:var(--t);height:var(--t);border-radius:calc(var(--t)*.18);background:var(--sf);
+  border:var(--bw) solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:calc(var(--t)*.55);line-height:1;padding-top:calc(var(--t)*.04);text-transform:uppercase;color:var(--ink);
 }
-.t.f{box-shadow:inset 0 0 0 2px var(--ink)}
-.t.g{box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}
-.t.f.pop{animation:pop .12s}
-@keyframes pop{50%{transform:scale(1.1)}}
-.t.s0,.t.s1,.t.s2{box-shadow:none;animation:drop .32s var(--d,0s) backwards}
-.t.s0{background:var(--abs);color:var(--abs-ink)}
-.t.s1{background:var(--lav);color:var(--lav-ink)}
-.t.s2{background:var(--acc);color:var(--acc-ink)}
-@keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.75)}}
+.t.f{background:var(--sand)}
+.t.g{color:var(--accent-text)}
+.t.s0,.t.s1,.t.s2{box-shadow:0 2px 0 var(--line)}
+.t.s0,.k.s0{background:var(--s-none);color:#fff}
+.t.s1,.k.s1{background:var(--s-else);color:#fff}
+.t.s2,.k.s2{background:var(--s-here);color:#fff}
 /* shape marks: triangle = right place, diamond = elsewhere, dot = absent */
 .t:after,.k:after{content:"";position:absolute;left:8%;top:8%;width:calc(var(--t,40px)*.22);height:calc(var(--t,40px)*.22);background:currentColor}
 .t.s2:after,.k.s2:after{clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -67,120 +81,126 @@ header{display:flex;align-items:center;gap:8px;padding:6px 12px 2px;flex:none}
 .t:not(.s0):not(.s1):not(.s2):after,.k:not(.s0):not(.s1):not(.s2):after{display:none}
 
 #msg{
-  flex:none;height:30px;margin:0 12px;display:flex;align-items:center;justify-content:center;text-align:center;
-  font-size:14px;font-weight:700;color:var(--dim);
+  flex:none;height:28px;margin:0 12px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:14px;font-weight:800;color:var(--ink2);
 }
-#msg.warn{color:#FFD9A0}
-#kb{flex:none;display:flex;flex-direction:column;gap:5px;padding:2px 4px 8px}
-.kr{display:flex;gap:4px;justify-content:center}
+#msg.warn{color:var(--err)}
+#kb{flex:none;display:flex;flex-direction:column;gap:5px;padding:2px 3px 8px}
+.kr{display:flex;gap:3px;justify-content:center}
 .k{
-  position:relative;flex:1 1 0;min-width:0;height:46px;border-radius:9px;background:var(--panel);
-  font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;text-transform:uppercase;
+  position:relative;flex:1 1 0;min-width:0;height:46px;border-radius:9px;background:var(--sf);border:var(--bw) solid var(--line);box-shadow:0 2px 0 var(--line);
+  font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;text-transform:uppercase;
 }
-.k:active{transform:scale(.94)}
 .k.wide{flex:1.6 1 0;font-size:13px}
 .k.wide svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.k.go{background:var(--acc);color:var(--acc-ink)}
-.k.s0{background:var(--abs);color:var(--abs-ink)}
-.k.s1{background:var(--lav);color:var(--lav-ink)}
-.k.s2{background:var(--acc);color:var(--acc-ink)}
-.k:after{--t:30px;width:7px;height:7px;left:3px;top:3px}
+.k.go{background:var(--accent);color:var(--on-accent)}
+.k:after{--t:30px;width:7px;height:7px;left:2px;top:2px}
 
+/* buttons: icon + word, 60 main, 52 secondary */
 .btn{
-  flex:1;min-height:50px;border-radius:14px;background:var(--panel);font-weight:700;font-size:15px;
-  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;
+  flex:1;min-height:52px;border-radius:var(--rb);background:var(--sf);color:var(--ink);border:var(--bw) solid var(--line);box-shadow:var(--lift);
+  font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;white-space:nowrap
 }
-.btn:active{transform:scale(.97)}
-.btn.gold{background:var(--acc);color:var(--acc-ink)}
-.btn.line{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.main{min-height:60px;background:var(--accent);color:var(--on-accent);font-size:18px}
 
 .over{position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;display:flex;align-items:center;justify-content:center;
-  background:rgba(12,17,32,.92);padding:12px 16px;overflow:hidden;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-.card{position:relative;z-index:1;width:100%;max-width:330px;background:var(--panel);border-radius:22px;padding:18px 18px 14px;text-align:center;animation:rise .28s cubic-bezier(.2,1.3,.5,1)}
-@keyframes rise{from{transform:translateY(24px) scale(.94);opacity:0}}
-.card h2{font-size:26px;font-weight:800}
-.card p{color:var(--dim);margin-top:4px;font-size:15px}
-.stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 4px}
-.stars svg{width:50px;height:50px;fill:var(--off)}
-.stars svg:nth-child(2){width:62px;height:62px}
-.stars svg.on{fill:var(--gold);animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
-.stars svg.on:nth-child(2){animation-delay:.14s}
-.stars svg.on:nth-child(3){animation-delay:.28s}
-@keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+  background:var(--bg) var(--pat);padding:12px 16px;overflow:hidden}
+.card{position:relative;z-index:1;width:100%;max-width:340px;background:var(--sf);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:18px 16px 16px;text-align:center}
+.card h2{font-size:34px;font-weight:900;line-height:1.1}
+.card .pl{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:14px;background:var(--sand);font-size:14px;font-weight:700;color:var(--ink)}
+.card p.rec{margin-top:6px;font-size:14px;color:var(--ink2);min-height:18px}
+.stars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:10px 0 2px}
+.stars svg{width:52px;height:52px;fill:var(--sand);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round}
+.stars svg:nth-child(2){width:64px;height:64px}
+.stars svg.on{fill:var(--star)}
 .word{display:flex;justify-content:center;gap:4px;margin-top:10px}
-.word b{width:34px;height:40px;border-radius:8px;background:var(--acc);color:var(--acc-ink);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
-.card p.rec{min-height:20px}
-.card p.cres{margin-top:6px;font-weight:800;font-size:16px;color:var(--acc)}
-.card p.cres.lost{color:#FFB4BC}
-.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.acts .row2{display:flex;gap:8px}
-.acts .btn{min-height:48px}
-.bit{position:absolute;top:-24px;width:14px;height:14px;animation:fall 1.5s cubic-bezier(.3,.2,.6,1) forwards}
-@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
+.word b{width:34px;height:40px;border-radius:8px;border:var(--bw) solid var(--line);background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.card p.cres{margin-top:8px;font-weight:800;font-size:16px;color:var(--ok)}
+.card p.cres.lost{color:var(--err)}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.acts .row2{display:flex;gap:10px}
+.acts .row2 .btn{min-width:0;padding:0 6px;font-size:16px;gap:6px}
+.word:empty,.card p.rec:empty{display:none}
+.bit{position:absolute;top:-24px;width:14px;height:14px}
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--bg) var(--pat);display:flex;flex-direction:column;
+  padding:0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+.scr .hdr{margin:0 calc(-14px - env(safe-area-inset-right)) 0 calc(-14px - env(safe-area-inset-left))}
 
-.scr{position:absolute;top:0;right:0;bottom:0;left:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
-.top{flex:none;display:flex;align-items:center;gap:10px}
-.top .tt{flex:1;min-width:0}
-.top h1{font-size:24px;font-weight:800;color:var(--acc)}
-.top .sub{font-size:12px;color:var(--dim);margin-top:2px}
-.total{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;height:44px;padding:0 12px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
-.total svg{width:18px;height:18px;fill:var(--gold)}
+#wait{align-items:center;justify-content:center;gap:14px;color:var(--ink2);font-size:14px;font-weight:700}
+#wait .demo{display:flex;gap:6px}
+#wait .demo i{--t:34px;font-style:normal}
 
-#home{justify-content:center;gap:14px}
+#home{gap:14px}
+#home .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-top:12px}
 .hbrand{text-align:center}
-.hbrand .demo{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
-.hbrand .demo i{--t:40px;font-style:normal}
-.hbrand h1{font-size:38px;font-weight:800;color:var(--acc);line-height:1.1}
-.hbrand .sub{color:var(--dim);font-size:14px;margin-top:4px}
-.stat{background:var(--panel);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;min-height:66px}
-.stat svg{width:30px;height:30px;fill:var(--gold);flex:none}
-.stat b{display:block;font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.stat small{display:block;font-size:12px;color:var(--dim);margin-top:3px}
-.pbar{height:6px;border-radius:3px;background:var(--off);margin-top:6px;overflow:hidden;width:150px;max-width:100%}
-.pbar u{display:block;height:100%;background:var(--gold);text-decoration:none}
+.hbrand .demo{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.hbrand .demo i{--t:44px;font-style:normal}
+.hbrand h1{font-size:40px;font-weight:900;line-height:1.1;display:inline-block;background:linear-gradient(transparent 62%,var(--hl) 62%);padding:0 6px}
+.hbrand .sub{color:var(--ink2);font-size:15px;margin-top:6px}
+.stat{background:var(--sf);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--lift);padding:10px 14px;display:flex;align-items:center;gap:12px;min-height:68px}
+.stat svg{width:34px;height:34px;flex:none}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.stat small{display:block;font-size:14px;color:var(--ink2);margin-top:3px}
+.pbar{height:8px;border-radius:4px;border:var(--bw) solid var(--line);background:var(--sf);margin-top:6px;overflow:hidden;width:150px;max-width:100%}
+.pbar u{display:block;height:100%;background:var(--accent);text-decoration:none}
 #home .btn{flex:none}
-#bGo{min-height:58px;font-size:17px}
 
-#grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
-.cell{position:relative;min-height:48px;border-radius:14px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
-.cell .n{font-weight:800;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
-.cell .n svg{width:18px;height:18px;fill:#66739A}
+#levels .sub{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+#grid{position:relative;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:66px;gap:10px;margin:12px -4px 12px;padding:2px 4px 6px;overscroll-behavior:contain}
+.cell{position:relative;min-height:48px;border-radius:var(--r);background:var(--sf);border:var(--bw) solid var(--line);box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+.cell .n{font-weight:900;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.cell .n svg{width:20px;height:20px;color:var(--ink2);fill:currentColor}
 .cell .s{display:flex;gap:1px}
-.cell .s svg{width:14px;height:14px;fill:var(--off)}
-.cell .s svg.on{fill:var(--gold)}
-.cell small{font-size:10px;color:var(--dim);line-height:1}
-.cell.cur{box-shadow:inset 0 0 0 2px var(--acc)}
-.cell.ok{background:#1F4A44}
-.cell[disabled]{background:#182036;cursor:default}
-.cell:not([disabled]):active{transform:scale(.96)}
+.cell .s svg{width:14px;height:14px;fill:var(--sand);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.cell .s svg.on{fill:var(--star)}
+.cell.cur{background:var(--accent);color:var(--on-accent)}
+.cell.ok{background:var(--sand)}
+.cell[disabled]{background:var(--sand);color:var(--ink2);box-shadow:none;border-style:dashed;cursor:default}
+#bResume{flex:none}
 
 @media (max-height:600px){
-  header{padding-top:2px}
-  .stars svg{width:40px;height:40px}.stars svg:nth-child(2){width:50px;height:50px}
-  .card{padding:14px 16px 12px}.card h2{font-size:22px}
-  .acts{gap:6px;margin-top:8px}.acts .btn{min-height:46px}
-  .hbrand h1{font-size:32px}
-  #home{gap:10px}
-  .hbrand .demo{margin-bottom:8px}
-  #msg{height:26px}
+  .stars svg{width:42px;height:42px}.stars svg:nth-child(2){width:52px;height:52px}
+  .card{padding:12px 14px 12px}.card h2{font-size:30px}
+  .acts{gap:8px;margin-top:8px}
+  .hbrand h1{font-size:34px}
+  #home .body{gap:10px}
+  .hbrand .demo{margin-bottom:8px}.hbrand .demo i{--t:38px}
+  #msg{height:24px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:no-preference){
+  .row.no{animation:no .3s}
+  .t.f.pop{animation:pop .12s}
+  .t.s0,.t.s1,.t.s2{animation:drop .32s var(--d,0s) backwards}
+  .btn:active,.k:active,.cell:not([disabled]):active{transform:translateY(2px)}
+  .over{animation:fade .2s}
+  .card{animation:rise .28s cubic-bezier(.2,1.3,.5,1)}
+  .stars svg.on{animation:star .4s cubic-bezier(.2,1.6,.4,1) backwards}
+  .stars svg.on:nth-child(2){animation-delay:.14s}
+  .stars svg.on:nth-child(3){animation-delay:.28s}
+  .bit{animation:fall 1.5s cubic-bezier(.3,.2,.6,1) forwards}
+  #wait .demo i{animation:blink 1.2s ease-in-out infinite alternate}
+  #wait .demo i:nth-child(2){animation-delay:.2s}#wait .demo i:nth-child(3){animation-delay:.4s}#wait .demo i:nth-child(4){animation-delay:.6s}
 }
+@keyframes no{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes pop{50%{transform:scale(1.1)}}
+@keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.75)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(24px) scale(.94);opacity:0}}
+@keyframes star{from{transform:scale(.2) rotate(-40deg);opacity:0}}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot));opacity:.9}}
+@keyframes blink{from{opacity:.3}to{opacity:1}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header>
+  <header class="hdr">
     <button class="icon" id="bMap" aria-label="Niveaux">
-      <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
     </button>
     <div class="ttl"><span class="brand">Mot Tapi</span><span id="lvl">Niveau 1</span></div>
-    <div class="icon" style="background:none" aria-hidden="true"></div>
+    <div class="pill" id="pTries" aria-label="Essais">0/6</div>
   </header>
-  <div id="chal" hidden><svg viewBox="0 0 24 24"><path d="M5 3h2v18H5zM8 4h11l-3 4.500 3 4.500H8z"/></svg><span id="chalT"></span></div>
+  <div id="chal" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 3v18M5 4h13l-3 4.500 3 4.500H5"/></svg><span id="chalT"></span></div>
   <div id="goal"></div>
   <main id="board"><div id="rows"></div></main>
   <div id="msg" role="status" aria-live="polite"></div>
@@ -189,43 +209,54 @@ header{display:flex;align-items:center;gap:8px;padding:6px 12px 2px;flex:none}
   <section class="over" id="win" hidden aria-live="polite">
     <div class="card">
       <h2 id="wTitle">Bravo !</h2>
-      <p id="wSub"></p>
+      <span class="pl" id="wSub"></span>
       <div class="stars" id="wStars"></div>
       <div class="word" id="wWord"></div>
       <p class="rec" id="wRec"></p>
       <p class="cres" id="wChal" hidden></p>
       <div class="acts">
-        <button class="btn gold" id="bNext">Suivant</button>
+        <button class="btn main" id="bNext"><span class="l">Niveau suivant</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <div class="row2">
-          <button class="btn line" id="bAgain">Rejouer</button>
-          <button class="btn line" id="bShare">Partager</button>
+          <button class="btn" id="bAgain"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5"/></svg><span class="l">Rejouer</span></button>
+          <button class="btn" id="bShare"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M5 13v6h14v-6"/></svg><span class="l">Partager</span></button>
         </div>
-        <button class="btn line" id="bChal">Défier un ami</button>
+        <button class="btn" id="bChal"><svg class="i" viewBox="0 0 24 24"><path d="M5 3v18M5 4h13l-3 4.500 3 4.500H5"/></svg><span class="l">Défier un ami</span></button>
       </div>
     </div>
   </section>
 
+  <section class="scr" id="wait" hidden aria-live="polite">
+    <div class="demo" aria-hidden="true"><i class="t s2">M</i><i class="t s1">O</i><i class="t s0">T</i><i class="t s2">S</i></div>
+    <div>Chargement…</div>
+  </section>
+
   <section class="scr" id="home" hidden>
-    <div class="hbrand">
-      <div class="demo" aria-hidden="true"><i class="t s2">M</i><i class="t s1">O</i><i class="t s0">T</i><i class="t s2">S</i></div>
-      <h1>Mot Tapi</h1><div class="sub">Trouve le mot caché en 6 essais.</div>
+    <div class="hdr">
+      <div class="ttl" style="text-align:left"><h1>Mot Tapi</h1></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg><span id="hPill">0/150</span></div>
     </div>
-    <div class="stat" aria-label="Étoiles">
-      <svg viewBox="0 0 24 24"><use href="#star"/></svg>
-      <div><b id="hTot">0/60</b><small>étoiles</small><div class="pbar"><u id="hBar"></u></div></div>
+    <div class="body">
+      <div class="hbrand">
+        <div class="demo" aria-hidden="true"><i class="t s2">M</i><i class="t s1">O</i><i class="t s0">T</i><i class="t s2">S</i></div>
+        <h1>Mot Tapi</h1><div class="sub">Trouve le mot caché en 6 essais.</div>
+      </div>
+      <div class="stat" aria-label="Étoiles">
+        <svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg>
+        <div><b id="hTot">0/150</b><small>étoiles</small><div class="pbar"><u id="hBar"></u></div></div>
+      </div>
+      <button class="btn main" id="bGo"><span class="l">Continuer · Niveau 1</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="btn" id="bLevels"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span class="l">Niveaux</span></button>
     </div>
-    <button class="btn gold" id="bGo">Continuer · Niveau 1</button>
-    <button class="btn" id="bLevels">Niveaux</button>
   </section>
 
   <section class="scr" id="levels" hidden>
-    <div class="top">
-      <button class="icon" id="bLBack" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div class="tt"><h1>Niveaux</h1><div class="sub">4 à 7 lettres</div></div>
-      <div class="total" aria-label="Étoiles gagnées"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span id="lTot">0/60</span></div>
+    <div class="hdr">
+      <button class="icon" id="bLBack" aria-label="Accueil"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ttl"><span class="sub">4 à 7 lettres</span><h1>Niveaux</h1></div>
+      <div class="pill" aria-label="Étoiles gagnées"><svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg><span id="lTot">0/150</span></div>
     </div>
     <div id="grid"></div>
-    <button class="btn gold" id="bResume" style="flex:none">Reprendre</button>
+    <button class="btn main" id="bResume"><span class="l">Reprendre</span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </section>
 </div>
 
@@ -240,11 +271,11 @@ header{display:flex;align-items:center;gap:8px;padding:6px 12px 2px;flex:none}
 var GAME = 'mot-secret';
 var NAME = 'Mot Tapi';
 var KEY = 'mj:' + GAME + ':v1';
-var N = 20, MAXTRY = 6;
+var MAXTRY = 6;
 
 /*DATA:BEGIN (generated by tools/mot-secret/build.js, do not edit by hand)*/
-var ANS="jnrj dvkw uskj jayw vrvj xboka xwnvw kkrvm xjekj myhbm xbpij jbcrrj jhutsw nbeest jhivkz qtugki djbivej dekynbw dqjyfet dnxjfit";
-var DICT={4:"abriacteagiraideaileaireamieanseaoutaubeautoavisbaiebainbancbavebebebetebilebisebleublogboisbondbordboucboueboutbrasbrinbuisbusecafecagecakecalecanecapecaricasecavecepecerfchatchefchoucielcimecireciteclanclefclicclipclouclubcococodecoincolaconecotecoupcourcoutcrancubecuircurecuvedaimdamedarddentdiredomedosedrapduelduneechoelanepeeetauetreetuifacefaimfaitfardfauxfetefevefilefilmfilsflanflotfoiefoinfoisfondfortfourfuirgagegaingantgaregeaigitegnougoalgolfgonggoutgrisgruehaiehallhalohateideeirisjeanjoiejouejourjuinjupekilokoralaitlamelavelienlierlieulionlirelogeloupluneluxemainmaismalemaremarimarsmeremetsmidimielminemitemodemoismontmotomouemulenagenainnerfniernocenoirnoixnordnotenueenuitoeufogreonceondeorgeoserourspagepaiepainpaixpaonpapaparcpartpatepavepayspeauperepeurpiedpilepionplanplatpliepneupoilpoispolepontporeportposepotepoufprixpucepullpumaquairaierailramerangreinreveriderimerireriveroberolerondroserotirusescieseausenssitesoiesoifsoinsoirsojasorttaietaxetaxiteletetethonthymtigetoittometourtractriotroutructubatubeuservaseveauveloventversvertvidevoeuvoievoirvoixzelezerozinczone",5:"abimeachatacieragentaideraigleaimeralbumalguealleealleramourancreangleanneeappelarbrearretatoutavionavoiravrilbaguebalaiballebandebarbebarrebatirbidonbijoubilanblancbocalboireboitebornebotteboulebrisebruitbrumebuchebullecabricacaocadetcadrecalmecanalcanifcannecarrecartecausecedercedrechairchampchantchaoschenechienchiotchosechutecibleciterclowncoeurcoliscollecordecorpscotoncoudecourscraiecranecreercremecriercrisecuirecyclecygnedansedattedebutdecordegatdelaidettediguedindedinerdoigtdorerdoutedramedureedurereclatecoleecranecriteffeteleveencreennuienvieepiceepineepouxessaietageetangetapeetudeevierexcesfablefaconfagotfairefarcefauvefemmefermefichefiguefiletfillefixerflairfleurflutefoirefolieforetforgeformefossefoulefoyerfreinfrerefrigofritefroidfrontfruitfuitefumeefuseegaffegamingardegazongemirgenougenregestegiletglaceglobegombogommegorgegrainguepeguidehachehainehalteharpeherbeherosheurehibouhiverhommehontehotelhuilehuttehyeneimageindexissuejambejaunejeterjeudijouerjouetjurerkoalalacerlacetlainelancelapinlarmelassolaverleverlevrelignelistelitrelivrelogerlouerloyerlueurlundiluttelyceemaconmagiemairemallemamanmardimargemarinmassematchmatinmelermelonmenermercimetalmetremetromixermondemorsemotifmoulemoyenmuseenagernappenatteneigeneveunicheniecenoeudnoyaunoyernuagenuqueobeirobjetoceanodeuroffreombreoncleongleoperaorageordreorneroutilpagnepairepalmepandapannepaumepechepeinepellepepinperlepeserpharepianopiecepiegepincepisteplaceplageplaieplierplombpluieplumepochepoemepoidspointpoirepolirpommeponeyporteposerpoucepoulepriseproiepuitspunirquartquetequeuerabotradioramerramperaserraterravinrayerrayonrecitreglereinerepasrestereverrhumerobotrocheroderromanrotirrougerouterubanrugbyruinesablesabotsalirsallesalonsalutsaucesaulesavonscenescoresemersignesingesiropsoeursoupesportstadestagestylosucresueursuitesujettabletachetalontangotantetapistarottartetassetatertaupetempstenirtentetenuetermeterretextethemetigretirertissutitretoiletonnetontetorsetotemtracetraintraittronctronetuiletulletuyauusageusinevachevaguevalseveinevenirventeverrevestevetirvideovignevilleviservitrevivrevoilevolervoletvomirwagonzebre",6:"accentaccordacteuradulteagendaagneaualarmealerteamandeameneramitieamuserananasanimalanneauargentaspectauteuravaleraveniravenueavocatbagagebalconballonbamboubananebanquebarquebarrerbassinbateaubergerbesoinbeurrebidulebilletblagueblousebonbonbonnetbouboubouchebouclebougerbougiebourseboutonbriquebriserbroderbrossebrulerbuffetbufflebureaucabanecabinecachercadeaucafardcahiercaissecalculcamioncampercanapecanardcarnetcartoncasquecassercendrecerclecerisechainechaisecharmechassechatoncheminchequechevalcheveucinemacirquecitronclasseclimatclochecoffrecolerecollercompascomptecontercopaincopiercopinecordoncornetcouchecoucoucoudrecoulercoupercourgecourircousincrayoncuissecuivredangerdanserdesertdessindestindetaildevoirdjembedollardominodonnerdormirdouchedragoneclairecorceecrireeleveremploienfantentreeentrerepauleepoqueequipeerreurespaceespritetireretoileeviterexamenfermerfeutrefigureflammeflaqueflechefleuvefloconfoncerfourmifraisegagnergaragegarcongateaugibiergirafeglacongommergourdegoutergouttegoyavegrainegrangegriffegrottegroupeguerirhanchehangarhasardhisserhuitrehumeurhurlerignameimiterindiceinvitejardinjoueurjunglekimonolabourlacherlancerlanguelegumelettrelezardlimitelisserlivrerloutreluttermachermagnetmairiemaisonmaitremalademalicemanchemangermanguemaniocmaraismarchemariermarronmasquemasticmefiermembremenacementirmentonmetiermeublemietteminuitminutemiroirmodelemomentmontermontremoquermordremoteurmouchemoulinmoussemoutonmusclenarinenaturenavirenicherniveaunombrenommernumerooffriroignonoiseauopererorangeorteiloursonouvrirpagaiepaillepalaispanierpapayepapierparadepardonparentparfumparlerparolepatatepatronpavagepaysanpecherpedalependrepenserpercerpercheperdrepermispetalepetrirphoquepigeonpimentpinceepincerpiochepiquerpirateplaineplanteployerpoivrepondreporcheposterpoudrepoumonpoutreprenompreterprincepriverprojetpuiserpuzzleracineradeaurafaleraisinraisonrangerreagirregardregnerregretremuerrenardrendrerequinreseauresterretardretourrideaurincerrivagerocherroulerrucherrythmesablersachetsaisirsaisonsaladesalivesaluersamedisanglesaumonsautersavanesavoirsechersecretsentirserrerservirsieclesignalsignersillonsirenesoireesoleilsommetsonnersorbetsorghosortiesortirsoupersourcesourisstablestatuestudiosucrersuivretalenttamtamtardertassertendretentertimbretissertomatetombertondretordretortuetracertresortricottroupetulipetunneltuteurvaleurvalisevalleevaloirvantervendreventrevergerveriteverrouverserviandevioletviolonvisagevisitevisservoisinvolcanvoyageyaourtzigzag",7:"abeilleabricotaccueilacheteradresseajouterallumerampouleappelerarbitrearreterarrierearroserartisteasseoiratelierautobusautomneavancerbaignerbaisserbalafonbalancebalayerbaleinebiscuitbloquerboissonbonheurbonjourboucherbouquetbranchebrillercabinetcailloucalepincarottecascadecerceaucerveauchagrinchaleurchambrechangerchansonchanterchapeaucharbonchargerchariotcharruechasserchateauchemisechiffonchiffrechoralecigogneciseauxciterneclaironclavierclochercoiffercolliercollinecolonnecompterconcertconfierconseilcorbeaucostumecouchercouloircouragecousinecouteaucouvertcouvrircrapaudcravatecreusercrochetcuisinedallagedauphindeciderdessertdevenirdevinerdiamantdisputedocteurdossierdoublerdouleurdresserecharpeechelleecouterecraserediteuremotionenleverenqueteenvoyerepinardepuiserequerreessayeressuyeretendreetudierevasionexempleexisterfacteurfacturefamillefatiguefenetrefermierfeuillefevrierficelleflamantflatterfleurirflotterfortunefossilefournirfrissonfromagefrottergaleriegalettegambadegardiengazellegenciveglissergonflergorillegouffregraissegrandirgrattergreniergrillergrimpergrondergrossirguetterguitarehabiterhameconharicothauteurherbierhesiterheurterhonneurhopitalhorairehorizonhorlogeimposerinsecteinstantinviterirriterjanvierjoindrejonglerjournaljuilletjumellekiosquelainagelaisserlampionlaurierlecteurlectureleopardlessivelibererlicornelisierelumierelunettelutteurmachinemagasinmaigrirmaillotmanettemanquermanteaumarchermariagemarmitemarquermarteaumassagemasseurmatelasmatineemedecinmelangememoiremendiermessagemesurermeuniermijotermineraiminutermissionmitainemoineaumoissonmonnaiemontagemorceaumurmuremusiquemysterenacellenoircirnourrirobligerobteniroccuperoctobreopinionorangeroreilleorgueiloublierouvrageouvrierpalettepalmierpanachepanneauparkingpassagepassionpaysagepecheurpeignerpeindrepelicanpelousepeluchepencherperdrixpinceaupiroguepiscineplacardplafondplaisirplancheplanterplongerplumeaupoigneepoignetpoinconpointerpoissonpommadepommierpompierpousserpoussinprairiepresentprouverquitterrancunerapportrecettereciterrecolterefuserregalerreleverremplirrentrerreparerrepeterreponsereposerressortretenirretirerreussirrevenirricanerrisquerriviereriziererobinetrouillerouladesandalesecondesecouersemainesemblersentierserpentservicesifflersilencesoignersouciersouliersoupconsourcilsourirespiraletableautabliertaillertambourtamisertapotertaureauteindretempeteterraintheatretonneautouchertournertournoitoussertrainertravailtraverstrempertressertrichertrompertroussetrouveruniversvaincrevanilleveillervendeurvillagevisitervitessevoisinevoiturevoyagervoyelle"};
+var ANS="jnrj dvkw uskj jayw vrvj xboka xwnvw kkrvm xjekj myhbm xbpij jbcrrj jhutsw nbeest jhivkz qtugki djbivej dekynbw dqjyfet dnxjfit xjeyw xheoa guvrj mueym xczyw xyhvw xhtsa gynba icnrj xczom pxbhyw hbuyyz aasekt qtueei htlrrj jhsyki agqikz jhchyw jhjhyt alyeoj dobcrrj dcthhyj qqxbhyj dctifkw mklivyw djbxpkt detdayt rweugkt dctilkw twxboka";
+var DICT={4:"abriacteagiraideaileaireamieanseaoutaubeautoavisbaiebainbancbavebebebetebilebisebleublogboisbondbordboucboueboutbrasbrinbuisbusecafecagecakecalecanecapecaricasecavecepecerfchatchefchoucielcimecireciteclanclefclicclipclouclubcococodecoincolaconecotecoupcourcoutcrancubecuircurecuvedaimdamedarddentdiredomedosedrapduelduneechoelanepeeetauetreetuifacefaimfaitfardfauxfetefevefilefilmfilsflanflotfoiefoinfoisfondfortfourfuirgagegaingantgaregeaigitegnougoalgolfgonggoutgrisgruehaiehallhalohateideeirisjeanjoiejouejourjuinjupekilokoralaitlamelavelienlierlieulionlirelogeloupluneluxemainmaismalemaremarimarsmeremetsmidimielminemitemodemoismontmotomouemulenagenainnerfniernocenoirnoixnordnotenueenuitoeufogreonceondeorgeoserourspagepaiepainpaixpaonpapaparcpartpatepavepayspeauperepeurpiedpilepionplanplatpliepneupoilpoispolepontporeportposepotepoufprixpucepullpumaquairaierailramerangreinreveriderimerireriveroberolerondroserotirusescieseausenssitesoiesoifsoinsoirsojasorttaietaxetaxiteletetethonthymtigetoittometourtractriotroutructubatubeuservaseveauveloventversvertvidevoeuvoievoirvoixzelezerozinczone",5:"abimeachatacieragentaideraigleaimeralbumalguealleealleramourancreangleanneeappelarbrearretatoutavionavoiravrilbaguebalaiballebandebarbebarrebatirbidonbijoubilanblancbocalboireboitebornebotteboulebrisebruitbrumebuchebullecabricacaocadetcadrecalmecanalcanifcannecarrecartecausecedercedrechairchampchantchaoschenechienchiotchosechutecibleciterclowncoeurcoliscollecordecorpscotoncoudecourscraiecranecreercremecriercrisecuirecyclecygnedansedattedebutdecordegatdelaidettediguedindedinerdoigtdorerdoutedramedureedurereclatecoleecranecriteffeteleveencreennuienvieepiceepineepouxessaietageetangetapeetudeevierexcesfablefaconfagotfairefarcefauvefemmefermefichefiguefiletfillefixerflairfleurflutefoirefolieforetforgeformefossefoulefoyerfreinfrerefrigofritefroidfrontfruitfuitefumeefuseegaffegamingardegazongemirgenougenregestegiletglaceglobegombogommegorgegrainguepeguidehachehainehalteharpeherbeherosheurehibouhiverhommehontehotelhuilehuttehyeneimageindexissuejambejaunejeterjeudijouerjouetjurerkoalalacerlacetlainelancelapinlarmelassolaverleverlevrelignelistelitrelivrelogerlouerloyerlueurlundiluttelyceemaconmagiemairemallemamanmardimargemarinmassematchmatinmelermelonmenermercimetalmetremetromixermondemorsemotifmoulemoyenmuseenagernappenatteneigeneveunicheniecenoeudnoyaunoyernuagenuqueobeirobjetoceanodeuroffreombreoncleongleoperaorageordreorneroutilpagnepairepalmepandapannepaumepechepeinepellepepinperlepeserpharepianopiecepiegepincepisteplaceplageplaieplierplombpluieplumepochepoemepoidspointpoirepolirpommeponeyporteposerpoucepoulepriseproiepuitspunirquartquetequeuerabotradioramerramperaserraterravinrayerrayonrecitreglereinerepasrestereverrhumerobotrocheroderromanrotirrougerouterubanrugbyruinesablesabotsalirsallesalonsalutsaucesaulesavonscenescoresemersignesingesiropsoeursoupesportstadestagestylosucresueursuitesujettabletachetalontangotantetapistarottartetassetatertaupetempstenirtentetenuetermeterretextethemetigretirertissutitretoiletonnetontetorsetotemtracetraintraittronctronetuiletulletuyauusageusinevachevaguevalseveinevenirventeverrevestevetirvideovignevilleviservitrevivrevoilevolervoletvomirwagonzebre",6:"accentaccordacteuradulteagendaagneaualarmealerteamandeameneramitieamuserananasanimalanneauargentaspectauteuravaleraveniravenueavocatbagagebalconballonbamboubananebanquebarquebarrerbassinbateaubergerbesoinbeurrebidulebilletblagueblousebonbonbonnetbouboubouchebouclebougerbougiebourseboutonbriquebriserbroderbrossebrulerbuffetbufflebureaucabanecabinecachercadeaucafardcahiercaissecalculcamioncampercanapecanardcarnetcartoncasquecassercendrecerclecerisechainechaisecharmechassechatoncheminchequechevalcheveucinemacirquecitronclasseclimatclochecoffrecolerecollercompascomptecontercopaincopiercopinecordoncornetcouchecoucoucoudrecoulercoupercourgecourircousincrayoncuissecuivredangerdanserdesertdessindestindetaildevoirdjembedollardominodonnerdormirdouchedragoneclairecorceecrireeleveremploienfantentreeentrerepauleepoqueequipeerreurespaceespritetireretoileeviterexamenfermerfeutrefigureflammeflaqueflechefleuvefloconfoncerfourmifraisegagnergaragegarcongateaugibiergirafeglacongommergourdegoutergouttegoyavegrainegrangegriffegrottegroupeguerirhanchehangarhasardhisserhuitrehumeurhurlerignameimiterindiceinvitejardinjoueurjunglekimonolabourlacherlancerlanguelegumelettrelezardlimitelisserlivrerloutreluttermachermagnetmairiemaisonmaitremalademalicemanchemangermanguemaniocmaraismarchemariermarronmasquemasticmefiermembremenacementirmentonmetiermeublemietteminuitminutemiroirmodelemomentmontermontremoquermordremoteurmouchemoulinmoussemoutonmusclenarinenaturenavirenicherniveaunombrenommernumerooffriroignonoiseauopererorangeorteiloursonouvrirpagaiepaillepalaispanierpapayepapierparadepardonparentparfumparlerparolepatatepatronpavagepaysanpecherpedalependrepenserpercerpercheperdrepermispetalepetrirphoquepigeonpimentpinceepincerpiochepiquerpirateplaineplanteployerpoivrepondreporcheposterpoudrepouletpoumonpoutreprenompreterprincepriverprojetpuiserpuzzleracineradeaurafaleraisinraisonrangerreagirregardregnerregretremuerrenardrendrerequinreseauresterretardretourrideaurincerrivagerocherroulerrucherrythmesablersachetsaisirsaisonsaladesalivesaluersamedisanglesaumonsautersavanesavoirsechersecretsentirserrerservirsieclesignalsignersillonsirenesoireesoleilsommetsonnersorbetsorghosortiesortirsoupersourcesourisstablestatuestudiosucrersuivretalenttamtamtardertassertendretentertimbretissertomatetombertondretordretortuetracertresortricottroupetulipetunneltuteurvaleurvalisevalleevaloirvantervendreventrevergerveriteverrouverserviandevioletviolonvisagevisitevisservoisinvolcanvoyageyaourtzigzag",7:"abeilleabricotaccueilacheteradresseajouterallumerampouleappelerarbitrearreterarrierearroserartisteasseoiratelierautobusautomneavancerbaignerbaisserbalafonbalancebalayerbaleinebiscuitbloquerboissonbonheurbonjourboucherbouquetbranchebrillercabinetcailloucalepincarottecascadecerceaucerveauchagrinchaleurchambrechangerchansonchanterchapeaucharbonchargerchariotcharruechasserchateauchemisechiffonchiffrechoralecigogneciseauxciterneclaironclavierclochercoiffercolliercollinecolonnecompterconcertconfierconseilcorbeaucostumecouchercouleurcouloircouragecousinecouteaucouvertcouvrircrapaudcravatecreusercrochetcuisinedallagedauphindeciderdessertdevenirdevinerdiamantdisputedocteurdossierdoublerdouleurdresserecharpeechelleecouterecraserediteuremotionenleverenqueteenvoyerepinardepuiserequerreessayeressuyeretendreetudierevasionexempleexisterfacteurfacturefamillefatiguefenetrefermierfeuillefevrierficelleflamantflatterfleurirflotterfortunefossilefournirfrissonfromagefrottergaleriegalettegambadegardiengazellegenciveglissergonflergorillegouffregraissegrandirgrattergreniergrillergrimpergrondergrossirguetterguitarehabiterhameconharicothauteurherbierhesiterheurterhonneurhopitalhorairehorizonhorlogeimposerinsecteinstantinviterirriterjanvierjoindrejonglerjournaljuilletjumellekiosquelainagelaisserlampionlaurierlecteurlectureleopardlessivelibererlicornelisierelumierelunettelutteurmachinemagasinmaigrirmaillotmanettemanquermanteaumarchermariagemarmitemarquermarteaumassagemasseurmatelasmatineemedecinmelangememoiremendiermessagemesurermeuniermijotermineraiminutermissionmitainemoineaumoissonmonnaiemontagemorceaumurmuremusiquemysterenacellenoircirnourrirobligerobteniroccuperoctobreopinionorangeroreilleorgueiloublierouvrageouvrierpalettepalmierpanachepanneauparkingpassagepassionpaysagepecheurpeignerpeindrepelicanpelousepeluchepencherperdrixpinceaupiroguepiscineplacardplafondplaisirplancheplanterplongerplumeaupoigneepoignetpoinconpointerpoissonpommadepommierpompierpousserpoussinprairiepresentprouverquitterrancunerapportrecettereciterrecolterefuserregalerreleverremplirrentrerreparerrepeterreponsereposerressortretenirretirerreussirrevenirricanerrisquerriviereriziererobinetrouillerouladesandalesecondesecouersemainesemblersentierserpentservicesifflersilencesoignersouciersouliersoupconsourcilsourirespiraletableautabliertaillertambourtamisertapotertartinetaureauteindretempeteterraintheatretirettetissagetoituretonneautouchertournertournoitoussertrainertravailtraverstrempertressertribunetrichertrompertroussetrouvertuniqueuniversvaincrevanilleveillervendeurvillagevisitervitessevoisinevoiturevoyagervoyelle"};
 /*DATA:END*/
 
 var $ = function (id) { return document.getElementById(id); };
@@ -257,6 +288,7 @@ function dec(s) {
   return o;
 }
 var WORDS = ANS.split(' ').map(dec);
+var N = WORDS.length;   // number of levels
 var LEVELS = WORDS.map(function (w, i) { return { n: i + 1, len: w.length, first: w.charAt(0).toUpperCase() }; });
 var ADMIT = {};
 [4, 5, 6, 7].forEach(function (n) {
@@ -280,7 +312,12 @@ function emit(msg) {
 }
 
 // ---- persistence (always guarded: the game works without storage) ------------------
-var save = { max: 1, stars: [], best: [], cum: [], games: {}, chal: null };   // games: one game in progress per level
+function blank() {   // games: one game in progress per level
+  var o = { rev: 0, max: 1, stars: [], best: [], cum: [], games: {}, chal: null };
+  for (var i = 0; i < N; i++) { o.stars.push(0); o.best.push(0); o.cum.push(0); }
+  return o;
+}
+var save = blank();
 function nat(v, hi) { v = v | 0; return v < 0 ? 0 : v > hi ? hi : v; }
 function totalStars() { var t = 0; for (var i = 0; i < N; i++) t += save.stars[i] || 0; return t; }
 // A saved game is only trusted if every guess is a possible one.
@@ -298,34 +335,62 @@ function cleanGame(o, lvl, maxTry) {
   var t = typeof o.typed === 'string' && /^[A-Z]*$/.test(o.typed) && o.typed.charAt(0) === L.first && o.typed.length < L.len ? o.typed : L.first;
   return { guesses: gs, typed: t };
 }
-function loadSave() {
-  var i;
-  save.stars = []; save.best = []; save.cum = []; save.games = {};
-  for (i = 0; i < N; i++) { save.stars.push(0); save.best.push(0); save.cum.push(0); }
-  try {
-    var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && typeof s === 'object') {
-      save.max = Math.max(1, nat(s.max, N));
-      if (Array.isArray(s.stars)) for (i = 0; i < N && i < s.stars.length; i++) save.stars[i] = nat(s.stars[i], 3);
-      if (Array.isArray(s.best)) for (i = 0; i < N && i < s.best.length; i++) save.best[i] = nat(s.best[i], MAXTRY);
-      if (Array.isArray(s.cum)) for (i = 0; i < N && i < s.cum.length; i++) save.cum[i] = nat(s.cum[i], 999);
-      if (s.games && typeof s.games === 'object') {
-        for (i = 1; i <= N; i++) {
-          var c = cleanGame(s.games[i], i - 1, MAXTRY);
-          if (c) save.games[i] = c;
-        }
-      }
-      if (s.chal && typeof s.chal === 'object') {
-        var cl = nat(s.chal.level, N) - 1, tg = nat(s.chal.target, MAXTRY);
-        var cc = cl >= 0 && tg >= 1 ? cleanGame(s.chal, cl, tg) : null;
-        if (cc) save.chal = { level: cl + 1, target: tg, guesses: cc.guesses, typed: cc.typed };
-      }
+// Parses and clamps a saved string (from localStorage, the host or a restore message). Returns a clean save or null.
+function parseSave(str) {
+  var o = blank(), i, s;
+  try { s = JSON.parse(str); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  o.rev = nat(s.rev, 1000000000);
+  o.max = Math.max(1, nat(s.max, N));
+  // levels are unlocked one after the other: a save made with fewer levels (or a won last level) opens the next one
+  if (Array.isArray(s.stars)) for (i = 0; i < N && i < s.stars.length; i++) o.stars[i] = nat(s.stars[i], 3);
+  if (Array.isArray(s.best)) for (i = 0; i < N && i < s.best.length; i++) o.best[i] = nat(s.best[i], MAXTRY);
+  if (Array.isArray(s.cum)) for (i = 0; i < N && i < s.cum.length; i++) o.cum[i] = nat(s.cum[i], 999);
+  while (o.max < N && o.stars[o.max - 1] > 0) o.max++;
+  if (s.games && typeof s.games === 'object') {
+    for (i = 1; i <= N; i++) {
+      var c = cleanGame(s.games[i], i - 1, MAXTRY);
+      if (c) o.games[i] = c;
     }
-  } catch (e) { /* no storage: play without it */ }
+  }
+  if (s.chal && typeof s.chal === 'object') {
+    var cl = nat(s.chal.level, N) - 1, tg = nat(s.chal.target, MAXTRY);
+    var cc = cl >= 0 && tg >= 1 ? cleanGame(s.chal, cl, tg) : null;
+    if (cc) o.chal = { level: cl + 1, target: tg, guesses: cc.guesses, typed: cc.typed };
+  }
+  return o;
+}
+function progress(o) {   // tie-break between two saves with the same rev
+  var t = 0;
+  for (var i = 0; i < N; i++) t += o.stars[i] + o.cum[i];
+  return o.max * 100000 + t;
+}
+function adopt(o) { for (var k in o) save[k] = o[k]; }
+function readLocal() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+
+// ---- durable history (R22): optional host storage, MJ_CONFIG.storage = { load(): Promise<string|null>, save(str) } ----
+var hostStore = null, hostOn = false, hostPending = null, hostLast = 0, hostTimer = 0;
+function hostFlush() {
+  clearTimeout(hostTimer); hostTimer = 0;
+  if (!hostStore || !hostOn || hostPending === null) return;
+  var j = hostPending; hostPending = null; hostLast = Date.now();
+  try { var p = hostStore.save(j); if (p && typeof p.then === 'function') p.then(null, function () { /* host error: ignore */ }); } catch (e) { /* ignore */ }
+}
+function hostSave(json) {   // at most one call per second; the last state always goes out
+  if (!hostStore || !hostOn) return;
+  hostPending = json;
+  var d = hostLast + 1000 - Date.now();
+  if (d <= 0) hostFlush(); else if (!hostTimer) hostTimer = setTimeout(hostFlush, d);
 }
 function store() {
-  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  save.rev = (save.rev | 0) + 1;
+  var json = JSON.stringify(save);
+  try { localStorage.setItem(KEY, json); } catch (e) { /* ignore */ }
+  hostSave(json);
+  emit({ event: 'save', data: json });
 }
+window.addEventListener('pagehide', hostFlush);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') hostFlush(); });
 
 // ---- game state ----------------------------------------------------------------
 var g = null;        // {lvl, word, len, first, guesses, typed, over, won, target(0=none), stars}
@@ -448,6 +513,7 @@ function mkKey(code, label, cls, html) {
 function paintKeys() {
   var st = keyStates();
   for (var c in keyEls) keyEls[c].className = 'k' + (st[c] !== undefined ? ' s' + st[c] : '');
+  renderTries();
 }
 function say(text, warn) {
   lastMsg = text;
@@ -455,7 +521,8 @@ function say(text, warn) {
   m.textContent = text;
   m.className = warn ? 'warn' : '';
 }
-function starIcon() { return '<svg viewBox="0 0 24 24"><use href="#star"/></svg>'; }
+function starIcon() { return '<svg class="st" viewBox="0 0 24 24"><use href="#star"/></svg>'; }
+function setLabel(btn, text) { var l = btn.querySelector('.l'); (l || btn).textContent = text; }
 function renderHead() {
   $('lvl').textContent = 'Niveau ' + (g.lvl + 1) + ' · ' + g.len + ' lettres';
   var chal = $('chal'), goal = $('goal');
@@ -481,6 +548,7 @@ function renderHead() {
 function renderAll() {
   renderHead(); paintAll(); paintKeys();
 }
+function renderTries() { $('pTries').textContent = g.guesses.length + '/' + limit(); }
 
 // ---- input ---------------------------------------------------------------------
 function typeLetter(c) {
@@ -585,27 +653,27 @@ function showResult() {
     c.className = 'cres' + (g.won ? '' : ' lost');
   }
   var last = g.lvl + 1 >= N;
-  $('bNext').textContent = g.won && !chal ? (last ? 'Niveaux' : 'Suivant') : chal ? 'Accueil' : 'Niveaux';
-  $('bAgain').textContent = g.won ? 'Rejouer' : 'Réessayer';
+  setLabel($('bNext'), g.won && !chal ? (last ? 'Niveaux' : 'Niveau suivant') : chal ? 'Accueil' : 'Niveaux');
+  setLabel($('bAgain'), g.won ? 'Rejouer' : 'Réessayer');
   document.querySelector('.row2').hidden = chal;
   $('bAgain').hidden = chal;      // a challenge is played once per opening
   $('bShare').hidden = !g.won || chal;
-  $('bShare').textContent = 'Partager';
+  setLabel($('bShare'), 'Partager');
   $('bChal').hidden = !g.won;
-  $('bChal').textContent = chal ? 'Renvoyer le défi' : 'Défier un ami';
-  $('bNext').className = g.won || chal ? 'btn gold' : 'btn line';
-  $('bAgain').className = g.won || chal ? 'btn line' : 'btn gold';
+  setLabel($('bChal'), chal ? 'Renvoyer le défi' : 'Défier un ami');
+  $('bNext').className = g.won || chal ? 'btn main' : 'btn';
+  $('bAgain').className = g.won || chal ? 'btn' : 'btn main';
   var w = $('win'), old = w.querySelectorAll('.bit');
   for (i = 0; i < old.length; i++) w.removeChild(old[i]);
   w.hidden = false;
   if (reduced || !g.won) return;
-  var cols = ['#FF8A5B', '#B9A2FF', '#F4F1E8'];
+  var cols = ['#D6372B', '#2F6FE0', '#FFC53D', '#1F8A4C'];
   for (i = 0; i < 22; i++) {
     var b = document.createElement('div');
     b.className = 'bit';
     b.style.cssText = 'left:' + Math.floor(4 + rnd() * 92) + '%;animation-delay:' + Math.floor(rnd() * 400) + 'ms;--dx:' +
-      Math.floor(rnd() * 80 - 40) + 'px;--rot:' + Math.floor(rnd() * 540 - 270) + 'deg;background:' + cols[i % 3] +
-      ';border-radius:' + (i % 2 ? '50%' : '3px');
+      Math.floor(rnd() * 80 - 40) + 'px;--rot:' + Math.floor(rnd() * 540 - 270) + 'deg;background:' + cols[i % 4] +
+      ';border-radius:' + (i % 3 === 0 ? '50%' : '2px') + (i % 3 === 2 ? ';transform:rotate(45deg)' : '');
     w.appendChild(b);
   }
 }
@@ -641,7 +709,7 @@ function challengeText() {
 }
 function sendText(text, kind, btn) {
   var done = function () { emit({ event: 'share', kind: kind }); };
-  var copied = function () { btn.textContent = 'Copié !'; done(); };
+  var copied = function () { setLabel(btn, 'Copié !'); done(); };
   var legacy = function () {   // last resort: hidden textarea + execCommand
     var ok = false;
     try {
@@ -653,7 +721,7 @@ function sendText(text, kind, btn) {
       ok = document.execCommand('copy');
       document.body.removeChild(ta);
     } catch (e) { ok = false; }
-    btn.textContent = ok ? 'Copié !' : 'Copie impossible';
+    setLabel(btn, ok ? 'Copié !' : 'Copie impossible');
     if (ok) done();
   };
   var clip = function () {
@@ -686,7 +754,7 @@ function openChallenge() {
 }
 
 // ---- screens -------------------------------------------------------------------
-var SCREENS = ['home', 'levels'];
+var SCREENS = ['home', 'levels', 'wait'];
 function show(name) {
   clearTimeout(winTimer);
   screen = name;
@@ -699,8 +767,9 @@ function show(name) {
 function renderHome() {
   var t = totalStars();
   $('hTot').textContent = t + '/' + (N * 3);
+  $('hPill').textContent = t + '/' + (N * 3);
   $('hBar').style.width = Math.round(t * 100 / (N * 3)) + '%';
-  $('bGo').textContent = 'Continuer · Niveau ' + firstOpen();
+  setLabel($('bGo'), 'Continuer · Niveau ' + firstOpen());
 }
 var LOCK = '<svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.500v10h-13V10zm2.500 0h5V8a2.500 2.500 0 0 0-5 0z"/></svg>';
 function renderLevels() {
@@ -716,6 +785,8 @@ function renderLevels() {
       '<svg viewBox="0 0 24 24" class="' + (s > 2 ? 'on' : '') + '"><use href="#star"/></svg></span></button>';
   }
   $('grid').innerHTML = h;
+  var cur = $('grid').querySelector('.cell.cur');   // scroll the inner list (never the page) to the current level
+  $('grid').scrollTop = cur ? Math.max(0, cur.offsetTop - 70) : 0;
 }
 // "Continuer" always points at the first level not yet finished (replaying an old level does not move it).
 function firstOpen() {
@@ -813,21 +884,72 @@ window.addEventListener('resize', layout);
 window.addEventListener('hashchange', function () { if (/^#defi-/.test(location.hash)) openChallenge(); });
 
 // ---- boot ------------------------------------------------------------------------
-buildKeys();
-loadSave();
-if (save.chal) {   // a challenge in progress is resumed where it was
-  startGame(save.chal.level - 1, save.chal, save.chal.target);
-  show('game');
-} else {
-  save.chal = null;
-  startNormal(firstOpen());
-  show('home');
+function startUp() {
+  if (save.chal) {   // a challenge in progress is resumed where it was
+    startGame(save.chal.level - 1, save.chal, save.chal.target);
+    show('game');
+  } else {
+    save.chal = null;
+    startNormal(firstOpen());
+    show('home');
+  }
+  if (/^#defi-/.test(location.hash)) openChallenge();
 }
-if (/^#defi-/.test(location.hash)) openChallenge();
+// Picks the most advanced of the candidate saves (highest rev, then most progress); local wins ties.
+function mergeSaves(list) {
+  var best = null;
+  list.forEach(function (o) {
+    if (!o) return;
+    if (!best || o.rev > best.rev || (o.rev === best.rev && progress(o) > progress(best))) best = o;
+  });
+  return best;
+}
+buildKeys();
+var cfg = window.MJ_CONFIG && window.MJ_CONFIG.storage;
+if (cfg && typeof cfg.load === 'function' && typeof cfg.save === 'function') {
+  hostStore = cfg;
+  var waitDone = false, waitTimer = 0, showTimer = 0, localStr = readLocal();
+  var settle = function (hostStr) {
+    if (waitDone) return;
+    waitDone = true;
+    clearTimeout(waitTimer); clearTimeout(showTimer);
+    window.removeEventListener('message', onRestore);
+    var loc = parseSave(localStr), host = typeof hostStr === 'string' ? parseSave(hostStr) : null;
+    var best = mergeSaves([loc, host]);
+    if (best) {
+      adopt(best);
+      var json = JSON.stringify(save);
+      if (best !== loc || !localStr) { try { localStorage.setItem(KEY, json); } catch (e) { /* ignore */ } }
+      hostOn = true;
+      if (best !== host) hostSave(json);   // the host was behind: catch it up
+    }
+    hostOn = true;
+    startUp();
+  };
+  var onRestore = function (e) {
+    var d = e && e.data;
+    if (!d || typeof d !== 'object' || d.target !== 'mini-jeu' || d.game !== GAME || d.event !== 'restore') return;
+    var str = typeof d.data === 'string' ? d.data : (d.data && typeof d.data === 'object' ? JSON.stringify(d.data) : null);
+    if (str === null || !parseSave(str)) return;   // invalid: keep waiting
+    settle(str);
+  };
+  window.addEventListener('message', onRestore);
+  screen = 'wait';
+  showTimer = setTimeout(function () { if (!waitDone) $('wait').hidden = false; }, 250);
+  waitTimer = setTimeout(function () { settle(null); }, 3000);
+  try {
+    Promise.resolve(cfg.load()).then(function (v) { settle(typeof v === 'string' ? v : null); }, function () { settle(null); });
+  } catch (e) { settle(null); }
+} else {
+  var first = parseSave(readLocal());
+  if (first) adopt(first);
+  startUp();
+}
 
 // ---- test hooks. The answers are never exposed here. -------------------------------
 window.__game = {
   state: function () {
+    if (!g) return { screen: screen, level: 0, save: { level: 1, max: save.max, stars: save.stars.slice(), best: save.best.slice(), cum: save.cum.slice() }, total: totalStars() };
     var marks = g.guesses.map(function (x) { return evalGuess(x, g.word).join(''); });
     return {
       screen: screen,
@@ -852,6 +974,7 @@ window.__game = {
   levels: LEVELS,
   loadLevel: function (n) {
     n = n | 0;
+    if (!g) throw new Error('game not ready');
     if (n < 1 || n > N) throw new Error('level must be 1..' + N);
     playLevel(n);
     return this.state();

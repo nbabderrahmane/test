@@ -316,6 +316,7 @@ coucou
 coude
 coudre
 couler
+couleur
 couloir
 coup
 couper
@@ -1091,6 +1092,7 @@ pouce
 poudre
 pouf
 poule
+poulet
 poumon
 pousser
 poussin
@@ -1320,6 +1322,7 @@ tapoter
 tarder
 tarot
 tarte
+tartine
 tasse
 tasser
 tater
@@ -1349,11 +1352,14 @@ tige
 tigre
 timbre
 tirer
+tirette
+tissage
 tisser
 tissu
 titre
 toile
 toit
+toiture
 tomate
 tomber
 tome
@@ -1381,6 +1387,7 @@ travers
 tremper
 tresor
 tresser
+tribune
 tricher
 tricot
 trio
@@ -1397,6 +1404,7 @@ tube
 tuile
 tulipe
 tulle
+tunique
 tunnel
 tuteur
 tuyau

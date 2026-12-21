@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Mot Tapi build tool (node tools/mot-secret/build.js).
- *  - reads tools/mot-secret/mots.txt (admitted words) and the 20 answers below;
+ *  - reads tools/mot-secret/mots.txt (admitted words) and the 50 answers below;
  *  - strips accents, keeps 4..7 letters a-z, de-duplicates, sorts;
  *  - writes tools/mot-secret/niveaux.json (answers, for the tests and the content doc);
  *  - writes tools/mot-secret/mots-admis.txt (the final admitted list, one per line);
@@ -11,12 +11,16 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-// The 20 levels: [answer, one-line reason it is easy or hard]. Lengths: 4 (1-5), 5 (6-11), 6 (12-16), 7 (17-20).
+// The 50 levels. Lengths: 4 (1-5), 5 (6-11), 6 (12-16), 7 (17-20), 5 (21-30), 6 (31-40), 7 (41-50).
 const ANSWERS = [
   'chat', 'pain', 'cafe', 'pont', 'clef',
   'table', 'plage', 'fleur', 'carte', 'fruit', 'cycle',
   'chemin', 'pigeon', 'miroir', 'saison', 'bateau',
   'cuisine', 'prairie', 'musique', 'mystere',
+  // Levels 21-50: 5 letters (21-30), 6 letters (31-40), 7 letters (41-50), common words first.
+  'porte', 'terre', 'chien', 'foret', 'pomme', 'pluie', 'tigre', 'train', 'champ', 'femme',
+  'poulet', 'soleil', 'marche', 'bureau', 'cheval', 'balcon', 'savane', 'poumon', 'mouton', 'cerise',
+  'chemise', 'courage', 'couleur', 'passage', 'poisson', 'machine', 'monnaie', 'matelas', 'paysage', 'tableau',
 ];
 const MIN_CANDIDATES = 30;   // R9: admitted words with the same length and first letter, per level
 const ROOT = path.join(__dirname, '..', '..');
@@ -55,10 +59,12 @@ const doc = ['# Mot Tapi (`mot-secret`) - contenu à valider',
   '',
   'Ce qui n\'est PAS vérifié : l\'orthographe et le caractère « courant » des mots. Ils ont été écrits de mémoire par le modèle, sans dictionnaire (aucun n\'a pu être obtenu). Une relecture humaine de toute la liste est nécessaire, y compris pour les mots sensibles non repérés.',
   '',
-  '## Les 20 niveaux (mot à trouver)',
+  '**Règle de progression.** Niveaux 1 à 20 (inchangés) : 4 lettres (1-5), 5 (6-11), 6 (12-16), 7 (17-20). Niveaux 21 à 50 : 5 lettres (21-30), 6 lettres (31-40), 7 lettres (41-50), mots courants d\'abord (porte, terre, chien...) puis plus longs et moins fréquents (machine, paysage, tableau). Les 30 mots des niveaux 21 à 50 sont **nouveaux et à valider par un humain** (orthographe, mot connu des joueurs francophones d\'Afrique, rien de sensible).',
   '',
-  '| Niveau | Longueur | Lettre donnée | Mot | Candidats admis |', '|---|---|---|---|---|'];
-ANSWERS.forEach((a, i) => doc.push('| ' + (i + 1) + ' | ' + a.length + ' | ' + up(a[0]) + ' | ' + up(a) + ' | ' + cand(a) + ' |'));
+  '## Les 50 niveaux (mot à trouver)',
+  '',
+  '| Niveau | Longueur | Lettre donnée | Mot | Candidats admis | Statut |', '|---|---|---|---|---|---|'];
+ANSWERS.forEach((a, i) => doc.push('| ' + (i + 1) + ' | ' + a.length + ' | ' + up(a[0]) + ' | ' + up(a) + ' | ' + cand(a) + ' | ' + (i < 20 ? 'déjà livré' : 'nouveau, à valider par un humain') + ' |'));
 doc.push('', '## Mots admis comme essais (' + words.length + ')', '',
   'Un essai doit figurer dans cette liste pour être accepté. Elle est volontairement compacte : un mot courant absent est refusé (« Mot inconnu »). Les formes conjuguées, les pluriels et les adjectifs n\'y sont pas.', '');
 [4, 5, 6, 7].forEach(n => doc.push('### ' + n + ' lettres (' + byLen[n].length + ')', '', byLen[n].join(' '), ''));
