@@ -277,3 +277,11 @@ Total visé : environ 47 journées, soit une heure de jeu. **[H]** La durée de 
 | 2 | étapes 3 et 4 : local, échéances, personnel, machines, fidélité, deux concurrents, banque, gérant | la profondeur tient-elle en 3 jetons ? |
 | 3 | étapes 5 et 6 : multi-cafés, angel, contrat, chaîne, franchise | le jeu à plusieurs cafés reste-t-il lisible ? |
 | 4 | étape 7 et suite : villes, institutionnel, torréfaction | est-ce que ça dure ? |
+
+## Écarts du lot 1 codé (24 décembre 2026)
+Le code du lot 1 prime sur les chiffres ci-dessus pour ces valeurs, réglées par les tests d'équilibre :
+- débit Premium 0,8 → 0,86 ;
+- attrait Premium : bureaux 0,9 → 1,2, école 0,5 → 0,75 ;
+- attrait du petit prix en rue dense : 1,1 → 0,8 ;
+- coefficient de gamme des quartiers aisés (Californie, Ville Verte) : 0,85 / 1 / 1,3 ;
+- au changement de gamme, le café en stock est réévalué depuis la gamme du matin.

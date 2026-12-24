@@ -255,7 +255,7 @@ var TYPES = {
   road: { veh: ['car'], p: [300, 200, 240, 260], ref: 8, comp: null, expo: 'low', aff: { eco: 0.9, std: 1, prem: 0.7 } },
   station: { veh: ['car'], p: [340, 260, 260, 300], ref: 9, comp: null, expo: 'low', aff: { eco: 0.8, std: 1, prem: 0.9 } },
   exit: { veh: ['car'], p: [420, 180, 200, 380], ref: 9, comp: null, expo: 'mid', aff: { eco: 0.9, std: 1, prem: 0.8 } },
-  dense: { veh: ['cart'], p: [280, 200, 240, 300], ref: 8, comp: 'cafe', expo: 'mid', aff: { eco: 1.1, std: 1, prem: 0.6 } },
+  dense: { veh: ['cart'], p: [280, 200, 240, 300], ref: 8, comp: 'cafe', expo: 'mid', aff: { eco: 0.8, std: 1, prem: 0.6 } },
   office: { veh: ['cart'], p: [420, 320, 200, 80], ref: 10, comp: 'chain', expo: 'high', aff: { eco: 0.5, std: 1, prem: 1.2 } },
   factory: { veh: ['cart'], p: [460, 260, 120, 240], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.5 } },
   school: { veh: ['car', 'cart'], p: [300, 220, 280, 60], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.75 } },
@@ -657,14 +657,16 @@ function apply(g, a, rng) {
 // of its range: going up pays the difference, going down gives nothing back. Going back the same morning,
 // with no coffee bought since, is an exact undo (decision, regulars, money).
 function gammeUndo(g, v) { return !!g.gammeWas && !g.gammeWas.bought && g.gammeWas.gamme === v; }
+// until something is bought, the coffee in stock was bought in the morning's range
+function gammePaid(g) { return g.gammeWas && !g.gammeWas.bought ? g.gammeWas.paid || 0 : 0; }
 function gammeCost(g, v) {
-  if (gammeUndo(g, v)) return 0;
-  var diff = lotPrice({ gamme: v, mods: g.mods, day: g.day }, 'coffee') - lotPrice(g, 'coffee');
+  var base = g.gammeWas && !g.gammeWas.bought ? g.gammeWas.gamme : g.gamme;
+  var diff = lotPrice({ gamme: v, mods: g.mods, day: g.day }, 'coffee') - lotPrice({ gamme: base, mods: g.mods, day: g.day }, 'coffee');
   return money(Math.max(0, diff) * g.stock.coffee / CFG.items.coffee.lot);
 }
 function gammeOpen(g, v) {
   if (v === g.gamme) return false;
-  return gammeUndo(g, v) || ((g.tokens > 0 || (!!g.gammeWas && !g.gammeWas.bought)) && g.cash >= gammeCost(g, v));
+  return gammeUndo(g, v) || ((g.tokens > 0 || (!!g.gammeWas && !g.gammeWas.bought)) && g.cash + gammePaid(g) >= gammeCost(g, v));
 }
 function changeGamme(g, v) {
   var was = g.gammeWas;
@@ -680,7 +682,9 @@ function changeGamme(g, v) {
     was = g.gammeWas = { gamme: g.gamme, price: copy(g.price), priced: g.priced, priceWas: g.priceWas, reg: copy(g.reg), paid: 0, bought: false };
     g.tokens--;
   }
-  if (cost) { pay(g, cost); was.paid = money((was.paid || 0) + cost); }
+  g.cash = money(g.cash + (was.paid || 0)); g.spent = money(g.spent - (was.paid || 0));
+  if (cost) pay(g, cost);
+  was.paid = cost;
   g.gamme = v; g.priced = false; g.priceWas = null;
   for (var k in was.reg) g.reg[k] = money(was.reg[k] / 2);
   setPrices(g);
@@ -1750,8 +1754,9 @@ function morningHtml() {
  var here = G.round && G.round.district === G.district, notes = morningNotes();
  var goal = G.stage === 1 ? fill(U.goal1, dh(G.debt)) : G.stage === 2 ? U.goal2 + ' : ' + dh(Math.min(G.cash, CFG.deposit)) + ' / ' + dh(CFG.deposit) : U.goal3;
  var h = '<div class="scene"><canvas id="scene"></canvas><div class="plate"><b>' + esc(cafeName()) + '</b> · ' + spotName(G.district, G.spot) + '</div></div>';
- var rest = notes.length - 2;
- var lines = notes.map(function (n, i) { return '<span class="m"' + (i > 1 ? ' hidden' : '') + '>' + n + '</span>'; }).join('');
+ // with the deposit bar and a round elsewhere there is room for one message only
+ var shown = G.stage === 2 && G.round && !here ? 1 : 2, rest = notes.length - shown;
+ var lines = notes.map(function (n, i) { return '<span class="m"' + (i < shown ? '' : ' hidden') + '>' + n + '</span>'; }).join('');
  if (rest > 0) h += '<button type="button" class="card warn" id="note" data-a="notes">' + lines + '<b>+ ' + rest + ' ' + (rest > 1 ? U.messages : U.message) + '</b></button>';
  else if (notes.length) h += '<div class="card warn" id="note">' + lines + '</div>';
  if (G.round && !here) h += '<div id="away" class="sub">' + roundNotice() + '</div>';
@@ -1819,9 +1824,9 @@ function sheet(kind) {
   });
   var short = 0;
   p += '<div class="row">' + ['eco', 'std', 'prem'].map(function (k) {
-   var cost = k === G.gamme ? 0 : gammeCost(G, k);
+   var cost = k === G.gamme ? 0 : money(gammeCost(G, k) - gammePaid(G));
    if (cost > G.cash && (!short || cost < short)) short = cost;
-   return btn('gm:' + k, TXT.gammes[k][0] + (cost ? '<small>+ ' + dh(cost) + '</small>' : ''), k === G.gamme ? 'on' : '', k === G.gamme || gammeOpen(G, k) ? ' aria-pressed="' + (k === G.gamme) + '"' : ' disabled');
+   return btn('gm:' + k, TXT.gammes[k][0] + (cost ? '<small>' + (cost > 0 ? '+ ' : '− ') + dh(Math.abs(cost)) + '</small>' : ''), k === G.gamme ? 'on' : '', k === G.gamme || gammeOpen(G, k) ? ' aria-pressed="' + (k === G.gamme) + '"' : ' disabled');
   }).join('') + '</div><p class="sub">' + U.gammeRule + ' ' + (short ? fill(U.gammeShort, dh(short)) : U.gammeStock) + '</p>';
   openSheet(p + close(), kind);
  } else if (kind === 'place') {
@@ -1895,16 +1900,17 @@ function liveOptions(extra) {
  for (var k in extra) o[k] = extra[k];
  return o;
 }
-function drawScene() {
+function drawScene(old) {
  var cv = $('scene');
  if (!cv || !G) return;
  view = ART.backdrop(cv, { district: G.district, spot: G.spot, vehicle: G.vehicle, moment: momentNow() });
- view.people = []; view.coins = []; view.clock = 0; view.spawned = 0;
+ view.people = old ? old.people : []; view.coins = []; view.clock = old ? old.clock : 0; view.spawned = old ? old.spawned : 0;
  drawFrame(0);
  var plate = cv.parentNode.querySelector('.plate');
  if (plate) plate.hidden = cv.clientHeight < 120;
 }
-// customers walk in from the right, queue beside the stand, fade away with their glass: three at most
+// customers walk in from the right, queue beside the stand, three at most; only the first one is served
+// (sooner when the queue is full) and fades away with the glass
 var WALK = 900, WAIT = 500, LEAVE = 500;
 function addPerson(what) {
  if (view.people.length >= 3) return;
@@ -1912,18 +1918,20 @@ function addPerson(what) {
  view.people.push({ t: 0, look: ART.look((n * 3 + 1) % ART.customers, (n * 7 + G.day) % 4), what: what, x: view.W + 30 });
 }
 function movePeople(dt) {
- var waiting = 0, last = -1e9;
- view.people = view.people.filter(function (p) {
+ var last = -1e9, wait = view.people.length > 2 ? 200 : WAIT;
+ view.people = view.people.filter(function (p, i) {
   p.t += dt;
   var lost = p.what === 'q' || p.what === 's';
   // the served one holds the place until gone: nobody ever walks through anybody
-  var spot = view.q0 + Math.min(waiting++, 2) * view.gap, from = view.W + 30;
-  if (p.t < WALK) p.x = from + (spot - from) * (1 - Math.pow(1 - p.t / WALK, 2));
-  else if (p.t < WALK + WAIT) p.x += (spot - p.x) * Math.min(1, dt / 200);
-  else { p.look.cup = lost ? 0 : 1; p.away = 1; p.alpha = Math.max(0, 1 - (p.t - WALK - WAIT) / LEAVE); }
+  var spot = view.q0 + i * view.gap, from = view.W + 30;
+  if (!i && p.t > WALK) p.w = (p.w || 0) + dt;
+  if (p.w > wait && p.go === undefined) p.go = 0;
+  if (p.go !== undefined) { p.w = 0; p.look.cup = lost ? 0 : 1; p.away = 1; p.alpha = Math.max(0, 1 - (p.go += dt) / LEAVE); }
+  else if (p.t < WALK) p.x = from + (spot - from) * (1 - Math.pow(1 - p.t / WALK, 2));
+  else p.x += (spot - p.x) * Math.min(1, dt / 200);
   p.x = last = Math.max(p.x, last + view.gap);
   p.bubble = lost && p.t > WALK * .8 ? (p.what === 'q' ? '…' : '!') : '';
-  return p.t < WALK + WAIT + LEAVE;
+  return !(p.go >= LEAVE);
  });
 }
 // one vehicle at a time, taxi or scooter in turn; none when our own car is there
@@ -1982,7 +1990,7 @@ function advance(n) {
   if (G.run.slot !== slot || G.run.warned !== warned) store();
  }
  // a new time of day: the street changes light, painted once however many steps were run
- if (view && G.run.slot !== from) { var old = view; drawScene(); view.people = old.people; view.clock = old.clock; view.spawned = old.spawned; }
+ if (view && G.run.slot !== from) drawScene(view);
  if (screen === 'run') updateRun();
 }
 function dayOver() {
@@ -2093,7 +2101,7 @@ function click(code) {
   if (k === 'hesit') draft.hesit = true;
   else if (intro >= INTRO.length - 1) { show('perso'); store(); return; }
   else intro++;
-  render(); store();
+  render(); lock(); store();
  } else if (k === 'skipintro') { show('perso'); store(); }
  else if (k === 'to') { show(v); store(); }
  else if (k === 'g' && (v === 'h' || v === 'f')) { draft.g = v; render(); store(); }
@@ -2128,7 +2136,10 @@ function click(code) {
 }
 document.addEventListener('click', function (e) {
  var b = e.target.closest ? e.target.closest('[data-a]') : null;
- if (b && !b.disabled && !locked()) click(b.getAttribute('data-a'));
+ if (!b || b.disabled || locked()) return;
+ var was = sheetKind;
+ click(b.getAttribute('data-a'));
+ if (was && sheetKind !== was) lock();
 });
 // a tap on the map picks the nearest pin
 document.addEventListener('click', function (e) {

@@ -337,7 +337,7 @@ test('17: every range is the best somewhere, premium is a trap nowhere (car and 
     for (const d of E.DISTRICTS) d.spots.forEach((spot, i) => {
       for (const vehicle of ['car', 'cart']) {
         if (!E.allowed(vehicle, d.id, i)) continue;
-        const net = gamme => median([3, 4, 5].map(seed => {
+        const net = gamme => median(SEEDS.map(seed => {
           const g = E.newGame({ seed, vehicle, gamme, district: d.id, spot: i });
           if (semi) g.up.semi = 1;
           play(g, { days: 15, noLease: true, ignore: true });
@@ -350,6 +350,8 @@ test('17: every range is the best somewhere, premium is a trap nowhere (car and 
     });
     const has = (gamme, re) => best[gamme].some(x => re.test(x));
     const need = [['eco', /^factory/], ['eco', /^market/], ['eco', /^school/], ['std', /./], ['prem', /^office/], ['prem', /@(californie|villeverte)$/]];
+    for (const where of E.DISTRICTS.flatMap(d => d.spots.map(s => s[0] + '@' + d.id)).filter(w => w.startsWith('dense@')))
+      if (!best.std.includes(where)) faults.push(`classic is not the best on ${where}${semi ? ' with the semi-pro machine' : ''}`);
     for (const [gamme, re] of need) if (!has(gamme, re)) faults.push(`${gamme} is the best on no spot ${re}${semi ? ' with the semi-pro machine' : ''}`);
   }
   assert.deepEqual(faults, []);
@@ -534,6 +536,16 @@ test('14: every morning message is shown, a round elsewhere leaves the goal in s
   await tap(page, 'notes');
   for (const re of [/bien reçu/, /commande annulée/, /famille t’a dépanné/]) assert.match(await page.textContent('#sheet'), re);
   await checkScreen(page, 'sheet-notes');
+  // stage 2 adds the deposit bar: with a round elsewhere, one message only so that the scene keeps its room
+  await page.evaluate(() => { window.__game.loadLevel(2); });
+  await page.evaluate(saveWith, { key: KEY, patch: { day: 8, ev: null, notice: 'duepaid orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } } });
+  await page.reload(); await page.waitForFunction(() => window.__game.state().day === 8 && window.__game.state().stage === 2);
+  assert.ok(await page.isVisible('#goal .gaugebar'), 'the deposit bar is there');
+  await checkScreen(page, 'morning-messages-stage2');
+  const h2 = await page.$eval('.scene', e => e.clientHeight);
+  assert.ok(h2 >= 140, 'the scene keeps its room at stage 2: ' + h2);
+  assert.equal(await page.$$eval('#note .m', l => l.filter(e => e.offsetParent).length), 1, 'one message on the screen');
+  assert.match(await page.textContent('#note'), /\+ 2 messages/);
   await page.context().close();
 });
 
@@ -712,6 +724,14 @@ test('19: changing the range revalues the coffee in stock; buying in a cheaper r
   assert.equal(g.cash, 2000 - 2 * (150 - 60));
   E.apply(g, { type: 'gamme', v: 'std' });
   assert.deepEqual([g.cash, g.tokens, g.reg['maarif:0'], g.spent], [2000, 3, 12, 0]);
+  // while nothing is bought, the price is counted from the morning's range, whatever was tried in between
+  for (const path of [['prem'], ['eco', 'prem'], ['eco', 'std', 'prem'], ['prem', 'eco', 'prem'], ['eco', 'prem', 'eco', 'prem']]) {
+    const t = fresh('std');
+    for (const v of path) E.apply(t, { type: 'gamme', v });
+    assert.deepEqual([t.gamme, t.cash, t.spent, t.tokens], ['prem', 2000 - 2 * (150 - 60), 2 * (150 - 60), 2], path.join(' > '));
+    E.apply(t, { type: 'gamme', v: 'eco' }); assert.deepEqual([t.cash, t.spent], [2000, 0], 'below the morning range nothing is owed: ' + path.join(' > '));
+    E.apply(t, { type: 'gamme', v: 'std' }); assert.deepEqual([t.cash, t.spent, t.tokens, t.reg['maarif:0']], [2000, 0, 3, 12], 'back to the morning costs nothing: ' + path.join(' > '));
+  }
   // not enough money: refused, nothing moves, and the screen says how much
   const poor = fresh('std'); poor.cash = 100;
   const before = JSON.stringify(poor);
@@ -759,6 +779,42 @@ test('21: a double tap on "Finir la journée" keeps the report on screen', async
     assert.deepEqual([s.screen, s.day], ['report', day]);
     await tap(page, 'g:next');
     assert.equal((await state(page)).screen, 'morning', 'a tap after the pause works');
+    await page.context().close();
+  }
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true }), at = ' at ' + viewport.width, faults = [];
+    const taps = async (a, n = 2) => {
+      await settled(page);
+      const box = await page.locator(`[data-a="${a}"]`).boundingBox();
+      for (let i = 0; i < n; i++) { await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2); await page.waitForTimeout(90); }
+    };
+    // three quick taps on "C'est mon tour" stop on Yassine's screen
+    await taps('intro', 3);
+    if (!(await page.$('#friend'))) faults.push('three taps skip the friend');
+    // the morning is under every sheet: nothing there may be hit by the second tap
+    const morning = async patch => {
+      await page.evaluate(() => { window.__game.seed(3); window.__game.loadLevel(1); });
+      await page.evaluate(saveWith, { key: KEY, patch: Object.assign({ ev: null, cash: 900 }, patch) });
+      await page.reload(); await page.waitForFunction(() => window.__game.state().screen === 'morning');
+      await page.evaluate(() => window.__game.still());
+    };
+    const stays = async (what) => {
+      const s = await state(page), sheet = await page.evaluate(() => document.getElementById('sheet').hidden ? '' : document.getElementById('sheet').textContent.slice(0, 30));
+      if (s.screen !== 'morning' || sheet) faults.push(`${what}: ${s.screen} ${sheet}`);
+    };
+    for (const [open_, shut] of [['s:stock', 'close'], ['s:price', 'close'], ['s:gear', 'close'], ['menu', 'close']]) {
+      await morning({}); await tap(page, open_); await taps(shut); await stays('double tap on close of ' + open_);
+    }
+    for (const i of [0, 1]) { await morning({ ev: 'H6' }); await taps('ev:' + i); await stays('double tap on choice ' + (i + 1)); }
+    await morning({}); await tap(page, 's:repay'); await taps('pay:300'); await stays('double tap on repay');
+    await morning({}); await tap(page, 's:place'); await tap(page, 'pin:5'); await taps('domove'); await stays('double tap on settle here');
+    assert.equal((await state(page)).spot, 5, 'settled on the station' + at);
+    // a sheet that opens again at once (a price, the basket) takes the next tap
+    await morning({}); await tap(page, 's:price');
+    const price = (await state(page)).price.noir;
+    await taps('pr:noir:0.5');
+    assert.equal((await state(page)).price.noir, price + 1, 'both taps on + count' + at);
+    assert.deepEqual(faults, [], 'double taps' + at);
     await page.context().close();
   }
 });

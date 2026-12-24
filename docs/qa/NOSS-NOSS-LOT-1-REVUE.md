@@ -80,3 +80,5 @@ Confirmé : le rhabillage n'a pas touché au moteur (bloc identique octet pour o
 **Écarts d'équilibre à reporter dans `systemes.md`** : débit Premium 0,8 → 0,86 ; attrait Premium bureaux 0,9 → 1,2, école 0,5 → 0,75 ; coefficient des quartiers aisés 0,85 / 1 / 1,3.
 
 **Non vérifié** : vrai téléphone, webview de la super-app, densité 3, stockage fourni par l'hôte.
+
+**Corrections de la troisième revue** : les sept défauts sont corrigés ; tests 14, 17, 19 et 21 étendus et vus rouges avant correction. `npm test` 21/21, 148 629 octets. Équilibre : attrait du petit prix en rue dense 1,1 → 0,8 (Classique y devient la meilleure, d'environ 4 % à Maârif avec la machine offerte).
