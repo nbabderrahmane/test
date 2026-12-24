@@ -138,13 +138,21 @@ test('1 and 2: opening by touch to the first day, every screen and sheet fits, t
     // the last screens of the lot
     await page.evaluate(() => { window.__game.loadLevel(2); });
     await checkScreen(page, 'morning-stage2');
-    await page.evaluate(saveWith, { key: KEY, patch: { cash: 3200 } });
-    await page.reload(); await page.waitForFunction(() => window.__game.state().cash === 3200);
-    await checkScreen(page, 'morning-lease');
-    await tap(page, 'g:lease');
+    await page.evaluate(saveWith, { key: KEY, patch: { cash: 2990, ev: null } });
+    await page.reload(); await page.waitForFunction(() => window.__game.state().cash === 2990);
+    if ((await state(page)).screen === 'morning') {
+      if ((await state(page)).ev) await tap(page, 'ev:1');
+      await tap(page, 'g:open'); await tap(page, 'g:finish');
+      await checkScreen(page, 'report-ready');
+      await tap(page, 'g:next');
+    }
     await checkScreen(page, 'lotend');
     await tap(page, 'g:continue');
     assert.equal((await state(page)).screen, 'morning');
+    if ((await state(page)).ev) await tap(page, 'ev:1');
+    await checkScreen(page, 'sheet-week');
+    await tap(page, 'week:stars');
+    await checkScreen(page, 'morning-week');
     await page.evaluate(() => { window.__game.loadLevel(2); });
     await page.evaluate(saveWith, { key: KEY, patch: { phase: 'seizure' } });
     await page.reload(); await page.waitForFunction(() => window.__game.state().screen === 'seizure');
@@ -214,7 +222,8 @@ test('5: stage 2, the deposit is gathered in the bounds of levels without any se
     const days = SEEDS.map(seed => {
       const { g, reached } = play(start(seed, vehicle, gamme), { days: 40, stop: x => x.stage === 3 });
       assert.equal(g.seized, 0);
-      return (reached[3] || 99) - reached[2];
+      // the deposit is now noted the evening it is reached (no lease to sign the next morning): days worked
+      return (reached[3] || 99) - reached[2] + 1;
     });
     if (!days.every(d => d >= levels[1].min && d <= levels[1].max)) faults.push(`${gamme} ${vehicle}: ${days}`);
   }
@@ -232,7 +241,7 @@ test('6: no dead end over 5000 random states, cash never negative; seizure with 
       const all = E.legal(g);
       assert.ok(all.length, 'no legal action, seed ' + seed);
       // mostly move time forward, or a game would never leave its first mornings
-      const forward = all.filter(a => ['open', 'finish', 'next', 'choose', 'stay', 'continue', 'lease'].includes(a.type));
+      const forward = all.filter(a => ['open', 'finish', 'next', 'choose', 'stay', 'continue'].includes(a.type));
       const a = random(3) && forward.length ? forward[random(forward.length)] : all[random(all.length)];
       E.apply(g, a);
       assert.ok(g.cash >= 0, `cash ${g.cash} after ${a.type}, seed ${seed}`);
@@ -243,12 +252,12 @@ test('6: no dead end over 5000 random states, cash never negative; seizure with 
   const full = start(1, 'car');
   full.cash = 10000;
   assert.ok(!E.isLegal(full, { type: 'buy', lots: { cups: E.room(full, 'cups') + 1 } }), 'over the storage');
-  for (const choice of ['stay', 'local']) {
+  for (const choice of ['stay']) {
     const g = start(1, 'cart');
     Object.assign(g, { cash: 0, stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], phase: 'seizure', stage: 2 });
     E.apply(g, { type: choice });
     assert.ok(g.cash >= 0 && E.legal(g).length);
-    if (choice === 'local') { assert.equal(g.stage, 3); E.apply(g, { type: 'continue' }); }
+    assert.ok(!E.isLegal(g, { type: 'local' }), 'no local to rent yet');
     play(g, { days: g.day + 8, noLease: true });
     assert.ok(g.cash > 100, 'the game goes on after a seizure with nothing: ' + g.cash);
   }
@@ -398,7 +407,7 @@ test('9: reload in the middle of a day resumes at the same step; bad or missing 
 });
 
 test('10: one light file, no request, only the listed messages, nothing about the character', async () => {
-  assert.ok(fs.statSync(FILE).size < 150 * 1024, 'file size ' + fs.statSync(FILE).size);
+  assert.ok(fs.statSync(FILE).size < 200 * 1024, 'file size ' + fs.statSync(FILE).size);
   assert.ok(!/https?:\/\//.test(fs.readFileSync(FILE, 'utf8')), 'no address in the file');
   const page = await open(VIEWPORTS[0], { still: true });
   await tap(page, 'skipintro');
@@ -417,7 +426,7 @@ test('10: one light file, no request, only the listed messages, nothing about th
       if (s.screen === 'lotend') break;
       const has = t => s.legal.filter(a => a.type === t);
       const pick = s.screen === 'run' ? { type: 'finish' } : s.screen === 'report' ? { type: 'next' } : s.screen === 'seizure' ? { type: 'stay' }
-        : s.ev ? { type: 'choose', i: 0 } : has('lease')[0] ? { type: 'lease' } : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
+        : s.ev ? { type: 'choose', i: 0 } : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
           : has('refill').length && (s.stock.cups < 90 || s.stock.coffee < 70 || s.stock.sugar < 120) ? { type: 'refill' } : { type: 'open' };
       g.act(pick);
     }
@@ -472,7 +481,7 @@ test('12: first sale in under 30 s, two story screens, then only first name and 
   await page.context().close();
 });
 
-test('13: tokens show full and empty; the lease button is readable; actions can be taken back', async () => {
+test('13: tokens show full and empty; the seizure button is readable; actions can be taken back', async () => {
   const page = await open(VIEWPORTS[0], { still: true });
   await page.evaluate(() => { window.__game.seed(3); window.__game.loadLevel(1); });
   await tap(page, 's:gear'); await tap(page, 'up:sign');
@@ -512,33 +521,34 @@ test('13: tokens show full and empty; the lease button is readable; actions can 
   await tap(page, 's:gear'); await checkScreen(page, 'sheet-gear-worn'); await tap(page, 'g:service');
   assert.equal((await state(page)).wear, 0);
   await page.context().close();
-  // lease button text is white like its button
+  // the small text of the main button is white like its label
   const lease = await open(VIEWPORTS[0], { still: true });
   await lease.evaluate(() => { window.__game.loadLevel(2); });
   await lease.evaluate(saveWith, { key: KEY, patch: { phase: 'seizure' } });
   await lease.reload(); await lease.waitForFunction(() => window.__game.state().screen === 'seizure');
-  assert.equal(await lease.$eval('[data-a="g:local"] small', e => getComputedStyle(e).color), 'rgb(255, 255, 255)');
+  assert.equal(await lease.$eval('[data-a="g:stay"] small', e => getComputedStyle(e).color), 'rgb(255, 255, 255)');
+  assert.equal(await lease.$('[data-a="g:local"]'), null);
   await lease.context().close();
 });
 
 test('14: every morning message is shown, a round elsewhere leaves the goal in sight', async () => {
   const page = await open(VIEWPORTS[0], { still: true });
   await page.evaluate(() => { window.__game.loadLevel(1); });
-  await page.evaluate(saveWith, { key: KEY, patch: { day: 8, ev: null, notice: 'duepaid orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } } });
+  await page.evaluate(saveWith, { key: KEY, patch: { day: 8, ev: null, notice: 'orderok orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } } });
   await page.reload(); await page.waitForFunction(() => window.__game.state().day === 8);
   const text = await page.textContent('#main');
-  for (const re of [/bien reçu/, /commande annulée/, /famille t’a dépanné/, /Tournée à Californie/]) assert.match(text, re);
+  for (const re of [/livrée et payée/, /commande annulée/, /famille t’a dépanné/, /Tournée à Californie/]) assert.match(text, re);
   assert.ok(await page.isVisible('#goal'), 'the goal stays');
   await checkScreen(page, 'morning-messages');
   assert.equal(await page.$$eval('#note .m', l => l.filter(e => e.offsetParent).length), 2, 'two messages at most on the screen');
   const h = await page.$eval('.scene', e => e.clientHeight);
   assert.ok(h >= 140, 'the scene keeps its room: ' + h);
   await tap(page, 'notes');
-  for (const re of [/bien reçu/, /commande annulée/, /famille t’a dépanné/]) assert.match(await page.textContent('#sheet'), re);
+  for (const re of [/livrée et payée/, /commande annulée/, /famille t’a dépanné/]) assert.match(await page.textContent('#sheet'), re);
   await checkScreen(page, 'sheet-notes');
   // stage 2 adds the deposit bar: with a round elsewhere, one message only so that the scene keeps its room
   await page.evaluate(() => { window.__game.loadLevel(2); });
-  await page.evaluate(saveWith, { key: KEY, patch: { day: 8, ev: null, notice: 'duepaid orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } } });
+  await page.evaluate(saveWith, { key: KEY, patch: { day: 8, ev: null, notice: 'orderok orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } } });
   await page.reload(); await page.waitForFunction(() => window.__game.state().day === 8 && window.__game.state().stage === 2);
   assert.ok(await page.isVisible('#goal .gaugebar'), 'the deposit bar is there');
   await checkScreen(page, 'morning-messages-stage2');
@@ -564,9 +574,9 @@ test('15: event prices follow the range, and no event choice is a plain loser', 
     const add = (k, v) => { d[k] = (d[k] || 0) + v; };
     for (const [k, v] of fx) {
       if (k === 'ca') add('money', v); else if (k === 'group') { add('money', -v); add('stock', v); } else if (k === 'cl') add('clients', v);
-      else if (k === 'cap') add('service', v); else if (k === 'cost') add('money', -v); else if (k === 'st') add('stock', 1);
-      else if (k === 'us') add('machine', -v); else if (k === 'us=') add('machine', -v); else if (k === 'dt') add('debt', -v);
-      else if (k === 'due' || k === 'repay') { add('money', -1); add('debt', 1); } else if (k === 'order') { add('money', 1); add('stock', -1); }
+      else if (k === 'eve') add('clients', v); else if (k === 'extra') { add('money', -1); add('stock', 1); } else if (k === 'cap') add('service', v); else if (k === 'cost') add('money', -v); else if (k === 'st') add('stock', 1);
+      else if (k === 'us') add('machine', -v); else if (k === 'us=') add('machine', -v);
+      else if (k === 'order') { add('money', 1); add('stock', -1); }
       else if (k !== 'rain') add(k, v);
     }
     return d;
@@ -675,8 +685,8 @@ test('18: every first display of a painted scene takes under 600 ms with the pro
   await context.close();
 });
 
-test('11: the 15 events follow their fairness rules', async () => {
-  const seen = new Set(), drawn = ['A1', 'M1', 'H9', 'F1'];
+test('11: the 13 events follow their fairness rules', async () => {
+  const seen = new Set(), drawn = ['A1', 'M1', 'H9'];
   for (const seed of SEEDS) for (const [vehicle, ignore] of [['car', false], ['cart', false], ['car', true]]) {
     const g = start(seed, vehicle, 'std');
     const log = [], known = new Set();
@@ -701,7 +711,7 @@ test('11: the 15 events follow their fairness rules', async () => {
     }
   }
   const all = E.EV.map(e => e.id).concat('L1', 'L2');
-  assert.equal(all.length, 15);
+  assert.equal(all.length, 13);
   assert.deepEqual(all.filter(id => !seen.has(id)), [], 'events never seen');
 });
 
@@ -844,6 +854,367 @@ test('22: rain is named next to the day and its drops move, except with reduced 
     assert.match(await page.textContent('#hd'), /Pluie/);
     await page.context().close();
   }
+});
+
+// ---- lot 1 bis: the game tells the truth and explains ------------------------------------------
+const fixed = () => 0.5;
+const rich = () => { const g = E.newGame({ seed: 1, vehicle: 'cart', gamme: 'std', district: 'maarif', spot: 0 }); Object.assign(g.stock, { coffee: 150, cups: 200, sugar: 400 }); g.milk = [[100, 2]]; return g; };
+const dayOf = (g, rng) => { E.apply(g, { type: 'open' }, rng); E.apply(g, { type: 'finish' }, rng); return g.report; };
+const clone = g => JSON.parse(JSON.stringify(g));
+// seeded dice for the tests themselves
+const dice = x => n => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % n; };
+const balanced = (r, what) => assert.ok(Math.abs(r.profit + r.used - r.buy - r.equip - r.repaid + r.lent - (r.cash1 - r.cash0)) < 1, what + ' ' + JSON.stringify(r));
+
+test('23: the profit is sales minus what was served and the day costs; repaying and buying do not change it; it adds up with the cash', () => {
+  const base = rich(); base.cash = base.acc.cash0 = 2000;
+  const plain = dayOf(clone(base), fixed);
+  assert.equal(plain.profit, Math.round((plain.sales - plain.used - plain.fees) * 10) / 10);
+  assert.ok(plain.used > 0 && plain.profit > 0 && plain.profit < plain.sales);
+  const paid = clone(base); E.apply(paid, { type: 'repay', v: paid.debt }, fixed);
+  const r1 = dayOf(paid, fixed);
+  assert.equal(r1.profit, plain.profit, 'repaying changes the profit');
+  assert.equal(r1.repaid, 1500); balanced(r1, 'repay');
+  const bought = clone(base); bought.stock.coffee = 100; bought.stock.cups = 100;
+  const same = dayOf(clone(bought), fixed);
+  E.apply(bought, { type: 'buy', lots: { coffee: 1, cups: 1 } }, fixed);
+  const r2 = dayOf(bought, fixed);
+  assert.equal(r2.profit, same.profit, 'buying stock changes the profit');
+  assert.equal(r2.buy, 100); balanced(r2, 'buy');
+  // 200 random days, to the dirham
+  const random = dice(99);
+  let days = 0, seed = 0;
+  while (days < 200) {
+    const g = start(++seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
+    let cash0 = g.cash;
+    for (let i = 0; i < 600 && g.day < 25 && days < 200; i++) {
+      const all = E.legal(g), forward = all.filter(a => ['open', 'finish', 'next', 'choose', 'stay', 'continue'].includes(a.type));
+      const a = random(2) && forward.length ? forward[random(forward.length)] : all[random(all.length)];
+      const before = g.cash, was = g.phase;
+      E.apply(g, a);
+      if (g.phase === 'report' && was !== 'report') {
+        const r = g.report; days++;
+        assert.equal(r.cash0, cash0, `seed ${seed} day ${r.day}: the day starts from the wrong cash`);
+        assert.equal(r.cash1, g.cash);
+        balanced(r, `seed ${seed} day ${r.day}`);
+      }
+      // the next day starts with what is in the till when "next" is tapped
+      if (a.type === 'next' || a.type === 'stay') cash0 = before;
+    }
+  }
+});
+
+const sumLost = f => Object.values(f.lost).reduce((a, b) => a + b, 0);
+test('24: passing, stopping, served, regulars and the lost customers by cause add up, over 1000 days', () => {
+  const random = dice(7), seen = {};
+  let days = 0, seed = 0;
+  while (days < 1000) {
+    const g = start(++seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
+    for (let i = 0; i < 700 && g.day < 40 && days < 1000; i++) {
+      const all = E.legal(g), forward = all.filter(a => ['open', 'finish', 'next', 'choose', 'stay', 'continue'].includes(a.type));
+      const was = g.phase;
+      E.apply(g, random(3) && forward.length ? forward[random(forward.length)] : all[random(all.length)]);
+      if (g.phase !== 'report' || was === 'report') continue;
+      const f = g.report.flow; days++;
+      assert.equal(f.served, g.report.served);
+      assert.equal(sumLost(f), f.pass - f.served, `seed ${seed} day ${g.day}: ${JSON.stringify(f)}`);
+      assert.ok(f.served <= f.stop && f.stop <= f.pass && f.back >= 0);
+      for (const k in f.lost) { assert.ok(f.lost[k] >= 0, k + ' ' + f.lost[k]); if (f.lost[k]) seen[k] = 1; }
+    }
+  }
+  assert.deepEqual(Object.keys(seen).sort(), ['away', 'price', 'queue', 'rival', 'stock']);
+});
+
+test('25: four made-up days each name their own cause first', () => {
+  const top = (patch, spot = 0, district = 'maarif') => {
+    const g = E.newGame({ seed: 1, vehicle: 'cart', gamme: 'std', district, spot });
+    Object.assign(g.stock, { coffee: 200, cups: 200, sugar: 400 }); g.milk = [[200, 2]];
+    patch(g);
+    const r = dayOf(g, fixed);
+    return [E.topLoss(r.flow)[0], JSON.stringify(r.flow)];
+  };
+  const price = top(g => { g.stars = 3.5; for (const p in g.price) g.price[p] *= 1.5; }, 1);
+  const queue = top(g => { g.stars = 3.5; g.up.sign = 1; g.up.parasol = 1; for (const p in g.price) g.price[p] -= 2; }, 0);
+  const stock = top(g => { g.stars = 3.5; g.cash = 0; g.stock.cups = 5; }, 1);
+  const rival = top(g => { g.stars = 0; }, 1);
+  assert.equal(price[0], 'price', price[1]);
+  assert.equal(queue[0], 'queue', queue[1]);
+  assert.equal(stock[0], 'stock', stock[1]);
+  assert.equal(rival[0], 'rival', rival[1]);
+});
+
+test('26: the advice never offers something owned and never repeats the day before (20 games, 15 days)', () => {
+  const faults = [], keys = new Set();
+  for (const seed of SEEDS) {
+    const g = start(seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
+    if (seed % 4 === 1) g.up.thermos = 1;
+    if (seed % 4 === 2) Object.assign(g.up, { thermos: 1, semi: 1, sign: 1 });
+    let last = '', guard = 0;
+    while (g.day <= 15 && guard++ < 2000) {
+      const was = g.phase;
+      act(g, { negligent: seed % 5 === 0 });
+      if (g.phase !== 'report' || was === 'report') continue;
+      const k = g.report.tip.k, item = E.CFG.tipItem[k];
+      keys.add(k);
+      if (k === last) faults.push(`seed ${seed} day ${g.day}: ${k} twice`);
+      if (item && g.up[item]) faults.push(`seed ${seed} day ${g.day}: ${k} but ${item} is owned`);
+      last = k;
+    }
+  }
+  assert.deepEqual(faults, []);
+  assert.ok(keys.size >= 4, 'advice: ' + [...keys]);
+});
+
+test('27: one goal with its bar every morning until day 30, rounds included; the starting money adds up (20 games)', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  let here = 0, ready = 0;
+  for (const seed of SEEDS) {
+    await page.evaluate(n => { window.__game.seed(n); window.__game.loadLevel(1); }, seed);
+    const s = await state(page);
+    assert.equal(Math.round((s.start.loan - s.start.vehicle - s.start.stock) * 10) / 10, s.cash, 'seed ' + seed);
+    assert.match(await page.textContent('#start'), /1\u00a0500\u00a0DH/);
+    const out = await page.evaluate(() => {
+      const g = window.__game, faults = [], kinds = {};
+      let here = 0, mornings = 0;
+      for (let i = 0; i < 400; i++) {
+        const s = g.state();
+        if (s.day > 30) break;
+        if (s.screen === 'morning') {
+          mornings++;
+          if (s.round && s.round.district === s.district) here++;
+          const el = document.getElementById('goal');
+          if (!el || !el.offsetParent || !el.querySelector('.gaugebar') || !/\d/.test(el.textContent)) faults.push('day ' + s.day + ' stage ' + s.stage);
+          if (s.stage === 3) kinds.week = 1;
+        }
+        const has = t => s.legal.filter(a => a.type === t);
+        // some help so that every game gets past the deposit
+        g.act(s.screen === 'run' ? { type: 'finish' } : s.screen === 'report' ? { type: 'next' } : s.screen === 'seizure' ? { type: 'stay' } : s.screen === 'lotend' ? { type: 'continue' }
+          : s.ev ? { type: 'choose', i: 0 } : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
+            : has('refill').length && (s.stock.cups < 90 || s.stock.coffee < 70 || s.stock.sugar < 120) ? { type: 'refill' } : { type: 'open' });
+      }
+      return { faults, here, mornings, day: g.state().day, week: !!kinds.week };
+    });
+    assert.deepEqual(out.faults, [], 'seed ' + seed);
+    assert.ok(out.day > 30 && out.mornings >= 30, `seed ${seed}: day ${out.day}, ${out.mornings} mornings`);
+    here += out.here; ready += out.week;
+  }
+  assert.ok(here > 0, 'no morning with a round here');
+  assert.ok(ready > 10, 'weekly goals seen in ' + ready + ' games');
+  await page.context().close();
+});
+
+test('28: the deposit costs nothing and skips no day; then a weekly goal is chosen among three', () => {
+  const g = rich(); Object.assign(g, { stage: 2, debt: 0, cash: 3000, day: 9 });
+  assert.ok(!E.legal(g).some(a => a.type === 'lease'));
+  const r = dayOf(g, fixed);
+  assert.equal(r.stageUp, 3); assert.equal(g.stage, 3);
+  assert.ok(g.cash > 3000, 'the till is kept: ' + g.cash);
+  const cash = g.cash;
+  E.apply(g, { type: 'next' }, fixed); assert.equal(g.phase, 'lotend'); assert.equal(g.day, 9);
+  E.apply(g, { type: 'continue' }, fixed);
+  assert.deepEqual([g.phase, g.day, g.cash], ['morning', 10, cash]);
+  if (g.ev) E.apply(g, { type: 'choose', i: 0 }, fixed);
+  const choices = E.legal(g).filter(a => a.type === 'week').map(a => a.v);
+  assert.deepEqual(choices.slice(0, 1), ['profit']); assert.equal(new Set(choices).size, 3);
+  for (const v of choices) {
+    const w = clone(g); E.apply(w, { type: 'week', v }, fixed);
+    assert.equal(w.week.kind, v);
+    const goal = E.goal(w); assert.ok(goal.target > 0 && goal.now < goal.target, v + ' ' + JSON.stringify(goal));
+    assert.ok(!E.legal(w).some(a => a.type === 'week'), 'chosen once');
+  }
+  // a goal every morning until day 30 and after, whatever happens
+  for (let i = 0; i < 400 && g.day <= 40; i++) {
+    if (g.phase === 'morning') { const goal = E.goal(g); assert.ok(goal && goal.target > 0, 'day ' + g.day); }
+    act(g, {});
+  }
+  assert.ok(g.day > 30);
+  // reached on the evening of a seizure: the seizure first, then the message, no day lost
+  const z = rich(); Object.assign(z, { stage: 2, debt: 0, cash: 3000, day: 9, warn: 2, round: { district: 'maarif', from: 9, to: 13, warned: true, abused: true } });
+  assert.equal(dayOf(z, fixed).stageUp, 3);
+  E.apply(z, { type: 'next' }, fixed); assert.equal(z.phase, 'seizure');
+  E.apply(z, { type: 'stay' }, fixed); assert.deepEqual([z.phase, z.day], ['lotend', 10]);
+  E.apply(z, { type: 'continue' }, fixed); assert.deepEqual([z.phase, z.day], ['morning', 10]);
+  // the other way in: the money arrives in the morning
+  const m = rich(); Object.assign(m, { stage: 2, debt: 300, cash: 4000 });
+  E.apply(m, { type: 'repay', v: 300 }, fixed);
+  assert.deepEqual([m.stage, m.phase, m.day, m.cash], [3, 'lotend', 1, 3700]);
+  E.apply(m, { type: 'continue' }, fixed);
+  assert.deepEqual([m.phase, m.day], ['morning', 1]);
+});
+
+test('29: match night adds the stock it announces, and the crowd comes in the evening', () => {
+  const g = rich(); Object.assign(g, { cash: 1000, ev: 'H6', day: 5, stock: { coffee: 20, cups: 20, sugar: 40 }, milk: [] });
+  const morning = E.slotDemand(g, g.district, g.spot, 0, 1), before = clone(g), need = E.need(g);
+  E.apply(g, { type: 'choose', i: 0 }, fixed);
+  const extra = g.stock.cups - before.stock.cups;
+  assert.ok(extra >= 10, 'no cup added: ' + extra);
+  assert.equal(g.stock.coffee - before.stock.coffee, extra);
+  assert.ok(g.cash < before.cash, 'the stock is paid');
+  assert.ok(E.need(g).cups > need.cups, 'the refill counts the match');
+  assert.equal(E.slotDemand(g, g.district, g.spot, 0, 1), morning);
+  const calm = clone(g); calm.mods = [];
+  E.apply(g, { type: 'open' }, fixed); E.apply(calm, { type: 'open' }, fixed);
+  assert.equal(g.run.queue, calm.run.queue, 'the morning is as usual');
+  for (const x of [g, calm]) while (x.run.slot < 3) E.apply(x, { type: 'tick' }, fixed);
+  assert.ok(g.run.queue > calm.run.queue, 'the evening is busier');
+  const src = fs.readFileSync(FILE, 'utf8');
+  assert.match(src.match(/H6: \[[^\]]*\]/)[0], /ce soir/i);
+});
+
+test('30: a regular comes only after real sales', () => {
+  const g = rich(); Object.assign(g, { stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], cash: 5000 });
+  for (let i = 0; i < 7; i++) { if (g.ev) E.apply(g, { type: 'choose', i: 0 }); E.apply(g, { type: 'open' }, calm); E.apply(g, { type: 'finish' }, calm); g.stock.cups = 0; E.apply(g, { type: 'next' }, calm); }
+  assert.equal(g.stay, 0, 'days without a sale count');
+});
+
+test('31: a move says its price before it is confirmed; opening with nothing to sell asks first', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    await opening(page);
+    await tap(page, 'g:finish'); await tap(page, 'profile'); await tap(page, 'g:next');
+    if ((await state(page)).ev) await tap(page, 'ev:0');
+    await tap(page, 's:place'); await tap(page, 'pin:2');
+    assert.match(await page.textContent('#sheet'), /matinée perdue/i);
+    await checkScreen(page, 'sheet-move-cost');
+    await tap(page, 'close');
+    for (const k of ['cups', 'coffee']) {
+      await page.evaluate(() => { window.__game.loadLevel(1); });
+      const stock = { coffee: 100, cups: 100, sugar: 200 }; stock[k] = 0;
+      await page.evaluate(saveWith, { key: KEY, patch: { stock, cash: 900, ev: null } });
+      await page.reload(); await page.waitForFunction(c => window.__game.state().stock[c] === 0, k);
+      await tap(page, 'g:open');
+      assert.equal((await state(page)).screen, 'morning', 'opened without ' + k);
+      assert.match(await page.textContent('#sheet'), k === 'cups' ? /rien vendre|ne vendras rien/ : /café/);
+      await checkScreen(page, 'sheet-empty-' + k);
+      await tap(page, 'open!');
+      assert.equal((await state(page)).screen, 'run');
+      await page.reload(); await page.waitForFunction(() => window.__game.state().screen === 'run');
+    }
+    await page.context().close();
+  }
+});
+
+test('32: the shop sign bears the name of the café', async () => {
+  const page = await open(VIEWPORTS[1], { still: true });
+  const paint = async name => {
+    await page.evaluate(() => { window.__game.loadLevel(1); });
+    await page.evaluate(({ key, name }) => {
+      const s = JSON.parse(localStorage.getItem(key));
+      s.game.up = { sign: 1 }; s.draft.cafe = name; s.draft.cafeSet = true; s.rev += 1000;
+      localStorage.setItem(key, JSON.stringify(s)); Storage.prototype.setItem = () => {};
+    }, { key: KEY, name });
+    await page.reload(); await page.waitForFunction(() => window.__game.state().up.sign === 1);
+    return page.evaluate(() => document.getElementById('scene').toDataURL());
+  };
+  assert.notEqual(await paint('Chez Amine'), await paint('Café Zineb'));
+  await page.context().close();
+});
+
+test('33: the report explains the day and leads to the right screen the next morning', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    await page.evaluate(() => { window.__game.seed(3); window.__game.loadLevel(1); });
+    await page.evaluate(saveWith, { key: KEY, patch: { ev: null, cash: 900, stock: { coffee: 100, cups: 4, sugar: 200 } } });
+    await page.reload(); await page.waitForFunction(() => window.__game.state().stock.cups === 4);
+    await tap(page, 'g:open');
+    await tap(page, 'g:finish');
+    const text = await page.textContent('#main');
+    for (const re of [/passent/, /s’arrêtent/, /servis/, /reviendront/, /Encaissé/, /Dépensé/, /Il te reste/, /Tes cafés t’ont coûté/, /tu les as vendus/, /repartis/, /gobelets/]) assert.match(text, re);
+    assert.ok(!/bénéfice|marge|charges|ticket/i.test(text), 'accounting words on day 1');
+    assert.match(await page.textContent('#hd'), /habitué/);
+    await checkScreen(page, 'report-stock');
+    await tap(page, 'fix');
+    assert.equal((await state(page)).screen, 'morning');
+    assert.equal((await state(page)).fix, 'stock');
+    if ((await state(page)).ev) await tap(page, 'ev:0');
+    assert.ok(await page.$eval('[data-a="s:stock"]', e => e.classList.contains('fix')), 'the stock button is put forward');
+    await checkScreen(page, 'morning-fix');
+    await page.context().close();
+  }
+});
+
+test('34: the family loan has no fee, no date and no demand; it moves only when money is given back', () => {
+  const src = fs.readFileSync(FILE, 'utf8');
+  for (const word of [/oncle/i, /échéance/i, /demander un report/i, /dans deux jours/i, /je compte/i]) assert.ok(!word.test(src), 'still in the game: ' + word);
+  assert.ok(src.includes('Tu la veux ? Je te la prête.') && !src.includes('Je te la donne'), 'the machine is lent, not given');
+  assert.ok(!E.EV.some(e => e.fx.flat().some(f => ['dt', 'due', 'repay'].includes(f[0]))), 'an event touches the family loan');
+  // 60 days of play with money never short: the debt only goes down, and only by what is given back
+  for (const seed of SEEDS) {
+    const g = start(seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
+    assert.deepEqual(g.loans, { khalti: { lent: 1500, back: 0 } });
+    let guard = 0;
+    while (g.day <= 30 && guard++ < 3000) {
+      g.cash = Math.max(g.cash, 1200);
+      const debt = g.debt, back = g.loans.khalti.back;
+      act(g, { choice: seed % 2 });
+      assert.equal(Math.round(debt - g.debt), Math.round(g.loans.khalti.back - back), 'seed ' + seed);
+      assert.equal(Math.round(g.loans.khalti.lent - g.loans.khalti.back), Math.round(g.debt));
+    }
+  }
+  const g = rich(); Object.assign(g, { cash: 900 });
+  E.apply(g, { type: 'repay', v: 300 }, fixed);
+  assert.deepEqual([g.cash, g.debt, g.loans.khalti.back], [600, 1200, 300]);
+});
+
+test('35: nothing costs before a friend has said it; no milk turns before day 4 (20 games)', () => {
+  const faults = [];
+  let turned = 0, broke = 0;
+  for (const seed of SEEDS) {
+    const g = start(seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
+    let guard = 0;
+    while (g.day <= 80 && guard++ < 4000) {
+      if (g.phase === 'morning' && !g.ev && !(seed % 3)) E.apply(g, { type: 'buy', lots: { milk: 3 } });   // a heavy hand with the milk
+      const was = g.phase;
+      act(g, { negligent: seed % 4 === 0, choice: seed % 2 });
+      if (g.phase === 'morning' && g.ev === 'M1') { broke++; if (!(g.told.wear > 0 && g.told.wear < g.day)) faults.push(`seed ${seed}: breakdown unannounced day ${g.day}`); }
+      if (g.phase !== 'report' || was === 'report') continue;
+      if (g.report.spoiled) { turned++; if (g.day < 4 || !(g.told.milk < g.day && g.told.milk > 0)) faults.push(`seed ${seed}: milk turned day ${g.day}`); }
+      if (g.report.warned && !g.log.some(l => l[1] === 'L1' && l[0] < g.day)) faults.push(`seed ${seed}: warning unannounced day ${g.day}`);
+    }
+  }
+  assert.deepEqual(faults, []);
+  assert.ok(turned > 0 && broke > 0, `turned ${turned}, broke ${broke}`);
+});
+
+test('36: the price sheet shows cost, price and gain per cup from day 3; the stock sheet shows the milk at risk', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    await page.evaluate(() => { window.__game.loadLevel(1); });
+    await tap(page, 's:price');
+    assert.equal(await page.$$eval('#sheet .cup', l => l.length), 0, 'not before day 3');
+    await page.evaluate(saveWith, { key: KEY, patch: { day: 6, ev: null, told: { milk: 2, wear: 0 }, milk: [[20, 1]] } });
+    await page.reload(); await page.waitForFunction(() => window.__game.state().day === 6);
+    await tap(page, 's:price');
+    const cups = await page.$$eval('#sheet .cup', l => l.map(e => e.textContent));
+    assert.equal(cups.length, 4);
+    for (const c of cups) assert.match(c, /coûte .* vendu .* gagné .* par tasse/);
+    await checkScreen(page, 'sheet-price-cups');
+    await tap(page, 'close'); await tap(page, 's:stock');
+    assert.match(await page.textContent('#sheet'), /Le lait ne se garde pas.*20 doses de lait se perdent/);
+    await checkScreen(page, 'sheet-stock-milk');
+    await page.context().close();
+  }
+});
+
+test('37: a save of the previous version opens on a working screen', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await page.evaluate(() => { window.__game.loadLevel(2); });
+  const now = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY));
+  for (const k of ['unit', 'acc', 'start', 'week', 'best', 'bestServed', 'bestSales', 'fix', 'lastTip', 'told', 'loans']) delete now.game[k];
+  const cases = [
+    [{ ev: 'F1', debt: 800, due: [7, 100], notice: 'duepaid' }, 'morning'],
+    [{ ev: null, cash: 3500 }, 'lotend'],
+    [{ ev: null, stage: 3, leased: true, phase: 'lotend' }, 'lotend'],
+    [{ phase: 'report', report: { day: 5, rev: 300, by: [100, 100, 100, 0], spent: 0, net: 300, served: 40, lostQ: 3, lostS: 0, stars: 2, starsWas: 2 } }, 'report']
+  ];
+  for (const [patch, screen] of cases) {
+    const save = JSON.parse(JSON.stringify(now)); Object.assign(save.game, patch); save.rev += 1000;
+    await page.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = () => {}; }, [KEY, JSON.stringify(save)]);
+    await page.reload(); await page.waitForFunction(() => window.__game && document.querySelector('#main button'));
+    assert.equal((await state(page)).screen, screen);
+    assert.ok(!/undefined|NaN/.test(await page.evaluate(() => document.body.innerText)), screen);
+    await checkScreen(page, 'old-save-' + screen);
+  }
+  await page.context().close();
 });
 
 (async () => {

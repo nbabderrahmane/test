@@ -35,7 +35,6 @@ function neglect(g) {
 function morning(g, opts) {
   if (g.ev) return E.apply(g, { type: 'choose', i: opts.choice || 0 });
   if (opts.negligent) return neglect(g);
-  if (can(g, { type: 'lease' }) && !opts.noLease) return E.apply(g, { type: 'lease' });
   const r = g.round;
   // the district to leave: the one a round is in today
   const danger = !opts.ignore && r && g.day >= r.from && g.day <= r.to ? r.district : null;
@@ -58,7 +57,7 @@ function morning(g, opts) {
     if (a) E.apply(g, a);
   }
   if (!g.up.sign && g.cash > 700) E.apply(g, { type: 'upgrade', id: 'sign' });
-  if (g.stage === 2 && !g.up.semi && g.cash > 1500 && g.cash < 2400) E.apply(g, { type: 'upgrade', id: 'semi' });
+  if (g.stage >= 2 && !g.up.semi && g.cash > 1500 && g.cash < 2400) E.apply(g, { type: 'upgrade', id: 'semi' });
   return E.apply(g, { type: 'open' });
 }
 function act(g, opts) {
