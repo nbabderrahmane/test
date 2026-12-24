@@ -121,15 +121,9 @@ Repris de la version 1, adapté à un jeu sans service au doigt :
 - **Partage à quatre moments** : première journée, saisie, signature du bail, bilan de semaine.
 - **Le défi par lien** change de nature : « Même quartier, même saison, mêmes imprévus pendant 5 journées. Quelle part de marché tu prends ? » L'ami joue un scénario court avec la même graine, avec le modèle qu'il veut : deux stratégies différentes, c'est ce qui fait discuter. À prototyper tôt : c'est ce qui rend un jeu de gestion partageable.
 
-## 8. Le poids : le point dur
+## 8. Le poids
 
-Estimation : **143 Ko sur 150**, soit 5 % de marge, avant d'ajouter une trentaine de quartiers et les saisons. Le catalogue d'événements dépasse déjà son budget (environ 19 Ko pour 15 prévus).
-La carte n'y est pour presque rien ; ce sont le moteur, l'interface et les événements.
-
-Trois sorties, à choisir par le propriétaire :
-1. **Relever la limite à 250 Ko pour ce jeu** (recommandé : c'est un jeu d'une autre taille que les onze autres).
-2. Garder 150 Ko et livrer 60 événements, 10 quartiers, étapes 1 à 4.
-3. Garder 150 Ko mesurés après compression du fichier livré, ce qui change la règle 1.
+Le propriétaire autorise 1 Mo et plus pour ce jeu. Estimation actuelle : environ 160 à 180 Ko avec les 36 quartiers, les saisons, les cinq modèles et les 109 événements. Le poids n'est plus une contrainte de conception ; on garde un fichier unique, sans réseau, et un contrôle du poids dans les tests pour rester léger sur un réseau lent.
 
 ## 9. Lots
 
@@ -142,14 +136,14 @@ Trois sorties, à choisir par le propriétaire :
 
 **Tests** : un robot à stratégie simple atteint chaque étape pour 20 graines fixées ; aucun état n'est une impasse ; chaque modèle est rentable dans au moins un type de quartier et aucun ne domine partout ; chaque ambition peut atteindre sa « bonne semaine ».
 
-## 10. Décisions attendues du propriétaire
-1. **Le poids** : 250 Ko pour ce jeu, ou 150 Ko avec un contenu réduit ?
-2. **La commune** : le joueur prospère d'abord en vendant sans autorisation, dans l'application d'un opérateur régulé. Le jeu offre une autorisation payante comme voie légale, mais son existence et son prix réels sont à vérifier. Avis juridique avant de coder cette partie.
-3. **Le dirham** : à prix réalistes, il côtoie le mobile money de la super-app, et le jeu contient maintenant prêt bancaire et investisseurs. Garder le dirham, ou inventer une unité ?
-4. **La darija** : la règle 7 impose le français. Dérogation pour des touches dans les messages ?
-5. **Le relecteur casablancais** : qui valide les quartiers, les prix, les mots, les noms de personnages et d'enseignes inventées ?
-6. **Le lien de partage** : la super-app fournira-t-elle une adresse qui s'ouvre sans l'application ?
-7. **Six emplacements par quartier** au lieu de cases libres : d'accord ?
+## 10. Décisions du propriétaire (24 décembre 2026)
+1. **Poids** : ce jeu peut peser 1 Mo, voire plus. Dérogation à la règle 2, notée dans AGENTS.md.
+2. **Commune** : pas d'avis juridique préalable ; c'est la réalité du terrain, on la montre telle quelle, sans moquerie ni corruption.
+3. **Monnaie** : le dirham.
+4. **Langue** : français pour le moment.
+5. **Relecteur casablancais** : le propriétaire lui-même. Les agents s'appuient sur les sources publiques (dont les données du HCP par commune) et lui posent des questions pour le reste.
+
+Restent ouverts : l'adresse du lien de partage fournie par la super-app, et le choix « six emplacements par quartier ».
 
 ## Sources
 Benchmark : `docs/BENCHMARK-VIRAL.md`. Contenu local et sources : annexes `casablanca.md` et version 1 de cette fiche dans l'historique git. Les pages web n'ont pas pu être ouvertes (réseau restreint) : les faits viennent de résumés de recherche et sont à revérifier.

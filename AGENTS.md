@@ -18,7 +18,7 @@ Un lot n'est livré que revue et contrôles passés.
 
 ## Règles non négociables
 1. **Un jeu = un seul fichier** `index.html`, CSS et JS en ligne, vanilla. Aucune dépendance, aucune requête réseau, aucune police ni image externe.
-2. **Moins de 150 Ko**. Dessin par CSS, SVG ou canvas 2D ; pas de WebGL, pas de flou ni d'ombre coûteuse.
+2. **Moins de 150 Ko** (dérogation du propriétaire, 24 décembre : `noss-noss` peut atteindre 1 Mo). Dessin par CSS, SVG ou canvas 2D ; pas de WebGL, pas de flou ni d'ombre coûteuse.
 3. **Mobile d'abord, portrait** : jouable de 320 à 430 px de large sans défilement, cibles tactiles ≥ 44 px, événements `pointer`, `touch-action: manipulation`, pas de zoom, pas de survol, zones sûres (`env(safe-area-inset-*)`).
 4. **Hors ligne** : progression en `localStorage` sous la clé `mj:<jeu>:v1`, toujours dans un `try/catch` ; le jeu marche sans stockage.
 5. **Tout niveau est gagnable**, et un test le prouve (solveur ou solution rejouée). Pour un jeu contre un adversaire ou avec du hasard : tout aléa vient d'un générateur à graine, et un test gagne chaque niveau avec une graine fixée.
