@@ -76,3 +76,16 @@ Chacune reste modifiable par le propriétaire, qui jugera sur les captures d'éc
 13. **Pouvoir d'achat par quartier** : à tirer de données trouvées sur internet, pas d'un jugement.
 
 **Visuel** : la direction du directeur artistique est adoptée telle quelle (bleu pour le café du joueur, voiture du père en vieille berline, Californie en villas blanches, joutia en toits bas rapiécés). Le propriétaire corrigera sur image.
+
+## Direction artistique retenue (24 décembre 2026)
+Le propriétaire a refusé le premier habillage (« plus Claude Code qu'artistique ») puis choisi, parmi trois directions, **B, « Le peintre d'enseignes »**, avec une réserve : **« à simplifier un peu, trop d'info dans l'image »**.
+
+Règles de simplification fixées par la session principale :
+1. **Un seul héros par image** : le stand et sa file de clients. Tout le reste passe au second plan (moins de contraste, moins de détail).
+2. **Façades** : trois ou quatre immeubles au plus derrière le stand, grandes surfaces calmes, moitié moins de fenêtres, pas de fils, d'antennes ni de petits accessoires.
+3. **Rue** : un seul véhicule à la fois (le petit taxi ou le scooter), pas d'animal ni d'objet décoratif.
+4. **Clients** : quatre au plus dans la file.
+5. **Bandeau du haut** : l'argent en grand, le jour et l'heure en petit ; l'horloge dessinée disparaît, les étoiles restent discrètes.
+6. **Bas d'écran** : quatre couleurs au plus dans toute l'interface ; les quatre cases de stock sur un fond uni commun au lieu de quatre panneaux de couleurs différentes ; un seul bouton rouge, « Finir la journée ».
+7. **Lettrage au pinceau réservé aux titres, à l'argent et au bouton principal** ; le reste dans une écriture simple et lisible, 12 px au moins.
+8. Une information par zone, de l'air entre les zones.
