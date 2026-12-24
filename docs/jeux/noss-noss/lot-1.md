@@ -83,3 +83,10 @@ Le local et les étapes 3 et plus, le choix du modèle, la part de marché, le p
 
 ## Ce que l'agent rend
 Le jeu, les tests, le robot, et un compte rendu honnête : ce qui passe, ce qui ne passe pas avec la sortie du test, les constantes qu'il a dû changer pour équilibrer (avec l'ancienne et la nouvelle valeur), ce qu'il a laissé de côté.
+
+## Mises à jour après revue (24 décembre 2026)
+En cas de désaccord avec le texte ci-dessus, ces points priment.
+- **Ouverture** : deux écrans d'histoire, puis prénom et genre sur un seul écran ; l'âge et le nom du café se règlent au premier bilan. Première vente en moins de 30 secondes, mesurée par un test.
+- **Tournée de la commune** : 5 journées (le « environ une semaine » du propriétaire).
+- **Crochets** : en plus de ceux listés, `still` et `pin` existent pour les tests ; les niveaux portent `goal`, `min`, `max`.
+- **Défauts à corriger** : `docs/qa/NOSS-NOSS-LOT-1-REVUE.md`.

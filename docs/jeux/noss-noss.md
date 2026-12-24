@@ -2,7 +2,7 @@
 
 Nom confirmé par le propriétaire. Simulation de gestion de café dans le vrai Casablanca. On reprend un genre (gestion à progression, vue isométrique à blocs), pas un jeu : nom, règles, chiffres, personnages et habillage sont à nous.
 
-**Statut : à valider par le propriétaire du produit. Rien n'est codé.**
+**Statut : lot 1 codé (`games/noss-noss/`), en cours de correction après revue ; pas encore livré. La suite n'est pas codée.**
 La version 1 (service joué au doigt) est abandonnée : le café tourne seul, le joueur gère.
 Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à la main ; rien n'a été simulé. Le dirham est une monnaie de jeu.
 
