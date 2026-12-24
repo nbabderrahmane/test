@@ -11,9 +11,9 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 2. Tu choisis ta gamme (bon marché, normale, premium) et ton emplacement sur la carte du quartier.
 3. Le café vend tout seul : tu regardes le stock descendre et la caisse monter, ou tu finis la journée d'un tap.
 4. Entre deux journées, tu décides : stock, prix, personnel, machines, publicité, loyer, prêts, investisseurs.
-5. De la rue au local, du local au coffee shop, puis à la chaîne, face à la commune, aux concurrents et aux imprévus.
+5. De la rue au local : là tu choisis ton modèle (pur café, pâtisserie, snack, petit-déj et goûter, tout-en-un). Il n'y a pas de victoire : le jeu mesure ta part de marché, et c'est toi qui fixes ton ambition.
 
-## Le détail est dans cinq annexes
+## Le détail est dans six annexes
 
 | Annexe | Contenu |
 |---|---|
@@ -21,6 +21,7 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 | `noss-noss/systemes.md` | formule de vente, gamme, stock, personnel, matériel, marketing, finance, concurrence, commune, étapes, équilibrage |
 | `noss-noss/scenarios.md` | 109 événements écrits ligne par ligne, 8 scénarios longs, règles du tirage |
 | `noss-noss/carte-et-interface.md` | rendu isométrique mesuré sur prototype, écrans, navigation, budget de poids, tests |
+| `noss-noss/strategie.md` | les cinq modèles avec leurs plus et leurs moins, la part de marché, l'ambition choisie par le joueur |
 | `noss-noss/casablanca.md` | le Grand Casablanca réel : quartiers, repères, transports, saisons mois par mois |
 
 ---
@@ -60,7 +61,17 @@ Un système neuf par étape, et à chaque étape un automatisme qu'on peut achet
 
 **Automatismes** : réassort automatique → un proche qui aide → commande au seuil → gérant → directeur.
 
-## 4. Les étapes
+## 4. Le modèle, la part de marché, l'ambition
+
+- **Cinq modèles**, choisis à la signature du premier bail, présentés en cartes avec trois plus, trois moins et quatre jauges : pur café · café-pâtisserie · café-snack · petit-déj et goûter · tout-en-un.
+- **Aucun n'est le meilleur partout** : le quartier décide. La carte montre quels modèles vont à chaque emplacement.
+- **On peut changer**, jamais gratuitement. Avec plusieurs cafés : un modèle unique (moins cher à gérer) ou un modèle par quartier (mieux adapté).
+- **Pas de fin, pas de « gagné »** : le jeu affiche ta part de marché par quartier et dans la ville, et ton rang (« 2e café de Bourgogne »). Elle bouge tous les jours, on peut perdre du terrain. Les concurrents sont simulés, et le jeu le dit.
+- **L'ambition est choisie par le joueur** et modifiable : le café du quartier · numéro un de mon quartier · la référence de Casa · la chaîne · vivre bien. Elle change ce que le jeu met en avant, pas les règles. Aucune n'est présentée comme supérieure.
+
+## 4 bis. Les étapes
+
+Les étapes sont des possibilités qui s'ouvrent, pas des portes à franchir : on peut rester un seul café pendant des semaines.
 
 Rue (coffre ou carriole) → rue avec la commune → petit local → coffee shop → extension → franchise → autres villes.
 Étape 1 vérifiée à la main : coffre, gamme normale à 8 DH, environ 53 clients et 270 DH nets par journée ; prêt remboursé en 5 journées.
@@ -97,7 +108,7 @@ Repris de la version 1, adapté à un jeu sans service au doigt :
 - **Score du jour sur 100** (caisse, service sans rupture, réputation) et **bilan de semaine** à poster.
 - **Titres à seuils publiés** ; aucun « tu es dans les x % » sans serveur.
 - **Partage à quatre moments** : première journée, saisie, signature du bail, bilan de semaine.
-- **Le défi par lien** change de nature : « Même quartier, même saison, mêmes imprévus pendant 5 journées. Fais mieux que moi. » L'ami joue un scénario court avec la même graine. À prototyper tôt : c'est ce qui rend un jeu de gestion partageable.
+- **Le défi par lien** change de nature : « Même quartier, même saison, mêmes imprévus pendant 5 journées. Quelle part de marché tu prends ? » L'ami joue un scénario court avec la même graine, avec le modèle qu'il veut : deux stratégies différentes, c'est ce qui fait discuter. À prototyper tôt : c'est ce qui rend un jeu de gestion partageable.
 
 ## 8. Le poids : le point dur
 
@@ -118,7 +129,7 @@ Trois sorties, à choisir par le propriétaire :
 | 3. La ville | tous les quartiers, extension, investisseurs, scénarios longs | est-ce que ça dure ? |
 | 4. La chaîne | franchise, autres villes, sons, équilibrage final | |
 
-**Tests** : un robot à stratégie simple franchit chaque étape pour 20 graines fixées ; aucun état n'est une impasse ; le test échoue si une étape devient trop longue ou trop courte.
+**Tests** : un robot à stratégie simple atteint chaque étape pour 20 graines fixées ; aucun état n'est une impasse ; chaque modèle est rentable dans au moins un type de quartier et aucun ne domine partout ; chaque ambition peut atteindre sa « bonne semaine ».
 
 ## 10. Décisions attendues du propriétaire
 1. **Le poids** : 250 Ko pour ce jeu, ou 150 Ko avec un contenu réduit ?
