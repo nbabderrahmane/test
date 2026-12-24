@@ -98,3 +98,14 @@ Décisions de la session principale (délégation) :
 - Une grande décision par journée remplace les trois jetons ; commande, prix, entretien et remboursement sont libres.
 - Le test de poids passe de 150 à 200 Ko (dérogation du propriétaire : 1 Mo).
 - Nourriture dans la rue (msemen) : hors lot 1 bis, question de terrain à poser au propriétaire.
+
+## Cap donné par le propriétaire après avoir joué (24 décembre 2026)
+- **Le jeu est une école de gestion, étape par étape** : des maths simples sans être bêtes, un niveau de complexité ajouté à la fois. On suit l'évolution du personnage, de l'informel jusqu'à CEO d'une grosse boîte, puis l'entrée en bourse. Quand il doit penser à l'international, la V1 s'arrête ; l'international sera la V2. Il faut estimer le temps de jeu jusque-là.
+- **Les outils suivent le personnage** : dans l'informel, il raisonne en caisse (combien dépensé, combien gagné). Il ne compte pas ses tickets au début ; ça vient ensuite. Avec le magasin viennent les coûts, puis un compte de résultat très simple.
+- **Marge par produit** : combien ça coûte, combien je le vends, la marge ; ce qui donne la marge de la journée. Débloqué au fur et à mesure.
+- **Prêt de famille : jamais de frais ni d'intérêt.** Entre personnes, ça ne se fait pas. La banque, oui. Un fonds ou un business angel : c'est une part de la boîte qu'on cède.
+- **Pas de surprise sans annonce** : « le lait a tourné » au jour 2 l'a surpris ; sympa, mais trop tôt et jamais annoncé. Question ouverte du propriétaire : annoncer d'avance, ou une phase d'apprentissage ?
+- **Leviers voulus plus tard** : équiper le magasin ; nouvelles recettes (trouvées en ligne ou payées à quelqu'un) ; comparer les fournisseurs ; choisir le quartier en comparant la rentabilité.
+- Il approuve : clients par jour et clients perdus.
+
+Décisions de la session principale : le bilan des premiers jours parle en caisse (encaissé, dépensé, rendu, il te reste) ; la marge par produit s'ouvre avec la leçon du prix ; toute mécanique est annoncée par un personnage avant de pouvoir coûter quelque chose ; le parcours complet est écrit dans `parcours.md`.
