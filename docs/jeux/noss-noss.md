@@ -13,7 +13,7 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 4. Entre deux journées, tu décides : stock, prix, personnel, machines, publicité, loyer, prêts, investisseurs.
 5. De la rue au local : là tu choisis ton modèle (pur café, pâtisserie, snack, petit-déj et goûter, tout-en-un). Il n'y a pas de victoire : le jeu mesure ta part de marché, et c'est toi qui fixes ton ambition.
 
-## Le détail est dans six annexes
+## Le détail est dans sept annexes
 
 | Annexe | Contenu |
 |---|---|
@@ -22,6 +22,7 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 | `noss-noss/scenarios.md` | 109 événements écrits ligne par ligne, 8 scénarios longs, règles du tirage |
 | `noss-noss/carte-et-interface.md` | rendu isométrique mesuré sur prototype, écrans, navigation, budget de poids, tests |
 | `noss-noss/strategie.md` | les cinq modèles avec leurs plus et leurs moins, la part de marché, l'ambition choisie par le joueur |
+| `noss-noss/validation-proprietaire.md` | les réponses du propriétaire, Casablancais ; elles priment sur les autres annexes |
 | `noss-noss/casablanca.md` | le Grand Casablanca réel : quartiers, repères, transports, saisons mois par mois |
 
 ---
@@ -57,7 +58,24 @@ Un système neuf par étape, et à chaque étape un automatisme qu'on peut achet
 | **Charges** | loyer, salaires, électricité, taxe de terrasse, à échéances fixes |
 | **Finance** | prêt familial, daret, prêt bancaire (refusé si les chiffres sont mauvais), business angel puis investisseur institutionnel (argent contre une part, objectifs imposés, perte de contrôle possible) |
 | **Concurrence** | café du quartier, franchise locale, chaîne internationale : prix, promos, ouverture en face, débauchage |
-| **Commune** | dans la rue seulement : une jauge par emplacement, tournée annoncée la veille, autorisation payante comme voie légale, 3 renvois puis saisie, choix rue ou local |
+| **Commune** | dans la rue seulement : une tournée, un avertissement, une semaine à l'écart ; la saisie ne tombe que si on abuse (section 3 bis) |
+
+## 3 bis. La commune, telle qu'elle est sur le terrain
+
+Règle donnée par le propriétaire, qui remplace celle de l'annexe « systèmes ».
+
+- **De temps en temps, une tournée** vise les commerces sans autorisation dans un secteur. Mouad l'épicier la sent venir un jour avant : « Ils tournent dans le coin cette semaine. »
+- **Premier passage : un avertissement, poli.** « On vous demande de libérer la place quelques jours. » La journée se termine normalement, rien n'est pris.
+- **Le bon réflexe : disparaître de ce secteur le temps de la tournée**, environ 5 journées. La voiture part vendre ailleurs ; la carriole change de rue, réduit ses heures, ou ferme et en profite pour s'occuper du stock et du matériel.
+- **Revenir trop tôt, c'est abuser** : deuxième avertissement, plus ferme. Au troisième, le matériel est saisi.
+- **Les avertissements s'effacent** quand on respecte une tournée jusqu'au bout. Qui joue le jeu n'est jamais saisi.
+- **Les agents sont bienveillants** : ils préviennent, ils laissent finir la journée, ils ne sont jamais ridicules ni menaçants. La tension vient du choix du joueur (perdre une semaine de recette ici, ou risquer), pas d'un adversaire.
+- **Après une saisie** : rester dans la rue (la famille reprête une machine de base) ou louer un local. Louer met fin au sujet.
+- **Pas de pot-de-vin, pas de fuite, pas d'autorisation payante.**
+
+**Les deux départs n'ont pas les mêmes places**
+- **La voiture** : bords de route, stations-service, sorties de la ville. Clientèle de passage, peu d'habitués, facile à déplacer pendant une tournée.
+- **La carriole** : rues denses, abords des bureaux et des usines. Beaucoup d'habitués, mais une tournée coûte cher.
 
 **Automatismes** : réassort automatique → un proche qui aide → commande au seuil → gérant → directeur.
 
@@ -104,8 +122,9 @@ Durée totale estimée : environ 47 journées, soit une heure de jeu pour les é
 
 - **36 quartiers** sur une vue d'ensemble de 9 × 7 cases, océan au nord-ouest : de Sidi Rahal, Dar Bouazza et Tamaris à Zenata et Aïn Harrouda, du centre (Sidi Belyout, Gauthier, Maârif, Bourgogne, Habous, Derb Sultan) à Bouskoura, Médiouna et Tit Mellil.
 - **Repères réels** utilisés comme géographie, jamais comme enseignes : tramway et busway, gares, facultés, zones de bureaux et zones industrielles, corniche et plages, forêt de Bouskoura.
+- **Ajoutés à la demande du propriétaire** : Oasis, Beauséjour, Derb Ghallef, El Hank, La Gironde, Ville Verte, Florida, 2 Mars, Polo. Médina et Sidi Moumen sont jouables comme les autres. Environ 45 quartiers.
+- **Premier lot** : Maârif, Derb Ghallef, Californie, Ville Verte.
 - **Dix quartiers de départ proposés** : Hay Mohammadi, Derb Sultan, Sidi Bernoussi, Sbata, Hay Hassani, Maârif, Sidi Maârouf, Gauthier, Aïn Diab, Bouskoura. Aucun n'est présenté comme « mauvais ».
-- **Non proposés par défaut** : la Médina (démolitions en cours) et Sidi Moumen.
 - **Les saisons suivent le calendrier réel** : climat mois par mois, boissons chaudes ou glacées, plages l'été, rentrée, examens, retour des MRE, mariages, saison de foot. Ramadan, Aïd, Achoura et Mawlid aux dates prévues pour 2027 à 2029, à un jour près. Chaque mois modifie la demande par type de quartier (plage, bureaux, université, résidentiel, industriel).
 - Ramadan 2027 est prévu vers le 8 février : un test terrain à cette date tomberait en plein mois de jeûne, à prévoir dans le calendrier du projet.
 
