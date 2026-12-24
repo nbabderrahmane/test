@@ -82,3 +82,7 @@ Confirmé : le rhabillage n'a pas touché au moteur (bloc identique octet pour o
 **Non vérifié** : vrai téléphone, webview de la super-app, densité 3, stockage fourni par l'hôte.
 
 **Corrections de la troisième revue** : les sept défauts sont corrigés ; tests 14, 17, 19 et 21 étendus et vus rouges avant correction. `npm test` 21/21, 148 629 octets. Équilibre : attrait du petit prix en rue dense 1,1 → 0,8 (Classique y devient la meilleure, d'environ 4 % à Maârif avec la machine offerte).
+
+**Vérification finale Opus (commit abcbdcc)** : les sept corrections tiennent (rejouées une par une, 60 000 suites aléatoires sur les gammes sans gain). Un défaut restant, corrigé ensuite : double appui à l'ouverture d'une feuille (« Rembourser », « Matériel », « Rester chez toi »), verrou étendu et test 21 étendu aux deux largeurs. Boutons de gamme : « coûte X DH » / « rend X DH ». `npm test` 21/21, 148 664 octets. Cette dernière correction (six lignes) est celle proposée par le relecteur ; elle n'a pas été relue une seconde fois.
+
+**Lot 1 : revues et contrôles passés.** Reste hors lot : essai sur un vrai téléphone et dans la webview de la super-app.

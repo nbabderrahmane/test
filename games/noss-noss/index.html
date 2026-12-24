@@ -195,7 +195,7 @@ var TXT = {
   goal1: 'Objectif : rendre {}, puis garder 1\u00a0000\u00a0DH.', goal2: 'Caution du local', goal3: 'La rue, à ton rythme.', decisions: 'Décisions du jour',
   stock: 'Stock', prices: 'Prix', place: 'Place', gear: 'Matériel', repay: 'Rembourser', sign: 'Signer le bail', skip: 'Rester chez toi', open: 'Ouvrir la journée',
   close: 'Fermer', noToken: 'Plus de décision aujourd’hui.', refill: 'Refaire le plein', less: 'Moins', more: 'Plus', buy: 'Acheter', dShort: 'j',
-  priceRule: 'Changer les prix : 1 décision par jour.', priceWords: ['bon marché', 'prix d’ici', 'cher ici'], owned: 'Acquis', wear: 'Usure de la machine', wearRule: 'Une machine usée finit par tomber en panne.', tired: 'La machine fatigue : entretiens-la (Matériel).', service: 'Entretenir', gammeRule: 'Changer de gamme : 1 décision, la moitié des habitués.', gammeStock: 'En montant, on paie l’écart sur le café en stock.', gammeShort: 'Il faut {} en caisse pour le café en stock.',
+  priceRule: 'Changer les prix : 1 décision par jour.', priceWords: ['bon marché', 'prix d’ici', 'cher ici'], owned: 'Acquis', wear: 'Usure de la machine', wearRule: 'Une machine usée finit par tomber en panne.', tired: 'La machine fatigue : entretiens-la (Matériel).', service: 'Entretenir', gammeRule: 'Changer de gamme : 1 décision, la moitié des habitués.', gammeStock: 'En montant, on paie l’écart sur le café en stock.', costs: 'coûte', gives: 'rend', gammeShort: 'Il faut {} en caisse pour le café en stock.',
   auntSays: '« Je ne te presse pas. Mais je compte. » Reste : {}', giveBack: 'Rendre {} (1 décision)', needCash: 'Il faut {} et une décision libre.',
   goal: 'Objectif', freePlay: 'jouer à ton rythme', rule: 'La commune : un avertissement poli, puis on s’absente le temps de la tournée. Trois avertissements : saisie.',
   restart: 'Recommencer', erase: 'Tout effacer ?', lost: 'Ta partie sera perdue.', yesRestart: 'Oui, recommencer', noKeep: 'Non, garder',
@@ -1826,7 +1826,7 @@ function sheet(kind) {
   p += '<div class="row">' + ['eco', 'std', 'prem'].map(function (k) {
    var cost = k === G.gamme ? 0 : money(gammeCost(G, k) - gammePaid(G));
    if (cost > G.cash && (!short || cost < short)) short = cost;
-   return btn('gm:' + k, TXT.gammes[k][0] + (cost ? '<small>' + (cost > 0 ? '+ ' : '− ') + dh(Math.abs(cost)) + '</small>' : ''), k === G.gamme ? 'on' : '', k === G.gamme || gammeOpen(G, k) ? ' aria-pressed="' + (k === G.gamme) + '"' : ' disabled');
+   return btn('gm:' + k, TXT.gammes[k][0] + (cost ? '<small>' + (cost > 0 ? U.costs : U.gives) + ' ' + dh(Math.abs(cost)) + '</small>' : ''), k === G.gamme ? 'on' : '', k === G.gamme || gammeOpen(G, k) ? ' aria-pressed="' + (k === G.gamme) + '"' : ' disabled');
   }).join('') + '</div><p class="sub">' + U.gammeRule + ' ' + (short ? fill(U.gammeShort, dh(short)) : U.gammeStock) + '</p>';
   openSheet(p + close(), kind);
  } else if (kind === 'place') {
@@ -2139,7 +2139,7 @@ document.addEventListener('click', function (e) {
  if (!b || b.disabled || locked()) return;
  var was = sheetKind;
  click(b.getAttribute('data-a'));
- if (was && sheetKind !== was) lock();
+ if (sheetKind !== was) lock();
 });
 // a tap on the map picks the nearest pin
 document.addEventListener('click', function (e) {

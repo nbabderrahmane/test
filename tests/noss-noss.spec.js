@@ -781,8 +781,9 @@ test('21: a double tap on "Finir la journée" keeps the report on screen', async
     assert.equal((await state(page)).screen, 'morning', 'a tap after the pause works');
     await page.context().close();
   }
+  const faults = [];
   for (const viewport of VIEWPORTS) {
-    const page = await open(viewport, { still: true }), at = ' at ' + viewport.width, faults = [];
+    const page = await open(viewport, { still: true }), at = ' at ' + viewport.width;
     const taps = async (a, n = 2) => {
       await settled(page);
       const box = await page.locator(`[data-a="${a}"]`).boundingBox();
@@ -800,7 +801,7 @@ test('21: a double tap on "Finir la journée" keeps the report on screen', async
     };
     const stays = async (what) => {
       const s = await state(page), sheet = await page.evaluate(() => document.getElementById('sheet').hidden ? '' : document.getElementById('sheet').textContent.slice(0, 30));
-      if (s.screen !== 'morning' || sheet) faults.push(`${what}: ${s.screen} ${sheet}`);
+      if (s.screen !== 'morning' || sheet) faults.push(`${what}${at}: ${s.screen} ${sheet}`);
     };
     for (const [open_, shut] of [['s:stock', 'close'], ['s:price', 'close'], ['s:gear', 'close'], ['menu', 'close']]) {
       await morning({}); await tap(page, open_); await taps(shut); await stays('double tap on close of ' + open_);
@@ -809,14 +810,22 @@ test('21: a double tap on "Finir la journée" keeps the report on screen', async
     await morning({}); await tap(page, 's:repay'); await taps('pay:300'); await stays('double tap on repay');
     await morning({}); await tap(page, 's:place'); await tap(page, 'pin:5'); await taps('domove'); await stays('double tap on settle here');
     assert.equal((await state(page)).spot, 5, 'settled on the station' + at);
-    // a sheet that opens again at once (a price, the basket) takes the next tap
+    // the second tap of a button that opens a sheet must not land on the sheet: nothing is paid or played
+    for (const [a, patch] of [['s:repay', { cash: 2000 }], ['s:gear', { cash: 2000 }], ['g:skip', {}], ['s:stock', {}], ['s:price', {}], ['s:place', {}], ['menu', {}]]) {
+      await morning(patch);
+      const before = await state(page);
+      await taps(a);
+      const after = await state(page);
+      const kept = x => JSON.stringify([x.screen, x.day, x.cash, x.debt, x.tokens, x.spent, x.spot, x.price]);
+      if (kept(after) !== kept(before) || await page.isHidden('#sheet')) faults.push(`double tap on ${a}${at}: ${kept(before)} -> ${kept(after)}`);
+    }
     await morning({}); await tap(page, 's:price');
     const price = (await state(page)).price.noir;
     await taps('pr:noir:0.5');
     assert.equal((await state(page)).price.noir, price + 1, 'both taps on + count' + at);
-    assert.deepEqual(faults, [], 'double taps' + at);
     await page.context().close();
   }
+  assert.deepEqual(faults, [], 'double taps');
 });
 
 test('22: rain is named next to the day and its drops move, except with reduced motion', async () => {
