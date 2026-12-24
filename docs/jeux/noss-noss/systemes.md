@@ -1,11 +1,11 @@
 # Noss-Noss — systèmes de gestion (24 décembre 2026)
 
 Remplace la partie « service joué au doigt » de la fiche `../noss-noss.md`. Le joueur ne prépare plus rien : il décide, puis la journée tourne seule.
-**Statut : à valider. Rien n'est codé ni simulé.** Seule l'étape 1 est vérifiée à la main (§12) ; les étapes 2 à 4 sont contrôlées par un calcul rapide, les étapes 5 à 8 sont des cibles. Chaque hypothèse est marquée **[H]**. Le dirham est une monnaie de jeu.
+**Statut : document de conception. Les étapes 1 et 2 sont codées (lot 1 bis) ; pour elles, le code prime et la section « Lot 1 bis », à la fin, donne ses valeurs. Le reste n'est pas construit.** Chaque hypothèse est marquée **[H]**. Le dirham est une monnaie de jeu.
 
 **Trois règles qui tiennent tout le reste**
-1. **Trois jetons par journée.** Toute action (commander, changer un prix, embaucher, lancer une pub, répondre à un aléa) coûte un jeton. Ouvrir n'en coûte pas.
-2. **Un système neuf par étape, un automatisme à acheter par étape.** L'automatisme rend un jeton : la complexité ne s'empile pas.
+1. **Une grande décision par journée** (place, gamme, matériel ou publicité). La commande, les prix, l'entretien et le remboursement sont libres.
+2. **Un système neuf par étape, un automatisme à acheter par étape.** L'automatisme enlève une tâche : la complexité ne s'empile pas.
 3. **Journée** = unité de jeu (4 créneaux, environ 1 minute décisions comprises). **Semaine de jeu** = 5 journées (échéances). **Jour** = jour réel, jamais utilisé par l'économie.
 
 ---
@@ -36,7 +36,7 @@ recette  = ventes × panier
 
 **Ce que le joueur voit** : son stand en blocs, des clients-cubes qui arrivent en file au rythme du passage (le rush du matin se voit), la caisse qui monte à chaque vente, quatre barres de stock qui descendent, une horloge à quatre créneaux, la jauge de la commune. Un client perdu repart en gris avec son motif (« trop de monde », « plus de lait »).
 **Pourquoi on regarde** : des nombres qui montent, et deux suspenses courts : le stock tiendra-t-il jusqu'au soir, la jauge atteindra-t-elle 100.
-**Durée** : 4 × 8 s = 32 s ; vitesse ×2 = 16 s ; **« Finir la journée »** donne le bilan tout de suite. Le résultat est calculé à l'ouverture : regarder ou finir donne le même chiffre. Seule intervention possible en cours : « réassort express » à l'épicier (+20 %, un jeton), proposé par un bandeau non bloquant ; un réglage « express automatique oui/non » vaut pour les journées finies d'un tap.
+**Durée** : 4 × 8 s = 32 s ; vitesse ×2 = 16 s ; **« Finir la journée »** donne le bilan tout de suite. Le résultat est calculé à l'ouverture : regarder ou finir donne le même chiffre. Seule intervention possible en cours : « réassort express » à l'épicier (+20 %), proposé par un bandeau non bloquant ; un réglage « express automatique oui/non » vaut pour les journées finies d'un tap.
 **Bilan** en trois lignes : recette et marge · ventes perdues et leur cause · étoiles.
 
 ## 2. La gamme
@@ -56,7 +56,7 @@ recette  = ventes × panier
 | Normal | 1,0 | 0,8 | 1,0 | 1,0 | 1,0 |
 | Premium | 0,3 | 0,2 | 0,3 | 0,9 | 1,1 |
 
-Aucune gamme ne domine : le bon marché gagne par le volume là où la capacité suit (école, marché), le premium par la marge là où la clientèle existe et seulement avec une machine de qualité 4 (avec la machine donnée, Q = 2 : fQ = 0,6). Changer de gamme coûte un jeton et la moitié des habitués.
+Aucune gamme ne domine : le bon marché gagne par le volume là où la capacité suit (école, marché), le premium par la marge là où la clientèle existe et seulement avec une machine de qualité 4 (avec la machine donnée, Q = 2 : fQ = 0,6). Changer de gamme est la grande décision du jour et coûte la moitié des habitués.
 
 ## 3. Stock et approvisionnement
 
@@ -83,7 +83,7 @@ Une boisson consomme une unité de chacun des quatre premiers. Stockage : coffre
 - **Achat en gros** : −5 % par doublement du minimum, jusqu'à −15 %, limité par le stockage et la péremption.
 - **Contrat** (étape 5) : volume fixe par semaine à −20 %, payé même s'il n'est pas consommé.
 - **Torréfaction propre** (étape 6) : 60 000 DH, café −40 %, Q + 1, fournit les franchisés.
-- **Automatismes** : étape 1, bouton « Refaire le plein » (ventes de la veille + 10 %, un jeton) · étape 2, le petit frère fait les courses (60 DH par journée, zéro jeton) · étape 3, commande automatique au seuil · étape 4, le gérant choisit aussi le fournisseur · étape 5, le contrat supprime la commande.
+- **Automatismes** : étape 1, bouton « Refaire le plein » (ventes de la veille + 10 %) · étape 2, le petit frère fait les courses (60 DH par journée) · étape 3, commande automatique au seuil · étape 4, le gérant choisit aussi le fournisseur · étape 5, le contrat supprime la commande.
 
 ## 4. Personnel (étape 3)
 
@@ -98,7 +98,7 @@ Une boisson consomme une unité de chacun des quatre premiers. Stockage : coffre
 - **Salaire** : 60 + 10 × points, par journée (90 à 150), payé à l'échéance. Le joueur sert lui-même (débit 30) jusqu'à l'étape 3 incluse.
 - **Moral** 0 à 100, départ 70 : −5 par journée avec plus de 20 % de ventes perdues en file, −30 si salaire impayé, +10 pour une prime de 100 DH. Sous 30 : démission avec préavis visible de 2 journées.
 - **Formation** : 300 DH, une journée sans lui, +1 point, +10 de moral.
-- **Absence** : annoncée avant l'ouverture ; ouvrir en sous-capacité ou payer un extra (80 DH, un jeton).
+- **Absence** : annoncée avant l'ouverture ; ouvrir en sous-capacité ou payer un extra (80 DH).
 - **Licenciement** : 5 journées de salaire.
 - **Gérant** (étape 4) : 250 DH par journée. Il commande, planifie, entretient. Il paie 5 % plus cher qu'un joueur attentif : c'est le prix du confort.
 
@@ -106,15 +106,15 @@ Une boisson consomme une unité de chacun des quatre premiers. Stockage : coffre
 
 | Machine | Prix | Débit par créneau | Qualité | Usure par journée | Étape |
 |---|---|---|---|---|---|
-| Donnée par le pote | 0 | 20 | 2 | 4 | 1 |
-| Semi-pro | 900 | 32 | 3 | 2 | 2 |
+| Prêtée par Yassine | 0 | 20 | 2 | 7 points | 1 |
+| Semi-pro | 900 | 32 | 3 | 3 points | 2 |
 | Pro 2 groupes | 4 000 | 60 | 4 | 1,5 | 3 |
 | Pro 3 groupes | 12 000 | 100 | 4 | 1,5 | 4 |
 | Haut de gamme | 30 000 | 110 | 5 | 1 | 5 |
 
-- **État** de 100 à 0, jauge verte, orange, rouge. Sous 50 : risque de panne par journée = (50 − état) × 2 %, tiré à la graine. La machine donnée atteint 50 à la journée 13 : pas de panne à l'étape 1.
-- **Entretien** : 5 % du prix, remet à 100 moins 5 points par entretien déjà fait (vieillissement, donc remplacement un jour).
-- **Panne** : créneau en cours perdu ; réparation 20 % du prix et un créneau, ou dépanneur express 35 % sans attente. L'ancienne machine peut servir de secours.
+- **Usure** de 0 à 100 %, qui monte à chaque journée ouverte (tableau). Un ami l'explique à 40 % ; alerte au-dessus de 60 %. La panne est un événement, possible seulement au-dessus de 70 %.
+- **Entretien** : 50 DH (le premier est offert), remet l'usure à 0.
+- **Panne** : réparer (180 DH à l'étape 2 ; usure 20 %, service réduit de moitié une journée) ou bricoler (usure 60 %, service réduit de 30 % deux journées).
 - **Mobilier** (3 niveaux : 1 500, 5 000, 15 000) : A + 0,02 et panier + 10 % par niveau.
 - **Décor** (1 000, 4 000, 12 000) : relève le plafond d'étoiles de 0,5 par niveau. Plafonds : rue 3,5 · local 4 · coffee shop 4,5.
 
@@ -149,14 +149,14 @@ Une boisson consomme une unité de chacun des quatre premiers. Stockage : coffre
 
 | Source | Étape | Montant | Coût | Condition | En cas de défaut |
 |---|---|---|---|---|---|
-| **Prêt familial** | 1 | 1 500 | 0 % | — | aucune pénalité ; message de la mère après 8 journées ; daret fermée tant qu'il n'est pas remboursé |
-| **Daret** | 2 | pot = 10 × la mise ; mise 100, 300, 1 000 par journée selon l'étape, 10 tours | 0 % | tour tiré à la graine et affiché ; tour avancé une fois si étoiles ≥ 3 | exclu 20 journées, −0,5 étoile |
+| **Prêt familial** | 1 | 1 500 | 0 % | — | ni frais, ni échéance, ni relance : « Tu me rends quand tu peux » |
+| **Daret** (non construite, absente du lot) | 2 | pot = 10 × la mise ; mise 100, 300, 1 000 par journée selon l'étape, 10 tours | 0 % | tour tiré à la graine et affiché ; tour avancé une fois si étoiles ≥ 3 | exclu 20 journées, −0,5 étoile |
 | **Prêt bancaire** | 4 | jusqu'à 10 × le bénéfice net moyen des 5 dernières journées | 12 % au total, 4 échéances hebdomadaires | refus affiché en liste : bénéfice ≤ 0, étoiles < 2,5, impayé récent, prêt en cours | saisie de la machine en garantie, banque fermée 20 journées |
 | **Business angel** | 5 | V ÷ 4 contre 20 % | 20 % du bénéfice à chaque échéance | une seule levée par étape | objectif « recette + 30 % en 10 journées » : raté = + 5 % pour lui ; réussi = fournisseurs − 5 % |
 | **Institutionnel** | 6 | 0,43 × V contre 30 % | 30 % du bénéfice | 3,5 étoiles | objectifs « N ouvertures en 15 journées » et « marge ≥ 15 % » : + 5 % au premier raté, + 10 % au second |
 
 - **Valorisation** : V = 40 × bénéfice net moyen par journée (5 dernières) + 0,5 × valeur du matériel − dettes. La caisse n'y entre pas. Exemple en fin d'étape 4 : 40 × 2 500 + 12 500 = 112 500 ; l'angel apporte 28 000, soit presque le deuxième café (35 000), que le joueur seul mettrait 14 journées à réunir.
-- **Perte de contrôle** : sous 50 % du capital, le conseil joue un des trois jetons (prix, fermeture d'un café déficitaire). Sous 34 %, le joueur est remplacé : il touche sa part de V et rouvre un café avec ce capital. Rachat de parts à 1,3 × leur valeur.
+- **Perte de contrôle** : sous 50 % du capital, le conseil prend la grande décision (prix, fermeture d'un café déficitaire). Sous 34 %, le joueur est remplacé : il touche sa part de V et rouvre un café avec ce capital. Rachat de parts à 1,3 × leur valeur.
 - **Faillite** : plus de stock, plus de caisse, plus de crédit. Dépôt de bilan : retour au format précédent avec la machine de base et un dépannage familial de 500 DH ; étoiles divisées par deux, banque fermée 20 journées. La famille fournit toujours de quoi servir 20 boissons, remboursées sur la recette : aucun état n'est bloqué.
 
 ## 9. Concurrence
@@ -173,25 +173,16 @@ Une boisson consomme une unité de chacun des quatre premiers. Stockage : coffre
 - **Part de marché** : un camembert par zone sur la carte, avant de choisir.
 - Les concurrents suivent un cycle hebdomadaire à graine : pas d'intelligence à coder.
 
-## 10. La commune dans la rue (étape 2)
+## 10. La commune dans la rue (remplacée)
 
-- **Une jauge de 0 à 100 par zone**, visible sur la carte et pendant la journée. Aucun tirage.
-- **Elle monte par créneau ouvert** : risque de la zone (table §12), doublé pendant le **créneau de tournée** annoncé la veille, + 1 par 10 clients servis (l'affluence attire l'œil).
-- **Elle baisse** de 4 par journée passée ailleurs. Fermer un créneau la fige : on perd la recette, on ne gagne rien d'autre.
-- **À 70** : un voisin prévient. **À 100** : renvoi ; la journée s'arrête là, amende 150 DH, jauge à 40, −0,2 étoile. Le compteur de renvois est global.
-- **Troisième renvoi : saisie.** Machine et véhicule améliorés perdus, stock perdu, amende 500 DH (limitée à la caisse), −0,5 étoile. Dettes, caisse restante et habitués conservés.
-- **Choix** : rester dans la rue (la famille reprête la machine de base, compteur à zéro) ou louer (caution 3 000 DH ; la daret avance ce qui manque).
-- **Voie légale** : autorisation d'occupation temporaire, valable 5 journées dans une zone, délivrée le lendemain de la demande. Derb 250, École 300, Marché 350, Bureaux 500. **Boulevard : non délivrée.** Jauge figée à zéro.
-- Repères : au Derb sans autorisation, environ 20 points par journée, soit un renvoi vers la journée 5 puis tous les 3 ; aux Bureaux, 44 points, soit une saisie en 6 journées. L'autorisation coûte 50 à 100 DH par journée contre un renvoi estimé à 80 : elle est le bon choix sans être gratuite.
-- Louer avant toute saisie : matériel conservé et mention « En règle » (+ 0,3 étoile).
-- À l'étape 1 le risque est affiché en gris sur la carte, la jauge ne tourne pas. **[H] L'existence et le prix de cette autorisation sont à valider par le juridique.**
+**Section remplacée** par la section 3 bis de la fiche : la jauge, l'amende et l'autorisation payante n'existent pas. Dans le jeu, la tournée dure 5 journées : avertissement 1, avertissement 2, puis saisie au 3e. On perd le stock et le matériel, on garde la caisse, la dette et les habitués, et on repart dans la rue.
 
 ## 11. Les étapes
 
 | # | Étape | Ce qui se débloque | Objectif | Journées | Automatisme à acheter |
 |---|---|---|---|---|---|
-| 1 | Les débuts | gamme, 3 zones (Derb, École, Marché), stock de 4 articles, prix, enseigne, promo | prêt remboursé et 1 000 DH en caisse | 5 | « Refaire le plein » (offert) |
-| 2 | La rue | 5 zones, commune, autorisation, grossiste, semi-pro, flyers, daret, météo | caution de 3 000 DH, ou saisie puis choix | 6 | le petit frère fait les courses |
+| 1 | Les débuts | commande, thermos, remboursement, compte des clients, prix (table « Lot 1 bis ») | prêt remboursé et 1 000 DH en caisse | 4 à 8 | — |
+| 2 | La rue | enseigne, publicité, changement de place et commune, Hajj Larbi, Si Brahim, semi-pro et gammes | caution de 8 500 DH | 6 à 13 | — |
 | 3 | Petit local | loyer et échéances, 1 employé, viennoiseries, fidélité, café du quartier actif | 8 000 DH et 3 étoiles | 6 à 7 | commande automatique au seuil |
 | 4 | Coffee shop | 3 employés, formation, mobilier, décor, réseaux sociaux, banque, franchise en face | 15 000 DH et 3,5 étoiles | 6 | gérant |
 | 5 | Extension | terrasse, 2e café, angel, importateur, contrat, influenceur, chaîne | 2 cafés rentables, V ≥ 300 000 | 7 | un gérant par café |
@@ -213,7 +204,7 @@ Total visé : environ 47 journées, soit une heure de jeu. **[H]** La durée de 
 | Bureaux | 420 | 320 | 200 | 80 | 11 | franchise (5) | 8 |
 | Boulevard | 320 | 320 | 360 | 400 | 13 | franchise et chaîne (12) | 11 |
 
-**Départ** : caisse 1 500 (le prêt), machine donnée, 2 étoiles. Coffre : gratuit, A 0,10, essence 20 par journée, change de zone librement. Carriole : 400 DH, A 0,12, habitués doublés, changer de zone coûte le créneau du matin.
+**Départ** : prêt de 1 500 DH, moins le premier stock (212 DH) et la carriole s'il y a lieu ; machine prêtée, 2 étoiles. Coffre : gratuit, essence 20 DH par journée, partir ne coûte pas la matinée. Carriole : 200 DH, attire plus de passants, habitués doublés ; partir coûte le créneau du matin, sauf la première fois.
 
 **Cibles par étape**
 
@@ -229,7 +220,7 @@ Total visé : environ 47 journées, soit une heure de jeu. **[H]** La durée de 
 
 **Écart signalé** : la consigne demande × 3 à × 4 partout. Mes calculs donnent × 2 entre les étapes 1 et 2 (même stand, même trottoir) et × 2,5 à l'entrée du local. Forcer × 3 dans la rue demanderait 150 clients par journée sur une carriole : peu crédible. Je propose de garder × 3 à partir de l'étape 4.
 
-**Vérification de l'étape 1** (coffre, Derb, normal à 8 DH, aucun aléa)
+**Vérification de l'étape 1** (calcul fait avant le code ; coffre, Derb, normal à 8 DH, aucun aléa)
 - Part = 4 / (4 + 3) = 0,571. Aff = 1, fPrix = 1, fQ = 1, M = 1.
 - Demande : 280 × 0,10 × 0,571 = 16 · 160 → 9 · 200 → 11 · 300 → 17. Total 53, tous sous la capacité de 20.
 - Par journée : recette 53 × 8 = 424 ; matière 53 × 2,5 = 132,5 ; essence 20 ; **net 271,5**.
@@ -258,7 +249,7 @@ Total visé : environ 47 journées, soit une heure de jeu. **[H]** La durée de 
 | Tourner entre zones pour vider les jauges | −4 par journée seulement, compteur de renvois global, habitués perdus |
 | Chercher la saisie pour arriver au local | amende, matériel perdu, étoiles ; louer avant est récompensé |
 | Recharger la partie pour un meilleur tirage | un flux de hasard par sujet et par journée : même journée, même tirage |
-| Empiler les pubs | rendement décroissant, trois jetons |
+| Empiler les pubs | une seule à la fois, et c'est la grande décision du jour |
 | Licencier et réembaucher pour retirer des candidats | candidats fixes par semaine, annonce payante, indemnité |
 | Stocker en gros sans limite | stockage, péremption, minimums |
 | Lever des fonds puis gonfler V | la caisse n'entre pas dans V, une levée par étape |
@@ -269,19 +260,70 @@ Total visé : environ 47 journées, soit une heure de jeu. **[H]** La durée de 
 ## 15. Coupes et lots
 
 **À couper en premier, dans l'ordre** : 1. l'étape 8 · 2. la torréfaction propre · 3. l'investisseur institutionnel (garder l'angel) · 4. le débauchage · 5. mobilier et décor fusionnés en une piste · 6. la formation · 7. le troisième fournisseur · 8. le sucre comme article séparé.
-**À ne pas couper** : les trois jetons, la gamme, la carte des zones, la commune avec autorisation, les échéances.
+**À ne pas couper** : la grande décision du jour, la gamme, la carte des zones, la commune, les échéances.
 
 | Lot | Contenu | Question tranchée |
 |---|---|---|
-| 1 | étapes 1 et 2 : vente automatique, gamme, zones, stock, épicier et grossiste, commune, prêt, daret, robot | regarder sa journée tourner est-il plaisant ? |
-| 2 | étapes 3 et 4 : local, échéances, personnel, machines, fidélité, deux concurrents, banque, gérant | la profondeur tient-elle en 3 jetons ? |
+| 1 | étapes 1 et 2 : vente automatique, gammes, quatre quartiers, stock, deux fournisseurs, commune, prêt, robot | regarder sa journée tourner est-il plaisant ? |
+| 2 | étapes 3 et 4 : local, échéances, personnel, machines, fidélité, deux concurrents, banque, gérant | la profondeur tient-elle avec une grande décision par jour ? |
 | 3 | étapes 5 et 6 : multi-cafés, angel, contrat, chaîne, franchise | le jeu à plusieurs cafés reste-t-il lisible ? |
 | 4 | étape 7 et suite : villes, institutionnel, torréfaction | est-ce que ça dure ? |
 
-## Écarts du lot 1 codé (24 décembre 2026)
-Le code du lot 1 prime sur les chiffres ci-dessus pour ces valeurs, réglées par les tests d'équilibre :
-- débit Premium 0,8 → 0,86 ;
-- attrait Premium : bureaux 0,9 → 1,2, école 0,5 → 0,75 ;
-- attrait du petit prix en rue dense : 1,1 → 0,8 ;
-- coefficient de gamme des quartiers aisés (Californie, Ville Verte) : 0,85 / 1 / 1,3 ;
-- au changement de gamme, le café en stock est réévalué depuis la gamme du matin.
+## Lot 1 bis : les valeurs du code (étapes 1 et 2)
+Ces valeurs priment sur les chiffres ci-dessus.
+
+**Déblocages**, un à la fois, au jour indiqué au plus tard (plus tôt si l'étape 2 est atteinte avant le jour 6).
+
+| Jour | 2 | 4 | 5 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ouvre | commande | thermos | remboursement | compte des clients | prix | enseigne, parasol, publicité, événements | place, quartiers, commune | Hajj Larbi | Si Brahim | semi-pro et gammes |
+
+**Matériel** : enseigne 200 DH, thermos 150, parasol 250, semi-pro 900.
+
+**Publicité** : une seule à la fois ; c'est la grande décision du jour ; la première est offerte.
+
+| Publicité | Coût | Durée | Effet |
+|---|---|---|---|
+| Prospectus | 60 DH | 3 jours | 30 % de passants en plus s'arrêtent |
+| Dégustation | 90 DH | 3 jours | +0,35 étoile par jour |
+| Carte de fidélité | 80 DH | 5 jours | 3 fois plus d'habitués gagnés |
+
+**Hajj Larbi** (concurrent simulé) : il bouge tous les 3 à 5 jours, l'annonce la veille, et cela dure 2 journées. La première fois, on ne perd personne et la riposte est offerte.
+
+| Son coup | Clients pris sans riposte | M'aligner (mes cafés −1 DH) | Soigner la qualité (40 DH par jour, +0,1 étoile) | Fidéliser (30 DH par jour) |
+|---|---|---|---|---|
+| Baisse de prix | 35 % | 3,5 % | 28 % | 24,5 % |
+| Machine neuve | 30 % | 24 % | 3 % | 24 % |
+| Deuxième café offert | 35 % | 28 % | 28 % | 3,5 % |
+
+Les trois colonnes de droite donnent les clients encore perdus après la riposte.
+
+**Si Brahim** : tout coûte 20 % de moins que chez Mouad, livré le lendemain. La première commande arrive tout de suite. Une commande passée en pleine journée (chez Mouad) coûte 20 % de plus.
+
+**Gammes** (Petit prix, Classique, Premium) : prix accepté × 0,9 / 1 / 1,4 ; élasticité 2 / 1,5 / 1 ; qualité attendue 1 / 2 / 4 ; débit × 1,2 / 1 / 0,86.
+
+**Quartiers**
+
+| Quartier | Passage | Prix accepté | Goût (Petit prix / Classique / Premium) |
+|---|---|---|---|
+| Maârif | × 1 | × 1 | 1 / 1 / 1 |
+| Derb Ghallef | × 1,4 | × 1 | 1 / 1 / 1 |
+| Californie | × 0,9 | × 1,35 | 0,85 / 1 / 1,3 |
+| Ville Verte | × 0,8 | × 1,2 | 0,85 / 1 / 1,3 |
+
+**Types d'emplacement**
+
+| Type | Passage matin / midi / après-midi / soir | Prix de réf. | Concurrent | Tournées | Goût (Petit prix / Classique / Premium) |
+|---|---|---|---|---|---|
+| Bord de route | 300 / 200 / 240 / 260 | 8 | aucun | rares | 0,9 / 1 / 0,74 |
+| Station-service | 340 / 260 / 260 / 300 | 9 | aucun | rares | 0,8 / 1 / 0,9 |
+| Sortie de ville | 420 / 180 / 200 / 380 | 9 | aucun | parfois | 0,9 / 1 / 0,8 |
+| Rue dense | 280 / 200 / 240 / 300 | 8 | café voisin | parfois | 0,5 / 1 / 0,6 |
+| Bureaux | 420 / 320 / 200 / 80 | 10 | franchise | souvent | 0,5 / 1 / 1,2 |
+| Usine | 460 / 260 / 120 / 240 | 7 | aucun | parfois | 1,3 / 0,9 / 0,5 |
+| École | 300 / 220 / 280 / 60 | 7 | aucun | parfois | 1,3 / 0,9 / 0,8 |
+| Marché | 260 / 340 / 240 / 140 | 7 | café voisin | souvent | 1,2 / 1 / 0,6 |
+
+**Petits buts de l'étape 2** : un à la fois, remplacé s'il n'est pas atteint en 3 journées. Encaisser un montant en un jour · un jour sans manquer de stock · servir un nombre de clients · avoir 3 habitués de plus · vendre le café 1 DH plus cher en gardant 85 % des clients · essayer une publicité · gagner un montant en un jour · commander chez Si Brahim.
+
+**Changement de gamme** : le café en stock est réévalué depuis la gamme du matin.

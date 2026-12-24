@@ -1,7 +1,7 @@
 # Noss-Noss — l'histoire (24 décembre 2026)
 
 Complète la fiche `docs/jeux/noss-noss.md`. Le contenu local (section 13) et les interdits (section 16) restent valables. Le service joué au doigt est abandonné : la vente est automatique, le joueur décide.
-**Statut : à valider par le propriétaire du produit, puis par un relecteur marocain. Rien n'est codé.**
+**Statut : seuls l'ouverture, une partie de l'acte 1 et la saisie sont construits. Le reste est marqué « non construit ». À relire par un Marocain.**
 Règle d'écriture : 2 lignes au plus par écran, un message façon SMS, un ou deux boutons. Les montants cités sont ceux de la fiche, à régler.
 
 ## 1. La méthode : de l'idée à l'histoire jouable
@@ -31,8 +31,8 @@ Appliqué ici : l'histoire tient dans le téléphone du héros. Tout arrive par 
 
 ## 3. Le héros
 
-- **Prénom par défaut : Amine**, modifiable en un tap (liste de prénoms et un dé, pas de clavier). **Version héroïne : Salma**, mêmes textes, accords faits par table.
-- **24 ans**, vit chez ses parents à Casablanca. A un diplôme ou un petit boulot, on ne précise pas.
+- **Prénom par défaut : Amine**, saisi au clavier (12 caractères au plus). **Version héroïne : Salma** ; les textes adressés à elle s'accordent.
+- **Pas d'âge** dans le jeu. On ne précise ni diplôme ni métier.
 - **Ce qu'il veut** : réussir par lui-même et rendre à la famille ce qu'elle a prêté.
 - **Ce qui le retient** : peu d'argent, la peur de décevoir, et personne pour lui montrer comment faire.
 - On ne lui donne ni quartier d'origine imposé, ni drame familial, ni opinion. Le quartier est celui que le joueur choisit.
@@ -41,8 +41,8 @@ Appliqué ici : l'histoire tient dans le téléphone du héros. Tout arrive par 
 
 | Personnage | Rôle dans le jeu | Trait | Sa façon de parler |
 |---|---|---|---|
-| **Yassine**, le pote | donne la machine ; tutoriel et conseils en messages | enthousiaste, toujours une idée | « Khoya, fais-moi confiance, ça va marcher. » |
-| **Khalti Fatima**, la tante | prêt familial, dépannage quand la caisse est vide, mesure du remboursement | généreuse, compte tout de tête | « Je ne te presse pas. Mais je compte. » |
+| **Yassine**, le pote | prête la machine ; conseils en messages | enthousiaste, toujours une idée | « J'ai une machine à café qui ne tourne pas. Tu la veux ? » |
+| **Khalti Fatima**, la tante | prêt familial, dépannage quand la caisse est vide | généreuse, ne relance jamais | « Tu me rends quand tu peux. » |
 | **Si Brahim**, le grossiste | achats, prix de gros, ruptures, crédit fournisseur | droit, parle peu | « Le grain arrive jeudi. Pas avant, je ne mens pas. » |
 | **Hajj Larbi**, le café du coin | premier concurrent, puis allié possible | fier, 30 ans de métier | « Les jeunes ouvrent vite. On verra en hiver. » |
 | **Imane**, première employée | recrutement, vitesse de vente, moral de l'équipe | fiable, franche | « Chef, la machine fait un bruit. Je préfère te le dire. » |
@@ -50,46 +50,34 @@ Appliqué ici : l'histoire tient dans le téléphone du héros. Tout arrive par 
 | **Mme Lahlou**, l'investisseuse | business angel, puis accès au fonds ; argent contre parts | directe, voit loin | « Je mets l'argent. Je veux 20 % et un bilan par mois. » |
 | **Mouad**, l'épicier voisin | prévient des tournées de la commune, rumeurs du quartier, bouche-à-oreille | curieux, bienveillant | « Ils passent vers midi aujourd'hui. Je dis ça, je dis rien. » |
 
+Dans le jeu : Yassine, Khalti Fatima, Si Brahim (second fournisseur), Hajj Larbi (concurrent : « Demain, je baisse mes prix. ») et Mouad (premier fournisseur, annonce les tournées). Imane, M. Bennis et Mme Lahlou sont non construits.
+
 La commune n'a pas de visage : elle s'exprime par des avis écrits, neutres. La franchise locale et la chaîne internationale portent des noms inventés (par exemple « Café Atlas » et « Moon Coffee », à vérifier) et n'ont pas de personnage.
 
 ## 5. L'ouverture jouable
 
-### Variante A — « C'est mon tour » (les réussites sur le téléphone)
+Texte affiché par le jeu. « Passer l'histoire » est possible sur les deux premiers écrans.
 
 | # | À l'écran | Texte | Bouton |
 |---|---|---|---|
-| A1 | un téléphone, un fil de vidéos | « Encore un qui a réussi. Et encore une. » | **Défiler** |
-| A2 | trois vignettes : une boulangerie, un atelier, un café | « Ils ont tous commencé petit. » | **Et moi ?** |
-| A3 | Amine pose le téléphone | « C'est mon tour. » | **Je me lance** |
-| A4 | message de Khalti Fatima | « J'ai 1 500 DH de côté. C'est un prêt, pas un cadeau. Vas-y. » | **Merci khalti** |
+| 1 | une image | « Ils ont tous commencé petit. » | **C'est mon tour** |
+| 2 | messages de Yassine et de Khalti Fatima, puis « + 1 500 DH » | Yassine : « Salam ! J'ai une machine à café qui ne tourne pas. Tu la veux ? Je te la prête. » Khalti Fatima : « Yassine m'a dit. J'ai 1 500 DH pour toi. Tu me rends quand tu peux. » | **Je me lance** · **J'hésite…** |
+| 2 bis | seulement après « J'hésite… », un message s'ajoute | Yassine : « Tu hésites depuis deux ans. Elle t'attend en bas. » | **Je me lance** |
+| 3 | « Qui es-tu ? » | genre et prénom | **Continuer** |
+| 4 | « Tu vends d'où ? » | le coffre de la voiture ou la carriole | le choix |
+| 5 | « Tu t'installes où ? » | deux emplacements de Maârif | le choix |
 
-### Variante B — « La machine » (le SMS du pote)
-
-| # | À l'écran | Texte | Bouton |
-|---|---|---|---|
-| B1 | écran noir, un téléphone vibre | Yassine : « Salam Amine. J'ai une machine à café qui ne tourne pas. J'ai pensé à toi. » | **Répondre** |
-| B2 | deux réponses possibles | « Tu la veux ? Je te la donne. Lance ton truc. » | **Je la prends** · **J'hésite…** |
-| B2 bis | seulement si « J'hésite… » | Yassine : « Tu hésites depuis deux ans. Elle t'attend en bas. » | **Bon, d'accord** |
-| B3 | message de Khalti Fatima | « Yassine m'a dit. J'ai 1 500 DH pour toi. C'est un prêt, je compte. » | **Merci khalti** |
-
-### Suite commune
-
-| # | À l'écran | Texte | Bouton |
-|---|---|---|---|
-| C1 | la machine, deux images | « Tu vends d'où ? » | **Le coffre de la voiture** · **La carriole** |
-| C2 | trois sacs de café, prix et marge visibles | « Quel café tu sers ? » | **Petit prix** (beaucoup de clients, petite marge) · **Classique** · **Premium** (peu de clients, belle marge) |
-| C3 | carte du quartier en blocs : écoles, bureaux, marché, cafés, sifflet de la commune sur chaque zone | « Où tu t'installes ? Touche une zone pour voir. » | une zone, puis **Je m'installe ici** |
-| C4 | le stock descend, la caisse monte | « Premier client. +8 DH. » | **Regarder** · **Finir la journée** |
-
-**Recommandation : la combinaison.** A1 et A3 (deux écrans, 8 secondes) puis B1 à B3, puis la suite commune : sept taps, environ 40 secondes. A donne le désir, B donne l'élan et un ami. A seule fait rêver sans rien offrir ; B seule démarre sans raison. Le nom du héros et celui du café se choisissent après la première journée, pas avant.
+Le nom du café est demandé après la première journée. Le choix de la gamme à l'ouverture et les autres écrans d'histoire (le fil de vidéos, les trois vignettes) sont non construits.
 
 ## 6. L'arc en sept actes
+
+Seuls la rue et la saisie existent dans le jeu. Les « messages reçus » de ce tableau sont non construits, comme les actes 3 à 7.
 
 | Acte | Étape | Enjeu | Entrée | Crise | Récompense | Message reçu |
 |---|---|---|---|---|---|---|
 | 1 | **La rue** | est-ce que ça peut marcher ? | la première journée | le premier renvoi | les premiers habitués | Yassine : « Tu as vendu 40 cafés ? Je te l'avais dit. Le premier de demain est pour moi. » |
 | 2 | **La saisie** | continuer ou arrêter | l'avis de la commune | le matériel part | la famille reste derrière toi | Khalti Fatima : « Une carriole, ça se remplace. Toi, tu continues. » |
-| 3 | **Le petit local** | tenir un loyer | la signature du bail | une fin de mois trop juste | une clé, une enseigne | Mouad : « Voisin maintenant ! Bienvenue dans la rue. Le thé est pour moi. » |
+| 3 | **Le petit local** (non construit) | tenir un loyer | la signature du bail | une fin de mois trop juste | une clé, une enseigne | Mouad : « Voisin maintenant ! Bienvenue dans la rue. Le thé est pour moi. » |
 | 4 | **Le coffee shop** | ne plus être seul | l'embauche d'Imane | une chaîne ouvre en face | une équipe, une salle pleine | Imane : « Salle pleine ce soir, chef. On a tenu. » |
 | 5 | **L'extension** | grandir sans se perdre | un second local se libère | le prêt, la panne, la rupture en même temps | deux adresses à ton nom | M. Bennis : « Dossier accepté. Félicitations. Première échéance dans 30 jours. » |
 | 6 | **La franchise** | confier son nom à d'autres | l'offre de Mme Lahlou | un franchisé abîme la réputation | ton enseigne sur une rue que tu ne connais pas | Mme Lahlou : « Cinq cafés sous ton nom. Tu n'es plus un vendeur. Tu es une marque. » |
@@ -99,21 +87,23 @@ L'acte 2 est facultatif : qui loue avant toute saisie passe de l'acte 1 à l'act
 
 ## 7. Les moments forts
 
+Les moments 3 et 4 reprennent le texte du jeu. Le 2 et le 5 sont construits autrement. Les autres sont non construits.
+
 | # | Moment | Déclencheur | Texte | Choix |
 |---|---|---|---|---|
-| 1 | **Première vente** | premier client | « Premier café vendu. 8 DH. Ça commence. » | **Continuer** |
-| 2 | **Premier fidèle** | même client, 3 journées de suite | « Le chauffeur de taxi revient. Il dit : comme d'habitude. » | **Lui offrir le café** (un habitué de plus) · **Encaisser** |
-| 3 | **Premier renvoi** | jauge de la commune à 100 | Avis : « Vente sans autorisation. Merci de libérer l'emplacement. Premier avis sur trois. » | **Changer de zone** · **Demander comment être en règle** |
-| 4 | **La saisie** | troisième avis | « Troisième avis. Le matériel est retenu. La caisse te reste, les clients aussi. » | **Repartir dans la rue** · **Louer un local** |
-| 5 | **Le bail** | caution réunie | « Un petit local, 12 m², la clé dans ta main. » | **Signer** · **Attendre encore** |
-| 6 | **Première embauche** | file trop longue 2 journées de suite | Imane : « Bonjour, j'ai vu l'annonce. Je peux commencer demain. » | **L'embaucher** · **Rester seul** |
-| 7 | **La séparation difficile** | salaires impayables | « Tu ne peux plus payer deux salaires ce mois-ci. » | **Réduire les heures de tous** · **Se séparer de quelqu'un** · **Emprunter** |
-| 8 | **La chaîne en face** | acte 4, réputation haute | Mouad : « Tu as vu en face ? Ils ouvrent lundi. Café à moitié prix la première semaine. » | **Baisser mes prix** · **Miser sur la qualité** · **Fidéliser le quartier** |
-| 9 | **La panne** | machine usée, pas d'entretien | Imane : « La machine s'est arrêtée. La file s'allonge. » | **Réparer** (moins cher, une journée perdue) · **Acheter une neuve** |
-| 10 | **La rupture** | fournisseur unique | Si Brahim : « Plus de grain avant jeudi. Je suis désolé. » | **Payer plus cher ailleurs** · **Carte réduite** · **Fermer deux jours** |
-| 11 | **L'investisseuse** | deux cafés rentables | Mme Lahlou : « Je mets 200 000 DH. Je prends 20 %. Réfléchis, pas trop. » | **Accepter** · **Négocier** · **Refuser** |
-| 12 | **Le remboursement** | dernier dirham rendu | Khalti Fatima : « J'ai tout reçu. Garde ta tête sur les épaules. Et passe manger vendredi. » | **J'arrive** |
-| 13 | **L'autre ville** | franchise établie | « Rabat. Personne ne te connaît ici. Pas encore. » | **Ouvrir** |
+| 1 | **Première vente** (non construit) | premier client | « Premier café vendu. 8 DH. Ça commence. » | **Continuer** |
+| 2 | **Client fidèle** | des ventes plusieurs jours de suite au même endroit | « Un voisin vient chaque matin depuis plusieurs jours. » | **Carte de fidélité** · **Lui offrir un café** |
+| 3 | **Premier avertissement** | ouvrir pendant une tournée | « La commune : « S'il vous plaît, libérez la place quelques jours. » Rien n'est pris. » | changer de place ou rester chez soi |
+| 4 | **La saisie** | troisième avertissement | « La commune : « Désolés, cette fois on doit saisir le matériel. » Finissez la journée. » | repartir dans la rue (louer un local : non construit) |
+| 5 | **Prêt pour un local** | 8 500 DH en caisse, à l'étape 2 | « Tu es prêt pour un local » « Ta caisse reste à toi : rien n'est payé. Le local arrivera bientôt dans le jeu. » | **Continuer** (le bail est non construit) |
+| 6 | **Première embauche** (non construit) | file trop longue 2 journées de suite | Imane : « Bonjour, j'ai vu l'annonce. Je peux commencer demain. » | **L'embaucher** · **Rester seul** |
+| 7 | **La séparation difficile** (non construit) | salaires impayables | « Tu ne peux plus payer deux salaires ce mois-ci. » | **Réduire les heures de tous** · **Se séparer de quelqu'un** · **Emprunter** |
+| 8 | **La chaîne en face** (non construit) | acte 4, réputation haute | Mouad : « Tu as vu en face ? Ils ouvrent lundi. Café à moitié prix la première semaine. » | **Baisser mes prix** · **Miser sur la qualité** · **Fidéliser le quartier** |
+| 9 | **La panne** (non construit) | machine usée, pas d'entretien | Imane : « La machine s'est arrêtée. La file s'allonge. » | **Réparer** (moins cher, une journée perdue) · **Acheter une neuve** |
+| 10 | **La rupture** (non construit) | fournisseur unique | Si Brahim : « Plus de grain avant jeudi. Je suis désolé. » | **Payer plus cher ailleurs** · **Carte réduite** · **Fermer deux jours** |
+| 11 | **L'investisseuse** (non construit) | deux cafés rentables | Mme Lahlou : « Je mets 200 000 DH. Je prends 20 %. Réfléchis, pas trop. » | **Accepter** · **Négocier** · **Refuser** |
+| 12 | **Le remboursement** (non construit) | dernier dirham rendu | Khalti Fatima : « J'ai tout reçu. Garde ta tête sur les épaules. Et passe manger vendredi. » | **J'arrive** |
+| 13 | **L'autre ville** (non construit) | franchise établie | « Rabat. Personne ne te connaît ici. Pas encore. » | **Ouvrir** |
 
 La séparation (7) ne se joue jamais en gag : Imane, si c'est elle, répond « Je comprends, chef. Bonne continuation. » et peut être réembauchée plus tard.
 
@@ -165,7 +155,7 @@ Chaleureuse, courte, au présent. Le jeu tutoie, parle comme un ami qui s'y conn
 1. **Prénoms et titres** : Amine, Salma, Yassine, Imane, Mouad ; « Khalti », « Si », « Hajj », « M. », « Mme » : registre juste, aucun cliché ? « Hajj » pour le concurrent est-il acceptable ou trop proche du religieux ?
 2. **Noms de famille** (Bennis, Lahlou) : pas de connotation régionale ou sociale gênante, pas de personne connue.
 3. **Darija** : orthographe et dosage de « salam », « khoya », « bsaha », « khalti », « moul l9ehwa » ; dépend de la dérogation demandée (fiche, décision 1).
-4. **Le prêt familial** : une tante qui prête 1 500 DH et « compte », est-ce chaleureux ou blessant ? Faut-il plutôt la mère ou un oncle ?
+4. **Le prêt familial** : une tante qui prête 1 500 DH et dit « Tu me rends quand tu peux » : est-ce juste ? Faut-il plutôt la mère ou un oncle ?
 5. **Les avis de la commune** : formulation neutre et crédible, sans imiter un document officiel. Avis juridique de l'opérateur avant le lot 2.
 6. **La saisie et la faillite** : le ton « on repart » sonne-t-il juste pour quelqu'un qui l'a vécu ?
 7. **La séparation d'une employée** : formulation, et réalisme sans entrer dans le droit du travail.

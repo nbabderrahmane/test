@@ -2,16 +2,16 @@
 
 Nom confirmé par le propriétaire. Simulation de gestion de café dans le vrai Casablanca. On reprend un genre (gestion à progression, vue isométrique à blocs), pas un jeu : nom, règles, chiffres, personnages et habillage sont à nous.
 
-**Statut : lot 1 codé (`games/noss-noss/`), revues et contrôles passés, en attente de validation du propriétaire ; jamais essayé sur un vrai téléphone. La suite n'est pas codée.**
+**Statut : Lot 1 bis codé, 62 tests ; relecture en cours ; jamais essayé sur un vrai téléphone ni avec des débutants.** Code dans `games/noss-noss/`. La suite n'est pas codée.
 La version 1 (service joué au doigt) est abandonnée : le café tourne seul, le joueur gère.
-Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à la main ; rien n'a été simulé. Le dirham est une monnaie de jeu.
+Les chiffres des parties non construites sont des valeurs de départ. Le dirham est une monnaie de jeu.
 
 ## La règle en cinq lignes
-1. Un ami te donne une machine à café, ta famille te prête de quoi démarrer : tu ouvres dans ton quartier, depuis le coffre de la voiture de ton père ou avec une carriole.
-2. Tu choisis ta gamme (bon marché, normale, premium) et ton emplacement sur la carte du quartier.
+1. Un ami te prête une machine à café, ta tante te prête 1 500 DH : tu ouvres à Maârif, depuis le coffre d'une voiture ou avec une carriole.
+2. Tu choisis ta place parmi deux emplacements au départ ; la gamme et les autres quartiers s'ouvrent ensuite.
 3. Le café vend tout seul : tu regardes le stock descendre et la caisse monter, ou tu finis la journée d'un tap.
 4. Entre deux journées, tu décides : stock, prix, personnel, machines, publicité, loyer, prêts, investisseurs.
-5. De la rue au local : là tu choisis ton modèle (pur café, pâtisserie, snack, petit-déj et goûter, tout-en-un). Il n'y a pas de victoire : le jeu mesure ta part de marché, et c'est toi qui fixes ton ambition.
+5. De la rue au local : là tu choisis ton modèle (du simple coin café à la grande maison qui sert tous les repas). Il n'y a pas de victoire : le jeu mesure ta part de marché, et c'est toi qui fixes ton ambition.
 
 ## Le détail est dans sept annexes
 
@@ -31,8 +31,8 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 
 - **Le rêve** : partir d'une machine prêtée et devenir le café dont tout le quartier parle.
 - **Trois piliers** : « Chez nous » · « Tu décides, le café tourne » · « On tombe, on repart ».
-- **Le joueur crée son personnage** : prénom et genre au départ, puis quartier ; âge et nom du café au premier bilan. Tout reste sur le téléphone ; rien n'est envoyé.
-- **Ouverture en 40 secondes** : des réussites défilent sur le téléphone, « C'est mon tour » → le message de Yassine (« j'ai une machine qui ne tourne pas, j'ai pensé à toi ») → le prêt de Khalti Fatima → coffre ou carriole → gamme → emplacement. On joue.
+- **Le joueur crée son personnage** : prénom et genre au départ ; nom du café après la première journée. Pas d'âge. Ces informations restent sur le téléphone.
+- **Ouverture** : deux écrans d'histoire (« C'est mon tour », puis la machine que Yassine prête et le prêt de Khalti Fatima), prénom et genre, coffre ou carriole, puis l'un de deux emplacements de Maârif. On ne choisit ni gamme ni quartier. On joue.
 - **Huit personnages**, chacun porte un système : Yassine (conseils), Khalti Fatima (prêt familial), Si Brahim (grossiste), le patron du café d'en face (concurrence), Imane (première employée), le banquier, l'investisseuse, Mouad l'épicier (qui prévient des tournées). La commune n'a pas de visage : seulement des avis neutres.
 - **Sept actes**, calés sur les étapes : l'histoire avance quand le jeu débloque quelque chose.
 - **Pas de fin de partie** : faillite, revente, empire, ou « petit et heureux ». Aucune fin n'efface plus d'une étape.
@@ -41,7 +41,7 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 
 - **Quatre créneaux** (matin, midi, après-midi, soir), 32 secondes regardées, ou « Finir » d'un tap : le résultat est le même.
 - **À l'écran** : de petits clients marchent vers le café, la caisse monte, les barres de stock descendent, une rupture se voit tout de suite.
-- **Trois décisions par journée, jamais plus.** C'est ce qui garde le jeu jouable en deux minutes.
+- **Une grande décision par journée** : la place, la gamme, un achat de matériel ou une publicité. La commande, les prix, l'entretien et le remboursement sont libres.
 - **Clients d'un créneau** = passage de l'emplacement × goût du lieu pour ta gamme × attractivité × ta part face aux concurrents × effet du prix × effet de la qualité × saison et météo, plus les habitués. Les ventes sont bornées par le stock et par la capacité (machine, personnel).
 
 ## 3. Ce qu'on gère
@@ -81,7 +81,7 @@ Règle donnée par le propriétaire, qui remplace celle de l'annexe « systèmes
 
 ## 4. Le modèle, la part de marché, l'ambition
 
-- **Cinq modèles**, choisis à la signature du premier bail, présentés en cartes avec trois plus, trois moins et quatre jauges : pur café · café-pâtisserie · café-snack · petit-déj et goûter · tout-en-un.
+- **Cinq modèles** (non construits), à choisir à l'ouverture du local : Le coin café · Café-boulangerie · Café-sandwicherie · La table du quartier · La grande maison. Dans le jeu, aucun bail n'est signé : le lot finit sur « Tu es prêt pour un local » et cite leurs noms.
 - **Aucun n'est le meilleur partout** : le quartier décide. La carte montre quels modèles vont à chaque emplacement.
 - **On peut changer**, jamais gratuitement. Avec plusieurs cafés : un modèle unique (moins cher à gérer) ou un modèle par quartier (mieux adapté).
 - **Pas de fin, pas de « gagné »** : le jeu affiche ta part de marché par quartier et dans la ville, et ton rang (« 2e café de Bourgogne »). Elle bouge tous les jours, on peut perdre du terrain. Les concurrents sont simulés, et le jeu le dit.
@@ -92,8 +92,8 @@ Règle donnée par le propriétaire, qui remplace celle de l'annexe « systèmes
 Les étapes sont des possibilités qui s'ouvrent, pas des portes à franchir : on peut rester un seul café pendant des semaines.
 
 Rue (coffre ou carriole) → rue avec la commune → petit local → coffee shop → extension → franchise → autres villes.
-Étape 1 vérifiée à la main : coffre, gamme normale à 8 DH, environ 53 clients et 270 DH nets par journée ; prêt remboursé en 5 journées.
-Durée totale estimée : environ 47 journées, soit une heure de jeu pour les étapes écrites. Les étapes 5 et suivantes ne sont que des cibles.
+Dans le jeu, l'étape 1 (prêt rendu et 1 000 DH en caisse) se franchit en 4 à 8 journées, et l'étape 2 (8 500 DH pour la caution) en 6 à 13 journées, mesurées par un robot.
+La durée du parcours complet est estimée dans `noss-noss/parcours.md`. Les étapes au-delà de la rue ne sont pas construites.
 
 ## 5. Les imprévus
 
@@ -142,13 +142,13 @@ Repris de la version 1, adapté à un jeu sans service au doigt :
 
 ## 8. Le poids
 
-Le propriétaire autorise 1 Mo et plus pour ce jeu. Le lot 1 pèse 148 Ko avec 4 quartiers (un test le limite à 150 Ko). Estimation pour le jeu complet, à revoir : nettement plus, avec les 36 quartiers, les saisons, les cinq modèles et les 109 événements. Le poids n'est plus une contrainte de conception ; on garde un fichier unique, sans réseau, et un contrôle du poids dans les tests pour rester léger sur un réseau lent.
+Le propriétaire autorise 1 Mo et plus pour ce jeu. Le lot 1 bis pèse 202 604 octets (198 Kio) avec 4 quartiers ; un test le limite à 200 Kio. Le jeu complet pèsera nettement plus. On garde un fichier unique, sans réseau, et un contrôle du poids dans les tests.
 
 ## 9. Lots
 
 | Lot | Contenu | Répond à |
 |---|---|---|
-| 1. La rue | ouverture, personnage, quelques quartiers, étapes 1 et 2, stock, prix, commune, saisie, 15 événements, sauvegarde, robot de test | regarder le café tourner et décider, est-ce prenant ? |
+| 1. La rue | ouverture, personnage, quelques quartiers, étapes 1 et 2, stock, prix, commune, saisie, 11 événements tirés au sort et 2 messages de tournée, sauvegarde, robot de test | regarder le café tourner et décider, est-ce prenant ? |
 | 2. Le local | étapes 3 et 4, personnel, matériel, marketing, banque, concurrents, saisons, série, score, partage, défi par lien | est-ce qu'on revient, est-ce que ça circule ? |
 | 3. La ville | tous les quartiers, extension, investisseurs, scénarios longs | est-ce que ça dure ? |
 | 4. La chaîne | franchise, autres villes, sons, équilibrage final | |

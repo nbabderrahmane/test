@@ -1,6 +1,6 @@
 # Noss-Noss : le parcours, du trottoir à la Bourse (24 décembre 2026)
 
-Suit le « Cap donné par le propriétaire » (`validation-proprietaire.md`), qui prime sur ce fichier. **Rien ici n'est codé ni simulé** : montants, durées et seuils sont des valeurs de départ, à régler au robot puis avec de vrais joueurs.
+Suit le « Cap donné par le propriétaire » (`validation-proprietaire.md`), qui prime sur ce fichier. **Les étapes 1 et 2 sont codées dans le lot 1 bis ; le reste ne l'est pas** (le crédit des proches et la bouilloire attendent le lot 1 ter). Montants, durées et seuils sont des valeurs de départ, à régler au robot puis avec de vrais joueurs.
 
 **L'idée en une phrase** : à chaque étape, le personnage se pose une question plus difficile, et reçoit l'outil pour y répondre.
 
@@ -276,7 +276,7 @@ Remplace le tableau du diagnostic. La caisse d'abord, les clients comptés ensui
 | **Fin de parcours creuse** | étapes 7 à 9 construites seulement si les étapes 3 à 6 retiennent |
 | **Leçon fausse** | chaque simplification est dite dans le carnet ; relecture par une personne du métier pour la banque, les parts et la bourse |
 | **Investisseur obligatoire** | un robot doit finir sans céder de part avant la bourse |
-| **Poids** | 149 Ko au lot 1. Mon ordre de grandeur pour la V1 : 350 à 500 Ko, non mesuré, sous la dérogation de 1 Mo. Surtout du texte et des tables ; mêmes décors réutilisés |
+| **Poids** | 202 604 octets (198 Kio) au lot 1 bis. Mon ordre de grandeur pour la V1 : 350 à 500 Ko, non mesuré, sous la dérogation de 1 Mo. Surtout du texte et des tables ; mêmes décors réutilisés |
 | **Sauvegarde** | chaque lot ajoute des champs : une vieille partie doit s'ouvrir, avec un test par version |
 | **Documents contradictoires** | à aligner sur ce parcours : `systemes.md` (frais, daret, taux, étapes), `strategie.md` (ambition, fin), la fiche et `histoire.md` |
 
