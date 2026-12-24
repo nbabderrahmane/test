@@ -36,3 +36,18 @@ Ces réponses priment sur les annexes quand elles les contredisent.
 3. **Le produit de base est le café noir** ; le noss-noss est le deuxième. Le nom de travail « Noss-Noss » reste à confirmer.
 4. **Prêt** : premier stock (environ 500 DH) + 1 000 DH = 1 500 DH.
 5. **La carte passe à 45 quartiers environ.**
+
+## Les vrais lieux du premier lot (donnés par le propriétaire)
+
+| Quartier | Lieu réel | Type d'emplacement (déduit, à confirmer) | Véhicule (déduit, à confirmer) |
+|---|---|---|---|
+| Maârif | rue Pelvoux | rue dense | carriole |
+| Maârif | près du marché aux fleurs | marché | carriole |
+| Derb Ghallef | près de la joutia | marché | carriole |
+| Derb Ghallef | rue Soumaya | rue dense | carriole |
+| Californie | quartier de la Colline | bord de route | voiture |
+| Ville Verte | près de l'université internationale | école, faculté | les deux |
+| Ville Verte | vers la sortie d'autoroute | sortie de ville | voiture |
+
+Le propriétaire n'a pas précisé voiture ou carriole : ces deux colonnes sont une déduction de la session principale à partir de sa règle (voiture au bord des routes et aux sorties, carriole dans les rues denses).
+Les autres emplacements de chaque quartier (six au total) restent provisoires, nommés par leur type seulement, sans nom de lieu inventé.
