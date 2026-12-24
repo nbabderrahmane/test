@@ -86,3 +86,50 @@ Confirmé : le rhabillage n'a pas touché au moteur (bloc identique octet pour o
 **Vérification finale Opus (commit abcbdcc)** : les sept corrections tiennent (rejouées une par une, 60 000 suites aléatoires sur les gammes sans gain). Un défaut restant, corrigé ensuite : double appui à l'ouverture d'une feuille (« Rembourser », « Matériel », « Rester chez toi »), verrou étendu et test 21 étendu aux deux largeurs. Boutons de gamme : « coûte X DH » / « rend X DH ». `npm test` 21/21, 148 664 octets. Cette dernière correction (six lignes) est celle proposée par le relecteur ; elle n'a pas été relue une seconde fois.
 
 **Lot 1 : revues et contrôles passés.** Reste hors lot : essai sur un vrai téléphone et dans la webview de la super-app.
+
+---
+
+# Lot 1 bis : revue Opus et contrôles Haiku (24 décembre)
+
+Périmètre : 8049e41..9818252 (trois groupes). Suite : 62/62. Poids : 202 604 octets.
+Verdict : **livrable après correction des défauts 1 à 9.** La caisse est juste (17 012 journées au hasard) ; ce sont les phrases d'effet constaté qui mentent.
+`J` = games/noss-noss/index.html (lignes au commit 9818252).
+
+## Défauts
+1. **Bloquant.** À 320×568, « Continuer » sort de l'écran au bilan quand `#loss` empile perte, effet, publicité et part (J:2685-2723, `fitReport` ne replie que `#say`). Cas : déménager pendant des prospectus ; acheter la semi-pro pendant une publicité. Deux lignes au plus dans `#loss`, le reste derrière « message » ; cas à ajouter au test 48.
+2. **Bloquant.** Carte de fidélité : gains inventés (J:848, 851, 889). `ad.regs` ignore le plafond d'habitués et les 10 % perdus en rupture. Carriole, Bureaux du Maârif, 20 habitués (plafond 24), 5 jours : annoncé 29 clients, 290 DH, 26 habitués ; vrai : 0 client de plus, 4 habitués. Dégustation : `stars0` figé, la hausse normale lui est créditée (annoncé +1,5 étoile et 15 clients ; vrai 12). Correction : compteur « sans publicité » qui évolue chaque soir.
+3. **Bloquant.** « Nouvelle place : N cafés de plus » peut dire l'inverse (J:769-778, 1124, 2674). (a) matinée perdue exclue ; (b) `bet.was` ne garde pas les prix (Station Maârif → Station Californie avec prix ajustés : prévu +12, constaté +27, vrai −8) ; (c) « Personne n'attendait » avec 103 arrêts et 84 servis. Le test 45 ne voit rien.
+4. « Il a meilleure réputation (★) » affiché quand la cause est la promo de Hajj Larbi (J:316, 749). Deux causes séparées, `rival` et `hajj`.
+5. « Sur 10 clients du coin, N viennent chez toi » ne sort pas de la demande (J:517, poids fixe 3). Bord de route sans concurrent : affiché 6, moteur 10. Calculer depuis le flux : arrêtés ÷ (arrêtés + partis chez un concurrent).
+6. Changer de gamme casse les montants entiers et peut rapporter de l'argent (J:1176, 1186, 1196-1199) : `Math.round` dans `gammeCost`, « caisse entière » au test 23.
+7. Grosse commande et Si Brahim (J:638-645, 2409) : commande vérifiée avant la livraison du matin ; l'écran promet `40 × ton prix`, le moteur paie `40 × min(ton prix, prix du coin)`.
+8. Le prix du quartier n'est plus affiché nulle part (`priceWords` mort, J:218). Après un déménagement on vend trop bas sans indice. « Jamais essayé : sans doute plus » (J:2267) contredit la prévision dessous dans 15 cas sur 364.
+9. Règle d'apprentissage incomplète : (a) Rupture de café (A1), Vendredi midi (H11), Pluie (H9) imposent une perte sans annonce ni premier essai, et peuvent tomber le matin où l'enseigne arrive (J:685) ; (b) riposte à Hajj Larbi sans effet prévu ni constaté (J:2415) ; (c) dégustation et fidélité sans effet prévu ; dégustation vendue 90 DH pour rien à 3,5 étoiles.
+10. « 120 passent → 120 s'arrêtent » (J:739-750) : « passent » est construit à partir des arrêts. Le définir sans enseigne ni publicité, et ajouter la cause « ne t'ont pas remarqué ».
+11. Le robot utilise une information cachée (tools/noss-noss/robot.js l.39 et 58 : `refPrice` exact, table des ripostes). Sans elle : local au jour 16-17 ; joueur simple : 21-22, 27 au pire.
+12. Mineur. « Reviendront » par paquets de 4 (J:506).
+13. Mineur. « sans perdre de clients » validé avec 15 % de moins (J:980) ; Si Brahim « demain » pour la première commande livrée tout de suite (J:2448) ; « 1 cafés » (J:2674).
+14. Mineur. Textes et écrans morts : `U.age, years, where, settle, otherDistrict, buy, freePlay, milkGone`, `TXT.slots`, écrans `gamme` et `district` (J:2213-2223), `ART.glasses`, `ART.districtCard`.
+
+Trouvés hors revue :
+15. **Bloquant.** L'écran de saisie affiche « undefined » quatre fois (J:2235-2236 : `U.seized, seizedText, stay, stayNote` absents de `TXT.ui` depuis 8ab7080). Le test 13 ne lit pas le contenu.
+16. Le dépannage s'ajoute à la dette (J:597), sans limite ; le lait dépanné n'y est pas (J:599). `parcours.md` : offert une fois, sans dette.
+17. Jour 9 : `sign` ouvre ensemble la publicité, l'enseigne, le parasol et les événements (J:404, 1033, 1067, 685).
+
+## Tests
+- 58 (1,05 → 1,03) : affaibli. Mesurer les arrêts, revenir à 1,05.
+- 17 (`dense.aff.eco` 0,8 → 0,5) : réglage fait pour le test. Revenir à 0,8 et exiger Classique meilleur dans une rue dense sur trois.
+- 5 (≤ 13) : acceptable.
+- 45 et 61 : titres plus larges que ce qu'ils prouvent.
+
+## Équilibre
+- Publicité offerte, machine pleine : c'est la leçon ; le dire (« ta machine est au maximum »).
+- Si Brahim : afficher l'économie sur la commande (168 contre 212 DH pour 60 cafés), pas par tasse.
+- Derb Ghallef : `pay` 0,9. Californie domine (643 DH/j contre 470) : `pay` 1,35 → vers 1,2.
+- Hajj Larbi suit le joueur partout : le lier à son quartier.
+
+## Contrôles Haiku (9818252)
+Passés : tests, poids, aucun réseau, stockage, aléa à graine, postMessage, crochets, français. Échoué : docs périmées, corrigées au commit 38e9720.
+
+## Non vérifié
+Vrai téléphone, webview, vraies sauvegardes du lot 1, débutants.
