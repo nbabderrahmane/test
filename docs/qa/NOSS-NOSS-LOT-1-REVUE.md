@@ -40,3 +40,23 @@ Réserves restantes :
 - **Joueur négligent** (n° 11) : seul celui qui n'achète jamais de stock échoue. Un joueur qui ne rachète qu'après une rupture passe l'étape 1 en 4 à 6 journées, comme un joueur attentif. Choix assumé : les premiers niveaux restent très faciles ; la difficulté viendra des étapes suivantes.
 - Le dessin est isolé entre `/* ART START */` et `/* ART END */` ; les styles CSS et les petits dessins SVG sont hors de ce bloc.
 - Cette passe de corrections n'a pas été relue par Opus. Rien n'a été testé sur un vrai téléphone.
+
+# Seconde revue Opus (24 décembre 2026, commit b99c791)
+
+Verdict : **livrable après corrections**. Avant livraison : n° 1 à 5. Ensuite : n° 6 à 12. `npm test` 17/17 chez le relecteur. Rien vu sur un vrai téléphone.
+Confirmé : le rhabillage n'a pas touché au moteur (bloc identique octet pour octet) ni affaibli un test ; cibles de 44 px, pas de défilement, texte de 12 px au moins, contrastes suffisants (crème sur nuit 13,1 ; sur turquoise 4,95 ; sur vermillon 4,52) ; couleur jamais seule ; reprise et commune sans régression ; passage voiture à 0,053 honnête.
+
+| # | Défaut | Cas concret | Correction |
+|---|---|---|---|
+| 1 | Faille : le café au prix éco dans toutes les gammes (`changeGamme` l.645-660, l.625) | premium : passer en « Petit prix », acheter 3 paquets, revenir en premium : 150 doses pour 90 DH au lieu de 450, jeton de gamme et habitués rendus. +21 à 23 % de gain en premium sur 15 journées | **Décision de la session principale** : au changement de gamme, le café en stock est réévalué au prix de la nouvelle gamme : on paie l'écart en montant, rien n'est rendu en descendant ; si la caisse ne suffit pas, le changement est refusé avec le montant affiché. Plus de jeton ni d'habitués rendus dès qu'un achat de café a eu lieu depuis le changement. Test : aller, achat, retour ne fait rien gagner |
+| 2 | La réussite de l'étape 1 n'est jamais annoncée (l.633, l.1809) | on la gagne en remboursant le matin : 40 parties sur 40 sans message | garder `stageUp` dans l'état, l'afficher aussitôt ; tester ce parcours |
+| 3 | Le test 16 ne prouve pas la réparation des sauvegardes (spec l.557) | il exige seulement un bouton visible ; `mend` supprimé, le test reste vert | hors de `v`, `vehicle`, `gamme`, `district`, `spot` : exiger que l'écran, le jour et la caisse soient conservés |
+| 4 | Le test 7 laisse passer deux règles de la commune (spec l.276) | journée avertie coupée après l'avertissement ; avertissements effacés même si le joueur est revenu pendant la tournée | vérifier `run.t === 60` et les quatre valeurs de `report.by` positives ; ajouter retour pendant la tournée puis départ, exiger `warn === 2` |
+| 5 | Un double tap sur « Finir la journée » saute le bilan | trois taps à 90 ms : bilan, matin, journée suivante ouverte sans décision | ignorer les taps environ 400 ms après un changement d'écran |
+| 6 | Un jeton se perd en annulant un changement de gamme (l.645-652) | Premium, café +0,5, retour Classique : 2 jetons au lieu de 3 | rendre aussi le jeton de prix ; ajouter au test 13 |
+| 7 | Le premium n'est la meilleure gamme nulle part | voiture à l'école : 41 % du classique ; bureaux avec machine semi-pro : 12 589 contre 12 954 | étendre le test 17 à la voiture ; **exiger que chaque gamme soit la meilleure sur au moins un type de place** (premium : bureaux et quartier aisé ; éco : usine, marché, école), comme le veut `systemes.md` §2 |
+| 8 | La pluie est figée et muette (l.1236-1240) | gouttes immobiles, alignées en bandes en 430 ; aucun texte ne dit qu'il pleut | gouttes animées et mieux réparties, « Pluie » à côté du jour, pas de soleil ; image fixe en animations réduites |
+| 9 | À 320 px les messages du matin écrasent la scène (l.1560) | trois messages : scène de 111 px au lieu de 215 | deux messages au plus, les autres derrière « + 2 messages » ; masquer la plaque sous 120 px |
+| 10 | Débordements à 320 px | « Rembourser » coupé à trois boutons (l.1576) ; « 7 % » sur deux lignes (l.1647) ; « Californie » touche les bords (l.1508) | marges, espace insécable ; `checkScreen` compare aussi le texte à son bouton |
+| 11 | Le test 18 ne vérifie pas que le dessin existe | des toiles vides passeraient | vérifier que chaque toile contient plusieurs couleurs ; seuil à 600 ms |
+| 12 | Restes de l'ancien habillage | `placeName` jamais appelée ; `TXT.title`, `city`, `shop`, `phoneDown`, `today` inutilisés ; `WHO` hors du bloc ART | supprimer, déplacer |
