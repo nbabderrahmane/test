@@ -49,10 +49,11 @@ function morning(g, opts) {
   }
   for (const p of E.menu(g)) {
     const v = Math.max(p === 'noir' ? E.CFG.minNoir || 0 : 0, Math.round(E.refPrice(g, p)));
-    if (g.price[p] !== v && can(g, { type: 'price', p, v }) && g.tokens > 1) E.apply(g, { type: 'price', p, v });
+    if (g.price[p] !== v && can(g, { type: 'price', p, v })) E.apply(g, { type: 'price', p, v });
   }
   if (low(g) && can(g, { type: 'refill' })) E.apply(g, { type: 'refill' });
-  if (g.stage === 1 && g.debt > 0 && g.cash >= g.debt + E.CFG.keep) {
+  // pays back once a day of orders would still be there afterwards
+  if (g.stage === 1 && g.debt > 0 && g.cash >= g.debt + E.CFG.keep + 200) {
     const a = E.legal(g).filter(x => x.type === 'repay').pop();
     if (a) E.apply(g, a);
   }
