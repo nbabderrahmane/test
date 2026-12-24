@@ -1,0 +1,15 @@
+'use strict';
+// Loads the pure engine out of the game file (between the ENGINE markers), so that the robot and the
+// tests play exactly the shipped rules.
+const fs = require('node:fs');
+const path = require('node:path');
+const FILE = process.env.GAME_FILE || path.join(__dirname, '..', '..', 'games', 'noss-noss', 'index.html');
+
+function load(file = FILE) {
+  const src = fs.readFileSync(file, 'utf8');
+  const code = src.slice(src.indexOf('/* ENGINE START */'), src.indexOf('/* ENGINE END */'));
+  const names = ['CFG', 'TYPES', 'DISTRICTS', 'EV', 'hashRng', 'newGame', 'apply', 'step', 'legal', 'isLegal', 'estimate',
+    'allowed', 'need', 'room', 'stockOf', 'menu', 'spotType', 'refPrice', 'lotPrice', 'refillLots', 'slotDemand', 'regulars', 'startDay'];
+  return new Function(code + '\nreturn {' + names.join(',') + '};')();
+}
+module.exports = { load, FILE };

@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#141010">
+<title>Noss-Noss</title>
+<style>
+:root{--bg:#FFF7EA;--sf:#fff;--sand:#F3E3C8;--hd:#141010;--ink:#1B1612;--ink2:#5A4E44;--err:#B3261E;--money:#FFB81C;--blue:#1F5FA6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+[hidden]{display:none!important}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:var(--hd);color:#fff;border-bottom:4px solid var(--blue);min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;font-weight:800;font-variant-numeric:tabular-nums}
+header span{white-space:nowrap}
+header .pill{background:var(--money);color:var(--ink);border-radius:20px;padding:4px 12px}
+#main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px}
+h2{font-size:19px;font-weight:800}
+.sub{color:var(--ink2);font-size:14px}
+button,input{font:inherit;color:var(--ink)}
+button{flex:none;min-height:48px;min-width:44px;border:2px solid var(--ink);border-radius:14px;background:var(--sf);box-shadow:0 3px 0 var(--ink);font-weight:700;padding:4px 10px;cursor:pointer;touch-action:manipulation;user-select:none}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button.main{background:var(--blue);color:#fff;min-height:56px;font-size:19px;font-weight:800}
+button.on{background:var(--ink);color:#fff}
+button:disabled{opacity:.45}
+button.link{border:0;box-shadow:none;background:none;text-decoration:underline;color:var(--ink2);min-height:44px;font-weight:400}
+button small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+button.on small{color:#fff}
+.grow{flex:1;min-height:0}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.card{background:var(--sf);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:8px 11px}
+.warn{background:var(--sand);font-size:14px}
+.phone{flex:1;min-height:0;border:3px solid var(--ink);border-radius:26px;background:var(--sf);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;overflow:hidden}
+.msg{align-self:flex-start;max-width:92%;background:var(--sand);border:2px solid var(--ink);border-radius:14px 14px 14px 3px;padding:8px 12px}
+.msg b{display:block;font-size:13px;color:var(--ink2)}
+.big{font-size:22px;font-weight:800;text-align:center}
+.vids{display:flex;gap:8px;justify-content:center}
+.vids svg{width:30%;max-width:100px;height:auto}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.scene{flex:1;min-height:60px;position:relative;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--bg)}
+.scene canvas{position:absolute;inset:0}
+.scene.map{flex:0 1 auto;aspect-ratio:292/182;width:100%}
+.band{position:absolute;left:6px;right:6px;top:6px;display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:2px 10px;font-size:14px;min-height:30px}
+.band b,.band span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band>span{margin-left:auto;color:var(--ink2)}
+.band u{flex:1;position:relative;height:6px;border-radius:4px;background:var(--money);opacity:.95}
+.band u i{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--money);border:2px solid var(--ink)}
+.over{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:5px}
+.pins{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.pins button{padding:0;min-width:0}
+.pins button.on{background:var(--blue)}
+.pins button.off{background:#E2CFA8;color:var(--ink2);border-style:dashed}
+button.vehicle{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px;gap:4px}
+button.vehicle canvas{flex:1;min-height:0;border-radius:8px}
+button.district{display:flex;align-items:center;gap:10px;padding:5px;text-align:left}
+button.district canvas{width:112px;height:76px;flex:none;border-radius:8px}
+button.small{font-size:14px;min-height:44px}
+.jars{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-variant-numeric:tabular-nums}
+.jar{display:flex;flex-direction:column;align-items:center;border:2px dashed transparent;border-radius:10px;padding:1px}
+.jar div{display:flex;align-items:center;gap:4px}
+.jar svg{width:32px;height:32px}
+.jar small{font-size:12px;color:var(--ink2);line-height:1.1}
+.jar.low{border-color:var(--err);background:#fff}
+.jar.low b{color:var(--err)}
+.jar.fresh svg{animation:shake .4s 1}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.jar.fresh svg{animation:none}}
+.till{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.till>div:first-child{display:flex;flex-direction:column;min-width:0}
+.till .big{text-align:left;font-size:25px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stacks{display:flex;gap:6px;align-items:flex-end;font-size:12px;color:var(--ink2);text-align:center;font-variant-numeric:tabular-nums}
+.stacks>div{display:flex;flex-direction:column;align-items:center;min-width:34px;white-space:nowrap}
+.stacks u{display:flex;flex-direction:column-reverse;justify-content:flex-start;height:38px;width:24px;border-bottom:2px solid var(--ink);text-decoration:none}
+.stacks u i{display:block;height:4px;background:var(--money);border:1px solid var(--ink);border-radius:2px;flex:none}
+.stacks b{color:var(--ink)}
+.stacks .now{color:var(--ink);font-weight:800}
+.gaugebar{display:block;height:8px;border:2px solid var(--ink);border-radius:5px;background:#fff;text-decoration:none;overflow:hidden}
+.gaugebar i{display:block;height:100%;background:var(--money)}
+.controls>button:first-child{flex:none;width:56px}
+.controls>button.main{min-height:50px}
+.gauge{display:flex;align-items:center;gap:5px;font-size:14px}
+.gauge span{width:92px;flex:none}
+.gauge i{width:15px;height:10px;border:1.5px solid var(--ink);border-radius:3px;background:var(--sf)}
+.gauge i.f{background:var(--ink)}
+.gauge em{font-size:13px;white-space:nowrap}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.acts button{padding:2px;font-size:14px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.acts svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tok{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.tok i{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;margin-left:4px;vertical-align:-2px}
+.tok i.f{background:var(--accent)}
+#sheet{position:fixed;inset:0;background:rgba(27,22,18,.55);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet>div{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:var(--bg);border-top:3px solid var(--ink);border-radius:20px 20px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.line>span{flex:1;min-width:0}
+.line>.val{width:44px;flex:none;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+input[type=text]{width:100%;height:46px;border:2px solid var(--ink);border-radius:12px;padding:0 10px;background:var(--sf);user-select:text}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+label{font-size:14px;color:var(--ink2);display:block}
+@media (max-height:620px){#main{gap:5px;padding:6px 8px}h2{font-size:17px}.card{padding:5px 9px}button.main{min-height:48px}.phone{gap:8px;padding:10px}.tight{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="hd"></header>
+<div id="main"></div>
+</div>
+<div id="sheet" hidden><div></div></div>
+<script>
+'use strict';
+// ---- texts (French, short) --------------------------------------------------------------------
+var TXT = {
+  title: 'Noss-Noss',
+  items: { coffee: 'Café', milk: 'Lait', cups: 'Gobelets', sugar: 'Sucre et thé' },
+  lot: { coffee: '50 doses', milk: '10 doses', cups: '100', sugar: '200' },
+  products: { noir: 'Café noir', noss: 'Noss-noss', the: 'Thé à la menthe', louiza: 'Louiza', creme: 'Café crème', cappu: 'Cappuccino' },
+  gammes: { eco: ['Petit prix', 'beaucoup de monde, petite marge'], std: ['Classique', 'le bon équilibre'], prem: ['Premium', 'belle marge, il faut une bonne machine'] },
+  vehicles: { car: ['Le coffre de la voiture', 'Gratuit. Essence 20 DH par jour. Bords de route.'], cart: ['La carriole', '200 DH. Rues denses, bureaux, usines.'] },
+  types: {
+    road: ['Bord de route', 'Route'], station: ['Station-service', 'Station'], exit: ['Sortie de ville', 'Sortie'], dense: ['Rue dense', 'Rue'],
+    office: ['Bureaux', 'Bureaux'], factory: ['Usine', 'Usine'], school: ['École', 'École'], market: ['Marché', 'Marché']
+  },
+  crowd: { road: 'Automobilistes, matin et soir', station: 'Routiers et pressés, toute la journée', exit: 'Départs du matin, retours du soir', dense: 'Voisins, surtout le soir', office: 'Salariés, matin et midi', factory: 'Ouvriers, tôt le matin', school: 'Élèves et profs, petits budgets', market: 'Gens qui font les courses, à midi' },
+  comp: { cafe: 'café voisin', chain: 'franchise' },
+  expo: { low: ['rare', 1], mid: ['parfois', 3], high: ['souvent', 5] },
+  slots: ['Matin', 'Midi', 'Après-midi', 'Soir'], slotShort: ['Matin', 'Midi', 'Ap.-m.', 'Soir'],
+  upgrades: { sign: ['Enseigne', 'plus de passants s’arrêtent'], thermos: ['Thermos et glacière', 'sert plus vite, lait 1 jour de plus'], parasol: ['Parasol', 'plus de monde, moins gêné par la pluie'], semi: ['Machine semi-pro', 'sert plus vite, meilleur café'] },
+  intro: {
+    a1: ['Encore un qui a réussi. Et encore une.', 'Défiler'],
+    a3: ['Ils ont tous commencé petit.', 'C’est mon tour'],
+    b1: ['Salam ! J’ai une machine à café qui ne tourne pas. J’ai pensé à toi.', 'Répondre'],
+    b2: ['Tu la veux ? Je te la donne. Lance ton truc.', 'Je la prends', 'J’hésite…'],
+    b2b: ['Tu hésites depuis deux ans. Elle t’attend en bas.', 'Bon, d’accord'],
+    b3: ['Yassine m’a dit. J’ai 1 500 DH pour toi. C’est un prêt, je compte.', 'Merci khalti']
+  },
+  ev: {
+    C3: ['Client fidèle', 'Un voisin vient chaque matin depuis une semaine.', 'Carte de fidélité', 'Lui offrir un café'],
+    A6: ['Achat groupé', 'Trois vendeurs commandent ensemble. Tu en es ?', 'Oui, ensemble', 'Non merci'],
+    M7: ['Le cousin bricoleur', 'Ton cousin propose de réviser la machine.', 'Révision complète', 'Apprendre avec lui'],
+    C6: ['Vidéo du quartier', 'Une vidéo de ton café tourne sur les téléphones.', 'En profiter', 'Rester discret'],
+    L5: ['Nouveau voisinage', 'Un centre d’appels ouvre près de toi.', 'S’installer devant', 'Formule du matin'],
+    H6: ['Soir de match', 'Grand match ce soir, tout le monde sort.', 'Prévoir plus', 'Comme d’habitude'],
+    A1: ['Rupture de café', 'Ton fournisseur en manque cette semaine.', 'Payer plus cher', 'Faire sans'],
+    M1: ['La machine tousse', 'Elle est fatiguée et risque de s’arrêter.', 'Réparer', 'Bricoler'],
+    H9: ['Pluie demain', 'La météo annonce la pluie.', 'Sortir la bâche', 'Journée courte'],
+    F1: ['Échéance du prêt', 'Khalti Fatima : « Dans deux jours, 100 DH ? »', 'Payer à l’heure', 'Demander un report'],
+    C4: ['Grosse commande', 'Un bureau veut 40 cafés noirs demain. Il faut 40 doses, gobelets et sucres.', 'Accepter', 'Refuser'],
+    V1: ['La famille a besoin', 'Ton oncle aimerait récupérer une partie du prêt.', 'Rendre un peu', 'Demander un mois'],
+    H11: ['Vendredi midi', 'Le quartier déjeune en famille : moins de monde.', 'Fermer à midi', 'Rester ouvert']
+  },
+  round: {
+    soon: 'Mouad : « Ils tournent dans le coin cette semaine. » Tournée ici dès demain.',
+    here: 'Tournée ici jusqu’au jour ',
+    away: 'Tournée à ',
+    warn1: 'La commune : « S’il vous plaît, libérez la place quelques jours. » Rien n’est pris.',
+    warn2: 'La commune, plus ferme : « On vous l’a déjà demandé. La prochaine fois, on saisit. »',
+    warn3: 'La commune : « Désolés, cette fois on doit saisir le matériel. » Finissez la journée.',
+    cleared: 'Tournée respectée : avertissements effacés.'
+  },
+  notice: { duepaid: 'Khalti Fatima a bien reçu l’échéance.', orderok: 'Commande de 40 cafés livrée et payée.', orderko: 'Stock insuffisant : commande annulée.' },
+  short: { coffee: 'café', milk: 'lait', cups: 'gobelets', sugar: 'sucre' },
+  ui: {
+    day: 'Jour', stars: 'Étoiles', menu: 'Menu', city: 'Casablanca', shop: 'Commerce qui marche', friend: 'Yassine', aunt: 'Khalti Fatima',
+    phoneDown: 'Tu poses le téléphone.', skipStory: 'Passer l’histoire', who: 'Qui es-tu ?', man: 'Un homme', woman: 'Une femme',
+    age: 'Âge', years: 'ans', firstName: 'Ton prénom', cafeName: 'Le nom de ton café', go: 'Continuer', back: 'Retour',
+    privacy: 'Ces infos restent sur ton téléphone.', fromWhere: 'Tu vends d’où ?', whichCoffee: 'Quel café tu sers ?', pack: 'paquet', cupAround: 'tasse vers',
+    yourDistrict: 'Ton quartier', places: 'places pour toi', where: 'où ?', pickPin: 'Touche un numéro pour voir la place.',
+    both: 'voiture ou carriole', veh: { car: 'voiture', cart: 'carriole' }, notFor: { car: 'Pas pour la voiture', cart: 'Pas pour la carriole' },
+    traffic: 'Passage', rivals: 'Concurrence', city_hall: 'Commune', levels: ['calme', 'bon', 'fort'], none: 'aucune', perDay: '≈ {} clients par jour',
+    moveHere: 'Aller ici (1 décision)', settle: 'Je m’installe ici', otherDistrict: 'Autre quartier', sugar: 'Sucre',
+    untilDay: 'jusqu’au jour', warning: 'avertissement', leave: 'Change de quartier ou reste chez toi.', helped: 'La famille t’a dépanné en stock.',
+    goal1: 'Objectif : rendre {}, puis garder 1 000 DH.', goal2: 'Caution du local', goal3: 'La rue, à ton rythme.', decisions: 'Décisions du jour',
+    stock: 'Stock', prices: 'Prix', place: 'Place', gear: 'Matériel', repay: 'Rembourser', sign: 'Signer le bail', skip: 'Rester chez toi', open: 'Ouvrir la journée',
+    close: 'Fermer', noToken: 'Plus de décision aujourd’hui.', refill: 'Refaire le plein', less: 'Moins', more: 'Plus', buy: 'Acheter', dShort: 'j',
+    priceRule: 'Changer les prix : 1 décision par jour.', priceWords: ['bon marché', 'prix d’ici', 'cher ici'], owned: 'Acquis', wear: 'Usure de la machine',
+    auntSays: '« Je ne te presse pas. Mais je compte. » Reste : {}', giveBack: 'Rendre {} (1 décision)', needCash: 'Il faut {} et une décision libre.',
+    goal: 'Objectif', freePlay: 'jouer à ton rythme', rule: 'La commune : un avertissement poli, puis on s’absente le temps de la tournée. Trois avertissements : saisie.',
+    restart: 'Recommencer', erase: 'Tout effacer ?', lost: 'Ta partie sera perdue.', yesRestart: 'Oui, recommencer', noKeep: 'Non, garder',
+    today: 'Aujourd’hui', finish: 'Finir la journée', counters: ['recette', 'servis', 'partis'], outOf: 'Plus de {} : des clients repartent.', longQueue: 'La file est trop longue.', express: 'Réassort express',
+    report: 'Bilan du jour {}', homeDay: 'Jour {} à la maison', stageUp: '<b>Étape réussie !</b> Prêt remboursé. Objectif : la caution d’un local, 3 000 DH.',
+    revenue: 'Recette', spending: 'Dépenses', gained: 'Gagné ▲', spentNet: 'Dépensé ▼', served: 'Clients servis', lostQueue: 'Partis : file', lostStock: 'Partis : rupture', spoiled: 'Lait tourné', doses: 'doses',
+    seized: 'Matériel saisi', seizedText: 'Trois avertissements : le stock et le matériel partent. Tu gardes ta caisse, tes habitués et ton métier.',
+    stay: 'Rester dans la rue', stayNote: 'La famille te reprête une machine', local: 'Louer un local', localNote: 'La famille avance ce qui manque',
+    newStart: 'Un nouveau départ', leased: 'Bail signé !', walls: '{} aura des murs. La suite arrive :', keepStreet: 'Continuer dans la rue', nothing: 'rien ne change',
+    fx: { cl: ' % de clients', cap: 'service', cost: 'café +', hab: 'habitués', st: 'doses de café', us: 'machine reposée', rep: 'bonne réputation', dt: 'dette +', due: 'dans 2 jours', repay: ', dette réduite', order: 'demain' },
+    tips: {
+      seized: 'Aïe. On respire, et on repart.', round: 'Une tournée passe ici : va ailleurs demain, ou reste chez toi.', short: 'Achète plus de {} avant d’ouvrir.',
+      milk: 'Du lait a tourné : achète-en moins, ou prends une glacière.', raise: 'La file est longue : monte un peu les prix.', queue: 'La file est longue : thermos ou machine semi-pro.',
+      repay: 'Tu peux rembourser Khalti Fatima. Fais-le !', lease: 'Tu as la caution : signe le bail quand tu veux.', restock: 'Demain, commence par refaire le plein.',
+      sign: 'Une enseigne ferait venir plus de monde.', fine: 'Belle journée. Garde le cap.'
+    }
+  },
+  next: [['Le coin café', 'café et thé, rien d’autre'], ['Café-boulangerie', 'msemen, viennoiseries'], ['Café-sandwicherie', 'le midi des bureaux'], ['La table du quartier', 'petit déjeuner, goûter'], ['La grande maison', 'tous les repas']]
+};
+
+/* ENGINE START */
+// ---- constants (balance) ---------------------------------------------------------------------
+var CFG = {
+  loan: 1500, keep: 1000, deposit: 3000, tokens: 3, slots: 4, ticks: 15,
+  firstStock: { coffee: 100, milk: 40, cups: 100, sugar: 200 },
+  // one supplier; `lot` units for `price` DH (coffee price depends on the range)
+  items: { coffee: { lot: 50, price: { eco: 30, std: 60, prem: 150 } }, milk: { lot: 10, price: 8 }, cups: { lot: 100, price: 40 }, sugar: { lot: 200, price: 20 } },
+  express: 1.2,                 // surcharge of an order placed while the day runs (delivered at the next slot)
+  milkDays: 2,
+  vehicles: {
+    car: { price: 0, fuel: 20, draw: 0.068, storage: 120, regulars: 1, lostSlot: 0 },
+    cart: { price: 200, fuel: 0, draw: 0.120, storage: 200, regulars: 2, lostSlot: 1 }
+  },
+  gammes: {
+    eco: { price: 0.9, elast: 2, quality: 1, rate: 1.2, loyal: 0.01, fourth: 'louiza' },
+    std: { price: 1, elast: 1.5, quality: 2, rate: 1, loyal: 0.02, fourth: 'creme' },
+    prem: { price: 1.4, elast: 1, quality: 4, rate: 0.8, loyal: 0.03, fourth: 'cappu' }
+  },
+  products: {
+    noir: { share: 0.50, ref: 1, use: { coffee: 1, cups: 1, sugar: 1 } },
+    noss: { share: 0.28, ref: 1.05, use: { coffee: 1, milk: 1, cups: 1, sugar: 1 } },
+    the: { share: 0.14, ref: 0.9, use: { cups: 1, sugar: 2 } },
+    louiza: { share: 0.08, ref: 0.9, use: { cups: 1, sugar: 1 } },
+    creme: { share: 0.08, ref: 1.2, use: { coffee: 1, milk: 2, cups: 1, sugar: 1 } },
+    cappu: { share: 0.08, ref: 1.4, use: { coffee: 1, milk: 2, cups: 1, sugar: 1 } }
+  },
+  machines: { gift: { rate: 20, quality: 2, wear: 7 }, semi: { rate: 32, quality: 3, wear: 3 } },
+  upgrades: { sign: 200, thermos: 150, parasol: 250, semi: 900 },
+  starsStart: 2, starsMax: 3.5, compFans: { cafe: 3, chain: 5 },
+  round: { days: 5, quiet: 4, force: 14, first: 3, chance: { low: 0.07, mid: 0.12, high: 0.18 } },
+  refRevenue: { 1: 300, 2: 450, 3: 450 }
+};
+// P = people passing per slot (morning, noon, afternoon, evening); aff = fit of each range
+var TYPES = {
+  road: { veh: ['car'], p: [300, 200, 240, 260], ref: 8, comp: null, expo: 'low', aff: { eco: 0.9, std: 1, prem: 0.7 } },
+  station: { veh: ['car'], p: [340, 260, 260, 300], ref: 8, comp: null, expo: 'low', aff: { eco: 0.8, std: 1, prem: 0.9 } },
+  exit: { veh: ['car'], p: [420, 180, 200, 380], ref: 9, comp: null, expo: 'mid', aff: { eco: 0.9, std: 1, prem: 0.8 } },
+  dense: { veh: ['cart'], p: [280, 200, 240, 300], ref: 8, comp: 'cafe', expo: 'mid', aff: { eco: 1.1, std: 1, prem: 0.3 } },
+  office: { veh: ['cart'], p: [420, 320, 200, 80], ref: 10, comp: 'chain', expo: 'high', aff: { eco: 0.5, std: 1, prem: 0.9 } },
+  factory: { veh: ['cart'], p: [460, 260, 120, 240], ref: 8, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.2 } },
+  school: { veh: ['car', 'cart'], p: [300, 220, 280, 60], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.2 } },
+  market: { veh: ['cart'], p: [260, 340, 240, 140], ref: 8, comp: 'cafe', expo: 'high', aff: { eco: 1.2, std: 1, prem: 0.3 } }
+};
+// ---- districts (named spots are the owner's real places; the others are named by their type) ----
+// map: 8 rows of 8 cells. . pavement, = road, t road with taxi, _ sand, H flats, O offices, S school,
+// F faculty, M market, E grocery, C cafe, K chain, G fuel station, P parking, V garden, U factory, X city exit
+var DISTRICTS = [
+  { id: 'maarif', name: 'Maârif', note: 'Boutiques et bureaux', map: ['HHOOHKHH', 'H..O...H', '========', 'H.C..MMH', 'HH.HH.MH', 'S....H.H', '==t=====', 'G.PH.HVH'],
+    spots: [['office', 3, 1], ['dense', 1, 3, 'Rue Pelvoux'], ['market', 5, 3, 'Marché aux fleurs'], ['school', 1, 5], ['road', 6, 5], ['station', 1, 7]] },
+  { id: 'ghallef', name: 'Derb Ghallef', note: 'Souk et ruelles animées', map: ['MMHHUUHH', 'M.MH.U.H', '.....H..', 'HH.E.HHH', 'HHC....S', '========', 'H.H.HH.H', 'VH_H.=XH'],
+    spots: [['market', 1, 1, 'La joutia'], ['factory', 4, 1], ['dense', 2, 3, 'Rue Soumaya'], ['school', 6, 4], ['road', 3, 6], ['exit', 6, 6]] },
+  { id: 'californie', name: 'Californie', note: 'Villas, écoles et bureaux', map: ['VHVVHOOV', 'HS.HV..O', '...V..HH', '====t===', 'V.H..HVH', 'HV..VH.V', 'G.P=====', 'VHH=X.HV'],
+    spots: [['school', 2, 1], ['office', 5, 1], ['dense', 1, 4], ['road', 4, 4, 'La Colline'], ['station', 1, 6], ['exit', 4, 7]] },
+  { id: 'villeverte', name: 'Ville Verte', note: 'Verdure et route du sud', map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
+    spots: [['office', 3, 1], ['school', 3, 2, 'Université internationale'], ['factory', 6, 3], ['road', 1, 5], ['station', 1, 6], ['exit', 5, 7, 'Sortie d’autoroute']] }
+];
+var EV = [ // id, sign, first stage; effects per choice: [key, value, days, start offset]
+  { id: 'C3', s: '+', st: 1, fx: [[['ca', -2], ['hab', 2]], [['hab', 1], ['rep', 0.1]]], ok: function (g) { return g.stay >= 5; } },
+  { id: 'A6', s: '+', st: 2, fx: [[['ca', -20], ['st', 'coffee', 100]], []] },
+  { id: 'M7', s: '+', st: 2, fx: [[['us', -30]], [['us', -15]]], ok: function (g) { return g.wear >= 20; } },
+  { id: 'C6', s: '+', st: 2, fx: [[['ca', -10], ['cl', 30, 3]], [['cl', 12, 3]]] },
+  { id: 'L5', s: '+', st: 2, fx: [[['cl', 20, 3]], [['ca', -5], ['hab', 3]]] },
+  { id: 'H6', s: '+', st: 1, fx: [[['ca', -10], ['cl', 40, 1]], [['cl', 15, 1]]] },
+  { id: 'A1', s: '-', st: 2, fx: [[['cost', 40, 3]], [['cl', -25, 3]]], ok: function (g) { return g.stock.coffee < 3 * need(g).coffee; } },
+  { id: 'M1', s: '-', st: 2, fx: [[['ca', -40], ['us=', 20], ['cap', -50, 1]], [['us=', 60], ['cap', -30, 2]]], ok: function (g) { return g.day >= 6 && g.wear > 70; } },
+  { id: 'H9', s: '-', st: 1, fx: [[['ca', -5], ['cl', -10, 1, 1], ['rain', 0, 1, 1]], [['cl', -35, 1, 1], ['rain', 0, 1, 1]]] },
+  { id: 'F1', s: '-', st: 1, fx: [[['due', 100, 2]], [['dt', 5]]], ok: function (g) { return g.debt >= 100 && g.due === null; } },
+  { id: 'C4', s: '?', st: 2, fx: [[['order', 40]], []] },
+  { id: 'V1', s: '?', st: 1, fx: [[['repay', 50]], []], ok: function (g) { return g.debt > 0 && g.cash > 600; } },
+  { id: 'H11', s: '?', st: 1, fx: [[['cl', -20, 1]], [['cl', -10, 1]]], ok: function (g) { return g.day % 7 === 5; } }
+];
+// L1 (round announced) and L2 (polite warning) come from the round rules, never from the draw.
+
+// ---- random: one independent stream per (seed, day, subject, index) ----------------------------
+function hashRng(seed) {
+  return function (a, b, c) {
+    var h = (seed | 0) ^ Math.imul(a + 1, 0x9E3779B1) ^ Math.imul(b + 7, 0x85EBCA6B) ^ Math.imul((c | 0) + 13, 0xC2B2AE35);
+    h = Math.imul(h ^ (h >>> 16), 0x7FEB352D); h = Math.imul(h ^ (h >>> 15), 0x846CA68B);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+}
+var R_DAY = 1, R_MIX = 2, R_EV = 3, R_ROUND = 4, R_PICK = 5;
+
+// ---- helpers -----------------------------------------------------------------------------------
+function district(id) { for (var i = 0; i < DISTRICTS.length; i++) if (DISTRICTS[i].id === id) return DISTRICTS[i]; return null; }
+function spotType(d, i) { return TYPES[district(d).spots[i][0]]; }
+function allowed(veh, d, i) { return spotType(d, i).veh.indexOf(veh) >= 0; }
+function menu(g) { return ['noir', 'noss', 'the', CFG.gammes[g.gamme].fourth]; }
+function spotKey(g) { return g.district + ':' + g.spot; }
+function regulars(g) { return g.reg[spotKey(g)] || 0; }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function money(v) { return Math.round(v * 10) / 10; }
+function lotPrice(g, item, express) {
+  var p = CFG.items[item].price;
+  if (typeof p === 'object') p = p[g.gamme];
+  if (item === 'coffee') p *= 1 + mod(g, 'cost') / 100;
+  return money(p * (express ? CFG.express : 1));
+}
+function mod(g, k) { var v = 0; g.mods.forEach(function (m) { if (m[0] === k && g.day >= m[2] && g.day <= m[3]) v += k === 'rain' ? 1 : m[1]; }); return v; }
+function refPrice(g, p, d, i) { var t = spotType(d || g.district, i === undefined ? g.spot : i); return t.ref * CFG.gammes[g.gamme].price * CFG.products[p].ref; }
+function maxPrice(g, p) { return Math.floor(refPrice(g, p) * 2); }
+function factorPrice(g, p, d, i) {
+  var acc = refPrice(g, p, d, i), price = g.price[p];
+  return clamp(1 - CFG.gammes[g.gamme].elast * (price - acc) / acc, 0, 1.5);
+}
+function capacity(g) {
+  var m = CFG.machines[g.up.semi ? 'semi' : 'gift'];
+  return Math.round(m.rate * CFG.gammes[g.gamme].rate * (g.up.thermos ? 1.2 : 1) * (1 + mod(g, 'cap') / 100));
+}
+// expected customers of one slot (without regulars) at a spot; noise is the day factor
+function slotDemand(g, d, i, slot, noise) {
+  var t = spotType(d, i), gm = CFG.gammes[g.gamme], v = CFG.vehicles[g.vehicle];
+  var draw = v.draw + (g.up.sign ? 0.015 : 0) + (g.up.parasol ? 0.008 : 0);
+  var me = 2 + g.stars, share = me / (me + (t.comp ? CFG.compFans[t.comp] : 0));
+  var price = 0;
+  menu(g).forEach(function (p) { price += CFG.products[p].share * factorPrice(g, p, d, i); });
+  var q = CFG.machines[g.up.semi ? 'semi' : 'gift'].quality;
+  var fq = clamp(1 + 0.2 * (q - gm.quality), 0.4, 1.3);
+  return t.p[slot] * t.aff[g.gamme] * draw * share * price * fq * noise;
+}
+function estimate(g, d, i) { var n = 0; for (var s = 0; s < CFG.slots; s++) n += slotDemand(g, d, i, s, 1); return Math.round(n); }
+// units of each item needed for one day, from yesterday or from the estimate
+function need(g) {
+  var cap = capacity(g) * CFG.slots, n = Math.min(cap, Math.max(estimate(g, g.district, g.spot) + regulars(g), 20));
+  var u = { coffee: 0, milk: 0, cups: 0, sugar: 0 };
+  menu(g).forEach(function (p) { var pr = CFG.products[p]; for (var k in pr.use) u[k] += pr.use[k] * pr.share * n; });
+  for (var k in u) u[k] = Math.ceil(u[k]);
+  return u;
+}
+function milkStock(g) { var n = 0; g.milk.forEach(function (b) { n += b[0]; }); return n; }
+function stockOf(g, k) { return k === 'milk' ? milkStock(g) : g.stock[k]; }
+// lots of an item that can still be bought: storage limit, the last lot may go over (sugar takes half the room)
+function room(g, k) {
+  var cap = CFG.vehicles[g.vehicle].storage * (k === 'sugar' ? 2 : 1);
+  return Math.max(0, Math.ceil((cap - stockOf(g, k)) / CFG.items[k].lot));
+}
+function addStock(g, k, n) {
+  if (k === 'milk') g.milk.push([n, CFG.milkDays + (g.up.thermos ? 1 : 0)]);
+  else g.stock[k] += n;
+}
+function takeStock(g, k, n) {
+  if (k !== 'milk') { g.stock[k] -= n; return; }
+  while (n > 0 && g.milk.length) { var t = Math.min(n, g.milk[0][0]); g.milk[0][0] -= t; n -= t; if (!g.milk[0][0]) g.milk.shift(); }
+}
+function hasStock(g, p) { var use = CFG.products[p].use; for (var k in use) if (stockOf(g, k) < use[k]) return false; return true; }
+// the cash never goes under zero: what cannot be paid is owed to the family
+function pay(g, v) { var c = Math.min(g.cash, v); g.cash = money(g.cash - c); g.spent = money(g.spent + c); g.debt = money(g.debt + v - c); }
+// lots of the "fill up" order: up to one day and a bit, limited by storage and cash
+function refillLots(g, express) {
+  var want = need(g), lots = {}, cash = g.cash, any = false, cap = CFG.vehicles[g.vehicle].storage;
+  ['coffee', 'cups', 'sugar', 'milk'].forEach(function (k) {
+    var target = Math.min(Math.ceil(want[k] * (k === 'milk' ? 1.05 : 1.2)), k === 'sugar' ? cap * 2 : cap);
+    var missing = target - stockOf(g, k), n = missing > 0 ? Math.ceil(missing / CFG.items[k].lot) : 0;
+    var price = lotPrice(g, k, express);
+    n = Math.min(n, Math.floor(cash / price + 1e-9));
+    if (n > 0) { lots[k] = n; cash -= n * price; any = true; }
+  });
+  return any ? lots : null;
+}
+function orderCost(g, lots, express) { var c = 0; for (var k in lots) c += lots[k] * lotPrice(g, k, express); return money(c); }
+// the family helps when there is no stock left and no money to buy any: enough for one slot
+function rescue(g) {
+  var missing = ['coffee', 'cups', 'sugar'].filter(function (k) { return g.stock[k] < 2; });
+  if (!missing.length) return;
+  var cost = missing.reduce(function (s, k) { return s + lotPrice(g, k); }, 0);
+  if (g.cash >= cost) return;
+  ['coffee', 'cups', 'sugar'].forEach(function (k) { if (g.stock[k] < 20) { g.debt = money(g.debt + (20 - g.stock[k]) * lotPrice(g, k) / CFG.items[k].lot); g.stock[k] = 20; } });
+  if (milkStock(g) < 10) addStock(g, 'milk', 10);
+  g.helped = g.day;
+}
+function logEv(g, id, sign) { g.log.push([g.day, id, sign]); if (g.log.length > 60) g.log.shift(); }
+function badOn(g, day) { return g.log.some(function (l) { return l[0] === day && l[2] === '-'; }); }
+
+// ---- days --------------------------------------------------------------------------------------
+function newGame(o) {
+  var v = CFG.vehicles[o.vehicle], gm = CFG.gammes[o.gamme];
+  var g = {
+    v: 1, seed: o.seed | 0, vehicle: o.vehicle, gamme: o.gamme, district: o.district, spot: o.spot,
+    day: 1, stage: 1, phase: 'morning', tokens: CFG.tokens, cash: CFG.loan - v.price, debt: CFG.loan,
+    stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], price: {}, up: {}, wear: 0, stars: CFG.starsStart, reg: {}, stay: 0,
+    warn: 0, round: null, lastRound: 0, mods: [], due: null, order: 0, ev: null, seen: {}, log: [], run: null, report: null,
+    spent: 0, moved: false, priced: false, helped: 0, leased: false, seized: 0, notice: ''
+  };
+  for (var k in CFG.firstStock) { addStock(g, k, CFG.firstStock[k]); g.cash -= CFG.firstStock[k] / CFG.items[k].lot * lotPrice(g, k); }
+  g.cash = money(g.cash);
+  Object.keys(CFG.products).forEach(function (p) {
+    var x = CFG.products[p];
+    g.price[p] = Math.max(2, Math.round(spotType(g.district, g.spot).ref * gm.price * x.ref));
+  });
+  return g;
+}
+function startDay(g, rng) {
+  g.phase = 'morning'; g.day++; g.tokens = CFG.tokens; g.spent = 0; g.moved = false; g.priced = false; g.run = null; g.report = null; g.ev = null; g.notice = '';
+  g.mods = g.mods.filter(function (m) { return m[3] >= g.day; });
+  if (g.round && g.day > g.round.to) {
+    if (!g.round.abused && g.warn) { g.warn = 0; g.notice = 'cleared'; }
+    g.lastRound = g.round.to; g.round = null;
+  }
+  if (g.due && g.day >= g.due[0]) { var amount = Math.min(g.due[1], g.debt); g.debt = money(g.debt - amount); pay(g, amount); g.due = null; g.notice = 'duepaid'; }
+  if (g.order) {
+    var n = g.order, noir = { coffee: n, cups: n, sugar: n }, ok = true, k;
+    for (k in noir) if (g.stock[k] < n) ok = false;
+    if (ok) { for (k in noir) takeStock(g, k, n); g.cash = money(g.cash + n * Math.min(g.price.noir, refPrice(g, 'noir'))); g.notice = 'orderok'; }
+    else g.notice = 'orderko';
+    g.order = 0;
+  }
+  drawRound(g, rng);
+  drawEvent(g, rng);
+  rescue(g);
+}
+function drawRound(g, rng) {
+  var c = CFG.round, since = g.day - g.lastRound;
+  if (g.round || g.day < c.first || since < c.quiet || badOn(g, g.day - 1)) return;
+  if (since < c.force && rng(g.day, R_ROUND) >= c.chance[spotType(g.district, g.spot).expo]) return;
+  g.round = { district: g.district, from: g.day + 1, to: g.day + c.days, warned: false, abused: false };
+  logEv(g, 'L1', '-');
+}
+function drawEvent(g, rng) {
+  if (g.stage === 1 && g.day < 3) return;
+  if (rng(g.day, R_EV) >= (g.stage === 1 ? 0.5 : 0.6)) return;
+  var noBad = badOn(g, g.day - 1) || badOn(g, g.day);
+  var pool = EV.filter(function (e) {
+    if (e.st > g.stage || (noBad && e.s === '-')) return false;
+    if (g.seen[e.id] !== undefined && g.day - g.seen[e.id] < 8) return false;
+    return !e.ok || e.ok(g);
+  });
+  if (!pool.length) return;
+  var e = pool[Math.floor(rng(g.day, R_PICK) * pool.length)];
+  g.ev = e.id; g.seen[e.id] = g.day; logEv(g, e.id, e.s);
+}
+function applyFx(g, fx) {
+  var R = CFG.refRevenue[g.stage];
+  fx.forEach(function (f) {
+    var k = f[0], v = f[1];
+    if (k === 'ca') pay(g, -v * R / 100);
+    else if (k === 'hab') g.reg[spotKey(g)] = regulars(g) + v;
+    else if (k === 'rep') g.stars = money(clamp(g.stars + v, 0, CFG.starsMax));
+    else if (k === 'st') addStock(g, v, f[2]);
+    else if (k === 'us') g.wear = Math.max(0, g.wear + v);
+    else if (k === 'us=') g.wear = v;
+    else if (k === 'dt') g.debt = money(g.debt + v * R / 100);
+    else if (k === 'due') g.due = [g.day + f[2], v];
+    else if (k === 'repay') { var a = Math.min(g.debt, v * R / 100); g.debt = money(g.debt - a); pay(g, a); }
+    else if (k === 'order') g.order = v;
+    else { var from = g.day + (f[3] || 0); g.mods.push([k, v, from, from + f[2] - 1]); }
+  });
+}
+function roundHere(g) { return !!g.round && g.day >= g.round.from && g.day <= g.round.to && g.round.district === g.district; }
+function openDay(g, rng, closed) {
+  rescue(g);
+  g.phase = 'run';
+  g.run = { slot: closed ? CFG.slots : (g.moved ? CFG.vehicles[g.vehicle].lostSlot : 0), tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: !!closed, warned: false, seize: false, t: 0, last: [] };
+  if (closed) endDay(g, rng); else startSlot(g, rng);
+}
+function startSlot(g, rng) {
+  var r = g.run;
+  for (var k in r.coming) addStock(g, k, r.coming[k]);
+  r.coming = {};
+  rescue(g);
+  var noise = (0.92 + 0.16 * rng(g.day, R_DAY, r.slot)) * (1 + mod(g, 'cl') / 100);
+  if (mod(g, 'rain') && g.up.parasol) noise *= 1.1;
+  r.queue = Math.max(0, Math.round(slotDemand(g, g.district, g.spot, r.slot, noise)) + Math.round(regulars(g) / CFG.slots));
+  r.arrived = 0; r.done = 0; r.tick = 0;
+  // the polite warning comes at noon, or in the first slot worked if the morning was lost moving
+  if (roundHere(g) && !r.warned && r.slot >= 1) warn(g);
+}
+function warn(g) {
+  g.run.warned = true;
+  if (g.round.warned) g.round.abused = true;
+  g.round.warned = true;
+  g.warn++;
+  logEv(g, 'L2', '-');
+  if (g.warn >= 3) g.run.seize = true;
+}
+function serve(g, rng) {
+  var r = g.run, k = r.arrived++, list = menu(g), w = list.map(function (p) { return CFG.products[p].share * factorPrice(g, p); });
+  var total = w.reduce(function (a, b) { return a + b; }, 0);
+  if (!total) return;
+  var x = rng(g.day, R_MIX, r.slot * 1000 + k) * total, i = 0;
+  while (i < list.length - 1 && x >= w[i]) x -= w[i++];
+  var p = list[i];
+  if (r.done >= capacity(g)) { r.lostQ++; r.last.push('q'); return; }
+  if (!hasStock(g, p)) {
+    r.lostS++;
+    for (var u in CFG.products[p].use) if (stockOf(g, u) < CFG.products[p].use[u]) r.short = u;
+    r.last.push('s'); return;
+  }
+  for (var it in CFG.products[p].use) takeStock(g, it, CFG.products[p].use[it]);
+  r.done++; r.served++; r.rev = money(r.rev + g.price[p]); g.cash = money(g.cash + g.price[p]);
+  r.by[r.slot] = money(r.by[r.slot] + g.price[p]);
+  r.last.push(g.price[p]);
+}
+function tick(g, rng) {
+  var r = g.run;
+  r.last = [];
+  var target = Math.round(r.queue * (r.tick + 1) / CFG.ticks);
+  while (r.arrived < target) serve(g, rng);
+  r.t++; r.tick++;
+  if (r.tick < CFG.ticks) return;
+  r.slot++;
+  if (r.slot < CFG.slots) startSlot(g, rng); else endDay(g, rng);
+}
+function endDay(g, rng) {
+  var r = g.run, key = spotKey(g), before = g.stars, total = r.served + r.lostQ + r.lostS;
+  if (!r.closed) {
+    g.wear = Math.min(100, g.wear + CFG.machines[g.up.semi ? 'semi' : 'gift'].wear);
+    pay(g, CFG.vehicles[g.vehicle].fuel);
+    if (total && r.lostS >= 0.15 * total) g.stars -= 0.3;
+    else if (total && r.lostQ >= 0.25 * total) g.stars -= 0.2;
+    else if (total && r.lostQ + r.lostS < 0.1 * total) g.stars += 0.1;
+    g.stars = money(clamp(g.stars, 0, CFG.starsMax));
+    g.stay++;
+    var gain = r.served * CFG.gammes[g.gamme].loyal * CFG.vehicles[g.vehicle].regulars;
+    var reg = regulars(g) + gain;
+    if (r.lostS >= 0.15 * total && total) reg *= 0.9;
+    g.reg[key] = money(Math.min(reg, 0.3 * capacity(g) * CFG.slots));
+  }
+  for (var k in g.reg) if (k !== key || r.closed) g.reg[k] = money(g.reg[k] * 0.9);
+  var spoiled = 0;
+  g.milk = g.milk.filter(function (b) { b[1]--; if (b[1] <= 0) spoiled += b[0]; return b[1] > 0; });
+  g.report = { day: g.day, rev: r.rev, by: r.by, spent: g.spent, net: money(r.rev - g.spent), served: r.served, lostQ: r.lostQ, lostS: r.lostS, short: r.short, spoiled: spoiled, stars: g.stars, starsWas: before, closed: r.closed, warned: r.warned, warn: g.warn, stageUp: 0 };
+  g.report.stageUp = checkStage(g);
+  g.phase = 'report';
+}
+function checkStage(g) {
+  if (g.stage === 1 && g.debt <= 0 && g.cash >= CFG.keep) { g.stage = 2; return 2; }
+  return 0;
+}
+function seize(g) {
+  g.stock = { coffee: 0, cups: 0, sugar: 0 }; g.milk = []; g.up = {}; g.wear = 0; g.warn = 0; g.seized++;
+  g.round = null; g.lastRound = g.day;   // a few quiet days before the next round
+  g.phase = 'seizure';
+  logEv(g, 'S5', '?');
+}
+
+// ---- actions -----------------------------------------------------------------------------------
+// Every action the player may take now (used by the screens, the robot and the tests).
+function legal(g) {
+  var a = [];
+  if (g.phase === 'run') {
+    a.push({ type: 'tick' }, { type: 'finish' });
+    if (g.tokens > 0 && g.run.slot < CFG.slots - 1 && !Object.keys(g.run.coming).length && refillLots(g, true)) a.push({ type: 'refill' });
+    return a;
+  }
+  if (g.phase === 'report') return [{ type: 'next' }];
+  if (g.phase === 'seizure') return [{ type: 'stay' }, { type: 'local' }];
+  if (g.phase === 'lotend') return [{ type: 'continue' }];
+  if (g.ev) return [{ type: 'choose', i: 0 }, { type: 'choose', i: 1 }];
+  a.push({ type: 'open' }, { type: 'skip' });
+  if (g.stage === 2 && !g.leased && g.cash >= CFG.deposit) a.push({ type: 'lease' });
+  var changed = g.priced;
+  if (g.tokens > 0 || changed) menu(g).forEach(function (p) {
+    if (g.price[p] < maxPrice(g, p)) a.push({ type: 'price', p: p, v: g.price[p] + 0.5 });
+    if (g.price[p] > 2) a.push({ type: 'price', p: p, v: g.price[p] - 0.5 });
+  });
+  if (g.tokens < 1) return a;
+  if (refillLots(g)) a.push({ type: 'refill' });
+  Object.keys(CFG.items).forEach(function (k) {
+    if (g.cash >= lotPrice(g, k) && room(g, k) > 0) { var lots = {}; lots[k] = 1; a.push({ type: 'buy', lots: lots }); }
+  });
+  DISTRICTS.forEach(function (d) {
+    d.spots.forEach(function (s, i) { if (allowed(g.vehicle, d.id, i) && (d.id !== g.district || i !== g.spot)) a.push({ type: 'move', district: d.id, spot: i }); });
+  });
+  for (var u in CFG.upgrades) if (!g.up[u] && g.cash >= CFG.upgrades[u]) a.push({ type: 'upgrade', id: u });
+  if (g.debt > 0 && g.cash >= Math.min(g.debt, 300)) a.push({ type: 'repay', v: Math.min(g.debt, 300) });
+  if (g.debt > 300 && g.cash >= g.debt) a.push({ type: 'repay', v: g.debt });
+  return a;
+}
+function same(x, y) {
+  if (x.type !== y.type) return false;
+  if (x.type === 'choose') return x.i === y.i;
+  if (x.type === 'move') return x.district === y.district && x.spot === y.spot;
+  if (x.type === 'upgrade') return x.id === y.id;
+  if (x.type === 'repay') return x.v === y.v;
+  return true;
+}
+function isLegal(g, a, list) {
+  if (!a || typeof a !== 'object') return false;
+  if (a.type === 'price') return g.phase === 'morning' && !g.ev && (g.priced || g.tokens > 0) && menu(g).indexOf(a.p) >= 0 && a.v >= 2 && a.v <= Math.max(2, maxPrice(g, a.p)) && a.v !== g.price[a.p];
+  if (a.type === 'buy') {
+    if (g.phase !== 'morning' || g.ev || g.tokens < 1 || !a.lots) return false;
+    var keys = Object.keys(a.lots);
+    return keys.length > 0 && keys.every(function (k) { return CFG.items[k] && a.lots[k] > 0 && a.lots[k] === (a.lots[k] | 0) && a.lots[k] <= room(g, k); }) && orderCost(g, a.lots) <= g.cash;
+  }
+  return (list || legal(g)).some(function (b) { return same(a, b); });
+}
+// The whole game: applies one action to the state IN PLACE. rng(day, subject, index) in [0,1).
+function apply(g, a, rng) {
+  rng = rng || hashRng(g.seed);
+  if (a.type === 'tick') { if (g.phase === 'run') tick(g, rng); return g; }
+  if (a.type === 'finish') { while (g.phase === 'run') tick(g, rng); return g; }
+  if (!isLegal(g, a)) return g;
+  switch (a.type) {
+    case 'open': openDay(g, rng, false); break;
+    case 'skip': openDay(g, rng, true); break;
+    case 'choose':
+      var id = g.ev; g.ev = null;
+      applyFx(g, EV.filter(function (e) { return e.id === id; })[0].fx[a.i]);
+      checkStage(g); break;
+    case 'refill':
+      var express = g.phase === 'run', lots = refillLots(g, express);
+      g.tokens--; order(g, lots, express); break;
+    case 'buy': g.tokens--; order(g, a.lots, false); break;
+    case 'price':
+      if (!g.priced) { g.priced = true; g.tokens--; }
+      g.price[a.p] = a.v; break;
+    case 'move':
+      g.tokens--; g.district = a.district; g.spot = a.spot; g.moved = true; g.stay = 0; break;
+    case 'upgrade':
+      g.tokens--; pay(g, CFG.upgrades[a.id]); g.up[a.id] = 1;
+      if (a.id === 'semi') g.wear = 0;
+      break;
+    case 'repay': g.tokens--; g.debt = money(g.debt - a.v); pay(g, a.v); checkStage(g); break;
+    case 'lease': pay(g, CFG.deposit); g.stage = 3; g.leased = true; g.phase = 'lotend'; break;
+    case 'next': if (g.run && g.run.seize) { seize(g); } else startDay(g, rng); break;
+    case 'stay': startDay(g, rng); break;
+    case 'local':
+      g.debt = money(g.debt + Math.max(0, CFG.deposit - g.cash)); g.cash = money(Math.max(0, g.cash - CFG.deposit));
+      g.stage = 3; g.leased = true; g.phase = 'lotend'; break;
+    case 'continue': startDay(g, rng); break;
+  }
+  return g;
+}
+function order(g, lots, express) {
+  pay(g, orderCost(g, lots, express));
+  for (var k in lots) {
+    var n = lots[k] * CFG.items[k].lot;
+    if (express) g.run.coming[k] = n; else addStock(g, k, n);
+  }
+}
+function step(state, action, rng) { return apply(JSON.parse(JSON.stringify(state)), action, rng); }
+/* ENGINE END */
+
+// ---- UI ----------------------------------------------------------------------------------------
+var U = TXT.ui;
+var GAME = 'noss-noss', KEY = 'mj:noss-noss:v1';
+var STAGES = [
+  { name: 'Les débuts', goal: 'Rembourser le prêt et garder 1 000 DH', min: 4, max: 8 },
+  { name: 'La rue', goal: 'Réunir la caution d’un local (3 000 DH)', min: 3, max: 9 }
+];
+var $ = function (id) { return document.getElementById(id); };
+var G = null;            // the game (engine state)
+var draft = newDraft();  // setup choices
+var screen = '', intro = 0, speed = 1, rev = 0, forcedSeed = null, still = false;
+var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var view = null;         // scene being animated
+function newDraft() { return { g: 'h', age: 24, name: '', cafe: '', cafeSet: false, hesit: false, vehicle: 'car', gamme: 'std', district: 'maarif', spot: -1 }; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function heroName() { return draft.name || (draft.g === 'f' ? 'Salma' : 'Amine'); }
+function cafeName() { return draft.cafeSet && draft.cafe ? draft.cafe : 'Chez ' + heroName(); }
+function dh(v) { var r = Math.round(v * 10) / 10; return String(r).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' DH'; }
+function fill(s, v) { return s.replace('{}', v); }
+function spotName(did, i) { var s = district(did).spots[i]; return s[3] || TXT.types[s[0]][0]; }
+
+// ---- host page (only the listed events, never the character) ------------------------------------
+function emit(msg) {
+  msg.source = 'mini-jeu'; msg.game = GAME;
+  try { window.parent.postMessage(msg, '*'); } catch (e) { /* ignore */ }
+}
+// what leaves the phone (postMessage, host storage) has no character: no name, age, gender or café name
+function saveString(withPlayer) {
+  var o = { v: 1, rev: rev, screen: screen, intro: intro, draft: draft, game: G };
+  if (!withPlayer) o.draft = { hesit: draft.hesit, vehicle: draft.vehicle, gamme: draft.gamme, district: draft.district, spot: draft.spot };
+  return JSON.stringify(o);
+}
+function hostApi() {
+  var c = window.MJ_CONFIG, h = c && typeof c === 'object' ? c.storage : null;
+  return h && typeof h === 'object' && typeof h.load === 'function' && typeof h.save === 'function' ? h : null;
+}
+var hostTimer = 0, hostLast = 0, hostDirty = false;
+function hostFlush() {
+  clearTimeout(hostTimer); hostTimer = 0;
+  var h = hostApi();
+  if (!h || !hostDirty) return;
+  hostDirty = false; hostLast = Date.now();
+  try {
+    var r = h.save(saveString(false));
+    if (r && typeof r.then === 'function') r.then(null, function () { /* the host failed: the game goes on */ });
+  } catch (e) { /* ignore */ }
+}
+function hostPush() {
+  if (!hostApi()) return;
+  hostDirty = true;
+  var wait = 1000 - (Date.now() - hostLast);
+  if (wait <= 0) hostFlush(); else if (!hostTimer) hostTimer = setTimeout(hostFlush, wait);
+}
+var booted = false;
+function store() {
+  if (!booted) return;
+  rev++;
+  try { localStorage.setItem(KEY, saveString(true)); } catch (e) { /* no storage */ }
+  emit({ event: 'save', data: saveString(false) });
+  hostPush();
+}
+// a clean save, or null when the string is not a usable save
+function parseSave(str) {
+  var s, g;
+  try { s = JSON.parse(str); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || s.v !== 1 || !s.draft || typeof s.draft !== 'object') return null;
+  g = s.game;
+  if (g) {
+    try {
+      if (g.v !== 1 || !CFG.vehicles[g.vehicle] || !CFG.gammes[g.gamme] || !district(g.district) || !allowed(g.vehicle, g.district, g.spot)) return null;
+      if (!isFinite(g.cash) || !isFinite(g.debt) || !g.stock || !g.price || !g.up || !g.reg || !Array.isArray(g.milk) || !Array.isArray(g.log) || !Array.isArray(g.mods)) return null;
+      if (['morning', 'run', 'report', 'seizure', 'lotend'].indexOf(g.phase) < 0 || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) return null;
+      if (g.ev && !TXT.ev[g.ev]) return null;
+      need(g); legal(g);
+    } catch (e) { return null; }
+  }
+  return s;
+}
+function adopt(raws) {
+  var best = null, bi = -1, local = null;
+  raws.forEach(function (raw, i) {
+    var p = typeof raw === 'string' ? parseSave(raw) : null;
+    if (i === 0) local = p;
+    if (p && (!best || (p.rev | 0) > (best.rev | 0))) { best = p; bi = i; }
+  });
+  if (!best) return;
+  rev = best.rev | 0; G = best.game || null;
+  var keep = best.draft;
+  // the host copy has no character: keep the one of this phone
+  if (bi > 0 && local) keep = Object.assign({}, local.draft, keep);
+  draft = newDraft();
+  for (var k in draft) if (typeof keep[k] === typeof draft[k]) draft[k] = keep[k];
+  intro = best.intro | 0;
+  screen = G ? G.phase : ['intro', 'perso', 'vehicle', 'gamme', 'district', 'spot'].indexOf(best.screen) >= 0 ? best.screen : 'intro';
+}
+function flush() { store(); hostFlush(); }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+window.addEventListener('pagehide', flush);
+
+// ---- isometric kit (art direction "you are the only blue thing in town") -----------------------
+// Units: cells (x, y) and storeys (z). Lit face on the left, mauve shade on the right, ink line only
+// on what lives (our stand, the taxi, people): never on buildings.
+var TW = 36, TH = 18, ZH = 8;
+var P = { paper: '#FFF7EA', ink: '#1B1612', you: '#1F5FA6', youD: '#174A82', cream: '#FFF3DC', money: '#FFB81C',
+  chaux: '#FBF6EA', creme: '#F1E3C6', sable: '#E2CFA8', ciment: '#C9C2B6', brique: '#C98B6B', terre: '#C96F4A',
+  trot: '#E6DCC8', trot2: '#DDD1BA', road: '#77736F', line: '#F4EFE2', pelouse: '#A9BE7C', feuille: '#5C8A4A', feuille2: '#7BA35C', pin: '#4C7350', tronc: '#8A6A4C',
+  taxi: '#D6372B', bougain: '#C2417F', vitre: '#4A5560', volet: '#7C8A78', caf: '#4A2C1A', lait: '#EBCFA3', zinc: '#A9A8A4', lit: '#FFD56B' };
+var SHOPS = ['#2F7A55', '#B5564A', '#8A5A36', '#7A6A9A', '#2F7A55', '#C48A2A', '#B5564A'];
+function iso(x, y, z) { return [(x - y) * TW / 2, (x + y) * TH / 2 - (z || 0) * ZH]; }
+function mul(h, r, g, b) { var n = parseInt(h.slice(1), 16); return 'rgb(' + ((n >> 16) * r | 0) + ',' + ((n >> 8 & 255) * g | 0) + ',' + ((n & 255) * b | 0) + ')'; }
+function lf(h) { return mul(h, .93, .90, .86); }
+function rf(h) { return mul(h, .70, .69, .76); }
+function hash(x, y) { var h = (Math.imul(x + 50, 374761393) + Math.imul(y + 50, 668265263)) >>> 0; h = Math.imul(h ^ h >>> 13, 1274126177) >>> 0; return (h ^ h >>> 16) >>> 0; }
+function poly(c, p, fill, stroke, w) {
+  c.beginPath(); c.moveTo(p[0][0], p[0][1]);
+  for (var i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]);
+  c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = w || 1; c.lineJoin = 'round'; c.stroke(); }
+}
+function box(c, x0, y0, z0, x1, y1, z1, col, line) {
+  var a = iso(x0, y1, z0), b = iso(x1, y1, z0), d = iso(x1, y0, z0), A = iso(x0, y1, z1), B = iso(x1, y1, z1), D = iso(x1, y0, z1), E = iso(x0, y0, z1);
+  if (line) poly(c, [a, b, d, D, E, A], null, P.ink, line * 2);
+  poly(c, [a, b, B, A], lf(col)); poly(c, [b, d, D, B], rf(col)); poly(c, [A, B, D, E], col);
+}
+function flat(c, x0, y0, x1, y1, z, col) { poly(c, [iso(x0, y0, z), iso(x1, y0, z), iso(x1, y1, z), iso(x0, y1, z)], col); }
+function fyq(x0, x1, y, z0, z1) { return [iso(x0, y, z0), iso(x1, y, z0), iso(x1, y, z1), iso(x0, y, z1)]; }   // lit face
+function fy(c, x0, x1, y, z0, z1, col) { poly(c, fyq(x0, x1, y, z0, z1), col); }
+function fx(c, x, y0, y1, z0, z1, col) { poly(c, [iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1)], col); }   // shaded face
+function shadow(c, x0, y0, x1, y1, h) {
+  var s = h * .22;
+  poly(c, [iso(x0, y0), iso(x1, y0), iso(x1 + s, y0 + s * .2), iso(x1 + s, y1 + s * .2), iso(x0 + s, y1 + s * .2), iso(x0, y1)], 'rgba(43,42,75,.17)');
+}
+function dish(c, x, y, z) {
+  var p = iso(x, y, z);
+  c.fillStyle = '#6b665f'; c.fillRect(p[0] - .5, p[1] - 4, 1, 4);
+  c.save(); c.translate(p[0], p[1] - 5.5); c.rotate(-.6); c.beginPath(); c.ellipse(0, 0, 3.2, 2.3, 0, 0, 7); c.fillStyle = '#F4F1EA'; c.fill(); c.strokeStyle = '#8f8a82'; c.lineWidth = .6; c.stroke(); c.restore();
+}
+// a building. o: f floors, w, d, col, bal(cony), volet, shop colour, set(back), roof ('c' hut, 'w' washing, 'd' 'D' dish), lights[]
+function bat(c, x, y, o) {
+  var w = o.w || 1, d = o.d || 1, f = o.f, col = o.col, X = x + w, Y = y + d, s = hash(x * 3 | 0, y * 3 | 0), top = o.set ? f - 1 : f, z, i;
+  box(c, x, y, 0, X, Y, top, col);
+  var n = Math.max(2, Math.round(w * 2.4)), m = Math.max(2, Math.round(d * 2.4));
+  for (z = o.shop ? 1 : 0; z < top; z++) {
+    for (i = 0; i < n; i++) {
+      var u = x + (i + .25) * w / n, hi = o.bal ? .86 : .78;
+      fy(c, u, u + .5 * w / n, Y, z + .28, z + hi, P.vitre);
+      if (o.volet) fy(c, u, u + .5 * w / n, Y, z + .52, z + .78, P.volet);
+      if (o.lights && ((s >>> (z * 3 + i)) & 3) === 0) o.lights.push(fyq(u, u + .5 * w / n, Y, z + .28, z + hi));
+    }
+    for (i = 0; i < m; i++) { var v = y + (i + .25) * d / m; fx(c, X, v, v + .5 * d / m, z + .28, z + .78, '#3B4350'); }
+    if (o.bal && z > 0) { box(c, x + .06, Y, z + .02, X - .06, Y + .13, z + .12, col); fy(c, x + .06, X - .06, Y + .13, z + .12, z + .34, o.rail || '#FFFDF6'); }
+  }
+  if (o.shop) {
+    fy(c, x + .08, X - .08, Y, 0, .72, '#38332F');
+    if (o.lights) o.lights.push(fyq(x + .08, X - .08, Y, .05, .66));
+    var k = Math.round(w * 6);
+    for (i = 0; i < k; i++) { var a = x + .05 + i * (w - .1) / k, e = a + (w - .1) / k; poly(c, [iso(a, Y, .95), iso(e, Y, .95), iso(e, Y + .24, .7), iso(a, Y + .24, .7)], i & 1 ? '#FFFDF6' : o.shop); }
+    fy(c, x + .15, X - .15, Y + .01, .98, 1.2, s & 1 ? '#FFFDF6' : '#38332F');
+  }
+  if (o.set) {
+    flat(c, x, y, X, Y, top, P.sable); box(c, x + .12, y + .1, top, X - .18, Y - .22, f, col);
+    fy(c, x + .25, x + .45, Y - .22, top + .25, top + .8, P.vitre); fy(c, x + .58, x + .75, Y - .22, top + .25, top + .8, P.vitre);
+  } else flat(c, x + .07, y + .07, X - .07, Y - .07, f, '#DCCFB6');
+  var r = o.roof || '';
+  if (r.indexOf('c') >= 0) box(c, x + .15, y + .15, f, x + .42, y + .42, f + .5, col);
+  if (r.indexOf('w') >= 0) {
+    box(c, X - .75, y + .3, f, X - .72, y + .33, f + .6, P.ink); box(c, X - .2, y + .3, f, X - .17, y + .33, f + .6, P.ink);
+    [['#F6F0E2', .7], [P.brique, .53], ['#F6F0E2', .38]].forEach(function (q) { fy(c, X - q[1], X - q[1] + .13, y + .32, f + .15, f + .55, q[0]); });
+  }
+  if (r.indexOf('d') >= 0) dish(c, X - .3, Y - .3, f);
+  if (r.indexOf('D') >= 0) dish(c, x + .35, Y - .25, f);
+}
+function tree(c, x, y, h, col, s) {
+  s = s || .32;
+  shadow(c, x - s, y - s, x + s, y + s, h); box(c, x - .05, y - .05, 0, x + .05, y + .05, h * .55, P.tronc);
+  box(c, x - s, y - s, h * .45, x + s, y + s, h * .85, col || P.feuille); box(c, x - s * .6, y - s * .6, h * .85, x + s * .6, y + s * .6, h * 1.08, col || P.feuille);
+}
+function palm(c, x, y, h) {
+  shadow(c, x - .05, y - .05, x + .05, y + .05, h); box(c, x - .055, y - .055, 0, x + .055, y + .055, h, P.tronc);
+  var t = iso(x, y, h);
+  [[-1, -.15], [-.72, -.62], [0, -.85], [.72, -.62], [1, -.15], [.62, .45], [-.62, .45], [0, .62]].forEach(function (q, i) {
+    c.strokeStyle = i % 2 ? P.feuille2 : P.pin; c.lineWidth = 3; c.lineJoin = 'miter';
+    c.beginPath(); c.moveTo(t[0], t[1] - 1); c.lineTo(t[0] + q[0] * 7, t[1] + q[1] * 6 - 2); c.lineTo(t[0] + q[0] * 12, t[1] + q[1] * 8 + 3); c.stroke();
+  });
+}
+function lamp(c, x, y) { box(c, x, y, 0, x + .05, y + .05, 2.6, '#5E5A55'); box(c, x - .02, y, 2.55, x + .35, y + .05, 2.65, '#5E5A55'); }
+function wheel(c, x, y, r, z) {
+  var ring = function (n, k) { var p = []; for (var i = 0; i < n; i++) { var a = i / n * 6.283; p.push(iso(x + Math.cos(a) * r * k, y, z + Math.sin(a) * r * k * TW / 2 / ZH * 1.12)); } return p; };
+  poly(c, ring(14, 1), '#24211F'); poly(c, ring(10, .47), '#D8D2C6');
+}
+// two-tone noss-noss glass, the signature
+function glass(c, X, Y, s) {
+  c.fillStyle = P.ink; c.fillRect(X - s * .62, Y - s * 1.6, s * 1.24, s * 1.72);
+  c.fillStyle = '#FFFDF6'; c.fillRect(X - s * .45, Y - s * 1.42, s * .9, s * .28);
+  c.fillStyle = P.lait; c.fillRect(X - s * .45, Y - s * 1.14, s * .9, s * .56);
+  c.fillStyle = P.caf; c.fillRect(X - s * .45, Y - s * .58, s * .9, s * .55);
+}
+function machine(c, x, y, z, k, wide) {
+  var w = .34 * k * (wide ? 1.7 : 1);
+  box(c, x, y, z, x + w, y + .3 * k, z + .75 * k, '#D9D6CF', .6); fy(c, x + .05 * k, x + w - .05 * k, y + .3 * k, z + .12 * k, z + .42 * k, '#24211F');
+  box(c, x + .02 * k, y, z + .75 * k, x + w - .02 * k, y + .28 * k, z + .9 * k, '#38332F');
+}
+function awning(c, x0, x1, y0, y1, zb, zf, col) {
+  var n = 6, w = (x1 - x0) / n;
+  poly(c, [iso(x0, y0, zb), iso(x1, y0, zb), iso(x1, y1, zf), iso(x1, y1, zf - .17), iso(x0, y1, zf - .17), iso(x0, y1, zf)], P.ink, P.ink, 2);
+  for (var i = 0; i < n; i++) {
+    var u = x0 + i * w, v = u + w, k = i & 1 ? P.cream : col;
+    poly(c, [iso(u, y0, zb), iso(v, y0, zb), iso(v, y1, zf), iso(u, y1, zf)], k); fy(c, u, v, y1, zf - .17, zf, lf(k));
+  }
+}
+// the cart: two big wheels, blue body, striped awning, machine
+function cart(c, x, y, S, up) {
+  var X = function (v) { return x + v * S; }, Y = function (v) { return y + v * S; }, Z = function (v) { return v * S; }, i;
+  shadow(c, X(-.62), Y(-.34), X(.62), Y(.34), 1.6 * S);
+  box(c, X(-.98), Y(-.26), Z(.62), X(-.6), Y(-.2), Z(.72), P.tronc); box(c, X(-.98), Y(.2), Z(.62), X(-.6), Y(.26), Z(.72), P.tronc);
+  box(c, X(-.6), Y(-.32), Z(.42), X(.6), Y(.32), Z(1.12), P.you, .8 * S); fy(c, X(-.6), X(.6), Y(.32), Z(.82), Z(1.12), P.cream); fx(c, X(.6), Y(-.32), Y(.32), Z(.82), Z(1.12), rf(P.cream));
+  flat(c, X(-.6), Y(-.32), X(.6), Y(.32), Z(1.12), '#E9D3A8');
+  [-.54, .5].forEach(function (q) { box(c, X(q), Y(-.28), Z(1.12), X(q + .04), Y(-.24), Z(2.95), P.ink); });
+  machine(c, X(-.46), Y(-.1), Z(1.12), S * 1.3, up.semi);
+  if (up.thermos) box(c, X(.36), Y(-.2), Z(1.12), X(.54), Y(-.02), Z(1.75), P.cream, .6);
+  for (i = 0; i < 4; i++) { var p = iso(X(.12 + i * .11), Y(.18), Z(1.12)); glass(c, p[0], p[1], 2.1 * S); }
+  [-.54, .5].forEach(function (q) { box(c, X(q), Y(.25), Z(1.12), X(q + .04), Y(.29), Z(2.72), P.ink); });
+  awning(c, X(-.7), X(.7), Y(-.42), Y(.5), Z(3.05), Z(2.72), P.you);
+  wheel(c, X(-.3), Y(.35), .21 * S, Z(.46)); wheel(c, X(.3), Y(.35), .21 * S, Z(.46));
+}
+// the car: long side lit, boot at the right end, hatch raised, warm light inside
+function car(c, x, y, S, up) {
+  var X = function (v) { return x + v * S; }, Y = function (v) { return y + v * S; }, Z = function (v) { return v * S; };
+  shadow(c, X(-.95), Y(-.34), X(.8), Y(.34), S);
+  box(c, X(-.95), Y(-.34), Z(.22), X(.8), Y(.34), Z(.85), P.you, .8 * S);
+  box(c, X(-.42), Y(-.3), Z(.85), X(.72), Y(.3), Z(1.42), P.you, .7 * S);
+  flat(c, X(-.95), Y(-.34), X(-.42), Y(.34), Z(.85), P.you);
+  fy(c, X(-.36), X(0), Y(.3), Z(.93), Z(1.34), '#33404A'); fy(c, X(.08), X(.5), Y(.3), Z(.93), Z(1.34), '#33404A');
+  fy(c, X(-.95), X(.8), Y(.34), Z(.42), Z(.5), P.cream);
+  fx(c, X(.8), Y(-.28), Y(.28), Z(.45), Z(.85), P.lit); fx(c, X(.72), Y(-.26), Y(.26), Z(.85), Z(1.42), P.lit);
+  flat(c, X(.72), Y(-.34), X(.8), Y(.34), Z(.85), P.cream);
+  box(c, X(.8), Y(-.3), Z(.42), X(1.12), Y(.3), Z(.52), '#E9D3A8', .6 * S);
+  machine(c, X(.8), Y(-.26), Z(.52), S * .85, up.semi);
+  if (up.thermos) box(c, X(.82), Y(.14), Z(.52), X(.96), Y(.28), Z(1.02), P.cream, .6);
+  for (var i = 0; i < 3; i++) { var g = iso(X(.95 + i * .07), Y(.12 + (i % 2) * .1), Z(.52)); glass(c, g[0], g[1], 2 * S); }
+  var a = iso(X(.7), Y(-.32), Z(1.42)), b = iso(X(.7), Y(.32), Z(1.42)), d = iso(X(1.22), Y(.32), Z(2.2)), e = iso(X(1.22), Y(-.32), Z(2.2));
+  poly(c, [a, b, d, e], P.you, P.ink, 1.6 * S);
+  var k = function (p, q, t) { return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; }, m = function (u, v) { return k(k(a, e, u), k(b, d, u), v); };
+  poly(c, [m(.25, .15), m(.25, .85), m(.8, .85), m(.8, .15)], '#BFD0DC'); poly(c, [b, d, [d[0], d[1] + 2 * S], [b[0], b[1] + 2 * S]], P.youD);
+  wheel(c, X(-.6), Y(.36), .17 * S, Z(.32)); wheel(c, X(.45), Y(.36), .17 * S, Z(.32));
+}
+// the little red taxi (Ville Verte shows a plain white car instead)
+function taxi(c, x, y, plain) {
+  var col = plain ? '#EDE8DC' : P.taxi, w = function () { wheel(c, x - .3, y + .23, .09, .16); wheel(c, x + .3, y + .23, .09, .16); };
+  shadow(c, x - .5, y - .22, x + .5, y + .22, .6); w();
+  box(c, x - .52, y - .22, .14, x + .52, y + .22, .55, col, .5); box(c, x - .3, y - .19, .55, x + .24, y + .19, .92, col, .4);
+  fy(c, x - .26, x - .05, y + .19, .6, .86, '#33404A'); fy(c, x, x + .2, y + .19, .6, .86, '#33404A'); fx(c, x + .24, y - .15, y + .15, .6, .86, '#28323B');
+  if (!plain) { box(c, x - .22, y - .16, .98, x + .16, y + .16, 1.04, '#E9E4D8'); box(c, x - .1, y - .1, 1.04, x + .06, y + .1, 1.16, P.cream); }
+  w();
+}
+var SKIN = ['#E9BE94', '#C98F62', '#A8714A', '#7C4F34'];
+var WHO = [ // one sign each: cap and moustache, backpack, long djellaba, helmet and vest, scarf and badge
+  { body: '#8A7358', legs: '#4A4440', hair: '#3B332E', cap: 1, must: 1 },
+  { body: '#D9A441', legs: '#5B5560', hair: '#33231B', long: 1, bag: '#B5564A' },
+  { body: '#EFE6D4', hair: '#8f8a84', robe: 1 },
+  { body: '#E07B2A', legs: '#5B5048', hair: '#F2C14E', cap: 1, vest: 1 },
+  { body: '#6E5A78', legs: '#38333A', hair: '#5F7F78', scarf: 1, badge: 1 }
+];
+function man(c, x, y, o) {
+  var p = iso(x, y, 0);
+  var r = function (X, Y, w, h, f) { c.fillStyle = f; c.fillRect(p[0] + X, p[1] + Y, w, h); };
+  r(-4, -1.2, 8.5, 2.4, 'rgba(43,42,75,.25)');
+  if (o.robe) r(-4.2, -13.2, 8.4, 13.6, P.ink); else r(-3.8, -13.2, 7.6, 13.6, P.ink);
+  r(-3.2, -19.8, 6.4, 7.2, P.ink);
+  if (o.robe) { r(-3.4, -12.4, 4.4, 12, o.body); r(1, -12.4, 2.4, 12, rf(o.body)); r(-.5, -12.4, 1, 6, 'rgba(27,22,18,.3)'); }
+  else { r(-3, -5.2, 2.7, 4.8, o.legs); r(.3, -5.2, 2.7, 4.8, o.legs); r(-3, -12.4, 4, 7.4, o.body); r(1, -12.4, 2, 7.4, rf(o.body)); }
+  r(-2.4, -18.4, 3.4, 5.2, o.skin); r(1, -18.4, 1.4, 5.2, rf(o.skin));
+  r(-2.6, -19, 5.2, 1.9, o.hair);
+  if (o.scarf) { r(-2.6, -19, 1.3, 6.4, o.hair); r(1.4, -19, 1.4, 6.4, rf(o.hair)); r(-2.6, -13.6, 5.2, 1.4, o.hair); }
+  if (o.long) r(1.2, -19, 1.6, 6.5, o.hair);
+  if (o.cap) r(-3.6, -17.6, 4, 1, o.hair);
+  r(-1.7, -16.2, .9, 1.1, P.ink); r(-.1, -16.2, .9, 1.1, P.ink);
+  if (o.must) r(-1.8, -14.7, 2.4, .8, '#2a211c');
+  if (o.bag) { r(2.6, -12, 2.6, 6.4, P.ink); r(2.9, -11.6, 2, 5.4, o.bag); }
+  if (o.vest) r(-3, -9.4, 6, 1.2, '#FFFDF6');
+  if (o.badge) r(-1.6, -9.8, 1.6, 2.2, '#FFFDF6');
+  if (o.apron) r(-2.6, -9.6, 3.6, 6.4, P.cream);
+  if (o.cup) glass(c, p[0] - 5, p[1] - 7, 2.2);
+}
+function bubble(c, x, y, text, fill, ink, z) {
+  var p = iso(x, y, z || 0);
+  c.font = '800 8px system-ui,sans-serif'; c.textAlign = 'center';
+  var w = c.measureText(text).width + 7;
+  c.fillStyle = P.ink; c.fillRect(p[0] - w / 2 - 1, p[1] - 32, w + 2, 12);
+  c.fillStyle = fill; c.fillRect(p[0] - w / 2, p[1] - 31, w, 10);
+  c.fillStyle = ink; c.fillText(text, p[0], p[1] - 23);
+}
+
+// ---- the composed street: houses at y < 0, our place at y 0.55, road from 1.3 to 2.9 ------------
+function sheds(c, x) {   // the joutia: low stalls under patched sheet roofs
+  var rc = [P.zinc, '#B98264', '#C7C2B8', '#8FA38C'];
+  box(c, x, -1.6, 0, x + 1, .05, .9, '#B7A78E'); fy(c, x + .06, x + .94, .05, .05, .75, '#38332F');
+  [.12, .36, .6].forEach(function (u, i) { fy(c, x + u, x + u + .18, .06, .12, .32 + .1 * i, ['#C48A2A', '#B5564A', P.feuille2][(i + x + 9) % 3]); });
+  for (var i = 0; i < 2; i++) for (var j = 0; j < 3; j++) { var k = hash(x * 2 + i, j), z = .95 + (k % 3) * .09; box(c, x + i * .5, -1.65 + j * .62, z, x + i * .5 + .52, -1.65 + j * .62 + .66, z + .06, rc[k % 4]); }
+}
+function stall(c, x, flowers) {
+  box(c, x, .12, 0, x + .7, .55, .4, '#B7A78E');
+  for (var i = 0; i < 3; i++) {
+    var u = x + .05 + i * .22;
+    box(c, u, .25, .4, u + .16, .45, .62, flowers ? '#9A9A98' : P.tronc);
+    box(c, u - .02, .23, .62, u + .18, .47, .8, flowers ? [P.bougain, '#F2C14E', '#FFFDF6'][(i + (x * 10 | 0) + 90) % 3] : ['#E07B2A', P.feuille2, '#C48A2A'][i]);
+  }
+}
+function canopy(c) {   // service station
+  box(c, -3.9, -.55, 0, -3.8, -.45, 2.4, P.ciment); box(c, -1.9, -.55, 0, -1.8, -.45, 2.4, P.ciment);
+  [-3.4, -2.6].forEach(function (u) { box(c, u, -.1, 0, u + .25, .15, .9, P.chaux); fy(c, u + .05, u + .2, .15, .45, .75, P.vitre); });
+  box(c, -4.1, -.9, 2.4, -1.6, .35, 2.7, P.chaux); fy(c, -4.1, -1.6, .35, 2.45, 2.57, '#7A6A9A');
+}
+// q: district id, spot [type, x, y, name]. Returns the windows to light again in the evening.
+function street(c, q, spot, rows) {
+  var type = spot[0], name = spot[3] || '', lights = [], A = [], x, y;
+  var add = function (k, f) { A.push([k, f]); };
+  var lawn = q === 'villeverte' || q === 'californie';
+  for (x = -20; x < 14; x++) for (y = -30; y < 12; y++) {
+    if (y >= 1 && y < 3) continue;
+    var green = lawn && (y > 3 || (q === 'villeverte' && y < -1));
+    flat(c, x, y, x + 1, y + 1, 0, green ? P.pelouse : (x + y) & 1 ? P.trot : P.trot2);
+  }
+  flat(c, -14, 1, 14, 1.3, 0, '#C9BCA4'); flat(c, -14, 1.3, 14, 2.9, 0, P.road); flat(c, -14, 2.9, 14, 3, 0, '#C9BCA4');
+  for (x = -14; x < 14; x++) flat(c, x + .2, 2.06, x + .75, 2.14, 0, P.line);
+  // far rows first: a tall screen shows more town, never an empty ground
+  for (var r = rows; r >= 1; r--) for (x = -18; x < 12; x++) {
+    var fr = -3.2 - r * 2.2, h = hash(x, r);
+    if (q === 'villeverte') { if (h % 3) tree(c, x, fr + (h % 4) * .2, 3.4 + (h % 3) * .4, P.pin, .34); }
+    else if (q === 'californie') { if (h % 2) palm(c, x + .5, fr, 3 + (h % 3) * .4); else box(c, x, fr, 0, x + .9, fr + 1, 1.2, P.chaux); }
+    else bat(c, x, fr, { f: (q === 'maarif' ? 4 : 2) + h % 2, col: [P.chaux, P.creme, q === 'ghallef' ? P.brique : '#F6EBDD'][h % 3], roof: ['c', 'd', ''][h % 3] });
+  }
+  var building = type === 'office' || type === 'factory' || type === 'school';
+  var keep = function (u) { return !building || u < -2.5 || u > 2; };
+  if (q === 'maarif' || q === 'ghallef') {
+    var gh = q === 'ghallef', joutia = gh && name !== 'Rue Soumaya' ? (name === 'La joutia' ? 0 : 2) : 99;
+    for (x = -9; x < 9; x++) (function (x) {
+      if (gh) add(x - 2.5, function () { bat(c, x, -3.4, { f: 3 + hash(x, 9) % 2, col: [P.chaux, P.creme, P.brique][hash(x, 3) % 3], roof: 'dw' }); });
+      else add(x - 1.5, function () { bat(c, x, -3.2, { f: 5 + hash(x, 9) % 2, col: hash(x, 3) % 4 ? P.chaux : P.creme, roof: ['c', 'cd', ''][hash(x, 5) % 3] }); });
+      if (!keep(x)) return;
+      add(x - .5, function () {
+        if (x >= joutia) { sheds(c, x); return; }
+        var f = gh ? 2 + hash(x, 2) % 2 : 4 + hash(x, 2) % 2;
+        shadow(c, x, -1, x + 1, 0, f);
+        bat(c, x, -1, { f: f, col: gh ? [P.chaux, P.creme, '#EBD9BF', P.ciment][hash(x, 7) % 4] : [P.chaux, P.chaux, P.creme, '#F6EBDD'][hash(x, 7) % 4], bal: !gh && hash(x, 1) % 3 ? 1 : 0, volet: gh || !(hash(x, 1) % 3), shop: SHOPS[(x + 14) % 7], set: !gh && hash(x, 4) % 2, roof: gh ? ['d', 'Dd', 'w', 'dw'][hash(x, 6) % 4] : ['c', 'd', 'cd'][hash(x, 6) % 3], lights: lights });
+      });
+    })(x);
+    if (!gh) [-4.4, -2.3, 2.6].forEach(function (u) { add(u + 1.1, function () { tree(c, u, .85, 2.1, P.feuille); }); });
+    add(-3.2, function () { lamp(c, -3.3, .95); });
+    if (gh) add(20, function () { c.strokeStyle = 'rgba(27,22,18,.55)'; c.lineWidth = .6; var a = iso(-6, .05, 2.3), b = iso(-3, .95, 2.6); c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 9, b[0], b[1]); c.stroke(); });
+  } else if (q === 'californie') {
+    for (x = -10; x < 9; x += 2) (function (x) {
+      var v = hash(x, 3) % 3;
+      add(x - 2, function () { for (var i = 0; i < (name === 'La Colline' ? 3 : 2); i++) palm(c, x + .2 + i * (name === 'La Colline' ? .7 : 1), -4.2, 3.2 + (hash(x, i) % 3) * .4); });
+      if (!keep(x) && !keep(x + 1)) return;
+      add(x - .6, function () {
+        flat(c, x, -3.2, x + 2, -.4, 0, P.pelouse); shadow(c, x + .3, -2.4, x + 1.6, -1, 2); box(c, x + .3, -2.5, 0, x + 1.7, -1.1, 1.1, P.chaux);
+        fy(c, x + .45, x + 1, -1.1, .12, .85, P.vitre); fy(c, x + 1.2, x + 1.4, -1.1, 0, .8, P.tronc); lights.push(fyq(x + .45, x + 1, -1.1, .12, .85));
+        box(c, x + (v ? .3 : .8), -2.5, 1.1, x + (v ? 1.2 : 1.7), -1.35, 2.1, '#FFFDF6'); fy(c, x + (v ? .42 : .92), x + (v ? 1.05 : 1.55), -1.35, 1.35, 1.8, P.vitre);
+        tree(c, x + 1.85, -.9, 1.5, P.feuille2, .18);
+        box(c, x, -.35, 0, x + 2, -.22, .72, P.creme); fy(c, x + .75, x + 1.25, -.22, 0, .66, '#5B4636');
+        [0, .18, .36, 1.35, 1.55].forEach(function (u, i) { box(c, x + u + .05, -.42, .5, x + u + .3, -.12, .86 + (i % 2) * .14, v === 1 ? P.feuille : P.bougain); });
+      });
+    })(x);
+    [-5.2, -2.2, 2.9].forEach(function (u) { add(u + 1.1, function () { palm(c, u, .8, 3.4); }); });
+  } else {
+    for (var u = -11; u < 9; u += .8) (function (u) { add(u - 6, function () { tree(c, u, -5 + (hash(u * 10 | 0, 1) % 5) * .12, 3.6 + (hash(u * 10 | 0, 2) % 4) * .35, P.pin, .34); }); })(u);
+    for (x = -11; x < 9; x += 3) (function (x) {
+      if (keep(x) && keep(x + 1.5)) add(x - 1, function () { shadow(c, x, -2.6, x + 2, -1.3, 3); bat(c, x, -2.6, { w: 2, d: 1.2, f: 4, col: P.chaux, bal: 1, rail: P.terre, roof: 'c', set: 1, lights: lights }); });
+      add(x + 1.6, function () { tree(c, x + 2.5, -1.4, 1.7, P.feuille2, .3); }); add(x + .4, function () { box(c, x, -.4, 0, x + 2.8, -.2, .3, P.feuille); });
+    })(x);
+    [-3.6, -1.6, 2.4, 4.4].forEach(function (u) { add(u + 1.1, function () { tree(c, u, .85, 1.7, P.feuille2, .24); }); });
+  }
+  if (type === 'office') add(-.4, function () { shadow(c, -2, -1.6, 1.6, -.2, 6); bat(c, -2, -1.6, { w: 3.6, d: 1.4, f: 6, col: P.chaux, bal: 1, rail: '#9FB0BC', roof: 'c', lights: lights }); });
+  if (type === 'factory') add(-.4, function () { shadow(c, -2.2, -1.8, 1.8, -.2, 2); box(c, -2.2, -1.8, 0, 1.8, -.2, 1.7, P.ciment); fy(c, -1.6, -.4, -.2, 0, 1.2, '#38332F'); for (var i = 0; i < 4; i++) box(c, -2.2 + i, -1.8, 1.7, -1.6 + i, -.2, 2.05, P.zinc); });
+  if (type === 'school') add(-.4, function () {   // a long pale building with tall windows, no logo
+    var f = name ? 3 : 2;
+    shadow(c, -2.4, -1.6, 2, -.4, f); box(c, -2.4, -1.6, 0, 2, -.4, f, P.chaux);
+    for (var i = 0; i < 9; i++) { var v = -2.2 + i * .46; fy(c, v, v + .22, -.4, .25, f - .35, P.vitre); lights.push(fyq(v, v + .22, -.4, .25, f - .35)); }
+    box(c, -2.45, -1.65, f, 2.05, -.35, f + .2, P.creme);
+    box(c, -.6, -1.3, f + .2, .2, -.7, f + .7, P.terre);
+  });
+  if (type === 'market') add(30, function () { [-3.5, -2.6, -1.7].forEach(function (v) { stall(c, v, name === 'Marché aux fleurs'); }); });
+  if (type === 'station') add(30, function () { canopy(c); });
+  A.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (a) { a[1](); });
+  // near side, kept low
+  if (q === 'maarif' || q === 'ghallef') {
+    var X = .75, Y = 3.3;
+    shadow(c, X - .4, Y - .1, X + .4, Y + .1, .8); wheel(c, X - .26, Y, .12, .24); wheel(c, X + .32, Y, .12, .24);
+    box(c, X - .34, Y - .07, .3, X + .3, Y + .07, .5, '#5E7A6C', .7); box(c, X - .36, Y - .09, .5, X + .02, Y + .09, .76, '#38332F'); box(c, X + .22, Y - .05, .45, X + .32, Y + .05, 1.25, '#5E7A6C');
+  } else { box(c, .5, 3.3, 0, 1.3, 3.65, .4, P.ciment); box(c, .56, 3.35, .4, 1.24, 3.6, .85, P.feuille); }
+  if (type === 'exit') {   // guard rail, embankment and a green gantry without text
+    box(c, -10, 3.02, .2, 10, 3.1, .42, '#8D8A86'); for (x = -20; x < 20; x++) box(c, x / 2, 3.02, 0, x / 2 + .08, 3.11, .2, '#5E5A55');
+    box(c, -12, 4.2, 0, 12, 4.6, .25, P.feuille2);
+    box(c, -1.9, 1.1, 0, -1.8, 1.2, 3.2, '#8D8A86'); box(c, -1.9, 2.95, 0, -1.8, 3.05, 3.2, '#8D8A86'); box(c, -1.92, 1.1, 2.5, -1.78, 3.05, 3.5, '#2F7A55'); fx(c, -1.78, 1.4, 2.75, 2.85, 3.15, '#F4EFE2');
+  }
+  return lights;
+}
+
+// ---- the scene: the street is painted once per time of day, what lives is painted over it --------
+var TINT = { matin: '#FFEBCF', midi: '', aprem: '#FFE3AE', soir: '#9490BC', pluie: '#C3CCD6' };
+var MOMENTS = ['matin', 'midi', 'aprem', 'soir'];
+function fitCanvas(cv) {
+  var r = cv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.max(1, Math.round(r.width * k)); cv.height = Math.max(1, Math.round(r.height * k));
+  return { w: r.width, h: r.height, k: k };
+}
+// o: district, spot, moment, zoom (default: the stand takes a third of the width), ay (where the stand sits)
+function backdrop(cv, o) {
+  var f = fitCanvas(cv), z = o.zoom || Math.max(1.5, Math.min(f.w / 155, f.h / 100));
+  var at = iso(0, .6, .6), ox = f.w * (o.ax || .46), oy = o.ay ? f.h * o.ay : Math.max(f.h * .66, f.h - 50 * z);   // tall screens: more town above, no empty ground
+  var sc = { cv: cv, k: f.k, z: z, ox: ox - at[0] * z, oy: oy - at[1] * z, w: f.w, h: f.h, moment: o.moment, q: o.district };
+  sc.back = document.createElement('canvas'); sc.back.width = cv.width; sc.back.height = cv.height;
+  var c = sc.back.getContext('2d');
+  var aim = function () { c.setTransform(f.k * z, 0, 0, f.k * z, f.k * sc.ox, f.k * sc.oy); };
+  aim();
+  var lights = street(c, o.district, district(o.district).spots[o.spot], Math.max(0, Math.min(10, Math.ceil((oy / z - 60) / 20))));
+  var night = o.moment === 'soir', tint = TINT[o.moment];
+  if (tint) {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = tint; c.fillRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'source-over';
+    aim();
+  }
+  if (night) {
+    lights.forEach(function (l) { poly(c, l, P.lit); });
+    var p = iso(.1, .75, 0);
+    [[38, 19, .30], [27, 13, .35]].forEach(function (e) { c.fillStyle = 'rgba(255,213,107,' + e[2] + ')'; c.beginPath(); c.ellipse(p[0], p[1], e[0], e[1], 0, 0, 7); c.fill(); });
+  }
+  flat(c, -1.15, .12, 1.35, 1.12, 0, night ? 'rgba(255,184,28,.35)' : 'rgba(255,184,28,.28)');
+  return sc;
+}
+// paints one frame: taxi, vendor, stand, customers, steam, coins (they keep their colours in the evening)
+function frameScene(sc, o) {
+  var c = sc.cv.getContext('2d'), k = sc.k, up = o.up || {};
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sc.back, 0, 0);
+  c.setTransform(k * sc.z, 0, 0, k * sc.z, k * sc.ox, k * sc.oy);
+  var vendor = { body: P.you, legs: '#38333A', skin: SKIN[1], hair: '#2a211c', apron: 1, long: o.female ? 1 : 0 };
+  if (o.vehicle === 'car') man(c, 1.25, .2, vendor); else man(c, -.95, .25, vendor);
+  if (o.vehicle === 'car') car(c, -.15, .6, 1.05, up); else cart(c, 0, .55, 1.15, up);
+  if (up.parasol) { box(c, 1.9, .5, 0, 1.96, .56, 2.6, P.ink); awning(c, 1.35, 2.5, .2, 1, 2.85, 2.55, P.you); }
+  if (up.sign) { box(c, -1.2, .7, 0, -1.14, .76, 3, P.ink); box(c, -1.55, .72, 2.4, -.8, .78, 3.2, P.you, .8); fy(c, -1.45, -.9, .78, 2.65, 2.95, P.cream); }
+  (o.people || []).slice().sort(function (a, b) { return a.x + a.y - b.x - b.y; }).forEach(function (p) {
+    man(c, p.x, p.y, p.look);
+    if (p.bubble) bubble(c, p.x, p.y, p.bubble, '#FFFDF6', '#B3261E');
+  });
+  if (o.steam !== undefined) {
+    var top = o.vehicle === 'car' ? [.93, .5, 1.5] : [-.3, .72, 1.95];
+    for (var i = 0; i < 3; i++) { var t = (o.steam / 1200 + i / 3) % 1, s = iso(top[0], top[1], top[2] + t * (o.vehicle === 'car' ? .9 : .45)); c.fillStyle = 'rgba(255,255,255,' + (.85 - t * .8).toFixed(2) + ')'; c.fillRect(s[0] - 1.5 + Math.sin(t * 7) * 2, s[1], 3, 3); }
+  }
+  if (o.taxi !== undefined && o.taxi !== null) taxi(c, o.taxi, 1.75, sc.q === 'villeverte');
+  (o.coins || []).forEach(function (q) { bubble(c, .1, .55, '+' + q.v + ' DH', P.money, P.ink, 1.6 + q.t / 400); });   // rises 14 px
+  if (sc.moment === 'pluie') {
+    c.setTransform(k, 0, 0, k, 0, 0); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.3; c.beginPath();
+    for (var j = 0; j < 44; j++) { var x = (j * 73) % sc.w, y = (j * 131) % sc.h; c.moveTo(x, y); c.lineTo(x - 4, y + 11); }
+    c.stroke();
+  }
+}
+
+// ---- the district map: the same walls and roofs, seen from above ---------------------------------
+function mapCell(c, ch, x, y, did) {
+  var h = hash(x, y), road = ch === '=' || ch === 't' || ch === 'X', gh = did === 'ghallef';
+  flat(c, x, y, x + 1, y + 1, 0, road ? P.road : ch === 'V' || (did === 'villeverte' && ch !== '.') ? P.pelouse : (x + y) & 1 ? P.trot : P.trot2);
+  if (road) flat(c, x + .2, y + .46, x + .8, y + .54, 0, P.line);
+  var wall = [P.chaux, P.chaux, P.creme, gh ? P.brique : '#F6EBDD'][(h >>> 3) % 4];
+  if (ch === 't') taxi(c, x + .5, y + .5, did === 'villeverte');
+  if (ch === 'X') { box(c, x + .15, y + .15, 0, x + .25, y + .25, 2, '#8D8A86'); box(c, x + .15, y + .1, 1.5, x + .85, y + .3, 2.2, '#2F7A55'); }
+  if (ch === 'H') {
+    if (did === 'californie') { box(c, x + .15, y + .15, 0, x + .9, y + .9, .8, P.chaux); box(c, x + .2, y + .2, .8, x + .65, y + .65, 1.4, '#FFFDF6'); fy(c, x + .25, x + .55, y + .9, .1, .6, P.vitre); if (h & 1) box(c, x + .1, y + .85, 0, x + .4, y + 1, .55, P.bougain); }
+    else bat(c, x, y, { f: (gh ? 1 : 2) + h % 2, col: wall, roof: gh ? 'd' : h & 1 ? 'c' : '' });
+  }
+  if (ch === 'O') bat(c, x, y, { f: 3 + h % 2, col: P.chaux, bal: 1, rail: '#9FB0BC', roof: 'c' });
+  if (ch === 'S') { box(c, x + .05, y + .1, 0, x + .95, y + .5, 1.2, P.chaux); box(c, x + .05, y + .5, 0, x + .4, y + .95, 1.2, P.chaux); box(c, x + .05, y + .1, 1.2, x + .95, y + .5, 1.35, P.terre); }
+  if (ch === 'F') { box(c, x, y + .2, 0, x + 1, y + .8, 1.6, P.chaux); for (var i = 0; i < 3; i++) fy(c, x + .1 + i * .3, x + .28 + i * .3, y + .8, .2, 1.35, P.vitre); box(c, x, y + .2, 1.6, x + 1, y + .8, 1.75, P.creme); }
+  if (ch === 'M') { if (gh) { [0, .5].forEach(function (u, i) { [0, .5].forEach(function (v, j) { var k = hash(x * 2 + i, y * 2 + j), z = .5 + (k % 3) * .08; box(c, x + u, y + v, 0, x + u + .5, y + v + .5, z, [P.zinc, '#B98264', '#C7C2B8', '#8FA38C'][k % 4]); }); }); } else { box(c, x + .1, y + .1, 0, x + .9, y + .9, .4, '#B7A78E'); [[.1, P.bougain], [.4, '#F2C14E'], [.7, '#C48A2A']].forEach(function (q) { box(c, x + q[0], y + .25, .7, x + q[0] + .22, y + .75, .85, q[1]); }); } }
+  if (ch === 'E') bat(c, x, y, { f: 2, col: wall, shop: '#8A5A36' });
+  if (ch === 'C') bat(c, x, y, { f: 2, col: P.creme, shop: '#8A5A36' });
+  if (ch === 'K') bat(c, x, y, { f: 2, col: P.chaux, shop: '#7A6A9A' });
+  if (ch === 'G') { box(c, x + .2, y + .2, 0, x + .28, y + .28, 1.4, P.ciment); box(c, x + .4, y + .4, 0, x + .55, y + .65, .6, P.chaux); box(c, x + .05, y + .05, 1.4, x + .95, y + .95, 1.65, P.chaux); fy(c, x + .05, x + .95, y + .95, 1.45, 1.55, '#7A6A9A'); }
+  if (ch === 'P') { box(c, x + .1, y + .1, .05, x + .45, y + .75, .3, P.ciment); box(c, x + .55, y + .25, .05, x + .9, y + .9, .3, '#FFFDF6'); }
+  if (ch === 'V') { if (did === 'californie') palm(c, x + .5, y + .5, 2.2); else if (did === 'villeverte') tree(c, x + .5, y + .5, 2.2 + (h % 3) * .3, P.pin, .34); else tree(c, x + .5, y + .5, 1.6, P.feuille, .28); }
+  if (ch === 'U') { box(c, x + .03, y + .03, 0, x + .97, y + .97, .9, P.ciment); box(c, x + .15, y + .03, .9, x + .45, y + .97, 1.15, P.zinc); box(c, x + .6, y + .03, .9, x + .9, y + .97, 1.15, P.zinc); }
+}
+// whole district with the six numbered pins
+var pinPos = [];
+function drawDistrict(cv, id, sel, veh) {
+  var f = fitCanvas(cv), c = cv.getContext('2d'), d = district(id);
+  var z = Math.min(f.w / (8 * TW + 4), f.h / (8 * TH + 36));
+  var ox = f.w / 2, oy = (f.h - 8 * TH * z) / 2 + 12 * z;
+  c.setTransform(f.k * z, 0, 0, f.k * z, f.k * ox, f.k * oy);
+  for (var s = 0; s < 15; s++) for (var x = Math.max(0, s - 7); x <= Math.min(s, 7); x++) mapCell(c, d.map[s - x][x], x, s - x, id);
+  c.setTransform(f.k, 0, 0, f.k, 0, 0);
+  pinPos = d.spots.map(function (sp, i) {
+    var p = iso(sp[1] + .5, sp[2] + .5, 0), px = ox + p[0] * z, py = oy + p[1] * z - 12;
+    var ok = allowed(veh, id, i), on = i === sel, rad = on ? 13 : 11;
+    c.beginPath(); c.moveTo(px, py + rad + 4); c.lineTo(px - 6, py + 6); c.lineTo(px + 6, py + 6); c.closePath(); c.fillStyle = P.ink; c.fill();
+    c.beginPath(); c.arc(px, py, rad, 0, 7); c.fillStyle = on ? P.you : ok ? '#FFFDF6' : P.sable; c.fill();
+    c.lineWidth = 2; c.strokeStyle = P.ink; c.setLineDash(ok ? [] : [3, 2]); c.stroke(); c.setLineDash([]);
+    c.fillStyle = on ? '#FFFDF6' : P.ink; c.font = 'bold 12px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(i + 1, px, py - (ok ? -.5 : 3));
+    if (!ok) {   // the other vehicle: a car (it cannot stand here with a cart) or a striped cart
+      if (veh === 'cart') { c.fillRect(px - 6, py + 3, 12, 3); c.fillRect(px - 3, py + 1, 6, 2); c.fillRect(px - 5, py + 6, 3, 2); c.fillRect(px + 2, py + 6, 3, 2); }
+      else { c.fillRect(px - 6, py + 1, 12, 2); c.fillRect(px - 4, py + 3, 1, 3); c.fillRect(px + 3, py + 3, 1, 3); c.fillRect(px - 5, py + 5, 10, 2); }
+    }
+    c.textBaseline = 'alphabetic';
+    return { x: px, y: py };
+  });
+}
+
+// ---- screens -------------------------------------------------------------------------------------
+var ICON = {
+  stock: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>',
+  price: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/>',
+  place: '<path d="M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  gear: '<path d="M5 9h12v7a5 5 0 01-5 5h-2a5 5 0 01-5-5zM17 11h2a2 2 0 010 5h-2M8 3v3M12 2v4"/>'
+};
+function ico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg>'; }
+function btn(act, label, cls, extra) { return '<button type="button" data-a="' + act + '" class="' + (cls || '') + '"' + (extra || '') + '>' + label + '</button>'; }
+function header() {
+  var h = $('hd');
+  if (G && ['morning', 'run', 'report', 'seizure', 'lotend'].indexOf(screen) >= 0) {
+    h.innerHTML = '<span id="cash" class="pill">' + dh(G.cash) + '</span><span>' + U.day + ' ' + G.day + '</span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + btn('menu', '☰', 'link', ' style="color:#fff;text-decoration:none;font-size:20px" aria-label="' + U.menu + '"');
+  } else h.innerHTML = '<span>' + TXT.title + '</span><span>' + U.city + '</span>';
+}
+function stars(v) { return v.toFixed(1).replace('.', ','); }
+function show(s) { screen = s; stopLoop(); closeSheet(); render(); }
+function render() {
+  header();
+  view = null;
+  $('main').innerHTML = SCREENS[screen]();
+  if (AFTER[screen]) AFTER[screen]();
+}
+function thumb(kind) {
+  var roof = { pain: '#C48A2A', atelier: '#7A6A9A', cafe: '#8A5A36' }[kind];
+  return '<svg viewBox="0 0 60 60" role="img" aria-label="' + U.shop + '"><rect x="1" y="1" width="58" height="58" rx="10" fill="#F3E3C8" stroke="#1B1612" stroke-width="2"/><path d="M10 26h40v24H10z" fill="#fff" stroke="#1B1612" stroke-width="2"/><path d="M8 26l5-12h34l5 12z" fill="' + roof + '" stroke="#1B1612" stroke-width="2"/><path d="M26 50V34h9v16" fill="#8A5A36"/><path d="M22 8l8-5 8 5" fill="none" stroke="#1E7A46" stroke-width="3"/></svg>';
+}
+function msgBox(who, text) { return '<div class="msg"><b>' + who + '</b>' + text + '</div>'; }
+var INTRO = ['a1', 'a3', 'b1', 'b2', 'b3'];
+var SCREENS = {
+  intro: function () {
+    var k = INTRO[intro] || 'a1', t = TXT.intro[k === 'b2' && draft.hesit ? 'b2b' : k], body = '', buttons = btn('intro', t[1], 'main');
+    var thumbs = '<div class="vids">' + thumb('pain') + thumb('atelier') + thumb('cafe') + '</div>';
+    if (k === 'a1') body = thumbs + '<p class="big">' + t[0] + '</p>';
+    if (k === 'a3') body = thumbs + '<p class="big">' + t[0] + '</p><p class="sub" style="text-align:center">' + U.phoneDown + '</p>';
+    if (k === 'b1') body = msgBox(U.friend, t[0]);
+    if (k === 'b2') {
+      body = msgBox(U.friend, TXT.intro.b1[0]) + msgBox(U.friend, TXT.intro.b2[0]) + (draft.hesit ? msgBox(U.friend, TXT.intro.b2b[0]) : '');
+      if (!draft.hesit) buttons += btn('hesit', t[2]);
+    }
+    if (k === 'b3') body = msgBox(U.aunt, t[0]) + '<p class="big">+ ' + dh(CFG.loan) + '</p>';
+    return '<div class="phone">' + body + '</div>' + buttons + btn('skipintro', U.skipStory, 'link');
+  },
+  perso: function () {
+    return '<h2>' + U.who + '</h2><div class="row">' + btn('g:h', U.man, draft.g === 'h' ? 'on' : '') + btn('g:f', U.woman, draft.g === 'f' ? 'on' : '') + '</div>' +
+      '<div><label for="age">' + U.age + ' : <b id="ageV">' + draft.age + '</b> ' + U.years + '</label><input id="age" type="range" min="18" max="60" value="' + draft.age + '"></div>' +
+      '<div><label for="name">' + U.firstName + '</label><input id="name" type="text" maxlength="12" autocomplete="off" placeholder="' + (draft.g === 'f' ? 'Salma' : 'Amine') + '" value="' + esc(draft.name) + '"></div>' +
+      '<div><label for="cafe">' + U.cafeName + '</label><input id="cafe" type="text" maxlength="20" autocomplete="off" value="' + esc(cafeName()) + '"></div>' +
+      '<div class="grow"></div>' + btn('to:vehicle', U.go, 'main') + '<p class="sub tight" style="text-align:center">' + U.privacy + '</p>';
+  },
+  vehicle: function () {
+    return '<h2>' + U.fromWhere + '</h2>' + ['car', 'cart'].map(function (v) {
+      return btn('veh:' + v, '<canvas data-veh="' + v + '"></canvas><span>' + TXT.vehicles[v][0] + '<small>' + TXT.vehicles[v][1] + '</small></span>', 'vehicle');
+    }).join('') + btn('to:perso', U.back, 'link');
+  },
+  gamme: function () {
+    return '<h2>' + U.whichCoffee + '</h2>' + ['eco', 'std', 'prem'].map(function (k) {
+      return btn('gamme:' + k, TXT.gammes[k][0] + '<small>' + TXT.gammes[k][1] + '<br>' + U.pack + ' ' + dh(CFG.items.coffee.price[k]) + ' · ' + U.cupAround + ' ' + dh(Math.round(8 * CFG.gammes[k].price)) + '</small>');
+    }).join('') + '<div class="grow"></div>' + btn('to:vehicle', U.back, 'link');
+  },
+  district: function () {
+    return '<h2>' + U.yourDistrict + '</h2>' + DISTRICTS.map(function (d) {
+      var mine = d.spots.filter(function (s, i) { return allowed(draft.vehicle, d.id, i); }).length;
+      return btn('district:' + d.id, '<canvas data-d="' + d.id + '"></canvas><span>' + d.name + '<small>' + d.note + ' · ' + mine + ' ' + U.places + '</small></span>', 'district');
+    }).join('') + '<div class="grow"></div>' + btn('to:gamme', U.back, 'link');
+  },
+  spot: function () { return spotPicker(draft.district, draft.spot, draft.vehicle, false); },
+  morning: morningHtml,
+  run: runHtml,
+  report: reportHtml,
+  seizure: function () {
+    return '<h2>' + U.seized + '</h2><div class="card">' + U.seizedText + '</div><div class="grow"></div>' +
+      btn('g:stay', U.stay + '<small>' + U.stayNote + '</small>') + btn('g:local', U.local + '<small>' + U.localNote + '</small>', 'main');
+  },
+  lotend: function () {
+    return '<h2>' + (G.seized ? U.newStart : U.leased) + '</h2><p>' + fill(U.walls, esc(cafeName())) + '</p>' +
+      TXT.next.map(function (n) { return '<div class="card"><b>' + n[0] + '</b> <span class="sub">· ' + n[1] + '</span></div>'; }).join('') +
+      '<div class="grow"></div>' + btn('g:continue', U.keepStreet, 'main');
+  }
+};
+function gauge(label, n, word) {
+  var h = '<div class="gauge"><span>' + label + '</span>';
+  for (var i = 0; i < 5; i++) h += '<i class="' + (i < n ? 'f' : '') + '"></i>';
+  return h + '<em>' + word + '</em></div>';
+}
+function fakeGame(veh) { return G || newGame({ seed: 1, vehicle: veh, gamme: draft.gamme, district: draft.district, spot: draft.spot < 0 ? 0 : draft.spot }); }
+// map, pins and card of a spot; used at setup and when moving
+function spotPicker(did, sel, veh, move) {
+  var d = district(did), h = '';
+  if (move) h += '<div class="row">' + DISTRICTS.map(function (x) { return btn('md:' + x.id, x.name, x.id === did ? 'on' : '', ' style="font-size:13px;padding:0 2px"'); }).join('') + '</div>';
+  else h += '<h2>' + d.name + ' : ' + U.where + '</h2>';
+  h += '<div class="scene map"' + (move ? ' style="flex:none;height:max(120px,24vh)"' : '') + '><canvas id="map" data-d="' + did + '" data-s="' + sel + '" data-v="' + veh + '"></canvas></div><div class="pins">';
+  d.spots.forEach(function (s, i) {
+    h += btn('pin:' + i, i + 1, (i === sel ? 'on' : '') + (allowed(veh, did, i) ? '' : ' off'), ' aria-label="' + (i + 1) + ' ' + spotName(did, i) + '"');
+  });
+  h += '</div>';
+  if (sel < 0) h += '<div class="card sub">' + U.pickPin + '</div>';
+  else {
+    var k = d.spots[sel][0], t = TYPES[k], ok = allowed(veh, did, sel), g = fakeGame(veh);
+    var p = t.p.reduce(function (a, b) { return a + b; }, 0);
+    var who = t.veh.length > 1 ? U.both : U.veh[t.veh[0]];
+    h += '<div class="card" id="spotcard"><b>' + (sel + 1) + ' · ' + spotName(did, sel) + '</b><div class="sub">' + (d.spots[sel][3] ? TXT.types[k][0] + ' · ' : '') + who + '<span class="tight"> · ' + TXT.crowd[k] + '</span></div>' +
+      gauge(U.traffic, Math.round((p - 600) / 120), U.levels[p > 1050 ? 2 : p > 900 ? 1 : 0]) +
+      gauge(U.rivals, t.comp === 'chain' ? 5 : t.comp ? 3 : 0, t.comp ? TXT.comp[t.comp] : U.none) +
+      gauge(U.city_hall, TXT.expo[t.expo][1], TXT.expo[t.expo][0]) +
+      '<div class="sub">' + (ok ? fill(U.perDay, Math.min(estimate(g, did, sel), capacity(g) * 4)) : U.notFor[veh]) + '</div></div>';
+  }
+  var usable = sel >= 0 && allowed(veh, did, sel) && !(move && did === G.district && sel === G.spot) && !(move && G.tokens < 1);
+  h += btn(move ? 'domove' : 'start', move ? U.moveHere : U.settle, 'main', usable ? '' : ' disabled');
+  if (!move) h += btn('to:district', U.otherDistrict, 'link');
+  return h;
+}
+// stock as jars: the shape says what, the level how much, a dashed frame and "!" when nearly empty
+var JARS = {
+  coffee: ['M13 3h14v6l4 5v23H9V14l4-5z', P.caf], milk: ['M14 3h12v7l4 6v21H10V16l4-6z', P.lait],
+  cups: ['M9 4h22l-4 33H13z', P.ciment], sugar: ['M20 3l13 8v19l-13 8-13-8V11z', P.sable]
+};
+var wasLow = {};
+function jars() {
+  var want = need(G);
+  return '<div class="jars">' + Object.keys(CFG.items).map(function (k) {
+    var n = stockOf(G, k), r = Math.min(1, n / Math.max(1, want[k])), low = r < .2, fresh = low && !wasLow[k], shape = JARS[k][0], h = Math.ceil(r * 10) / 10 * 34;
+    wasLow[k] = low;
+    return '<div class="jar' + (low ? ' low' : '') + (fresh ? ' fresh' : '') + '" data-k="' + k + '"><div><svg viewBox="0 0 40 40" aria-hidden="true"><clipPath id="c-' + k + '"><path d="' + shape + '"/></clipPath><path d="' + shape + '" fill="#fff"/>' +
+      '<rect x="0" y="' + (38 - h) + '" width="40" height="' + h + '" fill="' + JARS[k][1] + '" clip-path="url(#c-' + k + ')"/><path d="' + shape + '" fill="none" stroke="#1B1612" stroke-width="2.4" stroke-linejoin="round"/>' +
+      (n ? '' : '<path d="M8 36L32 6" stroke="#B3261E" stroke-width="3"/>') + '</svg><b>' + n + (low ? ' !' : '') + '</b></div><small>' + (k === 'sugar' ? U.sugar : TXT.items[k]) + '</small></div>';
+  }).join('') + '</div>';
+}
+// the day's till: four stacks of coins, one per time of day
+function stacks(by, now) {
+  var unit = Math.max(12, Math.max.apply(null, by) / 9);
+  return '<div class="stacks">' + by.map(function (v, i) {
+    var coins = ''; for (var n = 0; n < Math.ceil(v / unit - 1e-9); n++) coins += '<i></i>';
+    return '<div class="' + (i === now ? 'now' : '') + '"><u>' + coins + '</u>' + TXT.slotShort[i] + '<b>' + (v ? Math.round(v) : '·') + '</b></div>';
+  }).join('') + '</div>';
+}
+function roundNotice() {
+  var r = G.round;
+  if (!r) return '';
+  if (r.district !== G.district) return TXT.round.away + district(r.district).name + ' ' + U.untilDay + ' ' + r.to + '.';
+  if (G.day < r.from) return TXT.round.soon;
+  return TXT.round.here + r.to + (G.warn ? ' · ' + U.warning + ' ' + G.warn + '/3' : '') + '. ' + U.leave;
+}
+function placeName() { return district(G.district).name + ' · ' + spotName(G.district, G.spot); }
+function morningHtml() {
+  var note = roundNotice() || TXT.notice[G.notice] || (G.notice === 'cleared' ? TXT.round.cleared : G.helped === G.day ? U.helped : '');
+  var goal = G.stage === 1 ? fill(U.goal1, dh(G.debt)) : G.stage === 2 ? U.goal2 + ' : ' + dh(Math.min(G.cash, CFG.deposit)) + ' / ' + dh(CFG.deposit) : U.goal3;
+  var h = '<div class="scene"><canvas id="scene"></canvas><div class="band"><b>' + esc(cafeName()) + '</b><span>' + spotName(G.district, G.spot) + '</span></div></div>';
+  if (note) h += '<div class="card warn" id="note">' + note + '</div>';
+  else h += '<div id="goal" class="sub">' + goal + (G.stage === 2 ? '<u class="gaugebar"><i style="width:' + Math.min(100, Math.round(100 * G.cash / CFG.deposit)) + '%"></i></u>' : '') + '</div>';
+  h += jars();
+  h += '<div class="tok"><span>' + U.decisions + '</span><span aria-label="' + G.tokens + '">' + G.tokens + ' <i class="' + (G.tokens > 0 ? 'f' : '') + '"></i><i class="' + (G.tokens > 1 ? 'f' : '') + '"></i><i class="' + (G.tokens > 2 ? 'f' : '') + '"></i></span></div>';
+  h += '<div class="acts">' + btn('s:stock', ico('stock') + U.stock) + btn('s:price', ico('price') + U.prices) + btn('s:place', ico('place') + U.place) + btn('s:gear', ico('gear') + U.gear) + '</div>';
+  var money = '';
+  if (G.debt > 0) money += btn('s:repay', U.repay, 'small');
+  if (G.stage === 2 && G.cash >= CFG.deposit) money += btn('g:lease', U.sign, 'small on');
+  h += '<div class="row">' + money + btn('g:skip', U.skip, 'small') + '</div>' + btn('g:open', U.open, 'main');
+  return h;
+}
+function eventSheet() {
+  var t = TXT.ev[G.ev], R = CFG.refRevenue[G.stage], fx = EV.filter(function (e) { return e.id === G.ev; })[0].fx;
+  var tell = function (list) {
+    return list.map(function (f) {
+      var k = f[0], v = f[1], d = f[2] ? ' (' + f[2] + ' ' + U.dShort + ')' : '', F = U.fx;
+      if (k === 'ca') return '−' + dh(-v * R / 100);
+      if (k === 'cl') return (v > 0 ? '+' : '−') + Math.abs(v) + F.cl + d;
+      if (k === 'cap') return F.cap + ' ' + v + ' %';
+      if (k === 'cost') return F.cost + v + ' %' + d;
+      if (k === 'hab') return '+' + v + ' ' + F.hab;
+      if (k === 'st') return '+' + f[2] + ' ' + F.st;
+      if (k === 'us' || k === 'us=') return F.us;
+      if (k === 'rep') return F.rep;
+      if (k === 'dt') return F.dt + dh(v * R / 100);
+      if (k === 'due') return '−' + dh(Math.min(v, G.debt)) + ' ' + F.due;
+      if (k === 'repay') return '−' + dh(Math.min(G.debt, v * R / 100)) + F.repay;
+      if (k === 'order') return '+' + dh(v * G.price.noir) + ' ' + F.order;
+      return '';
+    }).filter(Boolean).join(' · ') || U.nothing;
+  };
+  openSheet('<h2>' + t[0] + '</h2><p>' + t[1] + '</p>' + btn('ev:0', t[2] + '<small>' + tell(fx[0]) + '</small>') + btn('ev:1', t[3] + '<small>' + tell(fx[1]) + '</small>'), 'event');
+}
+// ---- sheets
+var sheetKind = '', basket = {}, moveTo = null;
+function openSheet(html, kind) {
+  sheetKind = kind;
+  var s = $('sheet'); s.hidden = false; s.firstChild.innerHTML = html;
+  var cv = s.querySelector('#map');
+  if (cv) paintMap(cv);
+}
+function closeSheet() { sheetKind = ''; $('sheet').hidden = true; $('sheet').firstChild.innerHTML = ''; }
+function close() { return btn('close', U.close); }
+function sheet(kind) {
+  if (kind === 'stock') {
+    var cost = orderCost(G, basket), full = refillLots(G), h = '<h2>' + U.stock + '</h2>';
+    if (G.tokens < 1) h += '<p class="sub">' + U.noToken + '</p>';
+    h += btn('g:refill', U.refill + (full ? ' · ' + dh(orderCost(G, full)) : ''), 'main', full && G.tokens > 0 ? '' : ' disabled');
+    Object.keys(CFG.items).forEach(function (k) {
+      h += '<div class="line"><span>' + TXT.items[k] + ' <b>' + stockOf(G, k) + '</b><br><span class="sub">' + TXT.lot[k] + ' · ' + dh(lotPrice(G, k)) + (k === 'milk' ? ' · ' + (CFG.milkDays + (G.up.thermos ? 1 : 0)) + ' ' + U.dShort : '') + '</span></span>' +
+        btn('lot:' + k + ':-1', '−', '', ' aria-label="' + U.less + '"') + '<span class="val">' + (basket[k] || 0) + '</span>' + btn('lot:' + k + ':1', '+', '', (basket[k] || 0) < room(G, k) ? ' aria-label="' + U.more + '"' : ' disabled') + '</div>';
+    });
+    h += '<div class="row">' + close() + btn('buy', U.buy + ' ' + dh(cost), 'on', cost > 0 && cost <= G.cash && G.tokens > 0 ? '' : ' disabled') + '</div>';
+    openSheet(h, kind);
+  } else if (kind === 'price') {
+    var p = '<h2>' + U.prices + '</h2><p class="sub">' + U.priceRule + '</p>';
+    menu(G).forEach(function (k) {
+      var ratio = G.price[k] / refPrice(G, k), word = U.priceWords[ratio > 1.15 ? 2 : ratio < .85 ? 0 : 1];
+      var can = G.priced || G.tokens > 0;
+      p += '<div class="line"><span>' + TXT.products[k] + '<br><span class="sub">' + word + '</span></span>' + btn('pr:' + k + ':-0.5', '−', '', can && G.price[k] > 2 ? ' aria-label="' + U.less + '"' : ' disabled') + '<span class="val">' + dh(G.price[k]) + '</span>' + btn('pr:' + k + ':0.5', '+', '', can && G.price[k] < maxPrice(G, k) ? ' aria-label="' + U.more + '"' : ' disabled') + '</div>';
+    });
+    openSheet(p + close(), kind);
+  } else if (kind === 'place') {
+    if (!moveTo) moveTo = { d: G.district, s: G.spot };
+    openSheet(spotPicker(moveTo.d, moveTo.s, G.vehicle, true) + close(), kind);
+  } else if (kind === 'gear') {
+    var g = '<h2>' + U.gear + '</h2>';
+    for (var u in CFG.upgrades) {
+      var have = G.up[u];
+      g += '<div class="line"><span>' + TXT.upgrades[u][0] + '<br><span class="sub">' + TXT.upgrades[u][1] + '</span></span>' + btn('up:' + u, have ? U.owned : dh(CFG.upgrades[u]), '', !have && G.tokens > 0 && G.cash >= CFG.upgrades[u] ? '' : ' disabled') + '</div>';
+    }
+    openSheet(g + '<p class="sub">' + U.wear + ' : ' + G.wear + ' %</p>' + close(), kind);
+  } else if (kind === 'repay') {
+    var list = legal(G).filter(function (a) { return a.type === 'repay'; });
+    openSheet('<h2>' + U.repay + '</h2>' + msgBox(U.aunt, fill(U.auntSays, dh(G.debt))) +
+      (list.length ? list.map(function (a) { return btn('pay:' + a.v, fill(U.giveBack, dh(a.v))); }).join('') : '<p class="sub">' + fill(U.needCash, dh(Math.min(G.debt, 300))) + '</p>') + close(), kind);
+  } else if (kind === 'menu') {
+    openSheet('<h2>' + U.menu + '</h2><p>' + U.goal + ' : ' + (STAGES[G.stage - 1] ? STAGES[G.stage - 1].goal : U.freePlay) + '.</p><p class="sub">' + U.rule + '</p>' + btn('reset?', U.restart) + close(), kind);
+  } else if (kind === 'reset') {
+    openSheet('<h2>' + U.erase + '</h2><p>' + U.lost + '</p>' + btn('reset!', U.yesRestart) + btn('close', U.noKeep, 'main'), kind);
+  }
+}
+function paintMap(cv) { drawDistrict(cv, cv.getAttribute('data-d'), +cv.getAttribute('data-s'), cv.getAttribute('data-v')); }
+
+// ---- the day ---------------------------------------------------------------------------------------
+var raf = 0, lastT = 0, acc = 0, frame = 0, lastDt = 0;
+var TICK_MS = 32000 / (CFG.slots * CFG.ticks);
+function runHtml() {
+  return '<div class="scene"><canvas id="scene"></canvas><div class="band"><b id="hour"></b><u><i id="sun"></i></u><span id="slot"></span></div>' +
+    '<div class="over"><div class="card warn" id="banner" hidden></div><button type="button" id="express" data-a="g:refill" hidden></button></div></div>' +
+    '<div class="card till"><div><span class="sub">' + U.today + '</span><b id="rev" class="big"></b><span class="sub"><span id="served"></span> ' + U.counters[1] + ' · <span id="lost"></span> ' + U.counters[2] + '</span></div><div id="stacks"></div></div>' +
+    '<div id="bars"></div><div class="row controls">' + btn('speed:3', '×3') + btn('g:finish', U.finish, 'main') + '</div>';
+}
+// repaints a block only when it changed
+function setHtml(el, html) { if (el._h !== html) { el._h = html; el.innerHTML = html; } }
+function updateRun() {
+  var r = G.run, slot = Math.min(r.slot, 3), t = Math.min(r.slot * CFG.ticks + r.tick, CFG.slots * CFG.ticks);
+  $('slot').textContent = TXT.slots[slot];
+  $('hour').textContent = (7 + Math.floor(t / 4)) + ' h';
+  $('sun').style.left = Math.round(100 * t / (CFG.slots * CFG.ticks)) + '%';
+  $('cash').textContent = dh(G.cash);
+  $('rev').textContent = dh(r.rev); $('served').textContent = r.served; $('lost').textContent = r.lostQ + r.lostS;
+  setHtml($('stacks'), stacks(r.by, slot));
+  setHtml($('bars'), jars());
+  var b = $('banner'), text = r.warned ? TXT.round['warn' + Math.min(3, G.warn)] : r.short ? fill(U.outOf, TXT.short[r.short]) : r.lostQ > 4 ? U.longQueue : '';
+  if (b.textContent !== text || b.hidden === !!text) { b.hidden = !text; b.textContent = text; }
+  var x = $('express'), ok = legal(G).some(function (a) { return a.type === 'refill'; }), lots = ok && refillLots(G, true), want = need(G);
+  var low = !!lots && Object.keys(lots).some(function (k) { return stockOf(G, k) < want[k] * .25 || r.short === k; });
+  x.hidden = !low;
+  if (low) x.textContent = U.express + ' · ' + dh(orderCost(G, lots, true));
+}
+function momentNow() {
+  if (mod(G, 'rain')) return 'pluie';
+  return G.phase === 'run' ? MOMENTS[Math.min(G.run.slot, 3)] : 'matin';
+}
+function liveOptions(extra) {
+  var o = { vehicle: G.vehicle, up: G.up, female: draft.g === 'f' };
+  for (var k in extra) o[k] = extra[k];
+  return o;
+}
+function drawScene() {
+  var cv = $('scene');
+  if (!cv || !G) return;
+  view = backdrop(cv, { district: G.district, spot: G.spot, moment: momentNow() });
+  view.people = []; view.coins = []; view.clock = 0; view.spawned = 0;
+  drawFrame(0);
+}
+// customers walk in along the pavement, queue on the right of the stand, leave with their glass
+var WALK = 900, WAIT = 500;
+function queueStart() { return G.vehicle === 'car' ? 2.15 : 1.45; }
+function addPerson(what) {
+  if (view.people.length >= 7) return;
+  var n = view.spawned++, base = WHO[(n * 3 + 1) % WHO.length], look = {};
+  for (var k in base) look[k] = base[k];
+  look.skin = SKIN[hash(n, G.day) % 4];
+  view.people.push({ t: 0, side: n % 3 ? 1 : -1, look: look, what: what, x: 0, y: .9, place: view.people.filter(function (p) { return p.t < WALK + WAIT; }).length });
+}
+function movePeople(dt) {
+  var waiting = 0;
+  view.people = view.people.filter(function (p) {
+    p.t += dt;
+    var lost = p.what === 'q' || p.what === 's';
+    var spot = queueStart() + Math.min(p.t < WALK + WAIT ? waiting++ : p.place, 4) * .42, from = p.side * 5;
+    if (p.t < WALK) p.x = from + (spot - from) * (1 - Math.pow(1 - p.t / WALK, 2));
+    else if (p.t < WALK + WAIT) { p.x += (spot - p.x) * Math.min(1, dt / 200); p.place = waiting - 1; }
+    else { var u = (p.t - WALK - WAIT) / WALK; p.x += (from - p.x) * u * u; p.look.cup = lost ? 0 : 1; }
+    p.y = .85 + (p.side < 0 && (p.t < WALK * .7 || p.t > WALK + WAIT) ? .25 : 0);
+    p.bubble = lost && p.t > WALK * .8 ? (p.what === 'q' ? '…' : '!') : '';
+    return p.t < 2 * WALK + WAIT;
+  });
+}
+// the taxi crosses every 6 to 9 s; one time in four it stops in front of us
+function taxiAt(t) {
+  var turn = Math.floor(t / 7500), u = (t % 7500) / 2500, stop = turn % 4 === 3;
+  if (stop) u = (t % 7500) < 1250 ? u : (t % 7500) < 2750 ? .5 : u - .6;
+  return u >= 0 && u < 1 ? -7 + 14 * u : null;
+}
+function drawFrame(dt) {
+  if (!view) return;
+  if (G.phase !== 'run') { frameScene(view, liveOptions({ taxi: -2.6 })); return; }
+  if (reduced) {   // a still queue of 0 to 3 people
+    var people = [];
+    for (var i = 0; i < Math.min(3, Math.ceil(G.run.queue / 8)); i++) people.push({ x: queueStart() + i * .42, y: .85, look: Object.assign({ skin: SKIN[i] }, WHO[i]) });
+    frameScene(view, liveOptions({ people: people }));
+    return;
+  }
+  view.clock += dt;
+  movePeople(dt);
+  view.coins = view.coins.filter(function (q) { q.t += dt; return q.t < 700; });
+  frameScene(view, liveOptions({ people: view.people, coins: view.coins.slice(-1), steam: view.clock, taxi: taxiAt(view.clock + 4000) }));
+}
+function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+function startLoop() { stopLoop(); lastT = 0; acc = 0; if (!still) raf = requestAnimationFrame(loop); }
+function loop(now) {
+  raf = 0;
+  if (screen !== 'run') return;
+  var dt = lastT ? Math.min(100, now - lastT) : 0;
+  lastT = now;
+  if (!document.hidden && !sheetKind) {
+    acc += dt * speed; lastDt += dt;
+    while (acc >= TICK_MS && G.phase === 'run') { acc -= TICK_MS; advance(1); }
+    if (screen !== 'run') return;
+    if (++frame & 1) { drawFrame(lastDt * Math.min(speed, 2)); lastDt = 0; }
+  }
+  raf = requestAnimationFrame(loop);
+}
+// moves the engine n steps and reflects it on screen
+function advance(n) {
+  for (var i = 0; i < n && G.phase === 'run'; i++) {
+    var slot = G.run.slot, warned = G.run.warned;
+    apply(G, { type: 'tick' });
+    if (view && !reduced && G.phase === 'run') G.run.last.forEach(function (w) {
+      addPerson(w);
+      if (typeof w === 'number') view.coins.push({ t: 0, v: w });
+    });
+    if (G.phase !== 'run') { dayOver(); return; }
+    if (G.run.slot !== slot || G.run.warned !== warned) store();
+    // a new time of day: the street changes light
+    if (view && G.run.slot !== slot) { var old = view; drawScene(); view.people = old.people; view.clock = old.clock; view.spawned = old.spawned; }
+  }
+  if (screen === 'run') updateRun();
+}
+function dayOver() {
+  var rep = G.report;
+  show('report'); store();
+  emit({ event: 'day_done', day: rep.day, stage: G.stage });
+  if (rep.stageUp) emit({ event: 'stage_up', stage: rep.stageUp });
+}
+function tip() {
+  var r = G.report, R = G.round, T = U.tips;
+  if (G.run && G.run.seize) return T.seized;
+  if (R && R.district === G.district && R.to > G.day) return T.round;
+  if (r.lostS > 3) return fill(T.short, TXT.short[r.short]);
+  if (r.spoiled > 8) return T.milk;
+  if (r.lostQ > 8) return G.up.semi ? T.raise : T.queue;
+  if (G.stage === 1 && G.debt > 0 && G.cash >= G.debt + CFG.keep) return T.repay;
+  if (G.stage === 2 && G.cash >= CFG.deposit) return T.lease;
+  var want = need(G);
+  if (Object.keys(CFG.items).some(function (k) { return stockOf(G, k) < want[k]; })) return T.restock;
+  return G.up.sign ? T.fine : T.sign;
+}
+function reportHtml() {
+  var r = G.report, row = function (a, b) { return '<div class="sum"><span>' + a + '</span><b>' + b + '</b></div>'; };
+  return '<h2>' + fill(r.closed ? U.homeDay : U.report, r.day) + '</h2>' +
+    (r.stageUp ? '<div class="card warn">' + U.stageUp + '</div>' : '') +
+    '<div class="card till"><div><span class="sub">' + (r.net >= 0 ? U.gained : U.spentNet) + '</span><b class="big">' + dh(r.net) + '</b></div>' + stacks(r.by, -1) + '</div>' +
+    '<div class="card">' + row(U.revenue, '+ ' + dh(r.rev)) + row(U.spending, '− ' + dh(r.spent)) + row(U.served, r.served) + row(U.lostQueue, r.lostQ) + row(U.lostStock, r.lostS) +
+    row(U.stars, '★ ' + stars(r.starsWas) + ' → ' + stars(r.stars)) + (r.spoiled ? row(U.spoiled, r.spoiled + ' ' + U.doses) : '') + '</div>' +
+    (r.warned ? '<div class="card warn">' + TXT.round['warn' + Math.min(3, G.run && G.run.seize ? 3 : r.warn)] + '</div>' : '') +
+    msgBox(U.friend, tip()) + '<div class="grow"></div>' + btn('g:next', U.go, 'main');
+}
+var AFTER = {
+  perso: function () {
+    var sync = function () { if (!draft.cafeSet) $('cafe').value = cafeName(); };
+    $('age').oninput = function () { draft.age = +this.value; $('ageV').textContent = this.value; };
+    $('name').oninput = function () { draft.name = this.value.trim().slice(0, 12); sync(); };
+    $('cafe').oninput = function () { draft.cafe = this.value.trim(); draft.cafeSet = !!draft.cafe; };
+    $('age').onchange = $('name').onchange = $('cafe').onchange = store;
+  },
+  vehicle: function () {
+    Array.prototype.forEach.call(document.querySelectorAll('canvas[data-veh]'), function (cv) {
+      var f = fitCanvas(cv), z = Math.min(f.w / 90, f.h / 52), v = cv.getAttribute('data-veh');
+      var sc = backdrop(cv, { district: 'maarif', spot: 1, moment: 'midi', zoom: z, ax: .48, ay: .66 });
+      frameScene(sc, { vehicle: v, up: {}, female: draft.g === 'f', people: [{ x: v === 'car' ? 2.3 : 1.35, y: .9, look: Object.assign({ skin: SKIN[1] }, WHO[v === 'car' ? 0 : 1]) }] });
+    });
+  },
+  district: function () {
+    Array.prototype.forEach.call(document.querySelectorAll('canvas[data-d]'), function (cv) {
+      var id = cv.getAttribute('data-d'), spots = district(id).spots, i = 0, best = -1;
+      spots.forEach(function (s, j) {   // a plain street shows the district better than a big building
+        var score = (/office|factory|school|station|exit/.test(s[0]) ? 0 : 2) + (s[3] ? 1 : 0);
+        if (allowed(draft.vehicle, id, j) && score > best) { best = score; i = j; }
+      });
+      frameScene(backdrop(cv, { district: id, spot: i, moment: 'midi', zoom: 1.05, ay: .75 }), { vehicle: draft.vehicle, up: {} });
+    });
+  },
+  spot: function () { paintMap($('map')); },
+  morning: function () { drawScene(); if (G.ev) eventSheet(); },
+  run: function () { updateRun(); drawScene(); speedButtons(); startLoop(); }
+};
+function speedButtons() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-a^="speed:"]'), function (b) { b.className = speed === 3 ? 'on' : ''; b.setAttribute('aria-pressed', speed === 3); });
+}
+
+// ---- actions ---------------------------------------------------------------------------------------
+function startGame() {
+  var seed = forcedSeed !== null ? forcedSeed : (Date.now() ^ Math.floor(Math.random() * 1e9)) | 0;
+  G = newGame({ seed: seed, vehicle: draft.vehicle, gamme: draft.gamme, district: draft.district, spot: draft.spot });
+  show('morning'); store();
+}
+// every game action goes through here (screens and test hook)
+function act(a) {
+  if (!G || !a) return false;
+  if (a.type === 'tick') { if (G.phase === 'run') advance(1); return true; }
+  if (a.type === 'finish') {
+    if (G.phase !== 'run') return false;
+    apply(G, a); dayOver(); return true;
+  }
+  if (!isLegal(G, a)) return false;
+  var was = G.phase, stage = G.stage, seized = G.seized, kind = sheetKind;
+  apply(G, a);
+  if (G.phase === 'run') {
+    if (was !== 'run') show('run'); else updateRun();
+  } else if (G.phase === 'report' && was !== 'report') { dayOver(); return true; }
+  else {
+    show(G.phase);
+    if (a.type === 'price' && kind === 'price') sheet('price');
+  }
+  store();
+  if (stage === 1 && G.stage === 2) emit({ event: 'stage_up', stage: 2 });
+  if (G.seized > seized) emit({ event: 'seizure' });
+  if (G.phase === 'lotend' && was !== 'lotend') { emit({ event: 'stage_up', stage: 3 }); emit({ event: 'lot_end' }); }
+  return true;
+}
+function click(code) {
+  var p = code.split(':'), k = p[0], v = p[1];
+  if (k === 'intro' || k === 'hesit') {
+    if (k === 'hesit') draft.hesit = true;
+    else if (intro >= INTRO.length - 1) { show('perso'); store(); return; }
+    else intro++;
+    render(); store();
+  } else if (k === 'skipintro') { show('perso'); store(); }
+  else if (k === 'to') { show(v); store(); }
+  else if (k === 'g' && (v === 'h' || v === 'f')) { draft.g = v; render(); store(); }
+  else if (k === 'veh') { draft.vehicle = v; show('gamme'); store(); }
+  else if (k === 'gamme') { draft.gamme = v; show('district'); store(); }
+  else if (k === 'district') { draft.district = v; draft.spot = -1; show('spot'); store(); }
+  else if (k === 'pin') {
+    if (sheetKind === 'place') { moveTo.s = +v; sheet('place'); }
+    else if (screen === 'spot') { draft.spot = +v; render(); store(); }
+  } else if (k === 'start') { if (screen === 'spot' && draft.spot >= 0 && allowed(draft.vehicle, draft.district, draft.spot)) startGame(); }
+  else if (k === 'md') { moveTo = { d: v, s: -1 }; sheet('place'); }
+  else if (k === 'domove') { var m = moveTo; moveTo = null; act({ type: 'move', district: m.d, spot: m.s }); }
+  else if (k === 's') { basket = {}; moveTo = null; sheet(v); }
+  else if (k === 'lot') { basket[v] = Math.max(0, (basket[v] || 0) + +p[2]); if (!basket[v]) delete basket[v]; sheet('stock'); }
+  else if (k === 'buy') { var lots = basket; basket = {}; act({ type: 'buy', lots: lots }); }
+  else if (k === 'pr') act({ type: 'price', p: v, v: G.price[v] + +p[2] });
+  else if (k === 'up') act({ type: 'upgrade', id: v });
+  else if (k === 'pay') act({ type: 'repay', v: +v });
+  else if (k === 'ev') act({ type: 'choose', i: +v });
+  else if (k === 'g') act({ type: v });
+  else if (k === 'speed') { speed = speed === +v ? 1 : +v; speedButtons(); }
+  else if (k === 'menu') sheet('menu');
+  else if (k === 'reset?') sheet('reset');
+  else if (k === 'reset!') { G = null; draft = newDraft(); intro = 0; show('intro'); store(); }
+  else if (k === 'close') closeSheet();
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-a]') : null;
+  if (b && !b.disabled) click(b.getAttribute('data-a'));
+});
+// a tap on the map picks the nearest pin
+document.addEventListener('click', function (e) {
+  if (!e.target || e.target.id !== 'map') return;
+  var r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = -1, bd = 30;
+  pinPos.forEach(function (q, i) { var d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = i; } });
+  if (best >= 0) click('pin:' + best);
+});
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+var resizeTimer = 0;
+window.addEventListener('resize', function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function () {
+    var cv = $('map');
+    if (cv) paintMap(cv);
+    if (screen === 'morning' || screen === 'run') drawScene(); else if (screen === 'vehicle' || screen === 'district') AFTER[screen]();
+  }, 150);
+});
+
+// ---- boot and test hooks ----------------------------------------------------------------------------
+function run() {
+  booted = true;
+  if (!screen) screen = 'intro';
+  render();
+  emit({ event: 'ready' });
+}
+function boot() {
+  var local = null, host = hostApi();
+  try { local = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
+  if (!host) { adopt([local]); run(); return; }
+  var done = false, hostRaw = null, restoreRaw = null, timer = 0;
+  var text = function (v) { return typeof v === 'string' ? v : v && typeof v === 'object' ? JSON.stringify(v) : null; };
+  var finish = function () {
+    if (done) return;
+    done = true; clearTimeout(timer); window.removeEventListener('message', onMsg);
+    adopt([local, hostRaw, restoreRaw]); run();
+  };
+  var onMsg = function (e) {
+    var d = e && e.data;
+    if (!d || d.target !== 'mini-jeu' || d.game !== GAME || d.event !== 'restore') return;
+    if (e.source !== window.parent && e.source !== window) return;
+    var raw = text(d.data);
+    if (raw && parseSave(raw)) { restoreRaw = raw; finish(); }
+  };
+  window.addEventListener('message', onMsg);
+  timer = setTimeout(finish, 3000);
+  var pr;
+  try { pr = Promise.resolve(host.load()); } catch (e) { pr = Promise.reject(e); }
+  pr.then(function (v) { hostRaw = text(v); finish(); }, finish);
+}
+// typical start of a stage, fixed seed
+function loadLevel(n) {
+  if (n !== 1 && n !== 2) throw new Error('level must be 1 or 2');
+  draft = newDraft(); draft.spot = 4; intro = INTRO.length - 1;
+  G = newGame({ seed: forcedSeed !== null ? forcedSeed : 100 + n, vehicle: 'car', gamme: 'std', district: 'maarif', spot: 4 });
+  if (n === 2) { G.stage = 2; G.day = 6; G.debt = 0; G.cash = 1100; G.lastRound = 5; }
+  booted = true;
+  show('morning'); store();
+  return state();
+}
+function state() {
+  var s = G ? JSON.parse(JSON.stringify(G)) : {};
+  s.screen = screen; s.legal = G ? legal(G) : []; s.run = G && G.run ? JSON.parse(JSON.stringify(G.run)) : null; s.draft = Object.assign({}, draft);
+  return s;
+}
+window.__game = {
+  state: state, levels: STAGES, loadLevel: loadLevel,
+  seed: function (n) { forcedSeed = n | 0; if (G) G.seed = n | 0; return forcedSeed; },
+  act: function (a) { act(a); return state(); },
+  tick: function (n) { if (G && screen === 'run') advance(n === undefined ? 1 : n); return state(); },
+  still: function (v) { still = v !== false; if (still) stopLoop(); else if (screen === 'run') startLoop(); },
+  pin: function (i) { var cv = $('map'); if (!cv || !pinPos[i]) return null; var r = cv.getBoundingClientRect(); return { x: r.left + pinPos[i].x, y: r.top + pinPos[i].y }; }
+};
+boot();
+</script>
+</body>
+</html>
