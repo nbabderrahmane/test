@@ -80,12 +80,9 @@ async function checkScreen(page, name) {
 // the whole opening by touch, checking every screen, up to the first running day
 async function opening(page, check, vehicle = 'cart') {
   const step = async (name, a) => { if (check) await check(page, name); await tap(page, a); };
-  await step('intro-a1', 'intro');
-  await step('intro-a3', 'intro');
-  await step('intro-b1', 'intro');
-  await step('intro-b2', 'hesit');
-  await step('intro-b2bis', 'intro');
-  await step('intro-b3', 'intro');
+  await step('intro-a', 'intro');
+  await step('intro-b', 'hesit');
+  await step('intro-b-bis', 'intro');
   await step('perso', 'to:vehicle');
   await step('vehicle', 'veh:' + vehicle);
   await step('gamme', 'gamme:std');
@@ -114,6 +111,8 @@ test('1 and 2: opening by touch to the first day, every screen and sheet fits, t
     await page.waitForTimeout(1500);
     assert.ok((await state(page)).run.t > t0, 'the day runs on its own');
     await tap(page, 'g:finish');
+    await checkScreen(page, 'profile');   // café name and age, asked on the first report
+    await tap(page, 'profile');
     await checkScreen(page, 'report');
     await tap(page, 'g:next');
     if ((await state(page)).ev) { await checkScreen(page, 'event'); await tap(page, 'ev:0'); }
@@ -121,6 +120,10 @@ test('1 and 2: opening by touch to the first day, every screen and sheet fits, t
       await tap(page, 's:' + sheet);
       await checkScreen(page, 'sheet-' + sheet);
       if (sheet === 'place') { await tap(page, 'md:californie'); await tap(page, 'pin:3'); await checkScreen(page, 'sheet-place-other'); }
+      if (sheet === 'price') {   // no price wraps on two lines
+        const tall = await page.$$eval('#sheet .val', l => l.filter(e => e.getBoundingClientRect().height > 30).map(e => e.textContent));
+        assert.deepEqual(tall, []);
+      }
       await tap(page, 'close');
     }
     await tap(page, 'menu'); await checkScreen(page, 'menu');
@@ -175,31 +178,41 @@ test('3: watching and finishing give the same day for the same seed', async () =
   }
 });
 
-test('4: stage 1 is won by the simple robot in the bounds of levels, car and cart, 20 seeds', async () => {
+test('4: stage 1 is won by the simple robot in the bounds of levels, three ranges, car and cart, 20 seeds; a negligent player fails', async () => {
   const page = await open();
   const levels = await page.evaluate(() => window.__game.levels);
   await page.context().close();
-  for (const vehicle of ['car', 'cart']) {
-    const days = SEEDS.map(seed => play(start(seed, vehicle), { days: 20, stop: g => g.stage >= 2 }).reached[2]);
-    assert.ok(days.every(d => d >= levels[0].min && d <= levels[0].max), `${vehicle}: ${days}`);
+  const faults = [];
+  for (const gamme of GAMMES) for (const vehicle of ['car', 'cart']) {
+    const days = SEEDS.map(seed => play(start(seed, vehicle, gamme), { days: 20, stop: g => g.stage >= 2 }).reached[2] || 99);
+    if (!days.every(d => d >= levels[0].min && d <= levels[0].max)) faults.push(`${gamme} ${vehicle}: ${days}`);
+    if (gamme === 'std' && median(days) !== 5) faults.push(`${gamme} ${vehicle}: median ${median(days)}, wanted 5`);
     // every district lets both starts go through
     for (const d of E.DISTRICTS) {
-      const n = play(start(1, vehicle, 'std', d.id), { days: 20, stop: g => g.stage >= 2 }).reached[2];
-      assert.ok(n <= levels[0].max, `${vehicle} starting in ${d.id}: ${n}`);
+      const n = play(start(1, vehicle, gamme, d.id), { days: 20, stop: g => g.stage >= 2 }).reached[2] || 99;
+      if (n > levels[0].max) faults.push(`${gamme} ${vehicle} starting in ${d.id}: ${n}`);
     }
+    const lazy = SEEDS.filter(seed => (play(start(seed, vehicle, gamme), { days: levels[0].max, negligent: true, stop: g => g.stage >= 2 }).reached[2] || 99) <= levels[0].max);
+    if (lazy.length) faults.push(`${gamme} ${vehicle}: the negligent player passes with seeds ${lazy}`);
   }
+  assert.deepEqual(faults, []);
 });
 
-test('5: stage 2, the deposit is gathered in the bounds of levels without any seizure', async () => {
+test('5: stage 2, the deposit is gathered in the bounds of levels without any seizure, three ranges', async () => {
   const page = await open();
   const levels = await page.evaluate(() => window.__game.levels);
   await page.context().close();
-  for (const vehicle of ['car', 'cart']) for (const seed of SEEDS) {
-    const { g, reached } = play(start(seed, vehicle), { days: 40, stop: x => x.stage === 3 });
-    const days = reached[3] - reached[2];
-    assert.ok(days >= levels[1].min && days <= levels[1].max, `${vehicle} seed ${seed}: ${days} days`);
-    assert.equal(g.seized, 0);
+  assert.ok(levels[1].max <= 7, 'stage 2 is bounded at 7 days');
+  const faults = [];
+  for (const gamme of GAMMES) for (const vehicle of ['car', 'cart']) {
+    const days = SEEDS.map(seed => {
+      const { g, reached } = play(start(seed, vehicle, gamme), { days: 40, stop: x => x.stage === 3 });
+      assert.equal(g.seized, 0);
+      return (reached[3] || 99) - reached[2];
+    });
+    if (!days.every(d => d >= levels[1].min && d <= levels[1].max)) faults.push(`${gamme} ${vehicle}: ${days}`);
   }
+  assert.deepEqual(faults, []);
 });
 
 test('6: no dead end over 5000 random states, cash never negative; seizure with no money', async () => {
@@ -235,26 +248,79 @@ test('6: no dead end over 5000 random states, cash never negative; seizure with 
   }
 });
 
-test('7: whoever respects the rounds is never seized; whoever ignores them always is', async () => {
-  let warned = 0;
+// no event, a round drawn as soon as the rules allow it, average days
+const calm = (day, subject) => subject === 4 ? 0 : subject === 3 ? 0.99 : 0.5;
+function workDay(g) { Object.assign(g.stock, { coffee: 100, cups: 100, sugar: 200 }); g.milk = [[40, 2]];   // never short
+  if (g.ev) E.apply(g, { type: 'choose', i: 0 }); E.apply(g, { type: 'open' }, calm); E.apply(g, { type: 'finish' }, calm); }
+const nextDay = g => E.apply(g, { type: 'next' }, calm);
+function goTo(g, district) {
+  const d = E.DISTRICTS.find(x => x.id === district), spot = d.spots.findIndex((s, i) => E.allowed(g.vehicle, district, i));
+  E.apply(g, { type: 'move', district, spot }, calm);
+  assert.equal(g.district, district);
+}
+// a fresh game taken to the morning after a round was announced
+function announced() {
+  const g = E.newGame({ seed: 1, vehicle: 'car', gamme: 'std', district: 'maarif', spot: 4 });
+  while (!g.round) { workDay(g); assert.equal(g.warn, 0); nextDay(g); assert.ok(g.day < 30, 'no round'); }
+  return g;
+}
+
+test('7: the commune rule step by step; whoever respects the rounds is never seized, whoever ignores them is', async () => {
+  // announced the day before, five days long, and nothing happens on the day of the announcement
+  let g = announced();
+  assert.ok(g.round.from >= 4 && g.round.from === g.day + 1, `announced day ${g.day} for day ${g.round.from}`);
+  assert.equal(g.round.to - g.round.from + 1, 5, 'a round lasts five days');
+  workDay(g); assert.equal(g.warn, 0, 'no warning before the round'); nextDay(g);
+  // first warning: polite, and the four slots of the day are worked to the end
+  workDay(g);
+  assert.equal(g.warn, 1); assert.equal(g.report.warned, true); assert.equal(g.run.slot, 4); assert.ok(g.report.served > 0);
+  assert.ok(!g.run.seize, 'no seizure at the first warning');
+  nextDay(g); assert.equal(g.phase, 'morning');
+  // staying away until the end clears the warning
+  const to = g.round.to;
+  goTo(g, 'californie');
+  while (g.day <= to) { workDay(g); assert.equal(g.warn, 1, 'kept while the round lasts'); nextDay(g); }
+  assert.equal(g.warn, 0, 'cleared once the round is respected');
+  assert.equal(g.round, null);
+  assert.equal(g.seized, 0);
+  // coming back: second warning without seizure, third one seizes
+  g = announced(); workDay(g); nextDay(g);
+  workDay(g); assert.equal(g.warn, 1); nextDay(g);
+  goTo(g, 'californie'); workDay(g); nextDay(g);
+  goTo(g, 'maarif'); workDay(g);
+  assert.equal(g.warn, 2); assert.ok(!g.run.seize, 'no seizure at the second warning');
+  nextDay(g); assert.equal(g.phase, 'morning'); assert.equal(g.seized, 0);
+  workDay(g); assert.equal(g.warn, 3); assert.ok(g.run.seize);
+  assert.equal(g.phase, 'report', 'the day is finished first');
+  nextDay(g); assert.equal(g.phase, 'seizure'); assert.equal(g.seized, 1);
+  // over long games
   for (const vehicle of ['car', 'cart']) for (const seed of SEEDS) {
     const good = play(start(seed, vehicle), { days: 60, noLease: true }).g;
     assert.equal(good.seized, 0, `respecting, ${vehicle} seed ${seed}`);
-    const bad = play(start(seed, vehicle), { days: 60, noLease: true, ignore: true, stop: g => g.seized > 0 }).g;
+    const bad = play(start(seed, vehicle), { days: 60, noLease: true, ignore: true, stop: x => x.seized > 0 }).g;
     assert.ok(bad.seized > 0, `ignoring, ${vehicle} seed ${seed}`);
-    warned++;
   }
-  assert.equal(warned, 40);
-  // one warning then staying away clears it; no round in the first three days
-  const g = start(2, 'car');
-  while (!g.round) act(g, {});
-  assert.ok(g.round.from >= 4, 'round from day ' + g.round.from);
 });
 
-test('8: the two starts earn within 20 % of each other (median net over 10 days, 20 seeds)', async () => {
-  const net = v => median(SEEDS.map(seed => { const g = play(start(seed, v), { days: 10, noLease: true }).g; return g.cash - g.debt; }));
-  const car = net('car'), cart = net('cart');
-  assert.ok(Math.abs(car - cart) / Math.max(car, cart) < 0.2, `car ${car}, cart ${cart}`);
+test('8: the two starts earn within 20 % of each other over 5, 10 and 20 days, in the three ranges (median, 20 seeds)', async () => {
+  const faults = [];
+  for (const gamme of GAMMES) for (const days of [5, 10, 20]) {
+    const net = v => median(SEEDS.map(seed => { const g = play(start(seed, v, gamme), { days, noLease: true }).g; return g.cash - g.debt; }));
+    const car = net('car'), cart = net('cart');
+    if (!(Math.abs(car - cart) / Math.max(car, cart) < 0.2)) faults.push(`${gamme} ${days} days: car ${car}, cart ${cart}`);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('17: premium is not a trap, whatever the cart spot (15 days, at least half of the classic gain)', async () => {
+  const faults = [];
+  for (const d of E.DISTRICTS) d.spots.forEach((spot, i) => {
+    if (!E.allowed('cart', d.id, i)) return;
+    const net = gamme => { const g = E.newGame({ seed: 3, vehicle: 'cart', gamme, district: d.id, spot: i }); play(g, { days: 15, noLease: true, ignore: true }); return Math.round(g.cash - g.debt); };
+    const std = net('std'), prem = net('prem');
+    if (!(prem >= std / 2)) faults.push(`${d.id} ${spot[0]}: premium ${prem}, classic ${std}`);
+  });
+  assert.deepEqual(faults, []);
 });
 
 test('9: reload in the middle of a day resumes at the same step; bad or missing storage', async () => {
@@ -303,10 +369,12 @@ test('10: one light file, no request, only the listed messages, nothing about th
   const page = await open(VIEWPORTS[0], { still: true });
   await tap(page, 'skipintro');
   await tap(page, 'g:f');
-  await page.fill('#age', '37');
   await page.fill('#name', 'Zineb');
   await tap(page, 'to:vehicle'); await tap(page, 'veh:car'); await tap(page, 'gamme:std'); await tap(page, 'district:maarif'); await tap(page, 'pin:4'); await tap(page, 'start');
   assert.match(await page.textContent('#main'), /Chez Zineb/);
+  await tap(page, 'g:open'); await tap(page, 'g:finish');
+  await page.fill('#cafe', 'Café Zineb'); await page.fill('#age', '37');
+  await tap(page, 'profile');
   // play in the page until the loan is paid, then sign the lease
   await page.evaluate(() => {
     const g = window.__game;
@@ -328,7 +396,7 @@ test('10: one light file, no request, only the listed messages, nothing about th
   assert.ok(kinds.every(k => ALLOWED_MESSAGES.includes(k)), kinds.join());
   for (const k of ['ready', 'save', 'day_done', 'stage_up', 'lot_end']) assert.ok(kinds.includes(k), 'missing ' + k);
   const out = JSON.stringify(msgs);
-  assert.ok(!/Zineb/.test(out), 'the first name leaves the phone');
+  assert.ok(!/Zineb/.test(out), 'the first name or the café name leaves the phone');
   for (const m of msgs.filter(m => m.event === 'save')) {
     const d = JSON.parse(m.data).draft;
     for (const k of ['name', 'age', 'g', 'cafe']) assert.ok(!(k in d), k + ' in the save message');
@@ -349,6 +417,149 @@ test('10: one light file, no request, only the listed messages, nothing about th
   assert.equal((await state(seized)).screen, 'morning');
   assert.ok((await seized.evaluate(() => window.__msgs.map(m => m.event))).includes('seizure'));
   await seized.context().close();
+});
+
+test('12: first sale in under 30 s, two story screens, then only first name and gender', async () => {
+  const page = await open(VIEWPORTS[0]);
+  const t0 = Date.now(), READ = 2000;   // two seconds to read each screen
+  let taps = 0;
+  const go = async a => { await page.waitForTimeout(READ); await tap(page, a); taps++; };
+  await go('intro'); await go('intro');
+  assert.equal((await state(page)).screen, 'perso');
+  assert.deepEqual(await page.$$eval('#main input, #main button', l => l.map(e => e.id || e.getAttribute('data-a'))), ['g:h', 'g:f', 'name', 'to:vehicle']);
+  await go('to:vehicle'); await go('veh:cart'); await go('gamme:std'); await go('district:maarif');
+  await go('pin:1'); await go('start');
+  if ((await state(page)).ev) await go('ev:0');
+  await go('g:open');
+  await page.waitForFunction(() => { const s = window.__game.state(); return s.run && s.run.served > 0; });
+  const seconds = (Date.now() - t0) / 1000;
+  assert.ok(taps <= 9, taps + ' taps');
+  assert.ok(seconds < 30, seconds + ' s');
+  await page.context().close();
+});
+
+test('13: tokens show full and empty; the lease button is readable; actions can be taken back', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await page.evaluate(() => { window.__game.seed(3); window.__game.loadLevel(1); });
+  await tap(page, 's:gear'); await tap(page, 'up:sign');
+  const dots = await page.$$eval('.tok i', l => l.map(e => getComputedStyle(e).backgroundColor));
+  assert.notEqual(dots[0], dots[2], 'full and empty tokens look the same');
+  // prices back to the morning's: the decision comes back
+  const before = await state(page);
+  await tap(page, 's:price');
+  await tap(page, 'pr:noir:0.5'); assert.equal((await state(page)).tokens, before.tokens - 1);
+  await tap(page, 'pr:noir:-0.5'); assert.equal((await state(page)).tokens, before.tokens);
+  // another range costs a decision and half the regulars, going back the same morning undoes it
+  await tap(page, 'close');
+  await page.evaluate(saveWith, { key: KEY, patch: { reg: { 'maarif:4': 12 } } });
+  await page.reload(); await page.waitForFunction(() => window.__game.state().reg['maarif:4'] === 12);
+  const start_ = await state(page);
+  await tap(page, 's:price'); await tap(page, 'gm:prem');
+  let s = await state(page);
+  assert.equal(s.gamme, 'prem'); assert.equal(s.reg['maarif:4'], 6); assert.equal(s.tokens, start_.tokens - 1); assert.ok(s.price.noir > start_.price.noir);
+  await checkScreen(page, 'sheet-price-prem');
+  await tap(page, 'gm:std');
+  s = await state(page);
+  assert.deepEqual([s.gamme, s.reg['maarif:4'], s.tokens, s.price], ['std', 12, start_.tokens, start_.price]);
+  await tap(page, 'close');
+  // staying home outside a round is confirmed
+  await tap(page, 'g:skip'); await checkScreen(page, 'skip');
+  await tap(page, 'close'); assert.equal((await state(page)).screen, 'morning');
+  await tap(page, 'g:skip'); await tap(page, 'skip!'); assert.equal((await state(page)).screen, 'report');
+  // machine upkeep
+  await page.evaluate(() => { window.__game.loadLevel(2); });
+  await page.evaluate(saveWith, { key: KEY, patch: { wear: 70 } });
+  await page.reload(); await page.waitForFunction(() => window.__game.state().wear === 70);
+  assert.match(await page.textContent('#main'), /machine fatigue/i);
+  if ((await state(page)).ev) await tap(page, 'ev:1');
+  await tap(page, 's:gear'); await checkScreen(page, 'sheet-gear-worn'); await tap(page, 'g:service');
+  assert.equal((await state(page)).wear, 0);
+  await page.context().close();
+  // lease button text is white like its button
+  const lease = await open(VIEWPORTS[0], { still: true });
+  await lease.evaluate(() => { window.__game.loadLevel(2); });
+  await lease.evaluate(saveWith, { key: KEY, patch: { phase: 'seizure' } });
+  await lease.reload(); await lease.waitForFunction(() => window.__game.state().screen === 'seizure');
+  assert.equal(await lease.$eval('[data-a="g:local"] small', e => getComputedStyle(e).color), 'rgb(255, 255, 255)');
+  await lease.context().close();
+});
+
+test('14: every morning message is shown, a round elsewhere leaves the goal in sight', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await page.evaluate(() => { window.__game.loadLevel(1); });
+  await page.evaluate(saveWith, { key: KEY, patch: { day: 8, ev: null, notice: 'duepaid orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } } });
+  await page.reload(); await page.waitForFunction(() => window.__game.state().day === 8);
+  const text = await page.textContent('#main');
+  for (const re of [/bien reçu/, /commande annulée/, /famille t’a dépanné/, /Tournée à Californie/]) assert.match(text, re);
+  assert.ok(await page.isVisible('#goal'), 'the goal stays');
+  await checkScreen(page, 'morning-messages');
+  await page.context().close();
+});
+
+test('15: event prices follow the range, and no event choice is a plain loser', () => {
+  for (const gamme of GAMMES) {
+    const g = start(1, 'car', gamme);
+    Object.assign(g, { cash: 2000, stage: 2, ev: 'A6', stock: { coffee: 0, cups: 100, sugar: 200 } });
+    const full = 2 * E.lotPrice(g, 'coffee');
+    E.apply(g, { type: 'choose', i: 0 });
+    assert.equal(g.stock.coffee, 100);
+    assert.ok(Math.abs(2000 - g.cash - 0.8 * full) < 0.11, `${gamme}: paid ${2000 - g.cash} for ${full} of coffee`);
+  }
+  // each effect as [dimension, value, higher is better]
+  const dims = fx => {
+    const d = {};
+    const add = (k, v) => { d[k] = (d[k] || 0) + v; };
+    for (const [k, v] of fx) {
+      if (k === 'ca') add('money', v); else if (k === 'group') { add('money', -v); add('stock', v); } else if (k === 'cl') add('clients', v);
+      else if (k === 'cap') add('service', v); else if (k === 'cost') add('money', -v); else if (k === 'st') add('stock', 1);
+      else if (k === 'us') add('machine', -v); else if (k === 'us=') add('machine', -v); else if (k === 'dt') add('debt', -v);
+      else if (k === 'due' || k === 'repay') { add('money', -1); add('debt', 1); } else if (k === 'order') { add('money', 1); add('stock', -1); }
+      else if (k !== 'rain') add(k, v);
+    }
+    return d;
+  };
+  const faults = [];
+  for (const e of E.EV) {
+    const [a, b] = e.fx.map(dims), keys = [...new Set(Object.keys(a).concat(Object.keys(b)))];
+    const beats = (x, y) => keys.some(k => (x[k] || 0) > (y[k] || 0));
+    if (!beats(a, b) || !beats(b, a)) faults.push(e.id);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('16: a damaged save never leaves an empty screen, whichever field is missing', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  const saves = [];
+  const grab = async () => saves.push(await page.evaluate(k => localStorage.getItem(k), KEY));
+  await page.evaluate(() => { window.__game.seed(5); window.__game.loadLevel(1); }); await grab();
+  await page.evaluate(() => { window.__game.act({ type: 'open' }); window.__game.tick(20); }); await page.evaluate(() => window.__game.act({ type: 'refill' })); await grab();
+  await page.evaluate(() => window.__game.act({ type: 'finish' })); await grab();
+  const cases = [];
+  for (const raw of saves) {
+    const s = JSON.parse(raw), paths = [];
+    Object.keys(s).forEach(k => paths.push([k]));
+    for (const top of ['draft', 'game']) Object.keys(s[top]).forEach(k => paths.push([top, k]));
+    for (const sub of ['run', 'report', 'stock', 'price']) if (s.game[sub]) Object.keys(s.game[sub]).forEach(k => paths.push(['game', sub, k]));
+    for (const p of paths) for (const damage of ['delete', 'null']) {
+      const c = JSON.parse(raw); let o = c;
+      for (const k of p.slice(0, -1)) o = o[k];
+      if (damage === 'delete') delete o[p[p.length - 1]]; else o[p[p.length - 1]] = null;
+      cases.push({ name: `${s.game.phase} ${damage} ${p.join('.')}`, raw: JSON.stringify(c) });
+    }
+  }
+  const faults = [];
+  for (const c of cases) {
+    problems.length = 0;
+    await page.evaluate(([key, raw]) => { localStorage.setItem(key, raw); Storage.prototype.setItem = () => {}; }, [KEY, c.raw]);
+    await page.reload();
+    try {
+      await page.waitForFunction(() => window.__game && document.querySelector('#main button, #sheet button'), null, { timeout: 2000 });
+    } catch (e) { faults.push(c.name + ': no button'); continue; }
+    if (problems.length) faults.push(c.name + ': ' + problems[0]);
+  }
+  problems.length = 0;
+  assert.deepEqual(faults, [], cases.length + ' cases');
+  await page.context().close();
 });
 
 test('11: the 15 events follow their fairness rules', async () => {

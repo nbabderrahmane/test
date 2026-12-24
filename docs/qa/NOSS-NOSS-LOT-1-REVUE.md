@@ -30,3 +30,13 @@ Fichier visé sauf mention : `games/noss-noss/index.html`. Les numéros de ligne
 - **Lieux** : les sept lieux du propriétaire sont présents, aucun autre nom inventé.
 - **Test 6** (aucune impasse) : à élargir, 13 parties seulement et peu d'états pauvres.
 - Sauvegarde `v: 2` remplacée par une partie neuve sans prévenir : acceptable pour ce lot, migration à prévoir.
+
+## Corrections (24 décembre 2026)
+Les quinze défauts sont corrigés par le codeur. Suite relancée par la session principale : `npm test` 16/16, une suite sur une. Poids : 120 612 octets. Les nouveaux tests, rejoués sur la version d'avant, donnaient 5/16.
+
+Réserves restantes :
+- **Premium** : n'est plus un piège (au moins la moitié du gain classique sur chaque place de carriole, test 17), mais reste nettement sous le classique en rue. Pour y arriver, l'attrait du premium a été relevé (rue dense et marché 0,3 → 0,6 ; usine et école 0,2 → 0,5), ce qui s'écarte de `systemes.md` §2.
+- **Passage voiture** : 0,068 → 0,053.
+- **Joueur négligent** (n° 11) : seul celui qui n'achète jamais de stock échoue. Un joueur qui ne rachète qu'après une rupture passe l'étape 1 en 4 à 6 journées, comme un joueur attentif. Choix assumé : les premiers niveaux restent très faciles ; la difficulté viendra des étapes suivantes.
+- Le dessin est isolé entre `/* ART START */` et `/* ART END */` ; les styles CSS et les petits dessins SVG sont hors de ce bloc.
+- Cette passe de corrections n'a pas été relue par Opus. Rien n'a été testé sur un vrai téléphone.

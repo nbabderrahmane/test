@@ -26,9 +26,15 @@ function bestSpot(g, avoid) {
 const can = (g, a) => E.isLegal(g, a);
 const low = g => { const n = E.need(g); return Object.keys(n).some(k => E.stockOf(g, k) < n[k]); };
 
+// a negligent player: taps "open" every morning and never looks at the stock (repays when he can)
+function neglect(g) {
+  if (g.stage === 1 && g.debt > 0 && g.cash >= g.debt + E.CFG.keep) E.apply(g, { type: 'repay', v: g.debt });
+  return E.apply(g, { type: 'open' });
+}
 // one morning: decisions then open (or stay home); the reference price follows the spot
 function morning(g, opts) {
   if (g.ev) return E.apply(g, { type: 'choose', i: opts.choice || 0 });
+  if (opts.negligent) return neglect(g);
   if (can(g, { type: 'lease' }) && !opts.noLease) return E.apply(g, { type: 'lease' });
   const r = g.round;
   // the district to leave: the one a round is in today
@@ -43,7 +49,7 @@ function morning(g, opts) {
     if (danger === g.district) return E.apply(g, { type: 'skip' });
   }
   for (const p of E.menu(g)) {
-    const v = Math.round(E.refPrice(g, p));
+    const v = Math.max(p === 'noir' ? E.CFG.minNoir || 0 : 0, Math.round(E.refPrice(g, p)));
     if (g.price[p] !== v && can(g, { type: 'price', p, v }) && g.tokens > 1) E.apply(g, { type: 'price', p, v });
   }
   if (low(g) && can(g, { type: 'refill' })) E.apply(g, { type: 'refill' });
