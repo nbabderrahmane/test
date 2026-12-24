@@ -89,3 +89,12 @@ Règles de simplification fixées par la session principale :
 6. **Bas d'écran** : quatre couleurs au plus dans toute l'interface ; les quatre cases de stock sur un fond uni commun au lieu de quatre panneaux de couleurs différentes ; un seul bouton rouge, « Finir la journée ».
 7. **Lettrage au pinceau réservé aux titres, à l'argent et au bouton principal** ; le reste dans une écriture simple et lisible, 12 px au moins.
 8. Une information par zone, de l'air entre les zones.
+
+## Retour de jeu du propriétaire (24 décembre 2026) et lot 1 bis
+Le propriétaire et sa femme ont joué le lot 1 : incohérences, on ne sait pas quoi faire, trop de design et pas assez de jeu, barbant, aucun « pourquoi » business. Diagnostic : `diagnostic-jouabilite.md` (retour confirmé). Le travail d'habillage est arrêté.
+
+Décisions de la session principale (délégation) :
+- Le lot 1 bis du diagnostic est retenu, dans son ordre : 1, 2, 4, 10, puis 6, 5, 3, puis 7, 8, 9.
+- Une grande décision par journée remplace les trois jetons ; commande, prix, entretien et remboursement sont libres.
+- Le test de poids passe de 150 à 200 Ko (dérogation du propriétaire : 1 Mo).
+- Nourriture dans la rue (msemen) : hors lot 1 bis, question de terrain à poser au propriétaire.
