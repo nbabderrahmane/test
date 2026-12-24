@@ -26,7 +26,7 @@ h2{font-size:19px;font-weight:800;line-height:1.15}
 .sub{font-size:14px}
 .nowrap{white-space:nowrap}
 button,input{font:inherit;color:var(--nuit)}
-button{flex:none;min-height:48px;min-width:44px;border:2px solid var(--nuit);border-radius:8px;background:var(--creme);box-shadow:2px 3px 0 var(--nuit);font-weight:700;padding:4px 10px;cursor:pointer;touch-action:manipulation;user-select:none;--shc:var(--nuit)}
+button{flex:none;min-height:48px;min-width:44px;border:2px solid var(--nuit);border-radius:2px;background:var(--creme);box-shadow:2px 3px 0 var(--nuit);font-weight:700;padding:4px 10px;cursor:pointer;touch-action:manipulation;user-select:none;--shc:var(--nuit)}
 button:active{transform:translate(1px,2px);box-shadow:1px 1px 0 var(--nuit)}
 button.main{background:var(--verm);color:var(--creme);min-height:56px;font-size:19px;font-weight:800;outline:2px solid var(--creme);outline-offset:-7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 button.on{background:var(--nuit);color:var(--creme)}
@@ -37,38 +37,48 @@ button small{display:block;font-weight:400;font-size:13px}
 button.main small{color:#fff}
 .grow{flex:1;min-height:0}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.card{background:var(--creme);color:var(--nuit);border:2px solid var(--nuit);border-radius:6px;padding:9px 12px}
+.card{background:var(--creme);color:var(--nuit);border:2px solid var(--nuit);border-radius:2px;padding:9px 12px}
 .warn{font-size:14px;border-left:8px solid var(--verm)}
 canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .scene,.art{flex:1;min-height:60px;position:relative;margin:0 -10px;overflow:hidden}
 .scene canvas,.art canvas{position:absolute;inset:0}
 #main>.scene:first-child,#main>.art:first-child{margin-top:-10px}
 .scene{border-bottom:4px solid var(--creme)}
+.scene.eve{flex:1 1 0;min-height:0}
 .scene.map{flex:1 1 0;min-height:110px}
-.plate{position:absolute;left:8px;bottom:6px;max-width:calc(100% - 16px);background:var(--nuit);color:var(--creme);border:2px solid var(--creme);border-radius:4px;padding:2px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate{position:absolute;left:8px;bottom:6px;max-width:calc(100% - 16px);background:var(--nuit);color:var(--creme);border:2px solid var(--creme);border-radius:2px;padding:2px 10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .over{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
-.msg{background:var(--creme);color:var(--nuit);border:2px solid var(--nuit);border-radius:6px;padding:7px 12px;box-shadow:2px 3px 0 var(--nuit);font-size:15px}
+.msg{background:var(--creme);color:var(--nuit);border:2px solid var(--nuit);border-radius:2px;padding:7px 12px;box-shadow:2px 3px 0 var(--nuit);font-size:15px}
 .msg b{display:block;font-size:13px;color:var(--turq)}
+.card.warn .m{display:block}
+button#note{box-shadow:none;text-align:left;font-weight:400;min-height:44px}
+button#note b{float:right;margin-left:8px;text-decoration:underline}
+body,header,.card,.msg,.jars,#sheet>div{background-image:var(--grain,none)}
+.jars,#spotcard{outline:1.5px solid var(--verm);outline-offset:-5.5px}
+button.on{outline:2px solid var(--creme);outline-offset:-5px}
+.acts svg .c,.jar svg .c{fill:var(--creme)}
 .plus{display:flex;justify-content:center;font-size:24px}
 .say{display:flex;justify-content:center;text-align:center}
 .say svg{margin:0 auto}
+.folk{flex:40 1 0;max-height:min(340px,75vw);min-height:112px}
 .pins{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .pins button{padding:0;min-width:0;font-size:18px}
 .pins button.off{background:none;color:inherit;border:2px dashed currentColor;box-shadow:none}
-button.people{flex:1;min-width:0;height:150px;display:flex;flex-direction:column;align-items:center;padding:4px;gap:2px}
+button.people{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:4px;gap:2px}
 button.people canvas{flex:1;min-height:0}
 button.vehicle{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left}
 button.vehicle canvas{flex:1;min-height:0}
 button.vehicle span{display:block;padding:6px 10px}
-button.district{flex:1;min-height:56px;max-height:110px;display:flex;align-items:stretch;gap:10px;padding:0;overflow:hidden;text-align:left}
-button.district canvas{width:104px;flex:none}
+button.district{flex:1;min-height:56px;max-height:170px;display:flex;align-items:stretch;gap:10px;padding:0;overflow:hidden;text-align:left}
+button.district canvas{width:132px;flex:none}
 button.district span{align-self:center;padding:2px 8px 2px 0}
-button.choice{flex:0 1 96px;min-height:74px;font-size:18px}
+.art.glass{flex:0 1 40%}
+button.choice{flex:1 1 74px;max-height:130px;min-height:74px;font-size:18px}
 button.small{font-size:14px;min-height:44px}
-.jars{display:grid;grid-template-columns:repeat(4,1fr);background:var(--creme);color:var(--nuit);border-radius:6px;border:2px solid var(--nuit);padding:5px 2px;font-variant-numeric:tabular-nums}
-.jar{display:flex;flex-direction:column;align-items:center;border:2px solid transparent;border-radius:6px}
+.jars{display:grid;grid-template-columns:repeat(4,1fr);background:var(--creme);color:var(--nuit);border-radius:2px;border:2px solid var(--nuit);padding:5px 2px;font-variant-numeric:tabular-nums}
+.jar{display:flex;flex-direction:column;align-items:center;border:2px solid transparent;border-radius:2px}
 .jar div{display:flex;align-items:center;gap:3px;font-size:19px}
-.jar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.jar svg{width:26px;height:26px;fill:currentColor}
 .jar small{font-size:12px;line-height:1.1}
 .jar.low{border-color:var(--verm)}
 .jar.low b{color:var(--verm)}
@@ -86,6 +96,8 @@ button.small{font-size:14px;min-height:44px}
 .stacks u:empty::after{content:"";height:8px;border:1.5px dashed currentColor;border-radius:50%}
 .stacks .now{border-color:currentColor;font-weight:800}
 .stacks b{font-weight:400}
+.row>button.small{padding:2px;font-size:13px}
+.tabs{gap:4px}.tabs>button{font-size:12px;padding:0}
 .gaugebar{display:block;height:8px;border:2px solid currentColor;border-radius:5px;text-decoration:none;overflow:hidden;margin-top:4px}
 .gaugebar i{display:block;height:100%;background:currentColor}
 .controls>button:first-child{flex:none;width:56px;font-size:19px}
@@ -96,22 +108,22 @@ button.small{font-size:14px;min-height:44px}
 .gauge em{font-size:13px;white-space:nowrap}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .acts button{padding:2px;font-size:13px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.acts svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.acts svg{width:20px;height:20px;fill:currentColor}
 .tok{display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .tok i{display:inline-block;width:14px;height:14px;border:2px solid var(--creme);border-radius:50%;margin-left:5px;vertical-align:-2px;background:transparent}
 .tok i.f{background:var(--creme)}
 #sheet{position:fixed;inset:0;background:rgba(27,37,71,.7);display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#sheet>div{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:var(--creme);--shc:var(--verm);border-top:6px solid var(--turq);border-radius:12px 12px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+#sheet>div{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:var(--creme);--shc:var(--verm);border-top:6px solid var(--turq);border-radius:2px 2px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #sheet .scene.map{flex:none;height:max(120px,24vh);margin:0;border:2px solid var(--nuit)}
 #sheet .msg{box-shadow:none}
 .line{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .line>span{flex:1;min-width:0}
 .line>.val{width:62px;white-space:nowrap;flex:none;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .sum{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;padding:1px 0}
-input[type=text]{width:100%;height:46px;border:2px solid var(--nuit);border-radius:6px;padding:0 10px;background:var(--creme);user-select:text}
+input[type=text]{width:100%;height:46px;border:2px solid var(--nuit);border-radius:2px;padding:0 10px;background:var(--creme);user-select:text}
 input[type=range]{width:100%;height:44px;accent-color:var(--turq)}
 label{font-size:14px;display:block}
-@media (max-height:620px){#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}button.people{height:112px}.jars{padding:2px}.acts button{min-height:46px}.tight{display:none}}
+@media (max-height:620px){#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}.jars{padding:2px}.acts button{min-height:46px}button.district canvas{width:96px}.tight{display:none}#note,#away,#goal{font-size:13px;line-height:1.25}}
 </style>
 </head>
 <body>
@@ -124,7 +136,6 @@ label{font-size:14px;display:block}
 'use strict';
 // ---- texts (French, short) --------------------------------------------------------------------
 var TXT = {
-  title: 'Noss-Noss',
   items: { coffee: 'Café', milk: 'Lait', cups: 'Gobelets', sugar: 'Sucre et thé' },
   lot: { coffee: '50 doses', milk: '10 doses', cups: '100', sugar: '200' },
   products: { noir: 'Café noir', noss: 'Noss-noss', the: 'Thé à la menthe', louiza: 'Louiza', creme: 'Café crème', cappu: 'Cappuccino' },
@@ -172,8 +183,8 @@ var TXT = {
   notice: { duepaid: 'Khalti Fatima a bien reçu l’échéance.', orderok: 'Commande de 40 cafés livrée et payée.', orderko: 'Stock insuffisant : commande annulée.' },
   short: { coffee: 'café', milk: 'lait', cups: 'gobelets', sugar: 'sucre' },
   ui: {
-    day: 'Jour', stars: 'Étoiles', menu: 'Menu', city: 'Casablanca', shop: 'Commerce qui marche', friend: 'Yassine', aunt: 'Khalti Fatima',
-    phoneDown: 'Tu poses le téléphone.', skipStory: 'Passer l’histoire', who: 'Qui es-tu ?', man: 'Un homme', woman: 'Une femme',
+    day: 'Jour', rainy: 'Pluie', message: 'message', messages: 'messages', messagesTitle: 'Messages', stars: 'Étoiles', menu: 'Menu', friend: 'Yassine', aunt: 'Khalti Fatima',
+    skipStory: 'Passer l’histoire', who: 'Qui es-tu ?', man: 'Un homme', woman: 'Une femme',
     age: 'Âge', years: 'ans', firstName: 'Ton prénom', cafeName: 'Le nom de ton café', firstSale: 'Première journée faite !', noted: 'C’est noté', skipWarn: 'La journée passe sans vente.', yesSkip: 'Oui, rester', noOpen: 'Non, je reste dehors', go: 'Continuer', back: 'Retour',
     privacy: 'Ces infos restent sur ton téléphone.', fromWhere: 'Tu vends d’où ?', whichCoffee: 'Quel café tu sers ?', pack: 'paquet', cupAround: 'tasse vers',
     yourDistrict: 'Ton quartier', places: 'places pour toi', where: 'où ?', pickPin: 'Touche un numéro pour voir la place.',
@@ -184,11 +195,11 @@ var TXT = {
     goal1: 'Objectif : rendre {}, puis garder 1\u00a0000\u00a0DH.', goal2: 'Caution du local', goal3: 'La rue, à ton rythme.', decisions: 'Décisions du jour',
     stock: 'Stock', prices: 'Prix', place: 'Place', gear: 'Matériel', repay: 'Rembourser', sign: 'Signer le bail', skip: 'Rester chez toi', open: 'Ouvrir la journée',
     close: 'Fermer', noToken: 'Plus de décision aujourd’hui.', refill: 'Refaire le plein', less: 'Moins', more: 'Plus', buy: 'Acheter', dShort: 'j',
-    priceRule: 'Changer les prix : 1 décision par jour.', priceWords: ['bon marché', 'prix d’ici', 'cher ici'], owned: 'Acquis', wear: 'Usure de la machine', wearRule: 'Une machine usée finit par tomber en panne.', tired: 'La machine fatigue : entretiens-la (Matériel).', service: 'Entretenir', gammeRule: 'Changer de gamme : 1 décision, la moitié des habitués.',
+    priceRule: 'Changer les prix : 1 décision par jour.', priceWords: ['bon marché', 'prix d’ici', 'cher ici'], owned: 'Acquis', wear: 'Usure de la machine', wearRule: 'Une machine usée finit par tomber en panne.', tired: 'La machine fatigue : entretiens-la (Matériel).', service: 'Entretenir', gammeRule: 'Changer de gamme : 1 décision, la moitié des habitués.', gammeStock: 'En montant, on paie l’écart sur le café en stock.', gammeShort: 'Il faut {} en caisse pour le café en stock.',
     auntSays: '« Je ne te presse pas. Mais je compte. » Reste : {}', giveBack: 'Rendre {} (1 décision)', needCash: 'Il faut {} et une décision libre.',
     goal: 'Objectif', freePlay: 'jouer à ton rythme', rule: 'La commune : un avertissement poli, puis on s’absente le temps de la tournée. Trois avertissements : saisie.',
     restart: 'Recommencer', erase: 'Tout effacer ?', lost: 'Ta partie sera perdue.', yesRestart: 'Oui, recommencer', noKeep: 'Non, garder',
-    today: 'Aujourd’hui', finish: 'Finir la journée', counters: ['recette', 'servis', 'partis'], outOf: 'Plus de {} : des clients repartent.', longQueue: 'La file est trop longue.', express: 'Réassort express',
+    finish: 'Finir la journée', counters: ['recette', 'servis', 'partis'], outOf: 'Plus de {} : des clients repartent.', longQueue: 'La file est trop longue.', express: 'Réassort express',
     report: 'Bilan du jour {}', homeDay: 'Jour {} à la maison', stageUp: '<b>Étape réussie !</b> Prêt remboursé. Objectif : la caution d’un local, 3\u00a0000\u00a0DH.',
     revenue: 'Recette', spending: 'Dépenses', gained: 'Gagné ▲', spentNet: 'Dépensé ▼', served: 'Clients servis', lostQueue: 'Partis : file', lostStock: 'Partis : rupture', spoiled: 'Lait tourné', doses: 'doses',
     seized: 'Matériel saisi', seizedText: 'Trois avertissements : le stock et le matériel partent. Tu gardes ta caisse, tes habitués et ton métier.',
@@ -223,7 +234,7 @@ var CFG = {
   gammes: {
     eco: { price: 0.9, elast: 2, quality: 1, rate: 1.2, loyal: 0.01, fourth: 'louiza' },
     std: { price: 1, elast: 1.5, quality: 2, rate: 1, loyal: 0.02, fourth: 'creme' },
-    prem: { price: 1.4, elast: 1, quality: 4, rate: 0.8, loyal: 0.03, fourth: 'cappu' }
+    prem: { price: 1.4, elast: 1, quality: 4, rate: 0.86, loyal: 0.03, fourth: 'cappu' }
   },
   products: {
     noir: { share: 0.50, ref: 1, use: { coffee: 1, cups: 1, sugar: 1 } },
@@ -245,9 +256,9 @@ var TYPES = {
   station: { veh: ['car'], p: [340, 260, 260, 300], ref: 9, comp: null, expo: 'low', aff: { eco: 0.8, std: 1, prem: 0.9 } },
   exit: { veh: ['car'], p: [420, 180, 200, 380], ref: 9, comp: null, expo: 'mid', aff: { eco: 0.9, std: 1, prem: 0.8 } },
   dense: { veh: ['cart'], p: [280, 200, 240, 300], ref: 8, comp: 'cafe', expo: 'mid', aff: { eco: 1.1, std: 1, prem: 0.6 } },
-  office: { veh: ['cart'], p: [420, 320, 200, 80], ref: 10, comp: 'chain', expo: 'high', aff: { eco: 0.5, std: 1, prem: 0.9 } },
+  office: { veh: ['cart'], p: [420, 320, 200, 80], ref: 10, comp: 'chain', expo: 'high', aff: { eco: 0.5, std: 1, prem: 1.2 } },
   factory: { veh: ['cart'], p: [460, 260, 120, 240], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.5 } },
-  school: { veh: ['car', 'cart'], p: [300, 220, 280, 60], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.5 } },
+  school: { veh: ['car', 'cart'], p: [300, 220, 280, 60], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.75 } },
   market: { veh: ['cart'], p: [260, 340, 240, 140], ref: 7, comp: 'cafe', expo: 'high', aff: { eco: 1.2, std: 1, prem: 0.6 } }
 };
 // ---- districts (named spots are the owner's real places; the others are named by their type) ----
@@ -258,9 +269,9 @@ var DISTRICTS = [
     spots: [['office', 3, 1], ['dense', 1, 3, 'Rue Pelvoux'], ['market', 5, 3, 'Marché aux fleurs'], ['school', 1, 5], ['road', 6, 5], ['station', 1, 7]] },
   { id: 'ghallef', name: 'Derb Ghallef', note: 'Souk et ruelles animées', map: ['MMHHUUHH', 'M.MH.U.H', '.....H..', 'HH.E.HHH', 'HHC....S', '========', 'H.H.HH.H', 'VH_H.=XH'],
     spots: [['market', 1, 1, 'La joutia'], ['factory', 4, 1], ['dense', 2, 3, 'Rue Soumaya'], ['school', 6, 4], ['road', 3, 6], ['exit', 6, 6]] },
-  { id: 'californie', name: 'Californie', note: 'Villas, écoles et bureaux', map: ['VHVVHOOV', 'HS.HV..O', '...V..HH', '====t===', 'V.H..HVH', 'HV..VH.V', 'G.P=====', 'VHH=X.HV'],
+  { id: 'californie', name: 'Californie', note: 'Quartier aisé, villas', aff: { eco: 0.85, std: 1, prem: 1.3 }, map: ['VHVVHOOV', 'HS.HV..O', '...V..HH', '====t===', 'V.H..HVH', 'HV..VH.V', 'G.P=====', 'VHH=X.HV'],
     spots: [['school', 2, 1], ['office', 5, 1], ['dense', 1, 4], ['road', 4, 4, 'La Colline'], ['station', 1, 6], ['exit', 4, 7]] },
-  { id: 'villeverte', name: 'Ville Verte', note: 'Résidences, verdure et faculté', map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
+  { id: 'villeverte', name: 'Ville Verte', note: 'Résidences aisées, faculté', aff: { eco: 0.85, std: 1, prem: 1.3 }, map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
     spots: [['office', 3, 1], ['school', 3, 2, 'Université internationale'], ['factory', 6, 3], ['road', 1, 5], ['station', 1, 6], ['exit', 5, 7, 'Sortie d’autoroute']] }
 ];
 var EV = [ // id, sign, first stage; effects per choice: [key, value, days, start offset]
@@ -332,7 +343,8 @@ function slotDemand(g, d, i, slot, noise) {
   menu(g).forEach(function (p) { price += CFG.products[p].share * factorPrice(g, p, d, i); });
   var q = CFG.machines[g.up.semi ? 'semi' : 'gift'].quality;
   var fq = clamp(1 + 0.2 * (q - gm.quality), 0.4, 1.3);
-  return t.p[slot] * t.aff[g.gamme] * draw * share * price * fq * noise;
+  var home = district(d).aff;   // well-off districts lean to the better coffee
+  return t.p[slot] * t.aff[g.gamme] * (home ? home[g.gamme] : 1) * draw * share * price * fq * noise;
 }
 function estimate(g, d, i) { var n = 0; for (var s = 0; s < CFG.slots; s++) n += slotDemand(g, d, i, s, 1); return Math.round(n); }
 // units of each item needed for one day, from yesterday or from the estimate
@@ -395,7 +407,7 @@ function newGame(o) {
     day: 1, stage: 1, phase: 'morning', tokens: CFG.tokens, cash: CFG.loan - v.price, debt: CFG.loan,
     stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], price: {}, up: {}, wear: 0, stars: CFG.starsStart, reg: {}, stay: 0,
     warn: 0, round: null, lastRound: 0, priceWas: null, gammeWas: null, mods: [], due: null, order: 0, ev: null, seen: {}, log: [], run: null, report: null,
-    spent: 0, moved: false, priced: false, helped: 0, leased: false, seized: 0, notice: ''
+    spent: 0, moved: false, priced: false, helped: 0, leased: false, seized: 0, notice: '', stageUp: 0
   };
   for (var k in CFG.firstStock) { addStock(g, k, CFG.firstStock[k]); g.cash -= CFG.firstStock[k] / CFG.items[k].lot * lotPrice(g, k); }
   g.cash = money(g.cash);
@@ -562,7 +574,7 @@ function legal(g) {
   if (g.ev) return [{ type: 'choose', i: 0 }, { type: 'choose', i: 1 }];
   a.push({ type: 'open' }, { type: 'skip' });
   if (g.stage === 2 && !g.leased && g.cash >= CFG.deposit) a.push({ type: 'lease' });
-  Object.keys(CFG.gammes).forEach(function (k) { if (k !== g.gamme && (g.tokens > 0 || g.gammeWas)) a.push({ type: 'gamme', v: k }); });
+  Object.keys(CFG.gammes).forEach(function (k) { if (gammeOpen(g, k)) a.push({ type: 'gamme', v: k }); });
   if (g.tokens > 0 || g.priced) menu(g).forEach(function (p) {
     if (g.price[p] < maxPrice(g, p)) a.push({ type: 'price', p: p, v: g.price[p] + 0.5 });
     if (g.price[p] > 2) a.push({ type: 'price', p: p, v: g.price[p] - 0.5 });
@@ -611,7 +623,7 @@ function apply(g, a, rng) {
     case 'choose':
       var id = g.ev; g.ev = null;
       applyFx(g, EV.filter(function (e) { return e.id === id; })[0].fx[a.i]);
-      checkStage(g); break;
+      g.stageUp = checkStage(g) || g.stageUp; break;
     case 'refill':
       var express = g.phase === 'run', lots = refillLots(g, express);
       g.tokens--; order(g, lots, express); break;
@@ -630,7 +642,7 @@ function apply(g, a, rng) {
       g.tokens--; pay(g, CFG.upgrades[a.id]); g.up[a.id] = 1;
       if (a.id === 'semi') g.wear = 0;
       break;
-    case 'repay': g.tokens--; g.debt = money(g.debt - a.v); pay(g, a.v); checkStage(g); break;
+    case 'repay': g.tokens--; g.debt = money(g.debt - a.v); pay(g, a.v); g.stageUp = checkStage(g) || g.stageUp; break;
     case 'lease': pay(g, CFG.deposit); g.stage = 3; g.leased = true; g.phase = 'lotend'; break;
     case 'next': if (g.run && g.run.seize) { seize(g); } else startDay(g, rng); break;
     case 'stay': startDay(g, rng); break;
@@ -641,24 +653,41 @@ function apply(g, a, rng) {
   }
   return g;
 }
-// another range costs one decision and half of the regulars; going back the same morning undoes it
+// Another range costs one decision and half of the regulars, and the coffee in stock is worth the price
+// of its range: going up pays the difference, going down gives nothing back. Going back the same morning,
+// with no coffee bought since, is an exact undo (decision, regulars, money).
+function gammeUndo(g, v) { return !!g.gammeWas && !g.gammeWas.bought && g.gammeWas.gamme === v; }
+function gammeCost(g, v) {
+  if (gammeUndo(g, v)) return 0;
+  var diff = lotPrice({ gamme: v, mods: g.mods, day: g.day }, 'coffee') - lotPrice(g, 'coffee');
+  return money(Math.max(0, diff) * g.stock.coffee / CFG.items.coffee.lot);
+}
+function gammeOpen(g, v) {
+  if (v === g.gamme) return false;
+  return gammeUndo(g, v) || ((g.tokens > 0 || (!!g.gammeWas && !g.gammeWas.bought)) && g.cash >= gammeCost(g, v));
+}
 function changeGamme(g, v) {
   var was = g.gammeWas;
-  if (was && was.gamme === v) {
+  if (gammeUndo(g, v)) {
+    g.tokens += 1 - (was.priced ? 1 : 0) + (g.priced ? 1 : 0);
+    g.cash = money(g.cash + (was.paid || 0)); g.spent = money(g.spent - (was.paid || 0));
     g.gamme = v; g.price = was.price; g.priced = was.priced; g.priceWas = was.priceWas; g.reg = was.reg; g.gammeWas = null;
-    g.tokens += 1 - (was.priced ? 1 : 0);
     return;
   }
-  if (!was) {
-    was = g.gammeWas = { gamme: g.gamme, price: copy(g.price), priced: g.priced, priceWas: g.priceWas, reg: copy(g.reg) };
-    g.tokens += (g.priced ? 1 : 0) - 1;
+  var cost = gammeCost(g, v);
+  if (g.priced) g.tokens++;   // the prices are set again, the decision spent on them comes back
+  if (!was || was.bought) {
+    was = g.gammeWas = { gamme: g.gamme, price: copy(g.price), priced: g.priced, priceWas: g.priceWas, reg: copy(g.reg), paid: 0, bought: false };
+    g.tokens--;
   }
+  if (cost) { pay(g, cost); was.paid = money((was.paid || 0) + cost); }
   g.gamme = v; g.priced = false; g.priceWas = null;
   for (var k in was.reg) g.reg[k] = money(was.reg[k] / 2);
   setPrices(g);
 }
 function order(g, lots, express) {
   pay(g, orderCost(g, lots, express));
+  if (lots.coffee && g.gammeWas) g.gammeWas.bought = true;
   for (var k in lots) {
     var n = lots[k] * CFG.items[k].lot;
     if (express) g.run.coming[k] = n; else addStock(g, k, n);
@@ -757,8 +786,9 @@ function mendGame(g) {
 function parseSave(str) {
   var s, g;
   try { s = JSON.parse(str); } catch (e) { return null; }
-  if (!s || typeof s !== 'object' || s.v !== 1 || !s.draft || typeof s.draft !== 'object') return null;
+  if (!s || typeof s !== 'object' || s.v !== 1) return null;
   g = s.game;
+  if (!s.draft || typeof s.draft !== 'object') { if (!g) return null; s.draft = {}; }
   if (g) {
     try {
       if (g.v !== 1 || !CFG.vehicles[g.vehicle] || !CFG.gammes[g.gamme] || !district(g.district) || !allowed(g.vehicle, g.district, g.spot)) return null;
@@ -845,12 +875,12 @@ var ART = (function () {
   }
   // one line of brush letters as a path; cap height = size. {d, w}
   function path(text, size) {
-    var k = size / 10, wt = .23 * size, nx = Math.cos(-.55) * wt / 2, ny = Math.sin(-.55) * wt / 2, x = 0, d = '';
+    var k = size / 10, wt = .21 * size, nx = Math.cos(-.55) * wt / 2, ny = Math.sin(-.55) * wt / 2, x = 0, d = '';
     var f = function (a, b) { return (Math.round(a * 10) / 10) + ' ' + (Math.round(b * 10) / 10); };
     String(text).split('').forEach(function (ch) {
       var g = GL[ch] || GL['·'];
       strokes(ch).forEach(function (s) {
-        var q = s.map(function (v) { return [(x + v[0]) * k, v[1] * k]; });
+        var q = s.map(function (v) { return [(x + v[0] + (10 - v[1]) * .1) * k, v[1] * k]; });
         if (q.length === 1) { d += 'M' + f(q[0][0] - wt * .5, q[0][1]) + 'l' + f(wt * .5, -wt * .5) + 'l' + f(wt * .5, wt * .5) + 'l' + f(-wt * .5, wt * .5) + 'z'; return; }
         for (var i = 1; i < q.length; i++) {   // the nib sweeps each segment; all quads wind the same way
           var a = q[i - 1], b = q[i], c = [[a[0] - nx, a[1] - ny], [a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny]];
@@ -858,9 +888,9 @@ var ART = (function () {
           d += 'M' + c.map(function (v) { return f(v[0], v[1]); }).join('L') + 'z';
         }
       });
-      x += g[0] + (ch === ' ' || ch === '\u00a0' ? 1.2 : 2.9);
+      x += g[0] + (ch === ' ' || ch === '\u00a0' ? 1.2 : 3.7);
     });
-    return { d: d, w: Math.max(0, x - 2.9) * k, lw: wt * .42 };
+    return { d: d, w: Math.max(0, x - 3.7) * k + size * .1, lw: wt * .42 };
   }
   // brush words as inline SVG (shadow + body); the plain text stays for screen readers and tests
   function brush(text, size, maxW) {
@@ -876,8 +906,9 @@ var ART = (function () {
     var o = size * .13, pad = size * .2, up = size * .36, lh = size * 1.6, H = up + lh * (lines.length - 1) + size * 1.36;
     var body = ps.map(function (p, i) {
       var x = lines.length > 1 ? (W - p.w) / 2 : 0, y = i * lh;
-      return '<path class="sh" d="' + p.d + '" stroke-width="' + p.lw.toFixed(1) + '" transform="translate(' + (x + o).toFixed(1) + ' ' + (y + o).toFixed(1) + ')"/>' +
-        '<path d="' + p.d + '" stroke-width="' + p.lw.toFixed(1) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
+      var block = '';
+      for (var u = o; u > .05; u -= 1.2) block += '<path class="sh" d="' + p.d + '" stroke-width="' + p.lw.toFixed(1) + '" transform="translate(' + (x + u).toFixed(1) + ' ' + (y + u).toFixed(1) + ')"/>';
+      return block + '<path d="' + p.d + '" stroke-width="' + p.lw.toFixed(1) + '" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>';
     }).join('');
     var vw = W + 2 * pad + o;
     return '<svg class="br" aria-hidden="true" width="' + vw.toFixed(0) + '" height="' + H.toFixed(0) + '" viewBox="' + [-pad, -up, vw, H].map(function (v) { return v.toFixed(1); }).join(' ') + '" stroke-linejoin="round">' + body + '</svg>' +
@@ -911,31 +942,89 @@ var ART = (function () {
     C.closePath();
   }
   function fill(p, col, w) { trace(p, w); C.fillStyle = col; C.fill(); }
-  // flat paint with a few visible brush strokes (only for large surfaces)
-  function peint(p, col, ang, k, d) {
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    p.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-    C.save(); fill(p, col); C.clip();
-    var L = Math.hypot(x1 - x0, y1 - y0) / 2 + 2; d = d || 6; k = k === undefined ? .08 : k;
-    C.translate((x0 + x1) / 2, (y0 + y1) / 2); C.rotate(ang || 0); C.lineCap = 'round';
-    var light = sh(col, k), dark = sh(col, -k);
-    for (var y = -L; y < L; y += d) {
-      C.strokeStyle = R() < .5 ? light : dark; C.lineWidth = d * (.3 + R() * .6); C.globalAlpha = .3 + R() * .35;
-      C.beginPath(); C.moveTo(-L + R() * L * .5, y); C.quadraticCurveTo(0, y + (R() - .5) * 3, L - R() * L * .5, y + (R() - .5)); C.stroke();
-    }
-    C.restore();
+  // oil paint: a flat coat, then the brush tile; ang above 1 for upright strokes, else laid flat (skies, ground)
+  function peint(p, col, ang) {
+    fill(p, col);   // leaves the path open: the second fill takes the same shape
+    C.save(); C.setTransform(1, 0, 0, 1, 0, 0);
+    if (!(ang > 1)) C.rotate(Math.PI / 2);
+    C.globalAlpha = .6; C.fillStyle = C.createPattern(tuile(), 'repeat'); C.fill(); C.restore();
   }
   function trait(p, w, col) { C.strokeStyle = col || K.nuit; C.lineWidth = w; C.lineCap = C.lineJoin = 'round'; C.beginPath(); p.forEach(function (q, i) { if (i) C.lineTo(q[0], q[1]); else C.moveTo(q[0], q[1]); }); C.stroke(); }
-  function contour(p, w, col) { trait(p.concat([p[0]]), w || 1.1, col); }
-  function form(p, col, w) { fill(p, col, .2); contour(p, w || 1.1); }
+  // a closed hand-drawn line: a ribbon whose width breathes by 12 %
+  function contour(p, w, col) {
+    var q = [], n = p.length, i, j, A = [], B = [];
+    for (i = 0; i < n; i++) {
+      var a = p[i], b = p[(i + 1) % n], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
+      for (j = 0; j < m; j++) q.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]);
+    }
+    for (i = 0, n = q.length; i < n; i++) {
+      var u = q[(i + n - 1) % n], v = q[(i + 1) % n], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1, r = (w || 1.1) / 2 * (.88 + R() * .24);
+      var nx = -(v[1] - u[1]) / l * r, ny = (v[0] - u[0]) / l * r;
+      A.push([q[i][0] + nx, q[i][1] + ny]); B.unshift([q[i][0] - nx, q[i][1] - ny]);
+    }
+    C.fillStyle = col || K.nuit; C.beginPath();
+    [A, B].forEach(function (side) { side.forEach(function (t, i) { if (i) C.lineTo(t[0], t[1]); else C.moveTo(t[0], t[1]); }); C.closePath(); });
+    C.fill();
+  }
+  // the brush: one tile of loose strokes of uneven width and tone. Clipping each shape to stroke it cost too
+  // much on a slow phone, so the tile fills the big shapes (peint) and is laid once over each sprite (touche).
+  var poils = null;
+  function tuile() {
+    if (!poils) {
+      poils = document.createElement('canvas'); poils.width = poils.height = 256;
+      var g = poils.getContext('2d'), r = rng(13);
+      g.lineCap = 'round';
+      for (var i = 0; i < 240; i++) {
+        var x = r() * 256, y = r() * 256, l = 30 + r() * 90, b = (r() - .5) * 8;
+        g.strokeStyle = r() < .55 ? 'rgba(255,240,215,' + (.04 + r() * .07) + ')' : 'rgba(40,16,8,' + (.03 + r() * .06) + ')';
+        g.lineWidth = 2 + r() * 6;
+        // one path, drawn a second time only when the stroke leaves the tile
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + b, y + l / 2, x + b / 3, y + l);
+        if (y + l > 252) { g.moveTo(x, y - 256); g.quadraticCurveTo(x + b, y - 256 + l / 2, x + b / 3, y - 256 + l); }
+        g.stroke();
+      }
+    }
+    return poils;
+  }
+  function touche(c, w, h) {
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = c.createPattern(tuile(), 'repeat'); c.fillRect(0, 0, w, h); c.restore();
+  }
+  // a painted shape with its line
+  function form(p, col, w) {
+    fill(p, col, .2);
+    contour(p, w || 1.1);
+  }
+  // the grain of the board: one fleck every 70 square units
+  function patine(W, H) {
+    var r = rng(9), n = W * H / 70 | 0;
+    C.save();
+    [['#FFFFFF', .07], ['#FFFFFF', .13], ['#2A1A10', .07], ['#2A1A10', .13]].forEach(function (tone) {   // four fills, not thousands
+      C.fillStyle = tone[0]; C.globalAlpha = tone[1]; C.beginPath();
+      for (var i = 0; i < n / 4; i++) C.rect(r() * W, r() * H, .5 + r() * 1.1, .5 + r() * 1.1);
+      C.fill();
+    });
+    C.restore();
+  }
   function disc(x, y, r, col, ry) { C.fillStyle = col; C.beginPath(); C.ellipse(x, y, r, ry || r, 0, 0, 7); C.fill(); }
   function shade(x, y, rx, ry, a) { C.save(); C.globalAlpha = a || .28; disc(x, y, rx, K.nuit, ry); C.restore(); }
+  function shine(text, size) {
+    var k = size / 10, x = 0, e = size * .03;
+    C.strokeStyle = '#FFE08A'; C.lineWidth = size * .045; C.lineCap = 'round'; C.beginPath();
+    text.split('').forEach(function (ch) {
+      strokes(ch).forEach(function (s) { s.forEach(function (v, i) { C[i ? 'lineTo' : 'moveTo']((x + v[0] + (10 - v[1]) * .1) * k - e, v[1] * k - e); }); });
+      x += (GL[ch] || GL['·'])[0] + 3.7;
+    });
+    C.stroke();
+  }
   // centred brush words painted on a canvas, with their shadow
   function write(text, x, y, size, col, ombre) {
     var p = path(text, size), d = new Path2D(p.d), o = size * .13;
     C.save(); C.translate(x - p.w / 2, y - size); C.lineJoin = 'round'; C.lineWidth = p.lw;
-    if (ombre) { C.save(); C.translate(o, o); C.fillStyle = C.strokeStyle = ombre; C.fill(d); C.stroke(d); C.restore(); }
-    C.fillStyle = C.strokeStyle = col; C.fill(d); C.stroke(d); C.restore();
+    if (ombre) { C.fillStyle = C.strokeStyle = ombre; for (var u = o; u > .05; u -= 1.2) { C.save(); C.translate(u, u); C.fill(d); C.stroke(d); C.restore(); } }
+    C.fillStyle = C.strokeStyle = col; C.fill(d); C.stroke(d);
+    if (col === K.jaune && text === 'Noss-Noss') shine(text, size);   // the light on the yellow sign
+    C.restore();
   }
 
   // ---- the stand and the people (feet at 0,0) ------------------------------------------------------------
@@ -946,12 +1035,14 @@ var ART = (function () {
     if (o.robe) { var r = CR([[-7, -46], [-10, -28], [-12, -1], [0, 1], [12, -1], [9, -28], [7, -46]]); form(r, T); trait([[4, -40], [5, -5]], 1.2, sh(T, -.3)); }
     else {
       [[-4, -.25], [3, 0]].forEach(function (q) { var a = q[0]; form([[a - 4, -26], [a + 4, -26], [a + 3.4, -3], [a - 3.4, -3]], sh(o.j || K.nuit, q[1]), .9); fill([[a - 3.6, -3.4], [a + 4, -3.4], [a + 7, 0], [a - 3.6, 0]], K.nuit, 0); });
-      var p = CR([[-7, -47], [-10, -38], [-9, -24], [9, -24], [9.5, -38], [7, -47]], 1); form(p, T);
+      var p = CR(o.buste ? [[-7, -47], [-13, -43], [-14, -34], [-13.5, -20], [13.5, -20], [14, -34], [13, -43], [7, -47]] : [[-7, -47], [-10, -38], [-9, -24], [9, -24], [9.5, -38], [7, -47]], 1); form(p, T);
       if (o.gilet) { fill(RC(-9, -37, 18, 3.4), K.creme, 0); fill(RC(-9, -30, 18, 2.6), K.creme, 0); }
     }
     if (o.sac) form(CR([[-9, -46], [-17, -42], [-16, -27], [-9, -27]], 1), o.sac, 1);
     fill(RC(-2.6, -51, 5.6, 6), sh(s, -.2), 0);
     form(CR([[-6.5, -58], [-6, -65], [1, -68.5], [7.5, -64], [7.8, -58], [8.8, -55.8], [7.4, -54.6], [6.6, -51], [1.5, -48.6], [-4.5, -51.5]], 1), s, .9);
+    fill(CR([[-6.5, -58], [-6, -65], [-2, -67.6], [-3.4, -60], [-2, -53.5], [-4.5, -51.5]], 1), sh(s, -.17), 0);   // shade at the back
+    C.globalAlpha = .45; disc(3.2, -55.4, 1.5, K.verm); C.globalAlpha = 1;
     disc(4.2, -59, 1, K.nuit, 1.4); trait([[3, -53.4], [4.8, -52.8], [6.4, -53.6]], .9, K.vermf);
     if (o.tete === 'cap') form(CR([[-7, -61], [-6, -68], [1, -71], [7, -67], [13, -63.4], [7, -63]], 1), H, .8);
     else if (o.tete === 'casque') { form(CR([[-8.5, -62], [-6, -70], [1, -72.6], [7.6, -69], [10.5, -62]]), K.jaune, .9); trait([[-9, -62], [12, -62]], 2, K.jaunef); }
@@ -959,13 +1050,13 @@ var ART = (function () {
     else if (o.tete === 'long') form(CR([[8, -64], [3, -70], [-6, -68.5], [-10, -58], [-11, -44], [-5, -43], [-4, -55], [-1, -63]], 1), H, .9);
     else fill(CR([[8, -64], [5, -70], [-4, -70], [-8, -63], [-6.6, -55], [-4, -58], [-3, -63.5], [2, -65]], 1), H, .1);
     if (o.verre) { trait([[-1, -43], [1, -34], [11, -36]], 6.6); trait([[-1, -43], [1, -34], [11, -36]], 4.6, T); disc(12, -37, 2.8, s); verre(14, -33, .62); }
-    else { trait([[-3, -43], [-6.5, -34], [-4, -26]], 6.6); trait([[-3, -43], [-6.5, -34], [-4, -26]], 4.6, o.robe ? sh(T, -.06) : T); disc(-3.6, -24.6, 2.8, s); }
+    else if (!o.buste) { trait([[-3, -43], [-6.5, -34], [-4, -26]], 6.6); trait([[-3, -43], [-6.5, -34], [-4, -26]], 4.6, o.robe ? sh(T, -.06) : T); disc(-3.6, -24.6, 2.8, s); }
   }
   // the noss-noss glass, half coffee half milk
-  function verre(x, y, s) {
+  function verre(x, y, s, line) {
     C.save(); C.translate(x, y); C.scale(s, s);
     var p = [[-6, -20], [6, -20], [4.6, 0], [-4.6, 0]];
-    fill(p, '#FFF9EA', 0); fill([[-5.6, -15], [5.6, -15], [5.1, -8], [-5.1, -8]], '#E9C08A', 0); fill([[-5.1, -8], [5.1, -8], [4.6, 0], [-4.6, 0]], K.brunf, 0); contour(p, 1.2);
+    fill(p, '#FFF9EA', 0); fill([[-5.6, -15], [5.6, -15], [5.1, -8], [-5.1, -8]], '#E9C08A', 0); fill([[-5.1, -8], [5.1, -8], [4.6, 0], [-4.6, 0]], K.brunf, 0); contour(p, line || 1.2);
     C.restore();
   }
   function machine(x, y, s, semi) {
@@ -986,14 +1077,14 @@ var ART = (function () {
     shade(0, 1, 70, 5);
     if (up.parasol) { trait([[-72, -4], [-72, -112]], 3); form([[-100, -104], [-72, -128], [-46, -104]], K.turq); }
     [-54, 54].forEach(function (u) { form(RC(u - 2, -92, 4, 62), K.jaune, .8); });
-    fill(RC(-52, -78, 104, 40), '#234F57', 0);
+    peint(RC(-52, -78, 104, 40), '#234F57', 1.5);
     vendor(24, -14, female);
     machine(-20, -37, 1, up.semi);
     for (var i = 0; i < 3; i++) verre(16 + i * 13, -38, .62);
     if (up.thermos) store_(-57, -39);
-    fill(RC(-62, -39, 124, 6), K.brun, .1);
+    peint(RC(-62, -39, 124, 6), K.brun, 0);
     var c = RR(-58, -33, 116, 26, 3); form(c, K.turq, 1.2); form(RC(-52, -28.6, 104, 17.4), K.verm, 1);
-    write('Noss-Noss', 0, -15, 9.4, K.creme, K.brunf);
+    write('Noss-Noss', 0, -15, 7.6, K.creme, K.brunf);
     [-45, 45].forEach(function (u) {
       disc(u, -10, 14.4, K.nuit); disc(u, -10, 11.2, K.creme);
       for (var i = 0; i < 8; i++) { var a = i * .785; trait([[u, -10], [u + Math.cos(a) * 10, -10 + Math.sin(a) * 10]], 1.8, i & 1 ? K.verm : K.turq); }
@@ -1010,21 +1101,21 @@ var ART = (function () {
   }
   // the father's car, boot open with the machine in it
   function voiture(up, female) {
+    vendor(98, 0, female);
     C.save(); C.scale(1.34, 1.34);
     shade(0, 1, 62, 4.6);
     var c = CR([[-50, -7], [-52, -18], [-44, -25], [-26, -28], [-14, -43], [34, -44], [40, -28], [42, -7]], 1);
-    fill(c, K.turq, .2); fill(RC(-49, -19, 89, 2.4), K.creme, .1);
+    peint(c, K.turq, .1); fill(RC(-49, -19, 89, 2.4), K.creme, .1);
     [[[-22, -28], [-12, -40], [0, -40], [0, -28]], [[4, -28], [4, -40], [26, -40], [30, -28]]].forEach(function (p) { form(p, K.nuit, 1); trait([[p[0][0] + 7, -30], [p[0][0] + 12, -36]], 2.6, K.turqc); });
     contour(c, 1.4);
     form([[36, -43], [60, -66], [63, -62], [41, -36]], K.turq, 1.2);
-    fill(RC(38, -30, 24, 4), K.brun, .2);
+    form(RC(58, -26, 24, 26), K.verm, 1.1); peint(RC(38, -30, 45, 4.6), K.brun, 0);
     machine(51, -30, .46, up.semi);
     if (up.thermos) { C.save(); C.translate(40, -30); C.scale(.5, .5); store_(-8, 0); C.restore(); }
     [-32, 26].forEach(function (u) { disc(u, -7, 9, K.nuit); disc(u, -7, 5, K.creme); });
     if (up.parasol) { trait([[-58, -2], [-58, -76]], 2.4); form([[-80, -70], [-58, -88], [-38, -70]], K.turq); }
     if (up.sign) { form(RR(-20, -62, 50, 15, 3), K.nuit, 1); write('Noss-Noss', 5, -51, 6.6, K.jaune); }
     C.restore();
-    vendor(98, 0, female);
   }
   function taxi(plain) {
     var col = plain ? '#EDE8DC' : K.verm;
@@ -1049,7 +1140,7 @@ var ART = (function () {
     var v = sprites[key];
     if (!v) {
       var cv = document.createElement('canvas'); cv.width = Math.ceil(box[2] * s); cv.height = Math.ceil(box[3] * s);
-      var keepC = C, keepR = R; C = cv.getContext('2d'); R = rng(11); C.scale(s, s); C.translate(-box[0], -box[1]); draw(); C = keepC; R = keepR;
+      var keepC = C, keepR = R; C = cv.getContext('2d'); R = rng(11); C.scale(s, s); C.translate(-box[0], -box[1]); draw(); touche(C, cv.width, cv.height); C = keepC; R = keepR;
       v = sprites[key] = { cv: cv, box: box };
     }
     return v;
@@ -1058,11 +1149,11 @@ var ART = (function () {
     c.save(); c.translate(x, y); if (flip) c.scale(-1, 1);
     c.drawImage(v.cv, v.box[0] * s, v.box[1] * s, v.box[2] * s, v.box[3] * s); c.restore();
   }
-  function person(c, x, y, look, res, s) {
+  function person(c, x, y, look, res, away) {
     var v = sprite('p' + [look.t, look.p, look.tete, look.cup ? 1 : 0, look.sac, look.robe].join(), [-22, -76, 46, 80], res * 1.1, function () {
       gens({ t: look.t, j: look.j, p: look.p, c: look.c, tete: look.tete, robe: look.robe, sac: look.sac, gilet: look.gilet, verre: look.cup });
     });
-    put(c, v, x, y, true, 1.1 * (s || 1));
+    put(c, v, x, y, !away, 1.1);
   }
   function stand(c, x, y, vehicle, up, female, res, s) {
     var car = vehicle === 'car', box = car ? [-112, -124, 232, 132] : [-102, -146, 176, 154];
@@ -1079,21 +1170,21 @@ var ART = (function () {
     }
   }
   function shop(x, w, gy, col, lit) {
-    fill(RC(x + 3, gy - 34, w - 6, 34), '#2E4A5C', .2); lit.push([x + 9, gy - 28, w - 18, 20]);
+    peint(RC(x + 3, gy - 34, w - 6, 34), '#2E4A5C', 1.4); lit.push([x + 9, gy - 28, w - 18, 20]);
     var n = Math.max(3, Math.round(w / 14)), q = w / n;
     for (var i = 0; i < n; i++) fill([[x + i * q, gy - 46], [x + (i + 1) * q, gy - 46], [x + (i + 1) * q, gy - 34]].concat(El(x + (i + .5) * q, gy - 34, q / 2, 3, 0, 3.14, 4), [[x + i * q, gy - 34]]), i & 1 ? K.creme : col, .1);
   }
   // one building from the pavement line gy up to height h
   function facade(x, w, gy, h, col, kind, lit, awn) {
     var top = gy - h;
-    peint(RC(x, top, w, h), col, 1.52, .05, 9);
+    peint(RC(x, top, w, h), col, 1.52);
     C.fillStyle = sh(col, -.12); C.fillRect(x + w - 4, top, 4, h);
     var rows = Math.max(1, Math.floor((h - 58) / 40)), cols = Math.max(1, Math.round(w / 40));
     if (kind === 'deco') { fill(RC(x + w * .24, top - 9, w * .52, 10), col); fill(RC(x + w * .38, top - 17, w * .24, 9), col); for (var i = 0; i < rows; i++) { C.fillStyle = '#3F7D80'; C.fillRect(x + 8, top + 14 + i * 40, w - 16, 14); fill(RC(x + 4, top + 30 + i * 40, w - 8, 5), sh(col, -.1), .2); if (i % 2 === 0) lit.push([x + 10, top + 16 + i * 40, w * .3, 10]); } }
     else { fill(RC(x - 2, top - 3, w + 4, 6), sh(col, -.14), .2); windows(x, top + 14, w, rows * 40, cols, rows, lit, 12, 19); }
     if (awn) shop(x, w, gy, awn, lit);
   }
-  function arbre(x, gy, h, r) { fill(RC(x - 2.5, gy - h, 5, h), sh(K.brun, .1)); peint(CR([[x - r, gy - h], [x - r * .8, gy - h - r], [x, gy - h - r * 1.4], [x + r * .8, gy - h - r], [x + r, gy - h], [x, gy - h + r * .5]], 1), K.olive, .6, .1, 5); }
+  function arbre(x, gy, h, r) { fill(RC(x - 2.5, gy - h, 5, h), sh(K.brun, .1)); peint(CR([[x - r, gy - h], [x - r * .8, gy - h - r], [x, gy - h - r * 1.4], [x + r * .8, gy - h - r], [x + r, gy - h], [x, gy - h + r * .5]], 1), K.olive, .6); }
   function palmier(x, gy, h) {
     trait([[x, gy], [x + 3, gy - h * .5], [x + 7, gy - h]], 5, sh(K.brun, .15));
     for (var k = 0; k < 7; k++) { var a = -3.14 * (.02 + .96 * k / 6), L = 28 + (k % 2) * 5; trait(CR([[x + 7, gy - h], [x + 7 + Math.cos(a) * L * .55, gy - h + Math.sin(a) * L * .6 - 3], [x + 7 + Math.cos(a) * L, gy - h + Math.sin(a) * L * .35 + 10]]), 5, k % 2 ? K.olive : K.olivef); }
@@ -1102,14 +1193,14 @@ var ART = (function () {
   function special(type, name, x, gy, H, lit) {
     var top = Math.min(H, 190);
     if (type === 'office') { facade(x - 66, 132, gy, top, '#CFE0DC', 'plain', lit); for (var u = -48; u <= 48; u += 24) trait([[x + u, gy - top + 6], [x + u, gy - 8]], 1.6, K.creme); }
-    else if (type === 'factory') { fill(RC(x - 90, gy - 84, 180, 84), '#C9C2B6'); for (var i = 0; i < 4; i++) fill([[x - 90 + i * 45, gy - 84], [x - 90 + i * 45, gy - 108], [x - 45 + i * 45, gy - 84]], '#A9A7A0'); fill(RC(x + 44, gy - 140, 14, 60), '#B98264'); fill(RC(x - 60, gy - 48, 56, 48), '#5B5A66'); windows(x + 8, gy - 66, 74, 18, 3, 1, lit, 14, 14); }
-    else if (type === 'school') { fill(RC(x - 110, gy - 96, 220, 96), '#F4E6C6'); fill(RC(x - 114, gy - 104, 228, 10), '#C98B6B'); windows(x - 104, gy - 82, 208, 40, 6, 1, lit, 16, 40); fill(RC(x - 14, gy - 130, 28, 30), '#F4E6C6'); disc(x, gy - 116, 8, K.creme); trait([[x, gy - 116], [x, gy - 122]], 1.4); trait([[x, gy - 116], [x + 4, gy - 116]], 1.4); }
+    else if (type === 'factory') { peint(RC(x - 90, gy - 84, 180, 84), '#C9C2B6', 1.5); for (var i = 0; i < 4; i++) fill([[x - 90 + i * 45, gy - 84], [x - 90 + i * 45, gy - 108], [x - 45 + i * 45, gy - 84]], '#A9A7A0'); fill(RC(x + 44, gy - 140, 14, 60), '#B98264'); fill(RC(x - 60, gy - 48, 56, 48), '#5B5A66'); windows(x + 8, gy - 66, 74, 18, 3, 1, lit, 14, 14); }
+    else if (type === 'school') { peint(RC(x - 110, gy - 96, 220, 96), '#F4E6C6', 1.5); fill(RC(x - 114, gy - 104, 228, 10), '#C98B6B'); windows(x - 104, gy - 82, 208, 40, 6, 1, lit, 16, 40); fill(RC(x - 14, gy - 130, 28, 30), '#F4E6C6'); disc(x, gy - 116, 8, K.creme); trait([[x, gy - 116], [x, gy - 122]], 1.4); trait([[x, gy - 116], [x + 4, gy - 116]], 1.4); }
     else if (type === 'market') {
       var fl = name === 'Marché aux fleurs', cols = fl ? ['#D8568A', K.jaune, K.creme, K.verm] : [K.verm, K.jaunef, K.olive, K.jaune];
       [-88, -20, 48].forEach(function (u, i) { fill(RC(x + u, gy - 24, 52, 24), '#B7A78E'); for (var j = 0; j < 9; j++) disc(x + u + 6 + (j % 5) * 10, gy - 27 - (j > 4 ? 7 : 0), 5.4, cols[(i + j) % 4]); trait([[x + u + 2, gy - 24], [x + u + 2, gy - 62]], 2, K.brun); trait([[x + u + 50, gy - 24], [x + u + 50, gy - 62]], 2, K.brun); fill([[x + u - 3, gy - 70], [x + u + 55, gy - 70], [x + u + 58, gy - 58], [x + u - 6, gy - 58]], i & 1 ? K.rose : K.turqc); });
     } else if (type === 'station') {
       [-70, 62].forEach(function (u) { fill(RC(x + u, gy - 92, 8, 92), '#C9CCD0'); });
-      fill(RC(x - 92, gy - 112, 184, 22), K.creme); fill(RC(x - 92, gy - 98, 184, 6), K.lilas);
+      peint(RC(x - 92, gy - 112, 184, 22), K.creme, 0); fill(RC(x - 92, gy - 98, 184, 6), K.lilas);
       [-30, 22].forEach(function (u) { fill(RR(x + u, gy - 44, 18, 44, 4), K.creme); fill(RC(x + u + 3, gy - 38, 12, 10), '#3F7D80'); lit.push([x + u + 3, gy - 38, 12, 10]); });
     } else if (type === 'exit') {
       trait([[x - 40, gy - 20], [x - 40, gy - 110]], 4, '#8D8A86'); trait([[x + 40, gy - 20], [x + 40, gy - 110]], 4, '#8D8A86');
@@ -1120,12 +1211,14 @@ var ART = (function () {
   // three or four calm masses behind the stand, each district with its own silhouette
   function town(q, type, name, W, gy, H, lit) {
     var mid = W * .5, open = type === 'exit' || type === 'road', tall = Math.min(H - 26, 232), x, i;
+    var back = BUILT[type] || type === 'exit' || type === 'station';   // what stands behind the place stays low
+    var low = function (a, w) { return back && a + w > mid - 84 && a < mid + 84 ? .5 : 1; };
     if (q === 'maarif') {
       var B = [['#F0C2B4', .72, 'plain', K.lilas], ['#F4EAD2', .96, 'deco', K.turq], ['#EFD9A8', .66, 'plain', K.brun], ['#F6F0E2', .86, 'deco', K.jaunef]];
-      for (i = 0, x = -20; x < W; i++, x += 92) facade(x, 92, gy, Math.max(70, tall * B[i % 4][1] * (open ? .72 : 1)), B[i % 4][0], B[i % 4][2], lit, B[i % 4][3]);
+      for (i = 0, x = -20; x < W; i++, x += 92) facade(x, 92, gy, Math.max(70, tall * B[i % 4][1] * (open ? .72 : 1)) * low(x, 92), B[i % 4][0], B[i % 4][2], lit, B[i % 4][3]);
     } else if (q === 'ghallef') {
       for (i = 0, x = -14; x < W; i++, x += 76) {
-        var h = Math.min(tall, [112, 96, 128, 104][i % 4]);
+        var h = Math.min(tall, [112, 96, 128, 104][i % 4]) * (low(x, 76) < 1 ? .6 : 1);
         facade(x, 76, gy, h, ['#D9A27E', '#E8CF9C', '#C98B6B', '#D8C7A6'][i % 4], 'plain', lit);
         fill([[x - 3, gy - 46], [x + 79, gy - 52], [x + 80, gy - 40], [x - 2, gy - 36]], i & 1 ? '#8FA38C' : '#A9A8A4');
         fill(RC(x + 6, gy - 37, 64, 37), '#4A3A40');
@@ -1134,30 +1227,42 @@ var ART = (function () {
       }
     } else if (q === 'californie') {
       for (i = 0, x = -30; x < W; i++, x += 124) {
-        var vh = Math.min(tall, 118 + (i % 2) * 14);
-        fill(RC(x + 18, gy - vh, 88, vh), i & 1 ? '#F6EBDD' : '#FBF6EA'); fill(RC(x + 12, gy - vh - 6, 100, 9), '#D9A27E');
+        var vh = Math.min(tall, 118 + (i % 2) * 14) * (low(x + 18, 88) < 1 ? .65 : 1);
+        peint(RC(x + 18, gy - vh, 88, vh), i & 1 ? '#F6EBDD' : '#FBF6EA', 1.52); fill(RC(x + 12, gy - vh - 6, 100, 9), '#D9A27E');
         windows(x + 18, gy - vh + 18, 88, 30, 2, 1, lit, 20, 24);
-        peint(RC(x, gy - 44, 124, 44), '#EBD9BF', 0, .05, 7); fill(RC(x, gy - 48, 124, 6), '#D9A27E');
-        peint(CR([[x + 74, gy - 44], [x + 86, gy - 60], [x + 110, gy - 58], [x + 118, gy - 42], [x + 96, gy - 36]], 1), '#C2417F', .3, .12, 5);
+        peint(RC(x, gy - 44, 124, 44), '#EBD9BF', 0); fill(RC(x, gy - 48, 124, 6), '#D9A27E');
+        peint(CR([[x + 74, gy - 44], [x + 86, gy - 60], [x + 110, gy - 58], [x + 118, gy - 42], [x + 96, gy - 36]], 1), '#C2417F', .3);
       }
       if (H >= 145) palmier(W - 30, gy - 44, Math.max(70, Math.min(120, H - 90)));
     } else {
       for (x = -10, i = 0; x < W + 30; x += 46, i++) arbre(x, gy - 8, 40 + (i % 3) * 14, 24);
       for (i = 0, x = -10; x < W; i++, x += 150) {
-        var rh = Math.min(tall, 138 + (i % 2) * 24);
+        var rh = Math.min(tall, 138 + (i % 2) * 24) * low(x + 10, 96);
         facade(x + 10, 96, gy, rh, i & 1 ? '#F4EAD2' : '#FBF6EA', 'plain', lit);
         for (var k = gy - rh + 36; k < gy - 20; k += 40) fill(RC(x + 6, k, 104, 6), '#C98B6B', .2);
       }
-      peint(RC(-4, gy - 22, W + 8, 22), K.olivef, 0, .1, 5);
+      peint(RC(-4, gy - 22, W + 8, 22), K.olivef, 0);
     }
     if (type !== 'dense' && type !== 'road') {
-      if (BUILT[type] || type === 'exit' || type === 'station') { C.save(); C.globalAlpha = .55; C.fillStyle = K.ciel; C.fillRect(mid - 84, 0, 168, gy - 46); C.restore(); }
       special(type, name, mid - (BUILT[type] ? 0 : 6), gy, H - 26, lit);
     }
   }
-  var TINT = { matin: '#FFE6CC', aprem: '#FFDCA0', soir: '#7C7CB4', pluie: '#B9C4D2' };
-  function fitCanvas(cv) {
-    var r = cv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1);
+  var SKY = { matin: '#F6D9C0', midi: '#BFE3DC', aprem: '#F5C886', soir: '#3B4478', pluie: '#9FB0BC' };
+  var TINT = { matin: 'rgba(255,196,150,.1)', aprem: 'rgba(214,128,40,.16)', soir: 'rgba(30,32,96,.5)', pluie: 'rgba(60,80,112,.28)' };
+  var SUN = { matin: .26, midi: .12, aprem: .22, soir: .14 };   // height in the sky: low, high, middle, moon
+  // three bands with ragged edges, darkest at the top, lightest on the horizon
+  function sky(W, gy, moment) {
+    var col = SKY[moment], edge = function (y) { var p = [[W + 4, y + 3]]; for (var x = W + 4; x > -4; x -= 34) p.push([x - 17, y + (R() - .5) * 9]); p.push([-4, y - 2]); return p; };
+    [[sh(col, -.14), -4], [col, gy * .34], [sh(col, .25), gy * .66]].forEach(function (b) {
+      peint((b[1] < 0 ? [[-4, -4], [W + 4, -4]] : edge(b[1]).reverse()).concat([[W + 4, gy + 4], [-4, gy + 4]]), b[0], .04);
+    });
+    if (moment === 'pluie') return;
+    var x = W * .92, y = Math.max(22, gy * SUN[moment]);
+    disc(x, y, 20, moment === 'soir' ? K.creme : '#FFF3CE');
+    if (moment === 'soir') disc(x - 9, y - 6, 17, sh(col, -.14));
+  }
+  function fitCanvas(cv) {   // the two dearest pictures (opening, evening report) are a little less dense, to show sooner
+    var r = cv.getBoundingClientRect(), k = Math.min(cv.id === 'opening' || cv.id === 'eve' ? 1.5 : 2, window.devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(r.width * k)); cv.height = Math.max(1, Math.round(r.height * k));
     return { w: r.width || 1, h: r.height || 1, k: k };
   }
@@ -1174,26 +1279,30 @@ var ART = (function () {
   }
   // o: district, spot, moment. Returns the scene: logical width W and height H, ground line gy, stand at cx
   function backdrop(cv, o) {
-    var f = fitCanvas(cv), s = Math.min(f.w / 300, f.h / 176), W = f.w / s, H = f.h / s;
+    var f = fitCanvas(cv), s = Math.min(f.w / 300, f.h / (o.whole ? 200 : 176)), W = f.w / s, H = f.h / s;
     var road = H > 230 ? 46 : 30, gy = H - road - 10;
     var sc = { cv: cv, k: f.k, s: s, W: W, H: H, gy: gy, cx: W * (o.vehicle === 'car' ? .26 : .33), moment: o.moment, q: o.district };
-    sc.q0 = sc.cx + (o.vehicle === 'car' ? 132 : 96); sc.gap = Math.min(30, (W - 18 - sc.q0) / 3);
+    sc.big = o.vehicle !== 'car' && H > 250 ? 1.2 : 1.05;   // tall screens: a bigger cart
+    sc.q0 = sc.cx + (o.vehicle === 'car' ? 132 : 103); sc.gap = Math.max(36, Math.min(40, (W - 16 - sc.q0) / 2));
     var spot = district(o.district).spots[o.spot], type = spot[0], name = spot[3] || '';
     sc.back = decor([o.district, o.spot, o.moment, o.vehicle, cv.width, cv.height].join('|'), cv.width, cv.height, function (c) {
       var lit = [], grow = Math.max(1, Math.min(1.6, H / 250)), foot = gy - 8;   // tall screens: a taller town, not an empty sky
       var rise = function () { c.translate(0, foot); c.scale(grow, grow); c.translate(0, -foot); };
       begin(c, 5); c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
-      peint(RC(-4, -4, W + 8, gy + 8), K.ciel, .04, .1, 11);
-      disc(W * .84, Math.max(16, H * .12), 12, K.creme);
-      c.save(); rise(); town(o.district, type, name, W / grow, foot, foot / grow, lit); c.restore();
-      c.save(); c.globalAlpha = .26; c.fillStyle = K.ciel; c.fillRect(-4, -4, W + 8, gy); c.restore();   // step back
-      peint(RC(-4, gy - 10, W + 8, 20), K.ocre, 0, .05, 6);
+      sky(W, gy, o.moment);
+      // the street is painted apart, so that the hour tints it and not the sky
+      var layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height;
+      var t = layer.getContext('2d'); C = t; t.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
+      t.save(); t.translate(0, foot); t.scale(grow, grow); t.translate(0, -foot); town(o.district, type, name, W / grow, foot, foot / grow, lit); t.restore();
+      t.globalCompositeOperation = 'source-atop'; t.globalAlpha = .26; t.fillStyle = SKY[o.moment]; t.fillRect(-4, -4, W + 8, gy); t.globalAlpha = 1; t.globalCompositeOperation = 'source-over';   // step back
+      peint(RC(-4, gy - 10, W + 8, 20), K.ocre, 0);
       fill(RC(-4, gy + 10, W + 8, 4), K.creme, .1);
-      peint(RC(-4, gy + 13, W + 8, road), '#66647A', 0, .08, 8);
+      peint(RC(-4, gy + 13, W + 8, road), '#66647A', 0);
       for (var x = 8; x < W; x += 56) fill(RC(x, gy + 14 + road * .5, 24, 3), K.creme, .2);
       if (type === 'exit') { trait([[-4, gy - 14], [W + 4, gy - 14]], 5, '#8D8A86'); for (x = 6; x < W; x += 24) trait([[x, gy - 14], [x, gy - 6]], 3, '#5E5A55'); }
-      var tint = TINT[o.moment];
-      if (tint) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = tint; c.fillRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'source-over'; c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0); }
+      if (TINT[o.moment]) { t.globalCompositeOperation = 'source-atop'; t.fillStyle = TINT[o.moment]; t.fillRect(-4, -4, W + 8, H + 8); }
+      C = c; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(layer, 0, 0); c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
+      patine(W, H);
       if (o.moment === 'soir') {
         c.save(); rise(); c.fillStyle = '#FFD56B'; lit.forEach(function (l) { c.fillRect(l[0], l[1], l[2], l[3]); }); c.restore();
         var glow = c.createRadialGradient(sc.cx + 20, gy - 36, 10, sc.cx + 20, gy - 36, 150);
@@ -1208,13 +1317,14 @@ var ART = (function () {
     var c = sc.cv.getContext('2d'), k = sc.k * sc.s, up = o.up || {};
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sc.back, 0, 0);
     c.setTransform(k, 0, 0, k, 0, 0);
-    stand(c, sc.cx, sc.gy + 3, o.vehicle, up, o.female, k, 1.05);
-    (o.people || []).slice(0, 4).sort(function (a, b) { return b.x - a.x; }).forEach(function (p) {
-      person(c, p.x, sc.gy + 5, p.look, k);
+    stand(c, sc.cx, sc.gy + 3, o.vehicle, up, o.female, k, sc.big);
+    // the queue from the back, then whoever leaves, 5 lower so that they pass in front
+    (o.people || []).slice(0, 3).sort(function (a, b) { return (a.away | 0) - (b.away | 0) || b.x - a.x; }).forEach(function (p) {
+      person(c, p.x, sc.gy + (p.away ? 10 : 5), p.look, k, p.away);
       if (p.bubble) { c.fillStyle = K.creme; c.beginPath(); c.arc(p.x, sc.gy - 86, 9, 0, 7); c.fill(); c.strokeStyle = K.nuit; c.lineWidth = 1.4; c.stroke(); c.fillStyle = K.verm; c.font = '800 13px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(p.bubble, p.x, sc.gy - 81.5); }
     });
     if (o.steam !== undefined) {
-      var car = o.vehicle === 'car', sx = sc.cx + (car ? 72 : -21), sy = sc.gy - (car ? 62 : 78);
+      var car = o.vehicle === 'car', sx = sc.cx + (car ? 72 : -20 * sc.big), sy = sc.gy - (car ? 62 : 74 * sc.big);
       c.strokeStyle = K.creme; c.lineWidth = 2; c.lineCap = 'round';
       for (var i = 0; i < 2; i++) { var t = (o.steam / 1400 + i / 2) % 1, x = sx + i * 9, y = sy - t * 16; c.globalAlpha = .9 - t * .8; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 5, y - 5, x, y - 10); c.stroke(); }
       c.globalAlpha = 1;
@@ -1225,7 +1335,7 @@ var ART = (function () {
       put(c, v, -60 + o.traffic.u * (sc.W + 120), ty, false, scale);
     }
     (o.coins || []).forEach(function (q) {
-      var x = sc.cx + 24, y = sc.gy - 128 - q.t / 60, text = '+' + q.v + ' DH';
+      var x = sc.cx + 24, y = sc.gy - 122 * sc.big - q.t / 60, text = '+' + q.v + ' DH';
       y = Math.max(20, y);
       c.fillStyle = K.verm; c.beginPath();
       for (var i = 0; i < 24; i++) { var a = i * .2618, r = i & 1 ? 1 : 1.16; c.lineTo(x + Math.cos(a) * 30 * r, y + Math.sin(a) * 14 * r); }
@@ -1233,11 +1343,17 @@ var ART = (function () {
       var p = path(text, 11);
       c.save(); c.translate(x - p.w / 2, y - 5.5); c.fillStyle = c.strokeStyle = K.creme; c.lineWidth = p.lw; c.lineJoin = 'round'; var d = new Path2D(p.d); c.fill(d); c.stroke(d); c.restore();
     });
-    if (sc.moment === 'pluie') {
-      c.setTransform(sc.k, 0, 0, sc.k, 0, 0); c.strokeStyle = 'rgba(248,239,216,.7)'; c.lineWidth = 1.3; c.beginPath();
-      for (var j = 0; j < 40; j++) { var rx = (j * 73) % (sc.W * sc.s), ry = (j * 131) % (sc.H * sc.s); c.moveTo(rx, ry); c.lineTo(rx - 4, ry + 11); }
-      c.stroke();
+    if (sc.moment === 'pluie') rain(c, sc, o.rainT || 0);
+  }
+  // drops at scattered places, 9 to 16 long, falling 500 logical px a second (still when the time is 0)
+  function rain(c, sc, t) {
+    var w = sc.W * sc.s, h = sc.H * sc.s + 20, R = rng(11);
+    c.setTransform(sc.k, 0, 0, sc.k, 0, 0); c.strokeStyle = 'rgba(248,239,216,.7)'; c.lineWidth = 1.3; c.beginPath();
+    for (var j = 0; j < 46; j++) {
+      var x = R() * (w + 8), y = (R() * h + t * .5) % h - 16, len = 9 + R() * 7;
+      c.moveTo(x, y); c.lineTo(x - len * .34, y + len);
     }
+    c.stroke();
   }
 
   // ---- painted pictures: opening, friend, choices --------------------------------------------------------
@@ -1246,68 +1362,103 @@ var ART = (function () {
     var f = fitCanvas(cv), s = Math.min(f.w / unit, f.h / minH), c = cv.getContext('2d');
     begin(c, 7); c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
     paint(f.w / s, f.h / s, c, f.k * s);
+    c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0); patine(f.w / s, f.h / s);
   }
   function ground(W, H, wall) {
-    peint(RC(-4, -4, W + 8, H + 8), wall, 0, .05, 9);
-    peint(RC(-4, H - 30, W + 8, 34), K.ocre, 0, .05, 6);
+    peint(RC(-4, -4, W + 8, H + 8), wall, 0);
+    peint(RC(-4, H - 30, W + 8, 34), K.ocre, 0);
     fill(RC(-4, H - 8, W + 8, 12), K.turq, .1);
   }
   function opening(cv) {
     picture(cv, 300, 280, function (W, H, c, res) {
       ground(W, H, K.rose);
-      var x = W / 2, y = Math.max(24, (H - 280) * .4 + 22), top = y + 12;
-      trait([[x - 80, -4], [x - 80, top]], 2.4); trait([[x + 80, -4], [x + 80, top]], 2.4);
-      form(RR(x - 124, top, 248, 88, 6), K.nuit, 2); contour(RC(x - 117, top + 7, 234, 74), 2.4, K.jaune);
-      write('Noss-Noss', x, top + 52, 26, K.jaune, K.verm);
-      c.fillStyle = K.creme; c.textAlign = 'center'; c.font = '600 13px system-ui,sans-serif'; c.fillText('café mobile · Casablanca', x, top + 72);
-      stand(c, x, H - 14, 'cart', {}, false, res, 1.12);
+      // sign and cart grow together on tall screens, never wider than the picture, at most 60 apart
+      var big = Math.min(1.25, (H - 42) / 232), ks = Math.min(big, (W - 12) / 248), gap = Math.min(60 * W / cv.clientWidth, H - 26 - 88 * ks - 116 * big);
+      var x = W / 2, top = Math.max(12, H - 14 - 116 * big - gap - 88 * ks);
+      trait([[x - 80 * ks, -4], [x - 80 * ks, top]], 2.4); trait([[x + 80 * ks, -4], [x + 80 * ks, top]], 2.4);
+      c.save(); c.translate(x, top); c.scale(ks, ks);
+      form(RR(-124, 0, 248, 88, 2), K.nuit, 2); contour(RC(-117, 7, 234, 74), 2.4, K.jaune);
+      write('Noss-Noss', 0, 52, 26, K.jaune, K.verm);
+      c.fillStyle = K.creme; c.textAlign = 'center'; c.font = '600 13px system-ui,sans-serif'; c.fillText('café mobile · Casablanca', 0, 72);
+      c.restore();
+      stand(c, x, H - 14, 'cart', {}, false, res, big);
     });
   }
   function yassine(cv) {
     picture(cv, 300, 200, function (W, H) {
-      var x = W * .66, y = H - 118, i, S = '#C98A5A', N = K.nuit;
-      peint(RC(-4, -4, W + 8, H + 8), K.jaune, 0, .04, 10);
+      var k = Math.min(1.3, (H - 20) / 205), x = W * .62, y = H - 148 * k, i, S = '#C98A5A', N = K.nuit;
+      peint(RC(-4, -4, W + 8, H + 8), K.jaune, 0);
       for (i = 0; i < 24; i += 2) { var a = i / 24 * 6.2832, b = (i + 1) / 24 * 6.2832; fill([[x, y], [x + Math.cos(a) * 900, y + Math.sin(a) * 900], [x + Math.cos(b) * 900, y + Math.sin(b) * 900]], '#FBD373', 0); }
-      C.save(); C.translate(Math.max(46, W * .2), H - 1); machine(0, 0, 1.9); C.restore();
-      C.save(); C.translate(x, H - 106); C.scale(.74, .74);
-      var corps = CR([[-22, 46], [-66, 68], [-74, 96], [-76, 150], [76, 150], [74, 96], [66, 68], [22, 46]]);
-      peint(corps, K.verm, 1.4, .08, 7); contour(corps, 2.2);
+      C.save(); C.translate(x - 90 * k, H - 1); machine(0, 0, 2.5 * k); C.restore();
+      C.save(); C.translate(x, y); C.scale(k, k);
+      var corps = CR([[-22, 46], [-60, 66], [-68, 96], [-70, 150], [76, 150], [74, 96], [66, 68], [22, 46]]);
+      peint(corps, K.verm, 1.4); contour(corps, 2.2);
       fill([[-15, 24], [15, 24], [19, 50], [0, 62], [-19, 50]], '#99592F');
       [-1, 1].forEach(function (f) { form(CR([[f * 20, 48], [f * 30, 52], [f * 8, 74], [0, 60]], 1), K.creme, 1.4); form(CR([[f * 31, -8], [f * 39, -11], [f * 39, 3], [f * 31, 9]], 1), S, 1.6); });
       var t = CR([[-31, -26], [-32, 0], [-27, 20], [-13, 35], [0, 38], [13, 35], [27, 20], [32, 0], [31, -26], [0, -42]], 1); form(t, S, 2.2);
+      fill(CR([[14, -34], [31, -26], [32, 0], [27, 20], [13, 35], [6, 36], [19, 18], [22, -4]], 1), sh(S, -.17), 0);
+      C.globalAlpha = .45; disc(-19, 9, 6, K.verm); disc(19, 9, 6, K.verm); C.globalAlpha = 1;
       form(CR([[-33, -14], [-35, -34], [-28, -52], [-8, -60], [14, -59], [31, -49], [35, -32], [33, -14], [29, -26], [22, -34], [6, -33], [-12, -37], [-24, -32], [-29, -24]], 1), N, 1);
-      [-1, 1].forEach(function (f) { trait([[f * 8, -15], [f * 15, -20], [f * 25, -16]], 4.6, N); disc(f * 15, -5, 7, K.creme, 4.4); disc(f * 15 + 1, -5, 3.4, K.brunf); trait(CR([[f * 7, -5], [f * 15, -11], [f * 24, -5]]), 2.2, N); });
+      [-1, 1].forEach(function (f) { trait([[f * 8, -19], [f * 16, -22], [f * 25, -17]], 3.6, N); disc(f * 15, -5, 7, K.creme, 4.4); disc(f * 15 + 1, -5, 3.4, K.brunf); trait(CR([[f * 7, -5], [f * 15, -11], [f * 24, -5]]), 2.2, N); });
       trait([[3, -8], [7, 9], [-3, 11]], 2, K.brunf);
       form(CR([[-15, 18], [0, 20], [15, 18], [9, 27], [0, 29], [-9, 27]], 1), K.creme, 1.8);
+      // the arm, its hand resting on the machine
+      var arm = [[-50, 96], [-72, 100], [-80, 84], [-80, 70]];
+      trait(arm, 23, N); trait(arm, 19, K.verm);
+      form(CR([[-91, 68], [-89, 55], [-76, 51], [-58, 54], [-57, 61], [-69, 62], [-69, 72], [-84, 76]], 1), S, 1.8);
       C.restore();
     });
   }
   function glasses(cv) {   // one noss-noss, the hero of the choice
-    picture(cv, 240, 100, function (W, H) {
+    picture(cv, 240, 100, function (W, H, c, res) {
       ground(W, H, K.rose);
-      var s = Math.min(5, (H - 36) / 22); shade(W / 2, H - 17, 8 * s, 4); verre(W / 2, H - 18, s);
+      var s = Math.min(5, (H - 36) / 22); shade(W / 2, H - 17, 8 * s, 4); verre(W / 2, H - 18, s, 2.4 * Math.min(2, window.devicePixelRatio || 1) / (res * s));
     });
   }
   function portrait(cv, female) {
-    picture(cv, 60, 40, function (W, H, c) {
-      var k = Math.min(W / 34, H / 36); c.save(); c.translate(W / 2 - 1, H); c.scale(k, k); c.translate(0, 36);
-      gens(female ? { t: K.jaune, j: K.turq, p: 0, tete: 'long', c: K.brunf } : { t: K.turq, j: K.nuit, p: 1 });
+    picture(cv, 30, 36, function (W, H, c) {
+      var k = Math.min(W / 30, H / 36); c.save(); c.translate(W / 2 - 1, H); c.scale(k, k); c.translate(0, 34);
+      gens(female ? { t: K.jaune, j: K.turq, p: 0, tete: 'long', c: K.brunf, buste: 1 } : { t: K.turq, j: K.nuit, p: 1, buste: 1 });
       c.restore();
     });
   }
   function vehicleCard(cv, veh, female) {
-    picture(cv, 250, veh === 'car' ? 112 : 140, function (W, H, c, res) {
-      ground(W, H, veh === 'car' ? K.turqc : K.rose);
-      stand(c, W / 2 - (veh === 'car' ? 14 : 0), H - 9, veh, {}, female, res, 1);
+    var car = veh === 'car';
+    picture(cv, car ? 235 : 205, car ? 112 : 140, function (W, H, c, res) {
+      var gy = H * .78;
+      peint(RC(-4, -4, W + 8, H + 8), car ? K.turqc : K.rose, 0);
+      peint(RC(-4, gy, W + 8, H - gy + 4), K.ocre, 0);
+      fill(RC(-4, H - 6, W + 8, 10), K.turq, .1);
+      stand(c, W / 2 - (car ? 14 : -4), Math.min(H - 7, gy + (H - gy) * .55), veh, {}, female, res, 1);
     });
   }
+  // one sign per district, centred: stepped tower, tarps, palm and bougainvillea, round trees
+  function emblem(id, x, gy) {
+    if (id === 'maarif') {
+      [[-34, 68, 68, '#F4EAD2'], [-24, 48, 30, '#F4EAD2'], [-13, 26, 22, '#F0C2B4']].forEach(function (q, i) { form(RC(x + q[0], gy - 68 - [0, 30, 52][i], q[1], q[2]), q[3], 1.6); });
+      trait([[x, gy - 120], [x, gy - 136]], 2.4);
+      for (var j = 0; j < 3; j++) fill(RC(x - 24, gy - 58 + j * 19, 48, 9), '#3F7D80', 0);
+    } else if (id === 'ghallef') {
+      [-32, 32].forEach(function (u) { trait([[x + u, gy], [x + u, gy - 70]], 3.4, K.brun); });
+      fill(RC(x - 34, gy - 34, 68, 34), '#4A3A40');
+      [K.jaune, '#C98B6B', K.turqc, K.jaunef].forEach(function (col, i) { fill(RC(x - 28 + i * 15, gy - 22 - (i % 2) * 7, 11, 22 + (i % 2) * 7), col, .2); });
+      [[-54, -88, '#8FA38C'], [-46, -62, K.verm]].forEach(function (q, i) { form([[x + q[0], gy + q[1]], [x - q[0], gy + q[1] - 8 + i * 6], [x - q[0] + 6, gy + q[1] + 14], [x + q[0] - 6, gy + q[1] + 20]], q[2], 1.4); });
+    } else if (id === 'californie') {
+      palmier(x - 4, gy, 100);
+      peint(CR([[x - 40, gy], [x - 36, gy - 30], [x - 14, gy - 42], [x + 12, gy - 28], [x + 38, gy - 34], [x + 44, gy]], 1), '#C2417F', .3);
+    } else {
+      [[-28, 34, 26], [28, 42, 28], [0, 66, 36]].forEach(function (q) { arbre(x + q[0], gy, q[1], q[2]); });
+    }
+  }
   function districtCard(cv, id) {
-    var f = fitCanvas(cv), s = f.h / 150, W = f.w / s, H = 150;
+    var f = fitCanvas(cv), s = Math.min(f.h / 150, f.w / 124), W = f.w / s, H = f.h / s;
     cv.getContext('2d').drawImage(decor(['card', id, cv.width, cv.height].join('|'), cv.width, cv.height, function (c) {
       begin(c, 5); c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
-      peint(RC(-4, -4, W + 8, H + 8), K.ciel, 0, .08, 12);
-      town(id, 'dense', '', W, H - 4, H - 4, []);
-      fill(RC(-4, H - 8, W + 8, 14), K.ocre);
+      peint(RC(-4, -4, W + 8, H + 8), K.ciel, 0);
+      var gy = H / 2 + 62;
+      peint(RC(-4, gy, W + 8, H - gy + 4), K.ocre, 0);
+      emblem(id, W / 2, gy);
+      patine(W, H);
     }).cv, 0, 0);
   }
   // empty pavement after a seizure, or the future shop front with its sign
@@ -1321,7 +1472,7 @@ var ART = (function () {
         trait([[-54, -33], [-54, -78], [-68, -78], [-58, -94], [58, -94], [68, -78], [54, -78], [54, -33]], 2.4); c.restore(); return;
       }
       var x = W / 2, y = H - 30, h = Math.min(120, H - 36);
-      peint(RC(x - 120, y - h, 240, h), K.creme, 1.5, .04, 8);
+      peint(RC(x - 120, y - h, 240, h), K.creme, 1.5);
       fill(RC(x - 100, y - h + 48, 200, h - 48), '#2E4A5C');
       form(RR(x - 112, y - h - 4, 224, 36, 4), K.nuit, 2);
       var p = path(name, 13);
@@ -1349,35 +1500,31 @@ var ART = (function () {
   function mapCell(c, ch, x, y, id) {
     var h = hash(x, y), road = ch === '=' || ch === 't' || ch === 'X', gh = id === 'ghallef';
     var green = id === 'villeverte' || id === 'californie';
-    flat(c, x, y, x + 1, y + 1, 0, road ? K.creme : ch === 'V' || (green && ch !== '.') ? '#C5C98E' : gh ? '#E7C49C' : '#EDD6AC');
+    flat(c, x, y, x + 1, y + 1, 0, road ? '#66647A' : ch === 'V' || (green && ch !== '.') ? '#C5C98E' : gh ? '#E7C49C' : '#EDD6AC');
     var wall = (gh ? ['#D9A27E', '#E8CF9C', '#C98B6B', '#D8C7A6'] : id === 'maarif' ? ['#F4EAD2', '#FBF6EA', '#F0C2B4', '#EFD9A8'] : ['#FBF6EA', '#F6EBDD', '#FBF6EA', '#F4EAD2'])[(h >>> 3) % 4];
     if (ch === 'X') { box(c, x + .15, y + .15, x + .25, y + .25, 2, '#8D8A86'); box(c, x + .15, y + .1, x + .85, y + .3, 2.2, '#3E7D5A', 1.5); }
     if (ch === 'H') {
       if (id === 'californie') { box(c, x + .1, y + .1, x + .9, y + .9, .9, wall); box(c, x + .2, y + .2, x + .65, y + .65, 1.5, '#FBF6EA', .9); if (h & 1) box(c, x + .1, y + .85, x + .4, y + 1, .5, '#C2417F'); }
-      else bat(c, x, y, (gh ? 1 : id === 'maarif' ? 3 : 2) + h % 2, wall);
+      else bat(c, x, y, (gh ? 1 : 2) + h % 2, wall);
     }
-    if (ch === 'O') bat(c, x, y, 4 + h % 2, '#CFE0DC');
+    if (ch === 'O') bat(c, x, y, 3, '#CFE0DC');
     if (ch === 'S') { box(c, x + .05, y + .1, x + .95, y + .5, 1.2, '#F4E6C6'); box(c, x + .05, y + .5, x + .4, y + .95, 1.2, '#F4E6C6'); flat(c, x + .05, y + .1, x + .95, y + .5, 1.21, '#C98B6B'); }
     if (ch === 'F') { box(c, x, y + .2, x + 1, y + .8, 1.6, '#C9C2B6'); flat(c, x, y + .2, x + 1, y + .5, 1.61, '#A9A7A0'); }
     if (ch === 'M') [[0, 0], [.5, 0], [0, .5], [.5, .5]].forEach(function (q, i) { box(c, x + q[0] + .03, y + q[1] + .03, x + q[0] + .47, y + q[1] + .47, .45 + (hash(x + i, y) % 3) * .08, gh ? ['#A9A8A4', '#B98264', '#C7C2B8', '#8FA38C'][(h + i) % 4] : [K.rose, K.creme, '#D8568A', K.jaune][i]); });
     if (ch === 'E' || ch === 'C' || ch === 'K') { bat(c, x, y, 2, wall); poly(c, [iso(x + .06, y + .94, .9), iso(x + .94, y + .94, .9), iso(x + .94, y + 1.16, .6), iso(x + .06, y + 1.16, .6)], ch === 'K' ? K.lilas : K.brun); }
     if (ch === 'G') { box(c, x + .25, y + .25, x + .33, y + .33, 1.4, '#C9CCD0'); box(c, x + .4, y + .45, x + .55, y + .65, .6, K.creme); box(c, x + .05, y + .05, x + .95, y + .95, 1.7, K.lilas, 1.4); }
     if (ch === 'P') { box(c, x + .12, y + .12, x + .45, y + .75, .3, '#8D949C'); box(c, x + .55, y + .25, x + .88, y + .88, .3, '#EDE8DC'); }
-    if (ch === 'V') { box(c, x + .45, y + .45, x + .55, y + .55, 1, K.brun); var p = iso(x + .5, y + .5, id === 'californie' ? 2.2 : 1.5); if (id === 'californie') for (var i = 0; i < 5; i++) { var a = -3.14 * i / 4; c.strokeStyle = K.olivef; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[0] + Math.cos(a) * 7, p[1] + Math.sin(a) * 7 - 2, p[0] + Math.cos(a) * 12, p[1] + Math.sin(a) * 6 + 3); c.stroke(); } else { c.fillStyle = id === 'villeverte' ? K.olivef : K.olive; c.beginPath(); c.ellipse(p[0], p[1], 9, 10, 0, 0, 7); c.fill(); } }
+    if (ch === 'V') { box(c, x + .45, y + .45, x + .55, y + .55, id === 'californie' ? 2.2 : 1, K.brun); var p = iso(x + .5, y + .5, id === 'californie' ? 2.2 : 1.5); if (id === 'californie') for (var i = 0; i < 5; i++) { var a = -3.14 * i / 4; c.strokeStyle = K.olivef; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[0] + Math.cos(a) * 7, p[1] + Math.sin(a) * 7 - 2, p[0] + Math.cos(a) * 12, p[1] + Math.sin(a) * 6 + 3); c.stroke(); } else { c.fillStyle = id === 'villeverte' ? K.olivef : K.olive; c.beginPath(); c.ellipse(p[0], p[1], 9, 10, 0, 0, 7); c.fill(); } }
     if (ch === 'U') { box(c, x + .03, y + .03, x + .97, y + .97, .9, '#C9C2B6'); flat(c, x + .15, y + .03, x + .45, y + .97, .91, '#A9A8A4'); }
   }
-  function mapPin(c, x, y, n, state, veh) {   // state: 2 chosen, 1 open, 0 for the other vehicle
+  function mapPin(c, x, y, n, state) {   // state: 2 chosen, 1 open, 0 for the other vehicle
     var r = state === 2 ? 14 : 11;
     c.strokeStyle = K.nuit; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + r); c.lineTo(x, y + 17); c.stroke();
     if (state === 2) { c.fillStyle = K.jaune; c.beginPath(); for (var i = 0; i < 28; i++) { var a = i * .2244, q = i & 1 ? r * 1.2 : r * 1.5; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = state === 2 ? K.verm : state ? K.creme : K.gris; c.fill();
     c.lineWidth = 2; c.strokeStyle = K.nuit; c.setLineDash(state ? [] : [3, 2]); c.stroke(); c.setLineDash([]);
     c.fillStyle = state === 2 ? K.creme : K.nuit; c.font = '800 ' + (state === 2 ? 15 : 13) + 'px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(n, x, y - (state ? -.5 : 3));
-    if (!state) {   // the other vehicle: a car (not for a cart) or a cart
-      if (veh === 'cart') { c.fillRect(x - 6, y + 3, 12, 3); c.fillRect(x - 3, y + 1, 6, 2); c.fillRect(x - 5, y + 6, 3, 2); c.fillRect(x + 2, y + 6, 3, 2); }
-      else { c.fillRect(x - 6, y + 1, 12, 2); c.fillRect(x - 4, y + 3, 1, 3); c.fillRect(x + 3, y + 3, 1, 3); c.fillRect(x - 5, y + 5, 10, 2); }
-    }
+    c.fillText(n, x, y + .5);
     c.textBaseline = 'alphabetic';
   }
   // whole district with the six numbered pins; returns their positions in CSS pixels
@@ -1386,17 +1533,41 @@ var ART = (function () {
     var z = Math.min(f.w / (8 * TW + 10), f.h / (8 * TH + 40));
     var ox = f.w / 2, oy = (f.h - 8 * TH * z) / 2 + 12 * z;
     var back = decor(['map', id, cv.width, cv.height].join('|'), cv.width, cv.height, function (m) {
-      begin(m, 9); m.setTransform(f.k, 0, 0, f.k, 0, 0); peint(RC(-4, -4, f.w + 8, f.h + 8), '#F0C176', .46, .05, 9);
+      begin(m, 9); m.setTransform(f.k, 0, 0, f.k, 0, 0); fill(RC(-4, -4, f.w + 8, f.h + 8), id === 'ghallef' ? '#E7C49C' : '#EDD6AC');   // the ground itself: no edge to the district
       m.setTransform(f.k * z, 0, 0, f.k * z, f.k * ox, f.k * oy);
+      // eight cells more of ground and streets all around: the district does not float
+      for (var i = -8; i < 16; i++) for (var j = -8; j < 16; j++) {
+        if (i >= 0 && i < 8 && j >= 0 && j < 8) continue;
+        var ch = d.map[Math.max(0, Math.min(7, j))].charAt(Math.max(0, Math.min(7, i))), inX = i >= 0 && i < 8, inY = j >= 0 && j < 8;
+        flat(m, i, j, i + 1.02, j + 1.02, 0, (inX || inY) && (ch === '=' || ch === 't' || ch === 'X') ? '#66647A' : id === 'ghallef' ? '#E7C49C' : '#EDD6AC');
+      }
       for (var s = 0; s < 15; s++) for (var x = Math.max(0, s - 7); x <= Math.min(s, 7); x++) mapCell(m, d.map[s - x][x], x, s - x, id);
+      C = m; m.setTransform(f.k, 0, 0, f.k, 0, 0); patine(f.w, f.h);
     }).cv;
     c.drawImage(back, 0, 0); c.setTransform(f.k, 0, 0, f.k, 0, 0);
     var pins = d.spots.map(function (sp, i) { var p = iso(sp[1] + .5, sp[2] + .5, 0); return { x: ox + p[0] * z, y: oy + p[1] * z - 12 }; });
-    pins.forEach(function (p, i) { if (i !== sel) mapPin(c, p.x, p.y, i + 1, allowed(veh, id, i) ? 1 : 0, veh); });
-    if (sel >= 0) mapPin(c, pins[sel].x, pins[sel].y, sel + 1, 2, veh);   // the chosen one on top
+    pins.forEach(function (p, i) { if (i !== sel) mapPin(c, p.x, p.y, i + 1, allowed(veh, id, i) ? 1 : 0); });
+    if (sel >= 0) mapPin(c, pins[sel].x, pins[sel].y, sel + 1, 2);   // the chosen one on top
     return pins;
   }
-  return { brush: brush, backdrop: backdrop, frameScene: frameScene, opening: opening, friend: yassine, glasses: glasses, portrait: portrait,
+  // five customers, one sign each: cap, backpack, long djellaba, helmet and vest, scarf
+  var WHO = [
+    { t: '#A8713C', j: '#1B2547', tete: 'cap', c: '#5F5A66' }, { t: '#F8B725', j: '#2456A6', tete: 'long', c: '#4A2414', sac: '#CB3420' },
+    { t: '#F3E8CF', tete: '', c: '#B9B4AC', robe: 1 }, { t: '#EE7A2C', j: '#59627A', tete: 'casque', gilet: 1 }, { t: '#8E7BB8', tete: 'foulard', c: '#0C7370', robe: 1 }
+  ];
+  function look(i, skin) { var o = { p: skin }; for (var k in WHO[i]) o[k] = WHO[i][k]; return o; }
+  // one tile of faint brush strokes, painted once and laid under the header, the turquoise and the cream
+  function grain() {
+    var cv = document.createElement('canvas'), c = cv.getContext('2d'), r = rng(5);
+    cv.width = cv.height = 256; c.lineCap = 'round';
+    for (var y = 2; y < 256; y += 4) for (var i = 0; i < 2; i++) {
+      var x = r() * 256, l = 60 + r() * 150, b = (r() - .5) * 5;
+      c.strokeStyle = r() < .5 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.04)'; c.lineWidth = 2 + r() * 4;
+      [0, -256].forEach(function (u) { c.beginPath(); c.moveTo(x + u, y); c.quadraticCurveTo(x + u + l / 2, y + b, x + u + l, y + b / 3); c.stroke(); });
+    }
+    return cv.toDataURL();
+  }
+  return { grain: grain, customers: WHO.length, look: look, brush: brush, backdrop: backdrop, frameScene: frameScene, opening: opening, friend: yassine, glasses: glasses, portrait: portrait,
     vehicleCard: vehicleCard, districtCard: districtCard, frontage: frontage, drawDistrict: drawDistrict };
 })();
 var pinPos = [];
@@ -1405,10 +1576,10 @@ var pinPos = [];
 
 // ---- screens -------------------------------------------------------------------------------------
 var ICON = {
-  stock: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>',
-  price: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="9" r="1.5"/>',
-  place: '<path d="M12 21s-7-6-7-12a7 7 0 0114 0c0 6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
-  gear: '<path d="M5 9h12v7a5 5 0 01-5 5h-2a5 5 0 01-5-5zM17 11h2a2 2 0 010 5h-2M8 3v3M12 2v4"/>'
+  stock: '<path d="M12 2l10 4.500v11L12 22 2 17.500v-11z"/><path class="c" d="M3.500 6.400L12 10.200l8.500-3.800.400 1.300-8 3.700v9.400h-1.800v-9.400l-8-3.700z"/>',
+  price: '<path d="M2 11.500V3h8.500L22 14.500 14.500 22z"/><circle class="c" cx="7" cy="8" r="2.200"/>',
+  place: '<path d="M12 22.500S4 15.500 4 9.500a8 8 0 0116 0c0 6-8 13-8 13z"/><circle class="c" cx="12" cy="9.500" r="3.200"/>',
+  gear: '<path d="M3 9h14v7a6 6 0 01-6 6H9a6 6 0 01-6-6zM16 10h2.500a4 4 0 010 8H16v-2.500h2.500a1.500 1.500 0 000-3H16zM6 2h2.500v5H6zM11.500 2H14v5h-2.500z"/><path class="c" d="M5 11h10v2H5z"/>'
 };
 function ico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg>'; }
 function btn(act, label, cls, extra) {
@@ -1433,12 +1604,19 @@ function header() {
   h.hidden = screen === 'intro';
   if (h.hidden) h.innerHTML = '';
   else if (G && ['morning', 'run', 'report', 'seizure', 'lotend'].indexOf(screen) >= 0) {
-    h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + U.day + ' ' + G.day + (screen === 'run' ? ' · <span id="hour"></span>' : '') + '</b><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
+    h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + U.day + ' ' + G.day + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
     setBrush($('cash'), dh(G.cash), 21);
   } else h.innerHTML = '<h2>' + ART.brush(setupTitle(), 18, 290) + '</h2>';
 }
 function stars(v) { return v.toFixed(1).replace('.', ','); }
-function show(s) { screen = s; stopLoop(); closeSheet(); render(); }
+var lockUntil = 0;
+function lock() { lockUntil = performance.now() + 400; }
+function locked() { return performance.now() < lockUntil; }
+function show(s) {
+  var moved = s !== screen;
+  screen = s; stopLoop(); closeSheet(); render();
+  if (moved) lock();
+}
 function render() {
   header();
   view = null;
@@ -1458,7 +1636,7 @@ var SCREENS = {
     return body + buttons + btn('skipintro', U.skipStory, 'link');
   },
   perso: function () {
-    return '<div class="grow"></div><div class="row">' + ['h', 'f'].map(function (g) {
+    return '<div class="grow"></div><div class="row folk">' + ['h', 'f'].map(function (g) {
       var on = draft.g === g;
       return btn('g:' + g, '<canvas data-g="' + g + '"></canvas><span>' + (on ? '✓ ' : '') + (g === 'h' ? U.man : U.woman) + '</span>', 'people' + (on ? ' on' : ''), ' aria-pressed="' + on + '"');
     }).join('') + '</div>' +
@@ -1471,7 +1649,7 @@ var SCREENS = {
     }).join('') + btn('to:perso', U.back, 'link');
   },
   gamme: function () {
-    return '<div class="art"><canvas id="glasses"></canvas></div>' + ['eco', 'std', 'prem'].map(function (k) {
+    return '<div class="art glass"><canvas id="glasses"></canvas></div>' + ['eco', 'std', 'prem'].map(function (k) {
       return btn('gamme:' + k, TXT.gammes[k][0] + '<small>' + TXT.gammes[k][1] + '<br>' + U.pack + ' ' + dh(CFG.items.coffee.price[k]) + ' · ' + U.cupAround + ' ' + dh(Math.round(8 * CFG.gammes[k].price)) + '</small>', 'choice');
     }).join('') + btn('to:vehicle', U.back, 'link');
   },
@@ -1505,7 +1683,7 @@ function fakeGame(veh) { return G || newGame({ seed: 1, vehicle: veh, gamme: dra
 // map, pins and card of a spot; used at setup and when moving
 function spotPicker(did, sel, veh, move) {
   var d = district(did), h = '';
-  if (move) h += '<div class="row">' + DISTRICTS.map(function (x) { return btn('md:' + x.id, x.name, x.id === did ? 'on' : '', ' style="font-size:13px;padding:0 2px"'); }).join('') + '</div>';
+  if (move) h += '<div class="row tabs">' + DISTRICTS.map(function (x) { return btn('md:' + x.id, x.name, x.id === did ? 'on' : ''); }).join('') + '</div>';
   h += '<div class="scene map"><canvas id="map" data-d="' + did + '" data-s="' + sel + '" data-v="' + veh + '"></canvas></div><div class="pins">';
   d.spots.forEach(function (s, i) {
     h += btn('pin:' + i, i + 1, (i === sel ? 'on' : '') + (allowed(veh, did, i) ? '' : ' off'), ' aria-label="' + (i + 1) + ' ' + spotName(did, i) + '"');
@@ -1529,8 +1707,8 @@ function spotPicker(did, sel, veh, move) {
 }
 // the four stocks on one common plate: a drawn shape says what, the number how much, a frame and "!" when low
 var JARS = {
-  coffee: '<path d="M10 7h12M9 10h14l2 4v14H7V14zM7 18h18v6H7z"/>', milk: '<path d="M13 4h6v6l4 5v13H9V15l4-5zM9 20h14"/>',
-  cups: '<path d="M7 7h18l-3 21H10zM8 13h16M9 19h14"/>', sugar: '<path d="M14 4h4l8 24H6zM10 18h12"/>'
+  coffee: '<path d="M9 3h14v6H9zM7 11h18l2 4v14H5V15z"/><path class="c" d="M8 17h16v7H8z"/>', milk: '<path d="M12 2h8v6l5 7v15H7V15l5-7z"/><path class="c" d="M10 19h12v6H10z"/>',
+  cups: '<path d="M5 5h22v5h-2l-3 20H10L7 10H5z"/><path class="c" d="M8.400 14h15.200l-.900 6H9.300z"/>', sugar: '<path d="M13 3h6l9 26H4z"/><path class="c" d="M10 17h12l1.700 5H8.300z"/>'
 };
 var wasLow = {};
 function jars() {
@@ -1556,17 +1734,24 @@ function roundNotice() {
   if (G.day < r.from) return TXT.round.soon;
   return TXT.round.here + r.to + (G.warn ? ' · ' + U.warning + ' ' + G.warn + '/3' : '') + '. ' + U.leave;
 }
-function placeName() { return district(G.district).name + ' · ' + spotName(G.district, G.spot); }
-function morningHtml() {
-  // every message of the morning; a round elsewhere is only a mention and leaves the goal in sight
+// every message of the morning
+function morningNotes() {
   var here = G.round && G.round.district === G.district, notes = [];
   if (here) notes.push(roundNotice());
   G.notice.split(' ').forEach(function (k) { if (k) notes.push(k === 'cleared' ? TXT.round.cleared : TXT.notice[k]); });
   if (G.helped === G.day) notes.push(U.helped);
   if (G.wear > CFG.service.warn) notes.push(U.tired);
+  return notes;
+}
+function morningHtml() {
+  // a round elsewhere is only a mention and leaves the goal in sight
+  var here = G.round && G.round.district === G.district, notes = morningNotes();
   var goal = G.stage === 1 ? fill(U.goal1, dh(G.debt)) : G.stage === 2 ? U.goal2 + ' : ' + dh(Math.min(G.cash, CFG.deposit)) + ' / ' + dh(CFG.deposit) : U.goal3;
   var h = '<div class="scene"><canvas id="scene"></canvas><div class="plate"><b>' + esc(cafeName()) + '</b> · ' + spotName(G.district, G.spot) + '</div></div>';
-  if (notes.length) h += '<div class="card warn" id="note">' + notes.join('<br>') + '</div>';
+  var rest = notes.length - 2;
+  var lines = notes.map(function (n, i) { return '<span class="m"' + (i > 1 ? ' hidden' : '') + '>' + n + '</span>'; }).join('');
+  if (rest > 0) h += '<button type="button" class="card warn" id="note" data-a="notes">' + lines + '<b>+ ' + rest + ' ' + (rest > 1 ? U.messages : U.message) + '</b></button>';
+  else if (notes.length) h += '<div class="card warn" id="note">' + lines + '</div>';
   if (G.round && !here) h += '<div id="away" class="sub">' + roundNotice() + '</div>';
   if (!here) h += '<div id="goal" class="sub">' + goal + (G.stage === 2 ? '<u class="gaugebar"><i style="width:' + Math.min(100, Math.round(100 * G.cash / CFG.deposit)) + '%"></i></u>' : '') + '</div>';
   h += jars();
@@ -1630,9 +1815,12 @@ function sheet(kind) {
       var can = G.priced || G.tokens > 0;
       p += '<div class="line"><span>' + TXT.products[k] + '<br><span class="sub">' + word + '</span></span>' + btn('pr:' + k + ':-0.5', '−', '', can && G.price[k] > 2 ? ' aria-label="' + U.less + '"' : ' disabled') + '<span class="val">' + dh(G.price[k]) + '</span>' + btn('pr:' + k + ':0.5', '+', '', can && G.price[k] < maxPrice(G, k) ? ' aria-label="' + U.more + '"' : ' disabled') + '</div>';
     });
+    var short = 0;
     p += '<div class="row">' + ['eco', 'std', 'prem'].map(function (k) {
-      return btn('gm:' + k, TXT.gammes[k][0], k === G.gamme ? 'on' : '', k === G.gamme || G.tokens > 0 || G.gammeWas ? ' aria-pressed="' + (k === G.gamme) + '"' : ' disabled');
-    }).join('') + '</div><p class="sub">' + U.gammeRule + '</p>';
+      var cost = k === G.gamme ? 0 : gammeCost(G, k);
+      if (cost > G.cash && (!short || cost < short)) short = cost;
+      return btn('gm:' + k, TXT.gammes[k][0] + (cost ? '<small>+ ' + dh(cost) + '</small>' : ''), k === G.gamme ? 'on' : '', k === G.gamme || gammeOpen(G, k) ? ' aria-pressed="' + (k === G.gamme) + '"' : ' disabled');
+    }).join('') + '</div><p class="sub">' + U.gammeRule + ' ' + (short ? fill(U.gammeShort, dh(short)) : U.gammeStock) + '</p>';
     openSheet(p + close(), kind);
   } else if (kind === 'place') {
     if (!moveTo) moveTo = { d: G.district, s: G.spot };
@@ -1644,7 +1832,7 @@ function sheet(kind) {
       g += '<div class="line"><span>' + TXT.upgrades[u][0] + '<br><span class="sub">' + TXT.upgrades[u][1] + '</span></span>' + btn('up:' + u, have ? U.owned : dh(CFG.upgrades[u]), '', !have && G.tokens > 0 && G.cash >= CFG.upgrades[u] ? '' : ' disabled') + '</div>';
     }
     var canService = G.tokens > 0 && G.wear > 0 && G.cash >= CFG.service.price;
-    g += '<div class="line"><span>' + U.wear + ' : ' + G.wear + ' %<br><span class="sub">' + (G.wear > CFG.service.warn ? U.tired : U.wearRule) + '</span></span>' + btn('g:service', U.service + '<small>' + dh(CFG.service.price) + '</small>', '', canService ? '' : ' disabled') + '</div>';
+    g += '<div class="line"><span>' + U.wear + '\u00a0: ' + G.wear + '\u00a0%<br><span class="sub">' + (G.wear > CFG.service.warn ? U.tired : U.wearRule) + '</span></span>' + btn('g:service', U.service + '<small>' + dh(CFG.service.price) + '</small>', '', canService ? '' : ' disabled') + '</div>';
     openSheet(g + close(), kind);
   } else if (kind === 'repay') {
     var list = legal(G).filter(function (a) { return a.type === 'repay'; });
@@ -1657,6 +1845,10 @@ function sheet(kind) {
     $('age').oninput = function () { draft.age = +this.value; $('ageV').textContent = this.value; };
     $('cafe').oninput = function () { draft.cafe = this.value.trim(); draft.cafeSet = !!draft.cafe; };
     $('age').onchange = $('cafe').onchange = store;
+  } else if (kind === 'notes') {
+    openSheet(title(U.messagesTitle) + morningNotes().map(function (n) { return '<div class="card warn">' + n + '</div>'; }).join('') + close(), kind);
+  } else if (kind === 'stageup') {
+    openSheet('<div class="card warn">' + U.stageUp + '</div>' + btn('stageok', U.go, 'main'), kind);
   } else if (kind === 'skip') {
     openSheet(title(U.skip + ' ?') + '<p>' + U.skipWarn + '</p>' + btn('skip!', U.yesSkip) + btn('close', U.noOpen, 'main'), kind);
   } else if (kind === 'menu') {
@@ -1707,29 +1899,25 @@ function drawScene() {
   view = ART.backdrop(cv, { district: G.district, spot: G.spot, vehicle: G.vehicle, moment: momentNow() });
   view.people = []; view.coins = []; view.clock = 0; view.spawned = 0;
   drawFrame(0);
+  var plate = cv.parentNode.querySelector('.plate');
+  if (plate) plate.hidden = cv.clientHeight < 120;
 }
-// five customers, one sign each: cap, backpack, long djellaba, helmet and vest, scarf
-var WHO = [
-  { t: '#A8713C', j: '#1B2547', tete: 'cap', c: '#5F5A66' }, { t: '#F8B725', j: '#2456A6', tete: 'long', c: '#4A2414', sac: '#CB3420' },
-  { t: '#F3E8CF', tete: '', c: '#B9B4AC', robe: 1 }, { t: '#EE7A2C', j: '#59627A', tete: 'casque', gilet: 1 }, { t: '#8E7BB8', tete: 'foulard', c: '#0C7370', robe: 1 }
-];
-function look(i, skin) { var o = { p: skin }; for (var k in WHO[i]) o[k] = WHO[i][k]; return o; }
 // customers walk in from the right, queue beside the stand, leave with their glass: four at most
 var WALK = 900, WAIT = 500;
 function addPerson(what) {
-  if (view.people.length >= 4) return;
+  if (view.people.length >= 3) return;
   var n = view.spawned++;
-  view.people.push({ t: 0, look: look((n * 3 + 1) % WHO.length, (n * 7 + G.day) % 4), what: what, x: view.W + 30, place: view.people.filter(function (p) { return p.t < WALK + WAIT; }).length });
+  view.people.push({ t: 0, look: ART.look((n * 3 + 1) % ART.customers, (n * 7 + G.day) % 4), what: what, x: view.W + 30, place: view.people.filter(function (p) { return p.t < WALK + WAIT; }).length });
 }
 function movePeople(dt) {
   var waiting = 0;
   view.people = view.people.filter(function (p) {
     p.t += dt;
     var lost = p.what === 'q' || p.what === 's';
-    var spot = view.q0 + Math.min(p.t < WALK + WAIT ? waiting++ : p.place, 3) * view.gap, from = view.W + 30;
+    var spot = view.q0 + Math.min(p.t < WALK + WAIT ? waiting++ : p.place, 2) * view.gap, from = view.W + 30;
     if (p.t < WALK) p.x = from + (spot - from) * (1 - Math.pow(1 - p.t / WALK, 2));
     else if (p.t < WALK + WAIT) { p.x += (spot - p.x) * Math.min(1, dt / 200); p.place = waiting - 1; }
-    else { var u = (p.t - WALK - WAIT) / WALK; p.x += (from - p.x) * u * u; p.look.cup = lost ? 0 : 1; }
+    else { var u = (p.t - WALK - WAIT) / WALK; p.x += (from - p.x) * u * u; p.look.cup = lost ? 0 : 1; p.away = 1; }
     p.bubble = lost && p.t > WALK * .8 ? (p.what === 'q' ? '…' : '!') : '';
     return p.t < 2 * WALK + WAIT;
   });
@@ -1741,20 +1929,28 @@ function trafficAt(t) {
 }
 function drawFrame(dt) {
   if (!view) return;
-  if (G.phase !== 'run') { ART.frameScene(view, liveOptions({})); return; }
+  if (G.phase !== 'run') { ART.frameScene(view, liveOptions({ rainT: view.clock })); return; }
   if (reduced) {   // a still queue of 0 to 3 people
     var people = [];
-    for (var i = 0; i < Math.min(3, Math.ceil(G.run.queue / 8)); i++) people.push({ x: view.q0 + i * view.gap, look: look(i, i) });
+    for (var i = 0; i < Math.min(3, Math.ceil(G.run.queue / 8)); i++) people.push({ x: view.q0 + i * view.gap, look: ART.look(i, i) });
     ART.frameScene(view, liveOptions({ people: people }));
     return;
   }
   view.clock += dt;
   movePeople(dt);
   view.coins = view.coins.filter(function (q) { q.t += dt; return q.t < 700; });
-  ART.frameScene(view, liveOptions({ people: view.people, coins: view.coins.slice(-1), steam: view.clock, traffic: trafficAt(view.clock + 1800) }));
+  ART.frameScene(view, liveOptions({ rainT: view.clock, people: view.people, coins: view.coins.slice(-1), steam: view.clock, traffic: trafficAt(view.clock + 1800) }));
 }
 function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 function startLoop() { stopLoop(); lastT = 0; acc = 0; if (!still) raf = requestAnimationFrame(loop); }
+// the morning is a still picture, except that the rain keeps falling
+function rainLoop(now) {
+  raf = 0;
+  if (screen !== 'morning' || !view || view.moment !== 'pluie') return;
+  view.clock = now;
+  if (++frame & 1) drawFrame(0);
+  raf = requestAnimationFrame(rainLoop);
+}
 function loop(now) {
   raf = 0;
   if (screen !== 'run') return;
@@ -1805,13 +2001,22 @@ function tip() {
 }
 function reportHtml() {
   var r = G.report, row = function (a, b) { return '<div class="sum"><span>' + a + '</span><b>' + b + '</b></div>'; };
-  return title(fill(r.closed ? U.homeDay : U.report, r.day)) +
+  return '<div class="scene eve"><canvas id="eve"></canvas></div>' + title(fill(r.closed ? U.homeDay : U.report, r.day)) +
     (r.stageUp ? '<div class="card warn">' + U.stageUp + '</div>' : '') +
     '<div class="till"><div><span>' + (r.net >= 0 ? U.gained : U.spentNet) + '</span><span class="big">' + ART.brush(dh(r.net), 21) + '</span></div>' + stacks(r.by, -1) + '</div>' +
     '<div class="card">' + row(U.revenue, '+ ' + dh(r.rev)) + row(U.spending, '− ' + dh(r.spent)) + row(U.served, r.served) + (r.lostQ ? row(U.lostQueue, r.lostQ) : '') + (r.lostS ? row(U.lostStock, r.lostS) : '') +
     row(U.stars, '★ ' + stars(r.starsWas) + ' → ' + stars(r.stars)) + (r.spoiled ? row(U.spoiled, r.spoiled + ' ' + U.doses) : '') + '</div>' +
     (r.warned ? '<div class="card warn">' + TXT.round['warn' + Math.min(3, G.run && G.run.seize ? 3 : r.warn)] + '</div>' : '') +
-    '<div class="grow"></div>' + msgBox(U.friend, tip()) + btn('g:next', U.go, 'main');
+    msgBox(U.friend, tip()) + btn('g:next', U.go, 'main');
+}
+// the stand alone in the evening light; dropped when less than 90 px remain
+function paintEvening() {
+  var cv = $('eve');
+  if (!cv || !G) return;
+  var box = cv.parentNode;
+  box.hidden = false;
+  if (box.clientHeight < 90) { box.hidden = true; return; }
+  ART.frameScene(ART.backdrop(cv, { district: G.district, spot: G.spot, vehicle: G.vehicle, moment: mod(G, 'rain') ? 'pluie' : 'soir', whole: true }), liveOptions({}));
 }
 function each(selector, fn) { Array.prototype.forEach.call(document.querySelectorAll(selector), fn); }
 // the still pictures of a screen (also repainted when the window changes size)
@@ -1832,10 +2037,14 @@ var AFTER = {
     $('name').onchange = store;
   },
   // the café name and the age are asked once, on the first report
-  report: function () { if (G.day === 1 && !draft.asked) sheet('profile'); },
+  report: function () { paintEvening(); if (G.day === 1 && !draft.asked) sheet('profile'); },
   vehicle: paintArt, district: paintArt, gamme: paintArt, seizure: paintArt, lotend: paintArt,
   spot: function () { paintMap($('map')); },
-  morning: function () { drawScene(); if (G.ev) eventSheet(); },
+  morning: function () {
+    drawScene();
+    if (view.moment === 'pluie' && !reduced && !still) { stopLoop(); raf = requestAnimationFrame(rainLoop); }
+    if (G.ev) eventSheet(); else if (G.stageUp) { sheet('stageup'); lock(); }
+  },
   run: function () { updateRun(); drawScene(); speedButtons(); startLoop(); }
 };
 function speedButtons() {
@@ -1908,15 +2117,17 @@ function click(code) {
   else if (k === 'menu') sheet('menu');
   else if (k === 'reset?') sheet('reset');
   else if (k === 'reset!') { G = null; draft = newDraft(); intro = 0; show('intro'); store(); }
+  else if (k === 'stageok') { G.stageUp = 0; closeSheet(); store(); }
+  else if (k === 'notes') sheet('notes');
   else if (k === 'close') closeSheet();
 }
 document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-a]') : null;
-  if (b && !b.disabled) click(b.getAttribute('data-a'));
+  if (b && !b.disabled && !locked()) click(b.getAttribute('data-a'));
 });
 // a tap on the map picks the nearest pin
 document.addEventListener('click', function (e) {
-  if (!e.target || e.target.id !== 'map') return;
+  if (!e.target || e.target.id !== 'map' || locked()) return;
   var r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = -1, bd = 30;
   pinPos.forEach(function (q, i) { var d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = i; } });
   if (best >= 0) click('pin:' + best);
@@ -1928,7 +2139,7 @@ window.addEventListener('resize', function () {
   resizeTimer = setTimeout(function () {
     var cv = $('map');
     if (cv) paintMap(cv);
-    if (screen === 'morning' || screen === 'run') drawScene(); else paintArt();
+    if (screen === 'morning' || screen === 'run') drawScene(); else if (screen === 'report') paintEvening(); else paintArt();
   }, 150);
 });
 
@@ -1941,6 +2152,10 @@ function run() {
   emit({ event: 'ready' });
 }
 function boot() {
+  // the brush grain of the flat areas is painted after the first picture is on screen
+  requestAnimationFrame(function () { setTimeout(function () {
+    try { document.documentElement.style.setProperty('--grain', 'url(' + ART.grain() + ')'); } catch (e) { /* flat paint */ }
+  }, 600); });
   var local = null, host = hostApi();
   try { local = localStorage.getItem(KEY); } catch (e) { /* no storage */ }
   if (!host) { adopt([local]); run(); return; }
@@ -1976,7 +2191,7 @@ function loadLevel(n) {
 }
 function state() {
   var s = G ? JSON.parse(JSON.stringify(G)) : {};
-  s.screen = screen; s.legal = G ? legal(G) : []; s.run = G && G.run ? JSON.parse(JSON.stringify(G.run)) : null; s.draft = Object.assign({}, draft);
+  s.screen = screen; s.legal = G ? legal(G) : []; s.run = G && G.run ? JSON.parse(JSON.stringify(G.run)) : null; s.draft = Object.assign({}, draft); s.locked = locked();
   return s;
 }
 window.__game = {
