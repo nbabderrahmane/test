@@ -33,7 +33,7 @@ Ces réponses priment sur les annexes quand elles les contredisent.
 ## Ce que cela change dans la conception
 1. **La commune est refaite** (voir la fiche, section 3 bis) : plus de jauge qui monte, plus d'autorisation payante. Une tournée, un avertissement, une semaine à l'écart ; la saisie ne tombe que si on abuse.
 2. **Les deux départs n'ont pas les mêmes emplacements** : la voiture prend les bords de route, les stations-service et les sorties de ville ; la carriole prend les rues denses, les bureaux et les usines.
-3. **Le produit de base est le café noir** ; le noss-noss est le deuxième. Le nom de travail « Noss-Noss » reste à confirmer.
+3. **Le produit de base est le café noir** ; le noss-noss est le deuxième. Le nom du jeu est confirmé par le propriétaire : « Noss-Noss ».
 4. **Prêt** : premier stock (environ 500 DH) + 1 000 DH = 1 500 DH.
 5. **La carte passe à 45 quartiers environ.**
 

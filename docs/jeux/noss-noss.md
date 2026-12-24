@@ -1,6 +1,6 @@
 # Noss-Noss — fiche de conception, version 2 (24 décembre 2026)
 
-Nom de travail. Simulation de gestion de café dans le vrai Casablanca. On reprend un genre (gestion à progression, vue isométrique à blocs), pas un jeu : nom, règles, chiffres, personnages et habillage sont à nous.
+Nom confirmé par le propriétaire. Simulation de gestion de café dans le vrai Casablanca. On reprend un genre (gestion à progression, vue isométrique à blocs), pas un jeu : nom, règles, chiffres, personnages et habillage sont à nous.
 
 **Statut : à valider par le propriétaire du produit. Rien n'est codé.**
 La version 1 (service joué au doigt) est abandonnée : le café tourne seul, le joueur gère.
