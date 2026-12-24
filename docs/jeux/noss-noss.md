@@ -100,6 +100,17 @@ Durée totale estimée : environ 47 journées, soit une heure de jeu pour les é
 
 **Fidélité** : la ville est juste dans ses positions, ses voisinages et ses repères ; l'intérieur d'un quartier est stylisé, ce n'est pas un plan rue par rue.
 
+## 6 bis. Le vrai Casablanca et les saisons
+
+- **36 quartiers** sur une vue d'ensemble de 9 × 7 cases, océan au nord-ouest : de Sidi Rahal, Dar Bouazza et Tamaris à Zenata et Aïn Harrouda, du centre (Sidi Belyout, Gauthier, Maârif, Bourgogne, Habous, Derb Sultan) à Bouskoura, Médiouna et Tit Mellil.
+- **Repères réels** utilisés comme géographie, jamais comme enseignes : tramway et busway, gares, facultés, zones de bureaux et zones industrielles, corniche et plages, forêt de Bouskoura.
+- **Dix quartiers de départ proposés** : Hay Mohammadi, Derb Sultan, Sidi Bernoussi, Sbata, Hay Hassani, Maârif, Sidi Maârouf, Gauthier, Aïn Diab, Bouskoura. Aucun n'est présenté comme « mauvais ».
+- **Non proposés par défaut** : la Médina (démolitions en cours) et Sidi Moumen.
+- **Les saisons suivent le calendrier réel** : climat mois par mois, boissons chaudes ou glacées, plages l'été, rentrée, examens, retour des MRE, mariages, saison de foot. Ramadan, Aïd, Achoura et Mawlid aux dates prévues pour 2027 à 2029, à un jour près. Chaque mois modifie la demande par type de quartier (plage, bureaux, université, résidentiel, industriel).
+- Ramadan 2027 est prévu vers le 8 février : un test terrain à cette date tomberait en plein mois de jeûne, à prévoir dans le calendrier du projet.
+
+**Fiabilité** : loyers, niveau de contrôle, distances et plusieurs rattachements de quartiers sont des jugements ; les sources se contredisent sur certaines communes de Nouaceur. Treize points sont listés pour validation par un Casablancais.
+
 ## 7. Faire revenir, faire partager
 
 Repris de la version 1, adapté à un jeu sans service au doigt :
