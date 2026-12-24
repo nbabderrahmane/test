@@ -51,3 +51,27 @@ Ces réponses priment sur les annexes quand elles les contredisent.
 
 Le propriétaire n'a pas précisé voiture ou carriole : ces deux colonnes sont une déduction de la session principale à partir de sa règle (voiture au bord des routes et aux sorties, carriole dans les rues denses).
 Les autres emplacements de chaque quartier (six au total) restent provisoires, nommés par leur type seulement, sans nom de lieu inventé.
+
+## Délégation (24 décembre 2026)
+Le propriétaire n'est pas spécialiste du jeu mobile : la session principale tranche les questions de conception, de technique et de croissance. Elle ne lui envoie que les choix de goût, de bon sens ou de connaissance du terrain.
+
+## Décisions prises par la session principale
+Chacune reste modifiable par le propriétaire, qui jugera sur les captures d'écran.
+
+**Conception et croissance**
+1. **Le défi par lien passe avant la banque, le personnel et l'expansion** (lot 2). Raison : sans lui le jeu se garde mais ne se transmet pas.
+2. **Première vente en moins de 30 secondes.** L'ouverture garde deux écrans d'histoire, puis une seule question (prénom et genre sur le même écran) ; l'âge et le nom du café se règlent au premier bilan. Raison : chaque écran avant de jouer fait perdre des joueurs, et le propriétaire tient à l'histoire et au personnage.
+3. **Pas de série qui se casse** : un total de jours d'ouverture qui ne baisse jamais. Raison : une série perdue fait partir.
+4. **On partage le retour après une saisie**, pas la saisie.
+5. **Six emplacements marqués par quartier**, pas de cases libres. Raison : une case de la carte est trop petite pour un pouce.
+6. **Le duel de quartiers reste bon enfant** : on compare des scores de gestion, jamais les quartiers eux-mêmes.
+
+**Terrain, par bon sens (à corriger si faux)**
+7. Gauthier : pouvoir d'achat 5.
+8. Ramadan : rien en journée, pic après le ftour.
+9. Août : quartiers de bureaux nettement plus calmes, plages et corniche pleines.
+10. Soir de match : gros soir seulement pour un café qui a un écran ; l'écran devient un achat.
+11. Pas de petit taxi rouge à Ville Verte (hors de la ville) ; il reste dans les quartiers de Casablanca.
+12. Palmiers avec le Maârif, Bourgogne avec Anfa, CIL côté Hay Hassani : rattachements provisoires, sans effet sur le jeu.
+
+**Visuel** : la direction du directeur artistique est adoptée telle quelle (bleu pour le café du joueur, voiture du père en vieille berline, Californie en villas blanches, joutia en toits bas rapiécés). Le propriétaire corrigera sur image.
