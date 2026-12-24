@@ -26,8 +26,8 @@ Suit le « Cap donné par le propriétaire » (`validation-proprietaire.md`), qu
 
 | # | Leviers débloqués | Amené par | Condition pour passer |
 |---|---|---|---|
-| 1 | commande, conservation du lait, thermos, remboursement | Yassine, Khalti Fatima, Mouad | prêt rendu |
-| 2 | prix, publicité locale, changement de place, concurrent, fournisseurs comparés, machine semi-pro | Yassine, Hajj Larbi, Si Brahim | de quoi payer la caution, les travaux et un mois de loyer |
+| 1 | commande, conservation du lait, thermos, remboursement, **confiance des proches** (section 2 bis) | Yassine, Khalti Fatima, Mouad | prêt de Khalti Fatima rendu |
+| 2 | prix, publicité locale, changement de place, concurrent, fournisseurs comparés, machine semi-pro ; les proches restent le seul recours | Yassine, Hajj Larbi, Si Brahim | de quoi payer la caution, les travaux et un mois de loyer |
 | 3 | modèle du café, équipement, recettes trouvées en ligne ou payées | un voisin bailleur, une cuisinière | quatre semaines au-dessus du seuil |
 | 4 | embauche, formation, horaires, carte de fidélité, salaire du patron | Imane | résultat positif quatre semaines de suite, et une équipe qui tient sans lui |
 | 5 | banque, choix du quartier, deuxième café | M. Bennis | deux cafés rentables, aucun impayé |
@@ -62,7 +62,7 @@ Suit le « Cap donné par le propriétaire » (`validation-proprietaire.md`), qu
 
 | Source | Étape | Ce qu'elle donne | Ce qu'elle coûte | Si ça va mal |
 |---|---|---|---|---|
-| **Famille** | 1 | 1 500 DH | **rien : ni frais, ni intérêt, ni pénalité de retard** | on parle, on décale ; jamais de saisie |
+| **Famille et proches** | 1 à 4, seul recours avant la banque | 1 500 DH, puis de moins en moins (section 2 bis) | **rien : ni frais, ni intérêt, ni date, ni impatience** | les suivants prêtent moins, puis refusent ; il reste Yassine et la bouilloire |
 | **Banque** | 5 | selon le résultat des derniers mois | intérêts affichés en dirhams, et une garantie | report payant, puis la garantie est prise ; toujours annoncé un mois avant |
 | **Business angel** | 8 | un petit montant et des conseils | une part de la société, rien à rembourser | il demande un plan ; il ne prend pas la caisse |
 | **Fonds** | 8 | un gros montant | une part et des objectifs promis | il pèse sur les décisions ; sous 50 %, le joueur peut être mis en minorité |
@@ -82,6 +82,94 @@ Suit le « Cap donné par le propriétaire » (`validation-proprietaire.md`), qu
 - **À retenir** : céder une part ne rend pas riche le jour même (8 millions avant, 8 après). C'est la croissance d'ensuite qui compte. **Si la société ne grandit pas, on a cédé pour rien** : le jeu doit aussi montrer ce cas.
 - Refuser l'investisseur est un vrai choix : on grandit plus lentement et on garde tout. Un chemin sans investisseur doit permettre d'atteindre la bourse.
 - **Bourse** : version simplifiée. Dans la réalité, il faut une autorisation et des comptes contrôlés ; la presse cite 5 millions de DH de levée minimale pour les PME sur le marché alternatif [2]. À faire relire avant toute affirmation dans le jeu.
+
+---
+
+## 2 bis. Le crédit des proches : la confiance, pas les intérêts
+
+**Une seule règle : ce qui compte, c'est le nombre de personnes pas encore remboursées.** L'argent des proches ne coûte rien ; ne pas rendre ferme les portes suivantes. Règle et plafonds du propriétaire ; noms des nouveaux prêteurs, prix et durées proposés ici.
+
+### L'échelle
+
+| Pas encore remboursés | Le suivant donne | Exemple : il manque 1 000 DH | Ce qu'il dit |
+|---|---|---|---|
+| **0** | tout, 1 500 DH au plus | 1 000 | « Tiens. Tu me rends quand tu peux. » |
+| **1** | la moitié, 750 au plus | 500 | « Tu n'as pas encore payé ta tante. Je te donne 500, et on verra. » |
+| **2** | le tiers, 200 au plus | 200 | « Ta tante, ton cousin… Je peux 200, pas plus. » |
+| **3** | rien | 0 | « Désolé. Tu ne paies personne, je ne te donne rien. » |
+
+- **Ce qu'on demande, c'est ce qui manque** : le joueur choisit le besoin (commande, matériel), le jeu calcule la somme. Pas de bluff à apprendre.
+- **La réponse est affichée avant de valider**, avec sa raison. On peut renoncer.
+- Un seul prêt en cours par personne. Dette totale possible : 1 500 + 750 + 200 = **2 450 DH au plus**.
+
+### Qui prête
+
+| Ordre | Personne | Pourquoi elle |
+|---|---|---|
+| 1 | **Khalti Fatima**, la tante | déjà là ; ne relance jamais, ne réclame jamais |
+| 2 | **Rachid**, le grand cousin | l'événement du cousin bricoleur existe déjà ; il connaît la tante, donc il sait |
+| 3 | **Mouad**, l'épicier | il voit tout le quartier ; 200 DH est à sa mesure |
+| 4 | **Nabil**, l'ami d'enfance | son refus doit faire réfléchir, sans humilier |
+
+Le premier prêteur libre dans cet ordre répond. Si Khalti Fatima est remboursée mais pas Rachid, c'est elle qui répond, et elle dit : « Tu n'as pas encore payé Rachid. » **Yassine n'est pas un prêteur** : il est la dernière issue.
+
+### Comment la confiance remonte
+
+- **Rembourser une personne en entier fait remonter d'un cran**, dès le lendemain. Tout rendu : on repart à 1 500 DH.
+- Un paiement partiel réduit la dette, pas le nombre de personnes : l'écran dit « encore 150 DH, et Mouad est payé ».
+- **Un vrai choix apparaît** : rendre 200 à Mouad rouvre vite une petite porte ; rendre 1 500 à Khalti Fatima libère la plus grosse dette. Le jeu ne dit pas laquelle est la bonne.
+- Le plafond ne dépasse jamais 1 500 DH : la famille n'est pas une banque. Pour plus, il faut l'étape 5.
+- L'écran « Mes dettes » : quatre visages, payé ou pas encore payé, et « le prochain te donnerait 750 au plus ». Pas de jauge de réputation.
+
+### Quand ça s'ouvre
+
+| Moment | Ce qui se passe |
+|---|---|
+| **Jours 1 à 4** | rien à gérer ; si le joueur est à sec, un dépannage offert, une fois, sans dette |
+| **Jour 5, annonce** | Yassine, au moment du premier remboursement : « Ta tante ne te demandera rien. Mais ici tout se sait : qui rend, on lui reprête. » |
+| **À partir du jour 5** | bouton « Demander à un proche », visible seulement s'il manque de l'argent pour la commande ou un achat |
+| **Première demande** | la réponse est expliquée et peut être annulée sans conséquence |
+| **Étapes 3 et 4** | même échelle, mais 1 500 DH ne paient pas un loyer de 6 000 : d'où l'intérêt de mettre un mois de côté |
+| **Étape 5** | la banque s'ouvre, et regarde aussi si on a rendu à ses proches |
+
+Le dépannage automatique actuel (`rescue`, stock ajouté à la dette) est remplacé par ce système.
+
+### L'issue Yassine, puis la bouilloire
+
+Elle s'ouvre si **trois personnes attendent, et qu'il n'y a plus de quoi acheter une commande**.
+
+1. **Si la machine semi-pro est à lui**, il peut d'abord la revendre à moitié prix (450 DH) et reprendre celle de Yassine.
+2. **Appeler Yassine** : « La machine tourne bien, mais j'ai des soucis d'argent. » Réponse : « Vends la machine, tu me rembourseras après. » Prix : **600 DH**. On doit 600 à Yassine, sans date.
+3. **La bouilloire** : 100 DH. On garde la carriole ou la voiture, la place et les habitués. Une carte de deux produits : **thé et sandwichs**.
+4. **Ou arrêter** : bilan du chemin, puis nouvelle partie. Toujours un choix confirmé, jamais imposé.
+
+| Une journée à la bouilloire | Vendu | Coût | Marge | Quantité | Total |
+|---|---|---|---|---|---|
+| Thé | 7 | 0,60 | 6,40 | 15 | 96 |
+| Sandwich | 12 | 7 | 5 | 12 | 60 |
+| | | | | **Marge du jour** | **156 DH** |
+
+**Remonter** : une machine d'occasion coûte 600 DH, soit 600 ÷ 156 = 3,8, donc **4 journées environ**, moins avec l'argent qui reste de la vente. Le café revient aussitôt, les sandwichs peuvent rester. Puis on rembourse, dans l'ordre qu'on veut. Autre choix valable : rembourser d'abord Mouad et rester quelques jours de plus au thé.
+
+- **Aucune impasse** : si la caisse est à zéro, Mouad avance le matin de quoi faire 20 thés, repris sur la recette du soir. Ce n'est pas un prêt de l'échelle.
+- **Le ton** : ni honte, ni écran rouge. Yassine : « J'ai commencé plus bas que ça. Mets l'eau à chauffer. »
+- **Durée** : une chute complète ajoute à peu près 8 à 12 tours, soit une dizaine de minutes. Non comptée dans l'estimation centrale de la section 4.
+- **Depuis le local** : fermeture du local et retour à la rue, règle à détailler au lot 2.
+
+### Un test par règle
+
+| Règle | Test |
+|---|---|
+| L'échelle | manque de 1 000 DH avec 0, 1, 2, 3 personnes en attente : 1 000, 500, 200, 0 ; manque de 3 000 : 1 500, 750, 200, 0 |
+| Aucun coût, aucune date | dette laissée 60 journées : même montant, aucun message de relance, aucun événement de Khalti Fatima qui réclame |
+| La raison est dite | chaque réponse réduite nomme une personne réellement non remboursée |
+| La confiance remonte | rembourser une personne en entier remonte d'un cran le lendemain ; un paiement partiel, non ; tout rendu : 1 500 |
+| Pas de triche | 20 000 suites au hasard d'emprunts et de remboursements : dette aux trois prêteurs jamais au-dessus de 2 450, un seul prêt par personne |
+| Annoncé avant de compter | aucune demande possible avant l'annonce ; premier dépannage sans dette |
+| L'issue Yassine | proposée seulement avec trois personnes en attente et sans de quoi commander ; après la vente : +600 DH, 600 dus à Yassine, plus aucun café à la carte |
+| Pas une impasse | depuis la bouilloire à 0 DH, un robot simple rachète une machine en 8 journées au plus, sur 20 graines |
+| Pas un raccourci | sur 30 journées, vendre la machine exprès rapporte toujours moins que gérer normalement |
+| Jamais imposé | « Arrêter » demande confirmation, et une action de jeu reste toujours possible |
 
 ---
 
@@ -135,7 +223,7 @@ Suit le « Cap donné par le propriétaire » (`validation-proprietaire.md`), qu
 | Lot | Contenu | Étapes | Question du test | On continue si |
 |---|---|---|---|---|
 | **1 bis**, en cours | bilan de caisse, cause des clients perdus, objectif, palier ; puis grande décision, prévu et constaté, une nouveauté à la fois ; puis étoiles, publicité, concurrent | 1 et l'essentiel de 2 | comprend-on quoi faire, et pourquoi ? | 4 débutants sur 5 expliquent leur dernière perte |
-| **1 ter** | marge par produit complète, fournisseurs comparés, lait en trois temps, carnet | fin de 2 | calcule-t-on une marge sans aide ? | 3 sur 5 veulent ouvrir le local |
+| **1 ter** | crédit des proches et bouilloire ; marge par produit complète, fournisseurs comparés, lait en trois temps, carnet | fin de 1 et de 2 | calcule-t-on une marge sans aide ? | 3 sur 5 veulent ouvrir le local |
 | **2** | vrai local, seuil, équipement, recettes, employés, compte de résultat ; passage à la semaine ; défi par lien | 3 et 4 | le changement d'échelle plaît-il ? | la durée mesurée tient dans la fourchette |
 | **3** | banque, quartiers comparés, plusieurs cafés, siège ; passage au mois | 5 et 6 | reste-t-on lisible à quatre cafés ? | un tour tient en 2 minutes |
 | **4** | franchise, business angel, fonds, dilution | 7 et 8 | comprend-on ce qu'on cède ? | 3 sur 5 expliquent leur part |
@@ -153,7 +241,7 @@ Remplace le tableau du diagnostic. La caisse d'abord, les clients comptés ensui
 | 2 | la commande ; **annonce du lait** | Mouad | idem |
 | 3 | rien de neuf ; premier lait en trop, repris | Mouad | « la prochaine fois, il est perdu » |
 | 4 | la file, le thermos | Yassine | « des gens sont repartis : trop d'attente », sans chiffre |
-| 5 | rendre l'argent, sans frais | Khalti Fatima | rendu, il te reste |
+| 5 | rendre l'argent, sans frais ; **annonce de la confiance** : « qui rend, on lui reprête » | Khalti Fatima, Yassine | rendu, il te reste, qui attend encore |
 | 6 | prêt rendu : étape 2 | Khalti Fatima | bilan de la première étape |
 | 7 | **compter ses clients** | Yassine | servis, partis, et pourquoi |
 | 8 | **le prix et la marge par produit** | Yassine | marge de chaque produit, marge du jour |
@@ -167,7 +255,10 @@ Remplace le tableau du diagnostic. La caisse d'abord, les clients comptés ensui
 
 **Conséquences pour le lot 1 bis en cours**
 - Le bilan de l'étape 1 donne la **cause** des départs en mots ; les **nombres** (servis, partis, passants) arrivent au jour 7. Le calcul peut rester dans le moteur dès le début.
-- L'événement « Échéance du prêt » perd ses 15 DH de report ; « ton oncle » disparaît.
+- L'événement « Échéance du prêt » disparaît en entier (Khalti Fatima ne fixe pas de date), et « La famille a besoin » aussi.
+- Yassine **prête** la machine : le texte « Je te la donne » devient « Je te la prête ». Sans cela, l'issue de la section 2 bis n'a pas de sens.
+- Khalti Fatima : remplacer « Je ne te presse pas. Mais je compte. » par « Tu me rends quand tu peux. »
+- Le crédit des proches lui-même attend le lot 1 ter ; d'ici là, le dépannage actuel reste, sans frais.
 - Avant l'étape 2, pas de lait perdu sans l'annonce et l'essai gratuit.
 - Un joueur rapide ou lent ne suit pas ces jours exactement : **c'est l'étape qui débloque, le jour est indicatif**.
 
@@ -179,6 +270,7 @@ Remplace le tableau du diagnostic. La caisse d'abord, les clients comptés ensui
 |---|---|
 | **Trop complexe** | deux notions par étape au plus, cinq lignes par bilan, un outil nouveau remplace l'ancien |
 | **Ennuyeux** | une nouveauté tous les deux ou trois tours ; toute tâche apprise se délègue ; un test compte les tours sans vraie décision |
+| **Spirale de dettes** | deux portes toujours ouvertes : rembourser le plus petit, ou la bouilloire ; quatre journées environ pour racheter une machine |
 | **Scolaire** | ce sont les personnages et les problèmes qui parlent, jamais une définition ni un examen |
 | **Passage au local raté** | c'est le saut le plus dur : cinq journées avant la semaine, premier loyer annoncé et mis de côté avec le joueur |
 | **Fin de parcours creuse** | étapes 7 à 9 construites seulement si les étapes 3 à 6 retiennent |
@@ -194,10 +286,12 @@ Remplace le tableau du diagnostic. La caisse d'abord, les clients comptés ensui
 2. Combien gagne un employé de café par mois ? Payé à la semaine ou au mois ?
 3. Le vendeur de rue achète son café où, et à quel prix ? Le fournisseur fait-il crédit ?
 4. En ouvrant le local, que fait-on en premier pour se mettre en règle ?
-5. Msemen ou autre nourriture dans la rue : oui, ou seulement au local ?
+5. Les sandwichs vont avec la bouilloire. Peut-on aussi vendre à manger dans la rue quand on a la machine à café, msemen par exemple ?
 6. Une recette, on la paie à qui : cuisinière, pâtissier, formateur ? Combien ?
 7. Franchise de café : quel droit d'entrée, quelle redevance ?
 8. Après Casablanca, quelle ville en premier : Rabat, Marrakech ou Tanger ?
+9. Après la tante, le grand cousin, l'épicier et l'ami d'enfance : est-ce le bon ordre ? Les prénoms Rachid et Nabil conviennent ?
+10. Prix d'une vieille machine revendue (600 DH), d'une bouilloire (100), d'un sandwich de rue (12) : crédible ?
 
 ---
 
