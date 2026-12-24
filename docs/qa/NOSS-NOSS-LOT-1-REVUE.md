@@ -1,0 +1,32 @@
+# Noss-Noss lot 1 — revue Opus (24 décembre 2026)
+
+Verdict : **livrable après corrections**. Avant livraison : n° 1 à 9 et 12. Passe rapide ensuite : n° 10, 11, 13, 14, 15.
+Vérifié par le relecteur : `node tests/noss-noss.spec.js` 10/10 ; parties au toucher voiture et carriole en 320×568 et 430×932 ; moteur saboté pour éprouver les tests ; sauvegardes abîmées champ par champ. `npm test` complet non confirmé par lui.
+Fichier visé sauf mention : `games/noss-noss/index.html`. Les numéros de ligne sont ceux du commit 912869a.
+
+| # | Défaut | Cas concret | Correction demandée |
+|---|---|---|---|
+| 1 | Une sauvegarde incomplète bloque le jeu pour toujours (l.692-712) : `parseSave` ne contrôle qu'une partie des champs | sauvegarde valide sans `game.stars` : écran vide sans bouton à chaque rechargement ; idem `run.by`, `game.seen` | compléter la partie lue avec les valeurs de `newGame`, valider aussi `run` et `report`, entourer le premier `render()` d'un repli vers une partie neuve ; tester en supprimant chaque champ un par un |
+| 2 | Le test 7 ne prouve pas la règle de la commune (`tests/noss-noss.spec.js` l.238-252) | règle cassée de quatre façons (avertissements jamais effacés ; saisie au 2e ; saisie au 1er ; tournée de 2 journées) : la suite reste à 10/10 | scénario pas à pas : annonce la veille et durée de 5 ; 1er avertissement et journée finie avec ses 4 créneaux ; départ puis `warn === 0` en fin de tournée ; retour : 2e avertissement sans saisie ; 3e : saisie |
+| 3 | L'ouverture contredit la décision 2 de `validation-proprietaire.md` (l.1166, l.1181) | 5 écrans d'histoire, quatre questions sur l'écran du personnage, 12 taps avant la première vente | 2 écrans d'histoire, puis prénom et genre seulement ; âge et nom du café au bilan du jour 1 ; première vente en moins de 30 s, à tester |
+| 4 | Les jetons de décision paraissent toujours vides (l.91) | `.tok i.f` utilise `var(--accent)`, jamais défini | `var(--money)`, et un test qui vérifie que plein et vide diffèrent |
+| 5 | Pendant une tournée, le matin cache les messages importants (l.1283) | commande annulée faute de stock et tournée dans un autre quartier : seule la tournée s'affiche ; échéance payée et dépannage familial masqués de même | empiler les messages ; pour une tournée ailleurs, une petite mention qui laisse l'objectif visible |
+| 6 | « Achat groupé », événement positif, fait perdre de l'argent en gamme éco (l.255) | coût fixe de 90 DH pour 100 doses : +50 % en éco, −70 % en premium | calculer le coût depuis `lotPrice` (2 lots × 0,8) ; tester les trois gammes |
+| 7 | Des choix d'événement n'en sont pas (l.256, l.266) | H11 : « Fermer à midi » toujours pire que « Rester ouvert » ; M7 : deux options gratuites au même libellé | donner une contrepartie à l'option faible, afficher les chiffres |
+| 8 | La gamme premium est un piège pour la carriole (l.231-238) | gain net sur 15 journées, premium contre classique : rue dense 352 contre 5 279, marché 176 contre 4 838 ; gamme non modifiable ; Derb Ghallef n'a pas de bureaux | permettre de changer de gamme (prévu dans `systemes.md` §2) et rééquilibrer ; tests 4 et 5 sur les trois gammes |
+| 9 | Des prix du cahier ont été modifiés sans le dire (l.232, 236, 238) | station 9 → 8, usine et marché 7 → 8 ; en éco, une école donne une tasse à 6 DH, sous la fourchette de 7 à 10 DH du propriétaire | revenir à la table ou justifier ; borner le café noir à 7 DH minimum en prix de départ |
+| 10 | Le test 8 est juste mais étroit (spec l.254) | une gamme, un horizon ; à 5 journées la carriole gagne 19 % de plus ; à l'école la voiture gagne 29 % de moins | mesurer à 5, 10 et 20 journées, sur les trois gammes |
+| 11 | Étape 1 au plancher, bornes de l'étape 2 larges (l.645-646) | voiture classique : 4 journées sur les 20 graines ; un robot sans amélioration ni prix passe en 4 à 5 | viser une médiane de 5 à l'étape 1, resserrer l'étape 2 (3 à 7), ajouter un joueur négligent qui doit échouer |
+| 12 | Texte illisible sur « Louer un local » (l.27) | `button small` brun foncé sur bouton bleu | `button.main small{color:#fff}` |
+| 13 | L'usure ne se gère pas (l.223, 502, 1357) | elle monte de 7 par journée, s'affiche en %, sans effet avant la panne ni entretien possible | une action « Entretenir », ou masquer le pourcentage et prévenir au-delà de 60 |
+| 14 | Aucune décision ne s'annule (règle 9) | monter un prix puis le remettre consomme un jeton ; « Rester chez toi » saute la journée sans confirmation | rendre le jeton si les prix reviennent à ceux du matin ; confirmer « Rester chez toi » hors tournée |
+| 15 | Finitions à 320 px et un libellé | « 10 DH » sur deux lignes dans Prix, objectif coupé, « 0 partis » coupé ; « Verdure et route du sud » (Ville Verte) n'a pas été donné par le propriétaire | corriger ; « Résidences, verdure et faculté » |
+
+## Ce que la revue confirme
+- **Commune** : conforme à la section 3 bis. Respecter les tournées coûte 4 % de gain en voiture et 7 % en carriole sur 60 journées ; les ignorer environ 30 %. Ton bienveillant, sans personnage d'agent.
+- **Économie** : pas de stratégie unique. Se faire saisir exprès n'est pas un raccourci.
+- **Regarder et Finir** : identiques par construction.
+- **Données personnelles** : ni prénom, ni âge, ni genre, ni nom du café ne sortent, y compris dans `save`. Conséquence : sur un autre téléphone, le café redevient « Chez Amine ».
+- **Lieux** : les sept lieux du propriétaire sont présents, aucun autre nom inventé.
+- **Test 6** (aucune impasse) : à élargir, 13 parties seulement et peu d'états pauvres.
+- Sauvegarde `v: 2` remplacée par une partie neuve sans prévenir : acceptable pour ce lot, migration à prévoir.
