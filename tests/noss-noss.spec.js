@@ -98,13 +98,13 @@ async function opening(page, check, vehicle = 'cart') {
 }
 
 // every button of a game that has seen it all (an advanced or older save)
-const ALL = { stock: 1, thermos: 1, repay: 1, count: 1, price: 1, sign: 1, place: 1, rival: 1, semi: 1, gamme: 1 };
+const ALL = { stock: 1, thermos: 1, repay: 1, count: 1, price: 1, sign: 1, place: 1, rival: 1, supplier: 1, semi: 1, gamme: 1 };
 const openAll = g => Object.assign(g, { open: Object.assign({}, ALL) });
 // loadLevel with every button open, optionally patched, reloaded
 async function loaded(page, level, patch = {}, seed) {
   await page.evaluate(([n, s]) => { if (s !== null) window.__game.seed(s); window.__game.loadLevel(n); }, [level, seed === undefined ? null : seed]);
   await page.evaluate(saveWith, { key: KEY, patch: Object.assign({ open: ALL }, patch) });
-  await page.reload(); await page.waitForFunction(() => window.__game.state().open.gamme === 1 && window.__game.state().screen);
+  await page.reload(); await page.waitForFunction(() => window.__game.state().screen);
 }
 // the ranges other than classic only exist in a game that has everything
 const begin = (seed, vehicle, gamme, d) => gamme === 'std' ? start(seed, vehicle, gamme, d) : openAll(start(seed, vehicle, gamme, d));
@@ -143,7 +143,7 @@ test('1 and 2: opening by touch to the first day, every screen and sheet fits, t
     await tap(page, 'reset?'); await checkScreen(page, 'reset');
     await tap(page, 'close');
     // the last screens of the lot
-    await loaded(page, 2, { cash: 2990, ev: null });
+    await loaded(page, 2, { cash: E.CFG.deposit - 10, ev: null });
     await checkScreen(page, 'morning-stage2');
     if ((await state(page)).screen === 'morning') {
       if ((await state(page)).ev) await tap(page, 'ev:1');
@@ -221,7 +221,7 @@ test('5: stage 2, the deposit is gathered in the bounds of levels without any se
   const page = await open();
   const levels = await page.evaluate(() => window.__game.levels);
   await page.context().close();
-  assert.ok(levels[1].max <= 7, 'stage 2 is bounded at 7 days');
+  assert.ok(levels[1].max <= 13, 'stage 2 is bounded at 13 days');
   const faults = [];
   for (const gamme of GAMMES) for (const vehicle of ['car', 'cart']) {
     const days = SEEDS.map(seed => {
@@ -268,10 +268,11 @@ test('6: no dead end over 5000 random states, cash never negative; seizure with 
   }
 });
 
+function answerRival(g) { const a = E.legal(g).find(x => x.type === 'reply'); if (a) E.apply(g, a); }
 // no event, a round drawn as soon as the rules allow it, average days
 const calm = (day, subject) => subject === 4 ? 0 : subject === 3 ? 0.99 : 0.5;
 function workDay(g) { Object.assign(g.stock, { coffee: 100, cups: 100, sugar: 200 }); g.milk = [[200, 2]];   // never short
-  if (g.ev) E.apply(g, { type: 'choose', i: 0 }); E.apply(g, { type: 'open' }, calm); E.apply(g, { type: 'finish' }, calm); }
+  if (g.ev) E.apply(g, { type: 'choose', i: 0 }); answerRival(g); E.apply(g, { type: 'open' }, calm); E.apply(g, { type: 'finish' }, calm); }
 const nextDay = g => E.apply(g, { type: 'next' }, calm);
 function goTo(g, district) {
   const d = E.DISTRICTS.find(x => x.id === district), spot = d.spots.findIndex((s, i) => E.allowed(g.vehicle, district, i));
@@ -431,7 +432,7 @@ test('10: one light file, no request, only the listed messages, nothing about th
       if (s.screen === 'lotend') break;
       const has = t => s.legal.filter(a => a.type === t);
       const pick = s.screen === 'run' ? { type: 'finish' } : s.screen === 'report' ? { type: 'next' } : s.screen === 'seizure' ? { type: 'stay' }
-        : s.ev ? { type: 'choose', i: 0 } : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
+        : s.ev ? { type: 'choose', i: 0 } : has('reply').length ? has('reply')[0] : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
           : has('refill').length && (s.stock.cups < 90 || s.stock.coffee < 70 || s.stock.sugar < 120) ? { type: 'refill' } : { type: 'open' };
       g.act(pick);
     }
@@ -458,7 +459,7 @@ test('10: one light file, no request, only the listed messages, nothing about th
     const g = window.__game; g.seed(4); g.loadLevel(1);
     for (let i = 0; i < 600 && g.state().screen !== 'seizure'; i++) {
       const s = g.state();
-      g.act(s.screen === 'run' ? { type: 'finish' } : s.screen === 'report' ? { type: 'next' } : s.ev ? { type: 'choose', i: 1 } : { type: 'open' });
+      g.act(s.screen === 'run' ? { type: 'finish' } : s.screen === 'report' ? { type: 'next' } : s.ev ? { type: 'choose', i: 1 } : s.legal.find(a => a.type === 'reply') || { type: 'open' });
     }
     g.act({ type: 'stay' });
   });
@@ -503,7 +504,7 @@ test('13: the decision of the day shows free or taken; the seizure button is rea
   await tap(page, 'gm:std');
   s = await state(page);
   assert.deepEqual([s.gamme, s.reg['maarif:4'], s.decided, s.price, s.cash], ['std', 12, false, start_.price, start_.cash]);
-  await tap(page, 'gm:prem'); await tap(page, 'pr:noir:0.5'); await tap(page, 'gm:std');
+  await tap(page, 'gm:prem'); await tap(page, 'pr:noir:1'); await tap(page, 'gm:std');
   s = await state(page);
   assert.deepEqual([s.gamme, s.decided, s.price], ['std', false, start_.price], 'the morning prices come back with the range');
   await tap(page, 'close');
@@ -818,8 +819,8 @@ test('21: a double tap on "Finir la journée" keeps the report on screen', async
     }
     await morning({}); await tap(page, 's:price');
     const price = (await state(page)).price.noir;
-    await taps('pr:noir:0.5');
-    assert.equal((await state(page)).price.noir, price + 1, 'both taps on + count' + at);
+    await taps('pr:noir:1');
+    assert.equal((await state(page)).price.noir, price + 2, 'both taps on + count' + at);
     await page.context().close();
   }
   assert.deepEqual(faults, [], 'double taps');
@@ -975,7 +976,7 @@ test('27: one goal with its bar every morning until day 30, rounds included; the
         const has = t => s.legal.filter(a => a.type === t);
         // some help so that every game gets past the deposit
         g.act(s.screen === 'run' ? { type: 'finish' } : s.screen === 'report' ? { type: 'next' } : s.screen === 'seizure' ? { type: 'stay' } : s.screen === 'lotend' ? { type: 'continue' }
-          : s.ev ? { type: 'choose', i: 0 } : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
+          : s.ev ? { type: 'choose', i: 0 } : has('reply').length ? has('reply')[0] : s.debt > 0 && s.cash >= s.debt + 1000 && has('repay').length ? has('repay').pop()
             : has('refill').length && (s.stock.cups < 90 || s.stock.coffee < 70 || s.stock.sugar < 120) ? { type: 'refill' } : { type: 'open' });
       }
       return { faults, here, mornings, day: g.state().day, week: !!kinds.week };
@@ -990,11 +991,11 @@ test('27: one goal with its bar every morning until day 30, rounds included; the
 });
 
 test('28: the deposit costs nothing and skips no day; then a weekly goal is chosen among three', () => {
-  const g = rich(); Object.assign(g, { stage: 2, debt: 0, cash: 3000, day: 9 });
+  const g = rich(); Object.assign(g, { stage: 2, debt: 0, cash: E.CFG.deposit, day: 9 });
   assert.ok(!E.legal(g).some(a => a.type === 'lease'));
   const r = dayOf(g, fixed);
   assert.equal(r.stageUp, 3); assert.equal(g.stage, 3);
-  assert.ok(g.cash > 3000, 'the till is kept: ' + g.cash);
+  assert.ok(g.cash > E.CFG.deposit, 'the till is kept: ' + g.cash);
   const cash = g.cash;
   E.apply(g, { type: 'next' }, fixed); assert.equal(g.phase, 'lotend'); assert.equal(g.day, 9);
   E.apply(g, { type: 'continue' }, fixed);
@@ -1015,15 +1016,15 @@ test('28: the deposit costs nothing and skips no day; then a weekly goal is chos
   }
   assert.ok(g.day > 30);
   // reached on the evening of a seizure: the seizure first, then the message, no day lost
-  const z = rich(); Object.assign(z, { stage: 2, debt: 0, cash: 3000, day: 9, warn: 2, round: { district: 'maarif', from: 9, to: 13, warned: true, abused: true } });
+  const z = rich(); Object.assign(z, { stage: 2, debt: 0, cash: E.CFG.deposit, day: 9, warn: 2, round: { district: 'maarif', from: 9, to: 13, warned: true, abused: true } });
   assert.equal(dayOf(z, fixed).stageUp, 3);
   E.apply(z, { type: 'next' }, fixed); assert.equal(z.phase, 'seizure');
   E.apply(z, { type: 'stay' }, fixed); assert.deepEqual([z.phase, z.day], ['lotend', 10]);
   E.apply(z, { type: 'continue' }, fixed); assert.deepEqual([z.phase, z.day], ['morning', 10]);
   // the other way in: the money arrives in the morning
-  const m = rich(); Object.assign(m, { stage: 2, debt: 300, cash: 4000 });
+  const m = rich(); Object.assign(m, { stage: 2, debt: 300, cash: E.CFG.deposit + 1000 });
   E.apply(m, { type: 'repay', v: 300 }, fixed);
-  assert.deepEqual([m.stage, m.phase, m.day, m.cash], [3, 'lotend', 1, 3700]);
+  assert.deepEqual([m.stage, m.phase, m.day, m.cash], [3, 'lotend', 1, E.CFG.deposit + 700]);
   E.apply(m, { type: 'continue' }, fixed);
   assert.deepEqual([m.phase, m.day], ['morning', 1]);
 });
@@ -1182,7 +1183,7 @@ test('37: a save of the previous version opens on a working screen', async () =>
   for (const k of ['unit', 'acc', 'start', 'week', 'best', 'bestServed', 'bestSales', 'fix', 'lastTip', 'told', 'loans']) delete now.game[k];
   const cases = [
     [{ ev: 'F1', debt: 800, due: [7, 100], notice: 'duepaid' }, 'morning'],
-    [{ ev: null, cash: 3500 }, 'lotend'],
+    [{ ev: null, cash: E.CFG.deposit + 500, open: ALL }, 'lotend'],
     [{ ev: null, stage: 3, leased: true, phase: 'lotend' }, 'lotend'],
     [{ phase: 'report', report: { day: 5, rev: 300, by: [100, 100, 100, 0], spent: 0, net: 300, served: 40, lostQ: 3, lostS: 0, stars: 2, starsWas: 2 } }, 'report']
   ];
@@ -1198,7 +1199,7 @@ test('37: a save of the previous version opens on a working screen', async () =>
 });
 
 // ---- lot 1 bis, group 2: one new thing at a time, one decision a day, said then seen ----
-const PLAN_DAYS = { stock: 2, thermos: 4, repay: 5, count: 7, price: 8, sign: 9, place: 10, rival: 11, semi: 13 };
+const PLAN_DAYS = { stock: 2, thermos: 4, repay: 5, count: 7, price: 8, sign: 9, place: 10, rival: 11, supplier: 12, semi: 13, gamme: 13 };
 // what the legal actions of a morning say is open
 function legalKinds(g) {
   return [...new Set(E.legal(g).map(a => a.type === 'upgrade' ? 'up:' + a.id : a.type))].sort();
@@ -1209,6 +1210,8 @@ test('38: on day N only what the plan has opened is legal (engine), and visible 
   for (let day = 1; day <= 13; day++) {
     if (g.ev) E.apply(g, { type: 'choose', i: 0 });
     Object.assign(g, { cash: 950, stock: { coffee: 30, cups: 30, sugar: 60 }, milk: [] });
+    const answer = E.legal(g).find(a => a.type === 'reply');
+    if (answer) E.apply(g, answer);
     assert.equal(g.day, day);
     const open_ = k => PLAN_DAYS[k] <= day;
     assert.deepEqual(Object.keys(g.open).sort(), Object.keys(PLAN_DAYS).filter(open_).sort(), 'day ' + day);
@@ -1217,7 +1220,8 @@ test('38: on day N only what the plan has opened is legal (engine), and visible 
     if (open_('thermos')) want.push('up:thermos');
     if (open_('repay')) want.push('repay');
     if (open_('price')) want.push('price');
-    if (open_('sign')) want.push('up:sign', 'up:parasol');
+    if (open_('sign')) want.push('up:sign', 'up:parasol', 'ad');
+    if (open_('semi')) want.push('gamme');
     if (open_('place')) want.push('move', 'skip');
     if (open_('semi')) want.push('up:semi');
     assert.deepEqual(legalKinds(g).filter(k => k !== 'service'), want.sort(), 'day ' + day);
@@ -1241,7 +1245,7 @@ test('38: on day N only what the plan has opened is legal (engine), and visible 
   assert.deepEqual(seen[5], ['s:stock', 's:gear', 's:repay', 'g:open']);
   assert.deepEqual(seen[7], seen[5]);
   assert.deepEqual(seen[8], ['s:stock', 's:price', 's:gear', 's:repay', 'g:open']);
-  assert.deepEqual(seen[10], ['s:stock', 's:price', 's:place', 's:gear', 's:repay', 'g:skip', 'g:open']);
+  assert.deepEqual(seen[10], ['s:stock', 's:price', 's:place', 's:gear', 's:pub', 's:repay', 'g:skip', 'g:open']);
   await page.context().close();
 });
 
@@ -1316,7 +1320,7 @@ test('41: an advanced save of the previous version keeps every button', async ()
   Object.assign(save.game, { day: 4, tokens: 2, ev: null, cash: 900 }); save.rev += 1000;
   await page.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = () => {}; }, [KEY, JSON.stringify(save)]);
   await page.reload(); await page.waitForFunction(() => window.__game.state().day === 4);
-  assert.deepEqual(await acts(page), ['s:stock', 's:price', 's:place', 's:gear', 's:repay', 'g:skip', 'g:open']);
+  assert.deepEqual(await acts(page), ['s:stock', 's:price', 's:place', 's:gear', 's:pub', 's:repay', 'g:skip', 'g:open']);
   await tap(page, 's:price');
   assert.ok(await page.$('[data-a="gm:prem"]'), 'the ranges stay');
   await page.context().close();
@@ -1325,8 +1329,8 @@ test('41: an advanced save of the previous version keeps every button', async ()
 test('42: order, price, upkeep and repayment leave the decision of the day; one decision only', () => {
   const g = openAll(start(1, 'car'));
   Object.assign(g, { cash: 3000, wear: 50, told: { milk: 1, wear: 1, round: 1 }, stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [] });
-  for (const a of [{ type: 'refill', size: 2 }, { type: 'buy', lots: { milk: 1 } }, { type: 'price', p: 'noir', v: g.price.noir + 0.5 },
-    { type: 'price', p: 'noss', v: g.price.noss + 0.5 }, { type: 'service' }, { type: 'repay', v: 300 }]) {
+  for (const a of [{ type: 'refill', size: 2 }, { type: 'buy', lots: { milk: 1 } }, { type: 'price', p: 'noir', v: g.price.noir + 1 },
+    { type: 'price', p: 'noss', v: g.price.noss + 1 }, { type: 'service' }, { type: 'repay', v: 300 }]) {
     assert.ok(E.isLegal(g, a), a.type); E.apply(g, a);
     assert.equal(g.decided, false, a.type + ' took the decision');
   }
@@ -1496,6 +1500,346 @@ test('50: the opening offers two places per vehicle, both winnable; no age is as
     const days = SEEDS.map(seed => play(E.newGame({ seed, vehicle, gamme: 'std', district: 'maarif', spot }), { days: 20, stop: g => g.stage >= 2 }).reached[2] || 99);
     assert.ok(days.every(d => d >= levels[0].min && d <= levels[0].max), `${vehicle} spot ${spot}: ${days}`);
   }
+});
+
+// ---- lot 1 bis, group 3: depth ----
+// no event, no round; the middle of every other draw
+const quiet = (day, subject) => subject === 3 || subject === 4 ? 0.99 : 0.5;
+const ample = g => { Object.assign(g.stock, { coffee: 600, cups: 600, sugar: 1200 }); g.milk = [[600, 2]]; };
+const fresh = (vehicle, spot, patch) => {
+  const g = openAll(E.newGame({ seed: 1, vehicle, gamme: 'std', district: 'maarif', spot }));
+  Object.assign(g, { cash: 5000, day: 20, rivalAt: 99, lastRound: 999, free: { milk: 1, stars: 1, service: 1, move: 1, ad: 1, brahim: 1, rival: 1 } }, patch);
+  return g;
+};
+// what `days` days bring (sales - used - fees), with never a missing ingredient
+function earn(g, days, first, rng = quiet) {
+  let total = 0, served = 0;
+  if (first) { assert.ok(E.isLegal(g, first), JSON.stringify(first)); E.apply(g, first, rng); }
+  for (let d = 0; d < days; d++) {
+    if (g.ev) E.apply(g, { type: 'choose', i: 0 }, rng);
+    ample(g); g.wear = 0;
+    E.apply(g, { type: 'open' }, rng); E.apply(g, { type: 'finish' }, rng);
+    total += g.report.profit; served += g.report.served;
+    E.apply(g, { type: 'next' }, rng);
+  }
+  return { total, served, g };
+}
+
+test('51: every amount shown is in whole dirhams, except per cup', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  const faults = [];
+  const scan = async name => {
+    const found = await page.evaluate(() => {
+      const c = document.getElementById('app').cloneNode(true), sh = document.getElementById('sheet');
+      const text = [c, sh.hidden ? null : sh.cloneNode(true)].filter(Boolean).map(n => { n.querySelectorAll('.cup').forEach(x => x.remove()); return n.textContent.replace(/★\s*\d,\d/g, ''); }).join(' ');
+      return text.match(/\d[,.]\d+/g);
+    });
+    if (found) faults.push(name + ': ' + found);
+  };
+  await loaded(page, 2, { ev: null, cash: 2407.6, debt: 0, price: { noir: 9.5, noss: 9.5, the: 8, creme: 10, louiza: 8, cappu: 12 } }, 3);
+  for (let day = 0; day < 8; day++) {
+    if ((await state(page)).ev) await page.evaluate(() => window.__game.act({ type: 'choose', i: 0 }));
+    await scan('morning ' + day);
+    await page.evaluate(() => { const G = window.__game, r = G.state().legal.find(a => a.type === 'reply'); if (r) G.act(r); });
+    for (const k of ['stock', 'price', 'gear', 'pub']) {
+      if (!await page.$(`#main [data-a="s:${k}"]`)) continue;
+      await tap(page, 's:' + k); await scan(k + ' ' + day); await tap(page, 'close');
+    }
+    await page.evaluate(() => { const G = window.__game; const r = G.state().legal.find(a => a.type === 'reply'); if (r) G.act(r); G.act({ type: 'refill' }); G.act({ type: 'open' }); G.act({ type: 'finish' }); });
+    await scan('report ' + day);
+    await page.evaluate(() => { const G = window.__game; G.act({ type: 'next' }); if (G.state().screen === 'lotend') G.act({ type: 'continue' }); });
+  }
+  assert.deepEqual(faults, []);
+  const s = await state(page);
+  assert.ok(Number.isInteger(s.cash) && Number.isInteger(s.debt), `cash ${s.cash} debt ${s.debt}`);
+  await page.context().close();
+});
+
+test('52: the local never comes before the whole plan is open; the simple robot gets there between day 13 and day 17', () => {
+  const g = openAll(start(1, 'car'));
+  delete g.open.semi;
+  Object.assign(g, { stage: 2, debt: 0, cash: 99000 });
+  E.apply(g, { type: 'open' }); E.apply(g, { type: 'finish' });
+  assert.equal(g.stage, 2, 'not before the last novelty');
+  for (const vehicle of ['car', 'cart']) {
+    const days = SEEDS.map(seed => {
+      const { g, reached } = play(start(seed, vehicle), { days: 30, stop: x => x.stage === 3 });
+      assert.equal(Object.keys(g.open).length, Object.keys(PLAN_DAYS).length, 'all open ' + JSON.stringify(g.open));
+      return reached[3] || 99;
+    });
+    assert.ok(days.every(d => d >= 13 && d <= 17) && median(days) >= 14 && median(days) <= 16, `${vehicle}: ${days}`);
+  }
+});
+
+test('53: from stage 2 to the local, one small goal every morning, each reached by the robot in 1 to 3 days (20 seeds)', async () => {
+  const faults = [], kinds = new Set();
+  for (const seed of SEEDS) {
+    const g = start(seed, seed % 2 ? 'car' : 'cart');
+    let guard = 0, last = null;
+    while (g.stage < 3 && g.day < 30 && guard++ < 2000) {
+      if (g.phase === 'morning' && g.stage === 2) {
+        const goal = E.goal(g);
+        assert.ok(goal && goal.mini && goal.target > 0, `seed ${seed} day ${g.day}: ${JSON.stringify(goal)}`);
+        kinds.add(goal.k);
+      }
+      act(g, {});
+      if (g.phase === 'report' && g.stage === 2 && g.report.goalDone) {
+        const took = g.report.day - g.mini.since + 1;
+        if (took < 1 || took > 3) faults.push(`seed ${seed}: ${g.mini.k} took ${took} days (from ${g.mini.since})`);
+      }
+      if (g.mini && last && g.mini.since !== last.since && !last.done) faults.push(`seed ${seed}: ${last.k} from day ${last.since} given up`);
+      last = g.mini ? { k: g.mini.k, since: g.mini.since, done: g.mini.done } : null;
+    }
+  }
+  assert.deepEqual(faults, []);
+  assert.ok(kinds.size >= 4, 'goals: ' + [...kinds]);
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 2, { ev: null }, 3);
+  assert.equal(await page.$$eval('#goal', l => l.length), 1);
+  assert.equal(await page.$$eval('#goal .gaugebar', l => l.length), 1);
+  await checkScreen(page, 'morning-goal');
+  await page.context().close();
+});
+
+test('54: what the characters say when something opens is true', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  const note = async patch => { await loaded(page, 1, Object.assign({ ev: null, cash: 900 }, patch), 3); return page.textContent('#main'); };
+  const last = q => ({ lostQ: q, served: 40, stop: 50, sales: 400, profit: 300 });
+  const day4 = q => note({ day: 4, open: { stock: 2, thermos: 4 }, last: last(q) });
+  assert.match(await day4(12), /Tu as vu la file/);
+  const calm = await day4(0);
+  assert.ok(!/Tu as vu la file/.test(calm), calm);
+  assert.match(calm, /tu suis.*thermos/);
+  const day2 = stock => note({ day: 2, open: { stock: 2 }, stock, milk: [[40, 2]] });
+  assert.match(await day2({ coffee: 10, cups: 10, sugar: 20 }), /bocaux baissent/);
+  assert.ok(!/bocaux baissent/.test(await day2({ coffee: 500, cups: 500, sugar: 900 })));
+  await page.context().close();
+});
+
+test('55: before clients are counted, effects are said in words, not numbers', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 1, { day: 4, ev: null, cash: 900, open: { stock: 2, thermos: 4 }, reg: { 'maarif:4': 80 } }, 3);
+  await tap(page, 's:gear');
+  const said = await page.$eval('[data-a="up:thermos"]', e => e.closest('.line').querySelector('.sub').textContent);
+  assert.ok(!/\d+ (cafés?|clients?|personnes)/.test(said), said);
+  assert.match(said, /plus vite|repartiront/);
+  await tap(page, 'up:thermos'); await tap(page, 'g:open'); await tap(page, 'g:finish');
+  const seenText = await page.textContent('#effect');
+  assert.ok(!/\d/.test(seenText), seenText);
+  await page.context().close();
+});
+
+test('56: at 320 px the morning scene keeps 140 px, every day from 1 to 15', async () => {
+  const faults = [];
+  for (const [seed, vehicle] of [[3, 'car'], [5, 'cart']]) {
+    const page = await open(VIEWPORTS[0], { still: true });
+    await tap(page, 'skipintro'); await tap(page, 'to:vehicle');
+    await page.evaluate(n => window.__game.seed(n), seed);
+    await tap(page, 'veh:' + vehicle); await tap(page, vehicle === 'car' ? 'pick:4' : 'pick:0');
+    for (let day = 1; day <= 15; day++) {
+      let s = await state(page);
+      if (s.ev) await page.evaluate(() => window.__game.act({ type: 'choose', i: 0 }));
+      if (await page.$('#sheet:not([hidden]) [data-a="stageok"]')) await tap(page, 'stageok');
+      s = await state(page);
+      const reply = s.legal.find(a => a.type === 'reply');
+      if (reply) await page.evaluate(r => window.__game.act(r), reply);
+      if (await page.$('#sheet:not([hidden]) [data-a^="week:"]')) await page.evaluate(() => window.__game.act({ type: 'week', v: 'profit' }));
+      const h = await page.$eval('#main .scene', e => e.clientHeight);
+      if (h < 140) faults.push(`${vehicle} day ${s.day}: ${h}`);
+      await checkScreen(page, 'all-morning-' + vehicle + '-' + day);
+      await page.evaluate(() => {
+        const G = window.__game, st = G.state(), has = t => st.legal.filter(a => a.type === t);
+        if (st.debt > 0 && st.cash >= st.debt + 1200 && has('repay').length) G.act(has('repay').pop());
+        G.act({ type: 'refill' }); G.act({ type: 'open' }); G.act({ type: 'finish' }); G.act({ type: 'next' });
+        if (G.state().screen === 'lotend') G.act({ type: 'continue' });
+      });
+    }
+    await page.context().close();
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('57: the ranges open with the semi-pro machine, told by Yassine; the districts open with the places', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 2, { day: 13, ev: null, open: { stock: 2, thermos: 4, repay: 5, count: 7, price: 8, sign: 9, place: 10, rival: 11, supplier: 12, semi: 13, gamme: 13 } }, 3);
+  assert.match(await page.textContent('#main'), /Yassine.*café/s);
+  await tap(page, 's:price');
+  assert.ok(await page.$('[data-a="gm:prem"]'));
+  await tap(page, 'close'); await tap(page, 's:place');
+  assert.ok(await page.$('[data-a="md:californie"]'));
+  await page.context().close();
+});
+
+test('58: stars count everywhere: 3.5 stars bring more than 2 on the eight kinds of place', () => {
+  const faults = [], done = new Set();
+  for (const d of E.DISTRICTS) d.spots.forEach(([type], spot) => {
+    if (done.has(type)) return;
+    done.add(type);
+    const vehicle = E.TYPES[type].veh[0];
+    const sales = stars => SEEDS.reduce((sum, seed) => {
+      const g = openAll(E.newGame({ seed, vehicle, gamme: 'std', district: d.id, spot }));
+      Object.assign(g, { stars, cash: 5000, up: { semi: 1, thermos: 1 } }); ample(g);
+      E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet);
+      return sum + g.report.sales;
+    }, 0);
+    const low = sales(2), high = sales(3.5);
+    if (!(high > low * 1.03)) faults.push(`${type}: ${low} -> ${high}`);
+  });
+  assert.equal(done.size, 8);
+  assert.deepEqual(faults, []);
+});
+
+test('59: the same kind of place differs by 15 % at least between two districts', () => {
+  const faults = [];
+  for (const type of Object.keys(E.TYPES)) {
+    const takings = [];
+    for (const d of E.DISTRICTS) {
+      const spot = d.spots.findIndex(s => s[0] === type);
+      if (spot < 0) continue;
+      const vehicle = E.TYPES[type].veh[0];
+      const g = openAll(E.newGame({ seed: 1, vehicle, gamme: 'std', district: d.id, spot }));
+      Object.assign(g, { up: { semi: 1, thermos: 1 }, cash: 5000 }); ample(g);
+      E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet);
+      takings.push(Math.round(g.report.sales));
+    }
+    if (takings.length > 1 && !(Math.max(...takings) >= 1.15 * Math.min(...takings))) faults.push(type + ': ' + takings);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('60: the map of places says what a tried place brought a day, and guesses in words for the others', async () => {
+  const g = fresh('car', 4, {});
+  const a = earn(g, 2).g;
+  assert.equal(a.hist['maarif:4'].days, 2);
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 1, { day: 12, ev: null, cash: 900, spot: 4, hist: { 'maarif:4': { days: 3, gain: 930 }, 'maarif:5': { days: 2, gain: 800 } } }, 3);
+  await tap(page, 's:place'); await tap(page, 'pin:5');
+  assert.match(await page.textContent('#spotcard'), /Gagné par jour ici : 400\u00a0DH/);
+  assert.match(await page.textContent('#spotcard'), /Là où tu es : 310\u00a0DH/);
+  await checkScreen(page, 'sheet-place-history');
+  await tap(page, 'pin:3');
+  assert.match(await page.textContent('#spotcard'), /Jamais essayé : sans doute (plus|moins|à peu près)/);
+  assert.match(await page.textContent('#movecost'), /(Gratuit|DH).*café/);
+  await page.context().close();
+});
+
+test('61: each advertisement is the best somewhere, none everywhere; a full machine gains nothing from flyers', () => {
+  const situations = {
+    crowd: () => fresh('car', 5, { stars: 3.5, reg: { 'maarif:5': 40 }, up: { semi: 1, thermos: 1 } }),
+    rivalry: () => fresh('cart', 0, { stars: 1.5, reg: {}, up: { semi: 1, thermos: 1 } }),
+    settled: () => fresh('car', 4, { stars: 3.5, reg: {}, up: { semi: 1, thermos: 1 } })
+  };
+  const best = {};
+  for (const [name, make] of Object.entries(situations)) {
+    const r = ['flyers', 'tasting', 'loyalty'].map(v => [v, earn(make(), 15, { type: 'ad', v }).total]);
+    best[name] = r.sort((a, b) => b[1] - a[1])[0][0];
+  }
+  assert.deepEqual([...new Set(Object.values(best))].sort(), ['flyers', 'loyalty', 'tasting'], JSON.stringify(best));
+  // one at a time, and it is the decision of the day
+  const g = fresh('car', 4, {});
+  E.apply(g, { type: 'ad', v: 'flyers' });
+  assert.equal(g.decided, true);
+  g.decided = false;
+  assert.ok(!E.legal(g).some(a => a.type === 'ad'), 'a second advertisement while one runs');
+  // the first one is offered
+  const f = fresh('car', 4, { free: { ad: 0 } });
+  E.apply(f, { type: 'ad', v: 'flyers' }); assert.equal(f.cash, 5000);
+  // full machine
+  const full = fresh('cart', 0, { stars: 3.5, reg: { 'maarif:0': 90 } });
+  const r = earn(full, 1, { type: 'ad', v: 'flyers' });
+  const ad = full.log && r.g;
+  const z = fresh('cart', 0, { stars: 3.5, reg: { 'maarif:0': 90 } });
+  E.apply(z, { type: 'ad', v: 'flyers' }, quiet); ample(z); E.apply(z, { type: 'open' }, quiet); E.apply(z, { type: 'finish' }, quiet);
+  assert.deepEqual([z.report.ad.clients, z.report.ad.money, z.report.ad.why], [0, 0, 'cap']);
+});
+
+test('62: Hajj Larbi moves every few days, told the day before; each answer wins somewhere; ignoring him is never a dead end', () => {
+  const story = seed => {
+    const g = openAll(start(seed, 'car'));
+    g.cash = 5000; g.debt = 0; g.stage = 2;
+    const moves = [], told = [];
+    for (let i = 0; i < 40; i++) {
+      if (g.ev) E.apply(g, { type: 'choose', i: 0 });
+      if (g.rival && g.rival.from === g.day + 1) told.push(g.rival.k + ' ' + g.day);
+      if (g.rival && g.rival.from === g.day) {
+        moves.push(g.rival.k + ' ' + g.day);
+        assert.ok(told.includes(g.rival.k + ' ' + (g.day - 1)), 'told the day before');
+        assert.deepEqual(E.legal(g).map(a => a.v), ['price', 'quality', 'loyal', 'none']);
+        E.apply(g, { type: 'reply', v: 'none' });
+      }
+      ample(g); g.cash = Math.max(g.cash, 3000);
+      E.apply(g, { type: 'open' }); E.apply(g, { type: 'finish' });
+      assert.ok(g.report.share >= 1 && g.report.share <= 10, 'share ' + g.report.share);
+      E.apply(g, { type: 'next' });
+      if (g.phase === 'lotend') E.apply(g, { type: 'continue' });
+      if (g.phase === 'seizure') E.apply(g, { type: 'stay' });
+    }
+    return moves;
+  };
+  const a = story(7);
+  assert.deepEqual(story(7), a, 'same seed, same moves');
+  const days = a.map(m => Number(m.split(' ')[1]));
+  assert.ok(a.length >= 6 && days.every((d, i) => !i || (d - days[i - 1] >= 3 && d - days[i - 1] <= 5)), days.join());
+  assert.equal(new Set(a.map(m => m.split(' ')[0])).size, 3, 'three kinds of moves: ' + a);
+  // each answer is the best against one of his moves
+  const wins = {};
+  for (const k of ['price', 'machine', 'promo']) {
+    const r = ['price', 'quality', 'loyal', 'none'].map(v => {
+      const g = fresh('car', 4, { stars: 2.5, up: { semi: 1, thermos: 1 }, rival: { k, from: 20, to: 21, reply: null }, rivalAt: 99 });
+      return [v, earn(g, 2, { type: 'reply', v }).total];
+    });
+    wins[k] = r.sort((x, y) => y[1] - x[1])[0][0];
+  }
+  assert.deepEqual(wins, { price: 'price', machine: 'quality', promo: 'loyal' });
+  // ignoring costs customers, and nothing more
+  const with_ = fresh('car', 4, { rival: { k: 'price', from: 20, to: 21, reply: null }, rivalAt: 99 });
+  const without = fresh('car', 4, { rivalAt: 99 });
+  assert.ok(earn(with_, 2, { type: 'reply', v: 'none' }).served < earn(without, 2).served);
+  for (const vehicle of ['car', 'cart']) for (const seed of SEEDS) {
+    const g = start(seed, vehicle);
+    for (let i = 0; i < 300 && g.day < 40; i++) act(g, { ignoreRival: true });
+    assert.ok(g.day >= 40 && g.cash > 1000, `stuck: seed ${seed} day ${g.day} cash ${g.cash}`);
+  }
+  // the first move costs no customer, whatever the answer
+  const f = fresh('car', 4, { free: { rival: 0 }, rival: { k: 'price', from: 20, to: 21, reply: null }, rivalAt: 99 });
+  assert.equal(earn(f, 1, { type: 'reply', v: 'none' }).served, earn(fresh('car', 4, { rivalAt: 99 }), 1).served);
+});
+
+test('63: two suppliers: cheaper for tomorrow or dearer now, and neither is always the best', async () => {
+  const run = (from, stock) => {
+    const g = fresh('car', 4, { rivalAt: 99 });
+    Object.assign(g.stock, stock); g.milk = [[stock.coffee ? 100 : 0, 2]].filter(b => b[0]);
+    let sales = 0;
+    for (let d = 0; d < 2; d++) {
+      if (g.ev) E.apply(g, { type: 'choose', i: 0 }, quiet);
+      E.apply(g, { type: 'refill', size: 1, from }, quiet);
+      E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet); sales += g.report.sales; E.apply(g, { type: 'next' }, quiet);
+    }
+    // what is left: the till, the cups ready to serve and what is already paid and on its way
+    const coming = g.pending ? Object.values(g.pending.paid).reduce((a, b) => a + b, 0) : 0;
+    return { net: g.cash + E.covered(g) * 3 + coming, sales };
+  };
+  // the very first order from the second one comes at once
+  const first = fresh('car', 4, { free: { brahim: 0 } });
+  Object.assign(first.stock, { coffee: 0, cups: 0, sugar: 0 }); first.milk = [];
+  E.apply(first, { type: 'refill', size: 1, from: 'brahim' }, quiet);
+  assert.ok(first.stock.cups > 0 && !first.pending, 'delivered at once');
+  const stocked = { coffee: 60, cups: 60, sugar: 120 }, bare = { coffee: 0, cups: 0, sugar: 0 };
+  assert.ok(run('brahim', stocked).net > run('mouad', stocked).net, 'with stock for today, the cheaper one wins');
+  assert.ok(run('mouad', bare).net > run('brahim', bare).net, 'with bare shelves, the one who delivers now wins');
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 1, { day: 14, ev: null, cash: 900, stock: { coffee: 30, cups: 30, sugar: 60 }, rivalAt: 99, free: { milk: 1, stars: 1, service: 1, move: 1, ad: 1, rival: 1, brahim: 1 } }, 3);
+  await tap(page, 's:stock');
+  const mouad = await page.textContent('[data-a="from:mouad"]'), brahim = await page.textContent('[data-a="from:brahim"]');
+  assert.match(mouad, /Mouad.*tout de suite.*par tasse/s); assert.match(brahim, /Si Brahim.*demain.*par tasse/s);
+  await checkScreen(page, 'sheet-two-suppliers');
+  await tap(page, 'from:brahim');
+  const before = await state(page);
+  await checkScreen(page, 'sheet-brahim');
+  await tap(page, 'buy');
+  const after = await state(page);
+  assert.ok(after.cash < before.cash && after.stock.cups === before.stock.cups, 'paid now, delivered tomorrow');
+  await page.context().close();
 });
 
 (async () => {

@@ -100,14 +100,15 @@ button.small{font-size:14px;min-height:44px}
 .tabs{gap:4px}.tabs>button{font-size:12px;padding:0}
 .gaugebar{display:block;height:8px;border:2px solid currentColor;border-radius:5px;text-decoration:none;overflow:hidden;margin-top:4px}
 .gaugebar i{display:block;height:100%;background:currentColor}
+#goal small{display:block;font-size:11px}
 .controls>button:first-child{flex:none;width:56px;font-size:19px}
 .gauge{display:flex;align-items:center;gap:5px;font-size:14px}
 .gauge span{width:92px;flex:none}
 .gauge i{width:13px;height:13px;border:2px solid var(--nuit);border-radius:50%}
 .gauge i.f{background:var(--nuit)}
 .gauge em{font-size:13px;white-space:nowrap}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.acts button{padding:2px;font-size:13px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.acts button{padding:1px;font-size:11.5px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .acts svg{width:20px;height:20px;fill:currentColor}
 .tok{display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .tok i{display:inline-block;width:14px;height:14px;border:2px solid var(--creme);border-radius:50%;margin-left:5px;vertical-align:-2px;background:transparent}
@@ -129,6 +130,7 @@ button.small{font-size:14px;min-height:44px}
 .scene.eve.keep{min-height:144px}
 .sizes>button{font-size:14px;line-height:1.2;padding:4px 2px}
 .cup{font-size:13px;margin-top:-7px;white-space:nowrap}
+button .cup{display:block;margin:0;white-space:normal;font-size:12px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:3px 4px}
 .flow b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
 .flow small{font-size:12px}
@@ -143,7 +145,7 @@ button.small{font-size:14px;min-height:44px}
 input[type=text]{width:100%;height:46px;border:2px solid var(--nuit);border-radius:2px;padding:0 10px;background:var(--creme);user-select:text}
 input[type=range]{width:100%;height:44px;accent-color:var(--turq)}
 label{font-size:14px;display:block}
-@media (max-height:620px){#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}.jars{padding:2px}.acts button{min-height:46px}button.district canvas{width:96px}.tight{display:none}#sheet .scene.map{height:100px}#movecost{font-size:13px;line-height:1.2}#note,#away,#goal,#start,#loss{font-size:13px;line-height:1.2}.money{font-size:13px}.money .coffees{font-size:12px}.money .detail{display:none}.money{line-height:1.15;padding:2px 9px}.money .total{font-size:15px}.flow{padding:1px 4px}.flow b{font-size:17px}.scene.eve+h2{display:none}.next>button{font-size:13px}#effect{font-size:13px;line-height:1.2}.cup{font-size:12px}.gaugebar{height:6px;margin-top:2px}.msg b{display:inline;margin-right:4px}}
+@media (max-height:620px){#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}.jars{padding:2px}.acts button{min-height:46px}button.district canvas{width:96px}.tight{display:none}#sheet .scene.map{height:72px}#spotcard{font-size:13px;line-height:1.15}#goal small{display:none}#decision{min-height:0;margin:-3px 0}#movecost{font-size:13px;line-height:1.2}#note,#away,#goal,#start,#loss{font-size:13px;line-height:1.2}.money{font-size:13px}.money .coffees{font-size:12px}.money .detail{display:none}.money{line-height:1.15;padding:2px 9px}.money .total{font-size:15px}.flow{padding:1px 4px}.flow b{font-size:17px}.scene.eve+h2{display:none}.next>button{font-size:13px}#effect,#ad,#share{font-size:13px;line-height:1.2}.cup{font-size:12px}.gaugebar{height:6px;margin-top:2px}.msg b{display:inline;margin-right:4px}}
 </style>
 </head>
 <body>
@@ -218,7 +220,7 @@ var TXT = {
   goal: 'Objectif', freePlay: 'jouer à ton rythme', rule: 'La commune : un avertissement poli, puis on s’absente le temps de la tournée. Trois avertissements : saisie.',
   restart: 'Recommencer', erase: 'Tout effacer ?', lost: 'Ta partie sera perdue.', yesRestart: 'Oui, recommencer', noKeep: 'Non, garder',
   finish: 'Finir la journée', counters: ['recette', 'servis', 'partis'], outOf: 'Plus de {} : des clients repartent.', longQueue: 'La file est trop longue.', express: 'Réassort express',
-  report: 'Bilan du jour {}', homeDay: 'Jour {} à la maison', stageUp: '<b>Étape réussie !</b> Prêt remboursé. Objectif : la caution d’un local, 3\u00a0000\u00a0DH.',
+  report: 'Bilan du jour {}', homeDay: 'Jour {} à la maison', stageUp: '<b>Étape réussie !</b> Prêt remboursé. Objectif : la caution d’un local, {}.',
   ready: { h: 'Tu es prêt pour un local', f: 'Tu es prête pour un local' }, readyText: 'Ta caisse reste à toi : rien n’est payé. Le local arrivera bientôt dans le jeu.',
   flow: ['passent', 's’arrêtent', 'servis', 'reviendront'], habit: ['habitué', 'habitués'],
   had: 'Ce matin tu avais', took: 'Encaissé', spent: 'Dépensé', stockWord: 'stock', gearWord: 'matériel', feesWord: 'essence et frais', repaid: 'Rendu à Khalti Fatima', lent: 'Avancé par la famille', left: 'Il te reste', revenue: 'Recette',
@@ -235,15 +237,17 @@ var TXT = {
   decision: 'Décision du jour', free: '○ libre', taken: '● prise', noDecision: 'La décision du jour est prise.', freeCost: 'Gratuit',
   // what arrives, said by someone, the morning it opens
   arrive: {
-   stock: ['Mouad', 'Tes bocaux baissent : commande chez moi. Le lait ne se garde pas, prends juste ce qu’il faut.'],
-   thermos: ['Yassine', 'Tu as vu la file ? Avec un thermos, tu sers plus vite. Regarde «\u00a0Matériel\u00a0».'],
+   // the third text is said when the second would not be true
+   stock: ['Mouad', 'Tes bocaux baissent : commande chez moi. Le lait ne se garde pas, prends juste ce qu’il faut.', 'Tu as encore du stock. Quand il baissera, commande chez moi. Le lait, lui, ne se garde pas.'],
+   thermos: ['Yassine', 'Tu as vu la file ? Avec un thermos, tu sers plus vite. Regarde «\u00a0Matériel\u00a0».', 'Pour l’instant tu suis. Le jour où ça déborde, pense au thermos («\u00a0Matériel\u00a0»).'],
    repay: ['Yassine', 'Ta tante ne te demandera rien. Mais ici tout se sait : qui rend, on lui reprête.'],
    count: ['Yassine', 'Compte tes clients : qui passe, qui s’arrête, qui repart. Regarde ce soir.'],
    price: ['Yassine', 'Une tasse te coûte, tu la vends : la différence est à toi. Regarde «\u00a0Prix\u00a0».'],
-   sign: ['Mouad', 'On ne te voit pas de loin. Une enseigne ? Un parasol ?'],
+   sign: ['Mouad', 'On ne te voit pas de loin. Une enseigne ? Un parasol ? Ou de la «\u00a0Pub\u00a0» : la première est offerte.'],
    place: ['Mouad', 'Tu peux changer de place. La commune passe parfois : un avertissement, puis on s’absente. Au 3e, elle saisit.'],
-   rival: ['Hajj Larbi', 'Le café d’à côté prend ceux qui te trouvent moyenne. Tes étoiles comptent.'],
-   semi: ['Yassine', 'Ta machine peine. Une semi-pro sert bien plus vite.']
+   rival: ['Hajj Larbi', 'Le café d’à côté, c’est moi. Quand je bouge, je le dis la veille.'],
+   supplier: ['Si Brahim', 'Moins cher que Mouad, mais livré demain : commande la veille. La première fois, je livre tout de suite.'],
+   semi: ['Yassine', 'Une semi-pro sert plus vite et fait un meilleur café : choisis ta gamme dans «\u00a0Prix\u00a0».']
   },
   have: 'Tu as déjà en stock : environ <b>{}</b> cafés.', expect: 'Prévu aujourd’hui : environ {} cafés.', forAbout: 'environ {} cafés', enough: 'rien à acheter', detail: 'Voir le détail', sizesBack: 'Voir les tailles', order: 'Commander',
   milkFirst: 'Ce soir, {} doses de lait sont de trop. Mouad les reprend, cette fois.',
@@ -252,6 +256,39 @@ var TXT = {
   margin: ' Gagné aujourd’hui sur tes cafés : <b>{}</b>.',
   // said before a decision, in cups a day
   more: 'environ {} cafés de plus par jour', upTo: 'jusqu’à {} cafés servis en plus par jour', less_: 'environ {} cafés de moins par jour', same: 'pas un café de plus', samecap: '0 café de plus : ta machine est au maximum', sameidle: '0 café de plus : personne n’attend', milkDay: ', lait 1 jour de plus',
+  // before customers are counted, effects are said without numbers
+  soon: { faster: 'tu serviras plus vite, moins de gens repartiront', more: 'plus de gens s’arrêteront', less: 'moins de gens s’arrêteront', cap: 'ta machine est déjà au maximum', idle: 'personne n’attend aujourd’hui' },
+  done_: { faster: '{t} : tu as servi plus vite, moins de gens sont repartis.', more: '{t} : plus de gens se sont arrêtés.', none: '{t} : pas de différence aujourd’hui.' },
+  // local advertising
+  pub: 'Pub', adTitle: 'Publicité', adRule: 'Une seule à la fois. C’est la décision du jour.', adFree: 'La première est offerte.', adRuns: 'En cours : encore {} j',
+  ads: {
+   flyers: ['Prospectus', '3 jours : plus de gens s’arrêtent. Utile quand ta machine peut suivre.', 'Tes prospectus'],
+   tasting: ['Dégustation', '3 jours : tes étoiles montent plus vite.', 'Ta dégustation'],
+   loyalty: ['Carte de fidélité', '5 jours : 3 fois plus de clients reviennent.', 'Ta carte de fidélité']
+  },
+  adGot: '{t} : <b>{n}</b> clients de plus, {m} encaissés{c}.', adCap: '{t} : aucun client de plus, ta machine est au maximum{c}.',
+  adNone: '{t} : pas encore de client de plus{c}.', adSpent: ' pour {} dépensés', adOffered: ' sans rien dépenser', adStars: ' Étoiles : +{}.', adRegs: ' Habitués gagnés : {}.', offered: 'offert',
+  // Hajj Larbi (a made-up competitor)
+  hajj: 'Hajj Larbi',
+  coming: { price: 'Demain, je baisse mes prix.', machine: 'Demain, ma machine neuve arrive.', promo: 'Demain, promo : le deuxième café offert.' },
+  moving: { price: 'J’ai baissé mes prix.', machine: 'Ma machine neuve tourne.', promo: 'Le deuxième café est offert chez moi.' },
+  firstTime: 'Cette première fois, tu ne perds personne et la riposte est offerte.',
+  replies: {
+   price: ['M’aligner sur le prix', 'mes cafés −1\u00a0DH, 2 jours'], quality: ['Soigner la qualité', '{} par jour, ★ monte'],
+   loyal: ['Fidéliser', '{} par jour de cadeaux aux habitués'], none: ['Ne rien faire', 'des clients iront chez lui']
+  },
+  share: 'Sur 10 clients du coin, <b>{}</b> viennent chez toi <small>(concurrent simulé)</small>.',
+  // two suppliers
+  suppliers: { mouad: ['Mouad', 'tout de suite'], brahim: ['Si Brahim', 'demain'] }, perCup_: 'gagné {} par tasse', pendingBrahim: 'Si Brahim livre demain.',
+  // small goals on the way to the local
+  minis: {
+   sales: 'Encaisser {t}\u00a0DH en un jour', stock: 'Un jour sans manquer de stock', served: 'Servir {t} clients en un jour', habit: 'Avoir {t} habitués',
+   price: 'Vendre ton café {t}\u00a0DH sans perdre de clients', ad: 'Essayer une publicité', profit: 'Gagner {t}\u00a0DH en un jour', supplier: 'Commander une fois chez Si Brahim'
+  },
+  miniDone: '<b>Petit but réussi !</b> Un autre demain.', forLocal: 'Pour le local : {n} sur {t}',
+  // places compared
+  hereGain: 'Gagné par jour ici : <b>{}</b>', yourGain: 'Là où tu es : {}', never: 'Jamais essayé : sans doute {} qu’ici.', guess: ['plus', 'moins', 'à peu près autant'],
+  ranking: 'Tes places par jour : ',
   cups_: 'cafés/j', firstMove: 'Cette première fois, Mouad garde ta matinée.',
   // seen the same evening
   thing: { sign: 'Ton enseigne', thermos: 'Ton thermos', parasol: 'Ton parasol', semi: 'Ta semi-pro' }, stopper: { sign: 'L’enseigne', parasol: 'Le parasol', thermos: 'Le thermos', semi: 'La semi-pro' },
@@ -299,7 +336,7 @@ var TXT = {
 /* ENGINE START */
 // ---- constants (balance) ---------------------------------------------------------------------
 var CFG = {
-  loan: 1500, keep: 1000, deposit: 3000, slots: 4, ticks: 15,
+  loan: 1500, keep: 1000, deposit: 8500, slots: 4, ticks: 15,
   minNoir: 7,                   // a black coffee is never cheaper than this at the start (owner: 7 to 10 DH)
   service: { price: 50, warn: 60 },   // machine upkeep; above `warn` % of wear the player is told
   firstStock: { coffee: 100, milk: 40, cups: 100, sugar: 200 },
@@ -340,6 +377,15 @@ var CFG = {
   lowStars: 3,                  // the stars advice is given under this
   match: { plan: 0.5 },          // match night: stock bought for the extra crowd, as a share of a usual evening
   week: { days: 7, profit: 1.1, profitMin: 100, habit: 8, stars: 0.3, served: 1.05, sales: 1.1 },
+  starPull: 0.18,               // more (or fewer) people stop per star above (under) the starting 2 stars
+  // local advertising: one at a time; `pull` more people stop, `stars` a day, `loyal` times more regulars
+  ads: { flyers: { price: 60, days: 3, pull: 0.3 }, tasting: { price: 90, days: 3, stars: 0.35 }, loyalty: { price: 80, days: 5, loyal: 3 } },
+  // Hajj Larbi: a move every `gap` days lasting `days`; `hit` = customers he takes, `left` = what is left of it after each answer
+  rival: { days: 2, gap: [3, 5], weight: 3, fee: { quality: 40, loyal: 30 }, stars: 0.1, cut: 1,
+    hit: { price: 0.35, machine: 0.3, promo: 0.35 },
+    left: { price: { price: 0.1, quality: 0.8, loyal: 0.7, none: 1 }, machine: { price: 0.8, quality: 0.1, loyal: 0.8, none: 1 }, promo: { price: 0.8, quality: 0.8, loyal: 0.1, none: 1 } } },
+  brahim: 0.8,                  // the second supplier: cheaper, delivered the next morning
+  mini: { days: 3 },            // a small goal not reached in that many days makes way for another
   // advice keys that offer a piece of equipment: never said once it is owned
   tipItem: { thermos: 'thermos', semi: 'semi', sign: 'sign', cooler: 'thermos' }
 };
@@ -348,27 +394,27 @@ var TYPES = {
   road: { veh: ['car'], p: [300, 200, 240, 260], ref: 8, comp: null, expo: 'low', aff: { eco: 0.9, std: 1, prem: 0.74 } },
   station: { veh: ['car'], p: [340, 260, 260, 300], ref: 9, comp: null, expo: 'low', aff: { eco: 0.8, std: 1, prem: 0.9 } },
   exit: { veh: ['car'], p: [420, 180, 200, 380], ref: 9, comp: null, expo: 'mid', aff: { eco: 0.9, std: 1, prem: 0.8 } },
-  dense: { veh: ['cart'], p: [280, 200, 240, 300], ref: 8, comp: 'cafe', expo: 'mid', aff: { eco: 0.8, std: 1, prem: 0.6 } },
+  dense: { veh: ['cart'], p: [280, 200, 240, 300], ref: 8, comp: 'cafe', expo: 'mid', aff: { eco: 0.5, std: 1, prem: 0.6 } },
   office: { veh: ['cart'], p: [420, 320, 200, 80], ref: 10, comp: 'chain', expo: 'high', aff: { eco: 0.5, std: 1, prem: 1.2 } },
   factory: { veh: ['cart'], p: [460, 260, 120, 240], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.5 } },
   school: { veh: ['car', 'cart'], p: [300, 220, 280, 60], ref: 7, comp: null, expo: 'mid', aff: { eco: 1.3, std: 0.9, prem: 0.8 } },
   market: { veh: ['cart'], p: [260, 340, 240, 140], ref: 7, comp: 'cafe', expo: 'high', aff: { eco: 1.2, std: 1, prem: 0.6 } }
 };
 // one new thing at a time: what opens, and on which day at the latest. A copy is saved with the game.
-var PLAN = [['stock', 2], ['thermos', 4], ['repay', 5], ['count', 7], ['price', 8], ['sign', 9], ['place', 10], ['rival', 11], ['semi', 13]];
+var PLAN = [['stock', 2], ['thermos', 4], ['repay', 5], ['count', 7], ['price', 8], ['sign', 9], ['place', 10], ['rival', 11], ['supplier', 12], ['semi', 13]];
 // an older, advanced game has all of it (and the ranges, hidden from new games)
-var ALL_OPEN = ['stock', 'thermos', 'repay', 'count', 'price', 'sign', 'place', 'rival', 'semi', 'gamme'];
+var ALL_OPEN = ['stock', 'thermos', 'repay', 'count', 'price', 'sign', 'place', 'rival', 'supplier', 'semi', 'gamme'];
 // ---- districts (named spots are the owner's real places; the others are named by their type) ----
 // map: 8 rows of 8 cells. . pavement, = road, t road with taxi, _ sand, H flats, O offices, S school,
 // F faculty, M market, E grocery, C cafe, K chain, G fuel station, P parking, V garden, U factory, X city exit
 var DISTRICTS = [
-  { id: 'maarif', name: 'Maârif', note: 'Boutiques et bureaux', map: ['HHOOHKHH', 'H..O...H', '========', 'H.C..MMH', 'HH.HH.MH', 'S....H.H', '==t=====', 'G.PH.HVH'],
+  { id: 'maarif', name: 'Maârif', note: 'Boutiques et bureaux', foot: 1, pay: 1, map: ['HHOOHKHH', 'H..O...H', '========', 'H.C..MMH', 'HH.HH.MH', 'S....H.H', '==t=====', 'G.PH.HVH'],
     spots: [['office', 3, 1], ['dense', 1, 3, 'Rue Pelvoux'], ['market', 5, 3, 'Marché aux fleurs'], ['school', 1, 5], ['road', 6, 5], ['station', 1, 7]] },
-  { id: 'ghallef', name: 'Derb Ghallef', note: 'Souk et ruelles animées', map: ['MMHHUUHH', 'M.MH.U.H', '.....H..', 'HH.E.HHH', 'HHC....S', '========', 'H.H.HH.H', 'VH_H.=XH'],
+  { id: 'ghallef', name: 'Derb Ghallef', note: 'Souk animé, beaucoup de passage', foot: 1.4, pay: 1, map: ['MMHHUUHH', 'M.MH.U.H', '.....H..', 'HH.E.HHH', 'HHC....S', '========', 'H.H.HH.H', 'VH_H.=XH'],
     spots: [['market', 1, 1, 'La joutia'], ['factory', 4, 1], ['dense', 2, 3, 'Rue Soumaya'], ['school', 6, 4], ['road', 3, 6], ['exit', 6, 6]] },
-  { id: 'californie', name: 'Californie', note: 'Quartier aisé, villas', aff: { eco: 0.85, std: 1, prem: 1.3 }, map: ['VHVVHOOV', 'HS.HV..O', '...V..HH', '====t===', 'V.H..HVH', 'HV..VH.V', 'G.P=====', 'VHH=X.HV'],
+  { id: 'californie', name: 'Californie', note: 'Villas, on paie plus cher', foot: 0.9, pay: 1.35, aff: { eco: 0.85, std: 1, prem: 1.3 }, map: ['VHVVHOOV', 'HS.HV..O', '...V..HH', '====t===', 'V.H..HVH', 'HV..VH.V', 'G.P=====', 'VHH=X.HV'],
     spots: [['school', 2, 1], ['office', 5, 1], ['dense', 1, 4], ['road', 4, 4, 'La Colline'], ['station', 1, 6], ['exit', 4, 7]] },
-  { id: 'villeverte', name: 'Ville Verte', note: 'Résidences aisées, faculté', aff: { eco: 0.85, std: 1, prem: 1.3 }, map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
+  { id: 'villeverte', name: 'Ville Verte', note: 'Calme, prix corrects', foot: 0.8, pay: 1.2, aff: { eco: 0.85, std: 1, prem: 1.3 }, map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
     spots: [['office', 3, 1], ['school', 3, 2, 'Université internationale'], ['factory', 6, 3], ['road', 1, 5], ['station', 1, 6], ['exit', 5, 7, 'Sortie d’autoroute']] }
 ];
 var EV = [ // id, sign, first stage; effects per choice: [key, value, days, start offset]
@@ -394,7 +440,7 @@ function hashRng(seed) {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   };
 }
-var R_DAY = 1, R_MIX = 2, R_EV = 3, R_ROUND = 4, R_PICK = 5;
+var R_DAY = 1, R_MIX = 2, R_EV = 3, R_ROUND = 4, R_PICK = 5, R_RIVAL = 6;
 
 // ---- helpers -----------------------------------------------------------------------------------
 function district(id) { for (var i = 0; i < DISTRICTS.length; i++) if (DISTRICTS[i].id === id) return DISTRICTS[i]; return null; }
@@ -405,19 +451,19 @@ function spotKey(g) { return g.district + ':' + g.spot; }
 function regulars(g) { return g.reg[spotKey(g)] || 0; }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function money(v) { return Math.round(v * 10) / 10; }
-function lotPrice(g, item, express) {
+function lotPrice(g, item, express, from) {
   var p = CFG.items[item].price;
   if (typeof p === 'object') p = p[g.gamme];
   if (item === 'coffee') p *= 1 + mod(g, 'cost') / 100;
-  return money(p * (express ? CFG.express : 1));
+  return Math.round(p * (express ? CFG.express : 1) * (from === 'brahim' ? CFG.brahim : 1));
 }
 function mod(g, k) { var v = 0; g.mods.forEach(function (m) { if (m[0] === k && g.day >= m[2] && g.day <= m[3]) v += k === 'rain' ? 1 : m[1]; }); return v; }
 function refPrice(g, p, d, i) {
-  var t = spotType(d || g.district, i === undefined ? g.spot : i), v = t.ref * CFG.gammes[g.gamme].price * CFG.products[p].ref;
+  var t = spotType(d || g.district, i === undefined ? g.spot : i), v = t.ref * district(d || g.district).pay * CFG.gammes[g.gamme].price * CFG.products[p].ref;
   return p === 'noir' ? Math.max(CFG.minNoir, v) : v;
 }
 function setPrices(g) { Object.keys(CFG.products).forEach(function (p) { g.price[p] = Math.max(2, Math.round(refPrice(g, p))); }); }
-function groupCost(g, lots, part) { return money(lots * lotPrice(g, 'coffee') * part); }
+function groupCost(g, lots, part) { return Math.round(lots * lotPrice(g, 'coffee') * part); }
 function copy(o) { return JSON.parse(JSON.stringify(o)); }
 function note(g, key) { g.notice = g.notice ? g.notice + ' ' + key : key; }
 function maxPrice(g, p) { return Math.floor(refPrice(g, p) * 2); }
@@ -433,6 +479,7 @@ function capacity(g) {
 function slotDemand(g, d, i, slot, noise) {
   var t = spotType(d, i), gm = CFG.gammes[g.gamme], v = CFG.vehicles[g.vehicle];
   var draw = v.draw + (g.up.sign ? 0.015 : 0) + (g.up.parasol ? 0.008 : 0);
+  draw *= (1 + CFG.starPull * (g.stars - CFG.starsStart)) * district(d).foot * (adRuns(g, 'flyers') ? 1 + CFG.ads.flyers.pull : 1);
   var me = 2 + g.stars, share = me / (me + (t.comp ? CFG.compFans[t.comp] : 0));
   var price = 0;
   menu(g).forEach(function (p) { price += CFG.products[p].share * factorPrice(g, p, d, i); });
@@ -443,13 +490,31 @@ function slotDemand(g, d, i, slot, noise) {
 }
 function estimate(g, d, i) { var n = 0; for (var s = 0; s < CFG.slots; s++) n += slotDemand(g, d, i, s, 1); return Math.round(n); }
 function has(g, k) { return g.open[k] > 0; }
+// what a day at a spot should take, at the usual prices there (a guess: no luck, no regulars)
+function worth(g, d, i) {
+  var there = withChange(g, { district: d, spot: i, price: {} });
+  Object.keys(CFG.products).forEach(function (p) { there.price[p] = Math.round(refPrice(there, p)); });
+  return Math.min(estimate(there, d, i), capacity(g) * CFG.slots) * there.price.noir;
+}
 function dayNoise(g, rng, slot) {
   var n = (rng ? 0.92 + 0.16 * rng(g.day, R_DAY, slot) : 1) * (1 + mod(g, 'cl') / 100) * (slot === CFG.slots - 1 ? 1 + mod(g, 'eve') / 100 : 1);
   if (mod(g, 'rain') && g.up.parasol) n *= 1.1;
   return n;
 }
 // customers stopping at one time of day (rng null: the forecast, without the luck of the day)
-function queueAt(g, rng, slot) { return Math.max(0, Math.round(slotDemand(g, g.district, g.spot, slot, dayNoise(g, rng, slot))) + Math.round(regulars(g) / CFG.slots)); }
+function queueAt(g, rng, slot) {
+  var n = Math.round(slotDemand(g, g.district, g.spot, slot, dayNoise(g, rng, slot))) + Math.round(regulars(g) / CFG.slots);
+  return Math.max(0, Math.round(n * (1 - rivalLoss(g))));
+}
+function adRuns(g, k) { return !!g.ad && g.ad.k === k && g.day <= g.ad.to; }
+function rivalOn(g) { return !!g.rival && g.day >= g.rival.from && g.day <= g.rival.to; }
+// the share of customers Hajj Larbi takes today (nothing the first time he moves)
+function rivalLoss(g) { var r = g.rival; return rivalOn(g) && !r.free ? CFG.rival.hit[r.k] * CFG.rival.left[r.k][r.reply || 'none'] : 0; }
+// he starts today and waits for an answer
+function rivalDue(g) { return rivalOn(g) && !g.rival.reply; }
+function answered(g, k) { return rivalOn(g) && !g.rival.free && g.rival.reply === k; }
+// customers of the corner who come to us, out of 10
+function share(g) { var me = 2 + g.stars; return clamp(Math.round(10 * me / (me + CFG.rival.weight) * (1 - rivalLoss(g))), 1, 10); }
 // cups that can be served today: the machine has a maximum at each time of day
 function forecast(g) { var n = 0, cap = capacity(g); for (var s = 0; s < CFG.slots; s++) n += Math.min(queueAt(g, null, s), cap); return n; }
 // units of each item in one cup served, on average over the menu
@@ -492,32 +557,34 @@ function takeStock(g, k, n) {
 }
 function hasStock(g, p) { var use = CFG.products[p].use; for (var k in use) if (stockOf(g, k) < use[k]) return false; return true; }
 // the family loan: no fee, no interest, no date; g.debt is what is still to give back
-function borrow(g, v) { g.debt = money(g.debt + v); g.loans.khalti.lent = money(g.loans.khalti.lent + v); }
+function borrow(g, v) { v = Math.round(v); g.debt = money(g.debt + v); g.loans.khalti.lent = money(g.loans.khalti.lent + v); }
 function giveBack(g, v) { g.debt = money(g.debt - v); g.loans.khalti.back = money(g.loans.khalti.back + v); }
 // the books of one day: what was sold, used up, paid as a cost, placed or given back
 function newBooks(cash) { return { cash0: cash, sales: 0, used: 0, fees: 0, buy: 0, equip: 0, repaid: 0, lent: 0 }; }
 // the cash never goes under zero: what cannot be paid is owed to the family.
 // cat: 'fees' (a cost of the day), 'buy' (stock), 'equip', 'repaid'
 function pay(g, v, cat) {
+  v = Math.round(v);
   var c = Math.min(g.cash, v);
   g.cash = money(g.cash - c); g.spent = money(g.spent + c); if (v > c) borrow(g, v - c);
   g.acc[cat] += v; g.acc.lent += v - c;
 }
 // lots to buy to be ready for `cups` cups, limited by storage and cash (null: nothing to buy)
-function orderLots(g, cups, express) {
+function orderLots(g, cups, express, from) {
   var u = perCup(g), lots = {}, cash = g.cash, any = false, cap = CFG.vehicles[g.vehicle].storage;
+  var today = from === 'brahim' ? forecast(g) : 0;   // delivered tomorrow: today's cups will be gone
   ['coffee', 'cups', 'sugar', 'milk'].forEach(function (k) {
     var target = Math.min(Math.ceil(u[k] * cups * CFG.order.buffer[k]), k === 'sugar' ? cap * 2 : cap);
-    var missing = target - stockOf(g, k), n = missing > 0 ? Math.ceil(missing / CFG.items[k].lot) : 0;
-    var price = lotPrice(g, k, express);
+    var missing = target - Math.max(0, stockOf(g, k) - Math.ceil(u[k] * today)), n = missing > 0 ? Math.ceil(missing / CFG.items[k].lot) : 0;
+    var price = lotPrice(g, k, express, from);
     n = Math.min(n, Math.floor(cash / price + 1e-9));
     if (n > 0) { lots[k] = n; cash -= n * price; any = true; }
   });
   return any ? lots : null;
 }
 // one of the three sizes (the normal one by default)
-function refillLots(g, express, size) { return orderLots(g, sizes(g)[size === undefined ? 1 : size], express); }
-function orderCost(g, lots, express) { var c = 0; for (var k in lots) c += lots[k] * lotPrice(g, k, express); return money(c); }
+function refillLots(g, express, size, from) { return orderLots(g, sizes(g)[size === undefined ? 1 : size], express, from); }
+function orderCost(g, lots, express, from) { var c = 0; for (var k in lots) c += lots[k] * lotPrice(g, k, express, from); return money(c); }
 // the family helps when there is no stock left and no money to buy any: enough for one slot
 function rescue(g) {
   var missing = ['coffee', 'cups', 'sugar'].filter(function (k) { return g.stock[k] < 2; });
@@ -547,13 +614,15 @@ function newGame(o) {
     spent: 0, moved: false, helped: 0, seized: 0, notice: '', stageUp: 0,
     unit: { coffee: 0, milk: 0, cups: 0, sugar: 0 }, acc: null, start: null, week: null, best: 0, bestServed: 0, bestSales: 0, fix: '', lastTip: '',
     told: { milk: 0, wear: 0, round: 0 },   // the day each costly mechanic was explained
-    free: { milk: 0, stars: 0, service: 0, move: 0 },   // the day each free first try was used
-    plan: copy(PLAN), open: {}, ahead: 0, bet: null
+    free: { milk: 0, stars: 0, service: 0, move: 0, ad: 0, rival: 0, brahim: 0 },   // the day each free first try was used
+    plan: copy(PLAN), open: {}, ahead: 0, bet: null,
+    ad: null, rival: null, rivalAt: 0, pending: null, hist: {}, last: null, mini: null, minis: {}, brahimDay: 0
   };
   var first = 0;
   for (var k in CFG.firstStock) { g.unit[k] = unitCost(g, k); addStock(g, k, CFG.firstStock[k]); first += CFG.firstStock[k] * g.unit[k]; }
+  first = Math.round(first);
   g.cash = money(g.cash - first);
-  g.start = { loan: CFG.loan, vehicle: v.price, stock: money(first) };
+  g.start = { loan: CFG.loan, vehicle: v.price, stock: first };
   g.acc = newBooks(g.cash);
   setPrices(g);
   return g;
@@ -569,10 +638,12 @@ function startDay(g, rng) {
   if (g.order) {
     var n = g.order, noir = { coffee: n, cups: n, sugar: n }, ok = true, k;
     for (k in noir) if (g.stock[k] < n) ok = false;
-    if (ok) { for (k in noir) takeStock(g, k, n); var sale = money(n * Math.min(g.price.noir, refPrice(g, 'noir'))); g.cash = money(g.cash + sale); g.acc.sales += sale; note(g, 'orderok'); }
+    if (ok) { for (k in noir) takeStock(g, k, n); var sale = Math.round(n * Math.min(g.price.noir, refPrice(g, 'noir'))); g.cash = money(g.cash + sale); g.acc.sales += sale; note(g, 'orderok'); }
     else note(g, 'orderko');
     g.order = 0;
   }
+  if (g.pending) { deliver(g, g.pending.lots, g.pending.paid); g.pending = null; }
+  if (g.ad && g.day > g.ad.to) g.ad = null;
   openNext(g);
   if (!g.told.milk && has(g, 'stock')) g.told.milk = g.day;
   if (!g.told.wear && g.wear >= CFG.wearTold) g.told.wear = g.day;
@@ -580,15 +651,28 @@ function startDay(g, rng) {
   drawRound(g, rng);
   drawEvent(g, rng);
   rescue(g);
+  rivalMorning(g, rng);
   checkWeek(g);
-  if (checkStage(g) === 3) ready(g);
+  if (checkStage(g) === 3) { ready(g); return; }
+  setMini(g);
 }
 // One thing a morning, on its day. A morning with nothing planned offers paying back early
 // to whoever already has the money.
 function openNext(g) {
   var next = g.plan.filter(function (x) { return !has(g, x[0]) && x[1] <= g.day + g.ahead; })[0];
-  if (next) g.open[next[0]] = g.day;
+  if (next) {
+    g.open[next[0]] = g.day;
+    if (next[0] === 'semi') g.open.gamme = g.day;   // a better machine can make a better coffee
+  }
   else if (!has(g, 'repay') && g.debt > 0 && g.cash >= g.debt + CFG.keep) g.open.repay = g.day;
+}
+// Hajj Larbi moves every few days, always told the morning before
+function rivalMorning(g, rng) {
+  var c = CFG.rival, r = g.rival;
+  if (r && g.day > r.to) { g.rivalAt = r.from + c.gap[0] + Math.floor(rng(r.from, R_RIVAL, 1) * (c.gap[1] - c.gap[0] + 1)); g.rival = null; }
+  if (g.rival || !has(g, 'rival') || g.day + 1 < g.rivalAt) return;
+  var kinds = Object.keys(c.hit);
+  g.rival = { k: kinds[Math.floor(rng(g.day, R_RIVAL) * kinds.length)], from: g.day + 1, to: g.day + c.days, reply: null };
 }
 function drawRound(g, rng) {
   var c = CFG.round, since = g.day - g.lastRound;
@@ -635,11 +719,12 @@ function extraStock(g) {
   var n = Math.max(10, Math.ceil(slotDemand(g, g.district, g.spot, CFG.slots - 1, 1) * CFG.match.plan));
   return { coffee: n, milk: Math.ceil(n * 0.4), cups: n, sugar: n };
 }
-function extraCost(g, lots) { var c = 0; for (var k in lots) c += lots[k] * unitCost(g, k); return money(c); }
+function extraCost(g, lots) { var c = 0; for (var k in lots) c += lots[k] * unitCost(g, k); return Math.round(c); }
 function roundHere(g) { return !!g.round && g.day >= g.round.from && g.day <= g.round.to && g.round.district === g.district; }
 function openDay(g, rng, closed) {
   rescue(g);
   g.phase = 'run';
+  if (!closed && rivalOn(g) && !g.rival.free) { var fee = CFG.rival.fee[g.rival.reply]; if (fee) pay(g, fee, 'fees'); }
   var lost = g.moved ? CFG.vehicles[g.vehicle].lostSlot : 0;
   if (lost && !closed && !g.free.move) { g.free.move = g.day; lost = 0; }   // the first move costs no morning
   g.run = { from: lost, slot: closed ? CFG.slots : lost, tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: !!closed, warned: false, seize: false, t: 0, last: [],
@@ -655,18 +740,19 @@ function openDay(g, rng, closed) {
 // each factor: at the usual price (price), then with all the stars (competitor).
 function slotCrowd(g, rng, slot) {
   var noise = dayNoise(g, rng, slot), habit = Math.round(regulars(g) / CFG.slots), d = g.district, i = g.spot;
-  var usual = { gamme: g.gamme, vehicle: g.vehicle, up: g.up, price: {}, stars: g.stars, mods: g.mods, day: g.day, district: d, spot: i };
-  var q = queueAt(g, rng, slot);
+  var usual = { gamme: g.gamme, vehicle: g.vehicle, up: g.up, price: {}, stars: g.stars, mods: g.mods, day: g.day, district: d, spot: i, ad: g.ad };
+  var q = queueAt(withChange(g, { rival: null }), rng, slot), here = queueAt(g, rng, slot);
   menu(g).forEach(function (p) { usual.price[p] = Math.min(g.price[p], refPrice(g, p, d, i)); });
   var atUsual = Math.max(q, Math.round(slotDemand(usual, d, i, slot, noise)) + habit);
-  usual.stars = CFG.starsMax;
+  if (spotType(d, i).comp) usual.stars = CFG.starsMax;   // the café next door takes those we do not convince
   var ref = Math.max(atUsual, Math.round(slotDemand(usual, d, i, slot, noise)) + habit);
-  return { queue: q, price: atUsual - q, rival: ref - atUsual, ref: ref };
+  return { queue: here, price: atUsual - q, rival: ref - atUsual + q - here, ref: ref };
 }
 // ---- said, then seen -----------------------------------------------------------------------------
 function withChange(g, ch) { var o = {}, k; for (k in g) o[k] = g[k]; for (k in ch) o[k] = ch[k]; return o; }
 function changeFor(g, a) {
   if (a.type === 'move') return { district: a.district, spot: a.spot };
+  if (a.type === 'ad') return { ad: { k: a.v, to: g.day + CFG.ads[a.v].days - 1, stars0: g.stars, regs: 0 } };
   if (a.type === 'upgrade') { var up = copy(g.up); up[a.id] = 1; return { up: up }; }
   var o = withChange(g, { gamme: a.v, price: {} });
   setPrices(o);
@@ -724,9 +810,10 @@ function serve(g, rng) {
     r.last.push('s'); return;
   }
   for (var it in CFG.products[p].use) takeStock(g, it, CFG.products[p].use[it]);
-  r.done++; r.served++; r.rev = money(r.rev + g.price[p]); g.cash = money(g.cash + g.price[p]); g.acc.sales += g.price[p];
-  r.by[r.slot] = money(r.by[r.slot] + g.price[p]);
-  r.last.push(g.price[p]);
+  var paid = g.price[p] - (answered(g, 'price') ? CFG.rival.cut : 0);
+  r.done++; r.served++; r.rev = money(r.rev + paid); g.cash = money(g.cash + paid); g.acc.sales += paid;
+  r.by[r.slot] = money(r.by[r.slot] + paid);
+  r.last.push(paid);
 }
 function tick(g, rng) {
   var r = g.run;
@@ -741,6 +828,7 @@ function tick(g, rng) {
 function endDay(g, rng) {
   var r = g.run, key = spotKey(g), before = g.stars, total = r.served + r.lostQ + r.lostS, forgiven = false;
   var effect = g.bet && !r.closed ? seen(g, rng) : null;
+  var ad = g.ad && !r.closed && g.day <= g.ad.to ? adDay(g, rng) : null, part = r.closed ? 0 : share(g);
   if (!r.closed) {
     g.wear = Math.min(100, g.wear + CFG.machines[g.up.semi ? 'semi' : 'gift'].wear);
     pay(g, CFG.vehicles[g.vehicle].fuel, 'fees');
@@ -751,12 +839,17 @@ function endDay(g, rng) {
       if (!has(g, 'thermos') || g.day <= g.open.thermos) move = 0;
       else if (!g.free.stars) { g.free.stars = g.day; move = 0; forgiven = true; }
     }
+    if (adRuns(g, 'tasting')) move += CFG.ads.tasting.stars;
+    if (answered(g, 'quality')) move += CFG.rival.stars;
     g.stars = money(clamp(g.stars + move, 0, CFG.starsMax));
+    if (ad) ad.stars = money(Math.max(0, g.stars - g.ad.stars0));
     g.stay = r.served ? g.stay + 1 : 0;
     var gain = r.served * CFG.gammes[g.gamme].loyal * CFG.vehicles[g.vehicle].regulars;
+    if (adRuns(g, 'loyalty')) { var more = gain * (CFG.ads.loyalty.loyal - 1); g.ad.regs = money(g.ad.regs + more); gain += more; }
     var reg = regulars(g) + gain;
     if (short && move < 0) reg *= 0.9;
     g.reg[key] = money(Math.min(reg, regularsMax(g)));
+    if (ad) ad.regs = Math.round(g.ad.regs);
   } else g.stay = 0;
   for (var k in g.reg) if (k !== key || r.closed) g.reg[k] = money(g.reg[k] * 0.9);
   var spoiled = 0, back = 0, backDh = 0;
@@ -768,19 +861,40 @@ function endDay(g, rng) {
     if (!g.free.milk || g.free.milk === g.day) { g.free.milk = g.day; back += b[0]; return false; }
     spoiled += b[0]; return false;
   });
-  if (back) { backDh = money(back * g.unit.milk); g.cash = money(g.cash + backDh); }
+  if (back) { backDh = Math.round(back * g.unit.milk); g.cash = money(g.cash + backDh); }
   g.acc.used += spoiled * g.unit.milk;   // thrown away is used up too
-  var a = g.acc, sales = money(a.sales), used = money(a.used), fees = money(a.fees), f = r.f;
+  var a = g.acc, sales = money(a.sales), used = Math.round(a.used), fees = money(a.fees), f = r.f;
   var report = g.report = { day: g.day, rev: r.rev, by: r.by, served: r.served, lostQ: r.lostQ, lostS: r.lostS, short: r.short, spoiled: spoiled, stars: g.stars, starsWas: before, closed: r.closed, warned: r.warned, warn: g.warn, stageUp: 0,
     sales: sales, used: used, fees: fees, profit: money(sales - used - fees), buy: money(a.buy), equip: money(a.equip), repaid: money(a.repaid), lent: money(a.lent), cash0: a.cash0, cash1: g.cash,
-    cap: capacity(g), moved: g.moved, flow: null, tip: null, weekDone: '', effect: effect, back: back, backDh: backDh, forgiven: forgiven };
+    cap: capacity(g), moved: g.moved, flow: null, tip: null, weekDone: '', effect: effect, back: back, backDh: backDh, forgiven: forgiven,
+    ad: ad, share: part, rival: rivalOn(g) ? { k: g.rival.k, reply: g.rival.reply, free: !!g.rival.free } : null, goalDone: '' };
   if (f) report.flow = { pass: f.pass, stop: f.stop, served: r.served, back: Math.round(regulars(g)), lost: { price: f.price, queue: r.lostQ, stock: r.lostS, rival: f.rival, away: f.away } };
   if (!r.closed) { g.best = Math.max(g.best, report.profit); g.bestServed = Math.max(g.bestServed, r.served); g.bestSales = Math.max(g.bestSales, sales); }
   weekDay(g, report);
+  if (!r.closed) {
+    var h = g.hist[key] || { days: 0, gain: 0 };
+    g.hist[key] = { days: h.days + 1, gain: h.gain + report.profit };
+    g.last = { served: r.served, lostQ: r.lostQ, lostS: r.lostS, sales: sales, profit: report.profit };
+    miniDay(g, report);
+  }
   report.stageUp = checkStage(g);
   report.tip = advice(g);
   g.lastTip = report.tip.k;
   g.phase = 'report';
+}
+// what the advertisement brought today: the same day, with the same luck, replayed without it
+function adDay(g, rng) {
+  var a = g.ad, r = g.run, without = withChange(g, { ad: null }), base = 0, stop = 0;
+  if (a.k === 'tasting') without.stars = a.stars0;
+  if (a.k === 'loyalty') { without.reg = copy(g.reg); without.reg[spotKey(g)] = Math.max(0, regulars(g) - a.regs); }
+  for (var s = r.from; s < CFG.slots; s++) {
+    var q = queueAt(without, rng, s);
+    base += Math.min(q, capacity(g)); stop += queueAt(g, rng, s) - q;
+  }
+  var got = Math.max(0, r.served - base);
+  a.clients += got; a.money += Math.round(got * (r.served ? r.rev / r.served : 0));
+  return { k: a.k, clients: a.clients, money: a.money, cost: a.cost, stars: 0, regs: 0, left: a.to - g.day,
+    why: a.clients ? '' : stop > 0 || r.lostQ ? 'cap' : 'idle' };
 }
 function milkCanTurn(g) { return g.day >= CFG.milkFrom && g.told.milk > 0 && g.told.milk < g.day; }
 // the milk that will be thrown away tonight if it is not served
@@ -817,10 +931,12 @@ function advice(g) {
   say('fine'); say('steady');
   return list.filter(function (t) { return t.k !== g.lastTip; })[0];
 }
+// every novelty of the plan has been met
+function allOpen(g) { return g.plan.every(function (x) { return has(g, x[0]); }); }
 function checkStage(g) {
   if (g.stage === 1 && g.debt <= 0 && g.cash >= CFG.keep) { g.stage = 2; g.ahead = Math.max(0, CFG.stage2Day - g.day); return 2; }
   // enough for the deposit of a local: nothing is taken, the local is not open yet in the game
-  if (g.stage === 2 && g.cash >= CFG.deposit) { g.stage = 3; return 3; }
+  if (g.stage === 2 && g.cash >= CFG.deposit && allOpen(g)) { g.stage = 3; g.mini = null; return 3; }
   return 0;
 }
 // "you are ready for a local", told on its own screen; the day does not move
@@ -852,11 +968,45 @@ function weekDay(g, report) {
   }
   if (weekNow(g, w) >= w.target) { w.done = true; report.weekDone = w.kind; }
 }
+// ---- small goals on the way to the local: one at a time, tied to what was just learnt ------------
+function floor(v, step) { return Math.max(step, Math.floor(v / step) * step); }
+// need: the novelty it practises; make: the target today (0 = not possible now); now: where the day got
+var MINI = {
+  sales: { need: 'thermos', make: function (g) { return floor(0.85 * (g.last ? g.last.sales : forecast(g) * g.price.noir), 10); }, now: function (g, r) { return r.sales; } },
+  stock: { need: 'stock', make: function () { return 1; }, now: function (g, r) { return r.lostS < CFG.lossShown ? 1 : 0; } },
+  served: { need: 'count', make: function (g) { return floor(0.9 * forecast(g), 5); }, now: function (g, r) { return r.served; } },
+  habit: { need: 'count', make: function (g) { var t = Math.round(regulars(g)) + 3; return t <= regularsMax(g) ? t : 0; }, now: function (g) { return Math.round(regulars(g)); } },
+  price: { need: 'price', make: function (g) { return g.last && g.price.noir < maxPrice(g, 'noir') ? g.price.noir + 1 : 0; },
+    now: function (g, r) { return r.served >= 0.85 * g.mini.base ? g.price.noir : 0; } },
+  ad: { need: 'sign', make: function (g) { return !g.ad && (!g.free.ad || g.cash >= CFG.ads.flyers.price) ? 1 : 0; }, now: function (g) { return g.ad ? 1 : 0; } },
+  profit: { need: 'count', make: function (g) { return g.last && g.last.profit >= 50 ? floor(0.7 * g.last.profit, 10) : 0; }, now: function (g, r) { return r.profit; } },
+  supplier: { need: 'supplier', make: function (g) { return !g.pending ? 1 : 0; }, now: function (g) { return g.brahimDay >= g.mini.since ? 1 : 0; } }
+};
+// kept until reached (or too old); then one never reached, newest novelty first, else the oldest one reached
+function setMini(g) {
+  var m = g.mini;
+  if (g.stage !== 2 || (m && !m.done && g.day - m.since < CFG.mini.days)) return;
+  var list = Object.keys(MINI).filter(function (k) { return has(g, MINI[k].need) && (!m || k !== m.k) && MINI[k].make(g); });
+  if (!list.length) list = ['stock'];
+  var rank = function (k) { return g.minis[k] ? g.minis[k] : -g.open[MINI[k].need]; };
+  var k = list.sort(function (a, b) { return rank(a) - rank(b); })[0];
+  g.mini = { k: k, target: MINI[k].make(g), since: g.day, done: false, now: 0, base: g.last ? g.last.served : 0 };
+}
+function miniDay(g, report) {
+  var m = g.mini;
+  if (g.stage !== 2 || !m || m.done) return;
+  m.now = Math.max(m.now, MINI[m.k].now(g, report));
+  if (m.now >= m.target) { m.done = true; g.minis[m.k] = g.day; report.goalDone = m.k; }
+}
 // what she is working towards: { k, now, target }
 function goal(g) {
   if (g.stage === 1 && g.debt > 0) { var all = Math.max(CFG.loan, g.debt); return { k: 'repay', now: money(all - g.debt), target: all }; }
   if (g.stage === 1) return { k: 'keep', now: Math.min(g.cash, CFG.keep), target: CFG.keep };
-  if (g.stage === 2) return { k: 'deposit', now: Math.min(g.cash, CFG.deposit), target: CFG.deposit };
+  if (g.stage === 2) {
+    var m = g.mini;
+    if (!m) return { k: 'deposit', now: Math.min(g.cash, CFG.deposit), target: CFG.deposit };
+    return { k: m.k, now: m.k === 'habit' ? Math.round(regulars(g)) : m.k === 'price' ? g.price.noir : m.now, target: m.target, done: m.done, mini: true };
+  }
   var w = g.week;
   return w ? { k: w.kind, now: weekNow(g, w), target: w.target, to: w.to, done: w.done } : null;
 }
@@ -876,6 +1026,7 @@ function seize(g) {
 // ---- actions -----------------------------------------------------------------------------------
 // Every action the player may take now (used by the screens, the robot and the tests).
 function servicePrice(g) { return g.free.service ? CFG.service.price : 0; }
+function adPrice(g, k) { return g.free.ad ? CFG.ads[k].price : 0; }   // the first one is offered
 // paying for a machine upkeep arrives when the wear has been explained
 function canService(g) { return g.told.wear > 0 && g.wear > 0 && g.cash >= servicePrice(g); }
 // the parasol comes with the sign
@@ -892,13 +1043,14 @@ function legal(g) {
   if (g.phase === 'seizure') return [{ type: 'stay' }];
   if (g.phase === 'lotend') return [{ type: 'continue' }];
   if (g.ev) return [{ type: 'choose', i: 0 }, { type: 'choose', i: 1 }];
+  if (rivalDue(g)) return ['price', 'quality', 'loyal', 'none'].map(function (v) { return { type: 'reply', v: v }; });
   a.push({ type: 'open' });
   if (has(g, 'place')) a.push({ type: 'skip' });
   if (g.stage >= 3 && g.week && !g.week.chosen) weekKinds(g).forEach(function (k) { a.push({ type: 'week', v: k }); });
   // the routine is free: stock, prices, upkeep, paying back
   if (has(g, 'price')) menu(g).forEach(function (p) {
-    if (g.price[p] < maxPrice(g, p)) a.push({ type: 'price', p: p, v: g.price[p] + 0.5 });
-    if (g.price[p] > 2) a.push({ type: 'price', p: p, v: g.price[p] - 0.5 });
+    if (g.price[p] < maxPrice(g, p)) a.push({ type: 'price', p: p, v: g.price[p] + 1 });
+    if (g.price[p] > 2) a.push({ type: 'price', p: p, v: g.price[p] - 1 });
   });
   if (has(g, 'stock')) {
     if (refillLots(g)) a.push({ type: 'refill' });
@@ -912,6 +1064,7 @@ function legal(g) {
   // one big decision a day: the range, the place, the equipment
   if (has(g, 'gamme')) Object.keys(CFG.gammes).forEach(function (k) { if (gammeOpen(g, k)) a.push({ type: 'gamme', v: k }); });
   if (g.decided) return a;
+  if (has(g, 'sign') && !g.ad) Object.keys(CFG.ads).forEach(function (k) { if (g.cash >= adPrice(g, k)) a.push({ type: 'ad', v: k }); });
   if (has(g, 'place')) DISTRICTS.forEach(function (d) {
     d.spots.forEach(function (s, i) { if (allowed(g.vehicle, d.id, i) && (d.id !== g.district || i !== g.spot)) a.push({ type: 'move', district: d.id, spot: i }); });
   });
@@ -923,7 +1076,7 @@ function same(x, y) {
   if (x.type === 'choose') return x.i === y.i;
   if (x.type === 'move') return x.district === y.district && x.spot === y.spot;
   if (x.type === 'upgrade') return x.id === y.id;
-  if (x.type === 'repay' || x.type === 'gamme' || x.type === 'week') return x.v === y.v;
+  if (x.type === 'repay' || x.type === 'gamme' || x.type === 'week' || x.type === 'ad' || x.type === 'reply') return x.v === y.v;
   return true;
 }
 function isLegal(g, a, list) {
@@ -934,7 +1087,11 @@ function isLegal(g, a, list) {
     var keys = Object.keys(a.lots);
     return keys.length > 0 && keys.every(function (k) { return CFG.items[k] && a.lots[k] > 0 && a.lots[k] === (a.lots[k] | 0) && a.lots[k] <= room(g, k); }) && orderCost(g, a.lots) <= g.cash;
   }
-  if (a.type === 'refill' && a.size !== undefined) return g.phase === 'morning' && !g.ev && has(g, 'stock') && !!sizes(g)[a.size] && !!refillLots(g, false, a.size);
+  if (a.type === 'refill' && (a.size !== undefined || a.from)) {
+    if (g.phase !== 'morning' || g.ev || !has(g, 'stock') || (a.size !== undefined && !sizes(g)[a.size])) return false;
+    if (a.from === 'brahim' && (!has(g, 'supplier') || g.pending)) return false;
+    return !!refillLots(g, false, a.size, a.from);
+  }
   return (list || legal(g)).some(function (b) { return same(a, b); });
 }
 // The whole game: applies one action to the state IN PLACE. rng(day, subject, index) in [0,1).
@@ -952,7 +1109,7 @@ function apply(g, a, rng) {
       morningStage(g); break;
     case 'refill':
       var express = g.phase === 'run';
-      order(g, refillLots(g, express, a.size), express); break;
+      order(g, refillLots(g, express, a.size, a.from), express, a.from); break;
     case 'buy': order(g, a.lots, false); break;
     case 'price': g.price[a.p] = a.v; break;
     case 'gamme':
@@ -973,6 +1130,16 @@ function apply(g, a, rng) {
       break;
     case 'repay': giveBack(g, a.v); pay(g, a.v, 'repaid'); morningStage(g); break;
     case 'week': setWeek(g, a.v, true); break;
+    case 'ad':
+      var price = adPrice(g, a.v);
+      if (!price) g.free.ad = g.day;
+      pay(g, price, 'fees'); g.decided = true;
+      g.ad = { k: a.v, to: g.day + CFG.ads[a.v].days - 1, cost: price, clients: 0, money: 0, regs: 0, stars0: g.stars };
+      break;
+    case 'reply':
+      g.rival.reply = a.v;
+      if (!g.free.rival) { g.free.rival = g.day; g.rival.free = true; }   // his first move costs nothing
+      break;
     case 'next':
       if (g.run && g.run.seize) { seize(g); break; }
       if (g.report.stageUp === 3) { ready(g); break; }
@@ -995,7 +1162,7 @@ function apply(g, a, rng) {
 // a goal reached by a morning action is told at once
 function morningStage(g) {
   var up = checkStage(g);
-  if (up === 3) ready(g); else if (up) g.stageUp = up;
+  if (up === 3) ready(g); else if (up) { g.stageUp = up; setMini(g); }
 }
 // Another range costs one decision and half of the regulars, and the coffee in stock is worth the price
 // of its range: going up pays the difference, going down gives nothing back. Going back the same morning,
@@ -1034,15 +1201,27 @@ function changeGamme(g, v) {
   g.reg = halved(was.reg);
   setPrices(g);
 }
-function order(g, lots, express) {
-  pay(g, orderCost(g, lots, express), 'buy');
+// stock arriving: what it cost goes into the average cost of a unit
+function deliver(g, lots, paid) {
+  for (var k in lots) { var n = lots[k] * CFG.items[k].lot; addCost(g, k, n, paid[k]); addStock(g, k, n); }
+}
+function order(g, lots, express, from) {
+  pay(g, orderCost(g, lots, express, from), 'buy');
   if (lots.coffee && g.gammeWas) g.gammeWas.bought = true;
   if (lots.milk && !g.told.milk) g.told.milk = g.day;
-  for (var k in lots) {
-    var n = lots[k] * CFG.items[k].lot;
-    addCost(g, k, n, lots[k] * lotPrice(g, k, express));
-    if (express) g.run.coming[k] = n; else addStock(g, k, n);
+  var paid = {};
+  for (var k in lots) paid[k] = lots[k] * lotPrice(g, k, express, from);
+  if (express) {
+    for (var x in lots) { var n = lots[x] * CFG.items[x].lot; addCost(g, x, n, paid[x]); g.run.coming[x] = n; }
+    return;
   }
+  if (from === 'brahim') {
+    g.brahimDay = g.day;
+    // the first order comes at once, to try him without risk
+    if (g.free.brahim) { g.pending = { lots: lots, paid: paid }; return; }
+    g.free.brahim = g.day;
+  }
+  deliver(g, lots, paid);
 }
 function step(state, action, rng) { return apply(JSON.parse(JSON.stringify(state)), action, rng); }
 /* ENGINE END */
@@ -1052,7 +1231,7 @@ var U = TXT.ui;
 var GAME = 'noss-noss', KEY = 'mj:noss-noss:v1';
 var STAGES = [
  { name: 'Les débuts', goal: 'Rembourser le prêt et garder 1\u00a0000\u00a0DH', min: 4, max: 8 },
- { name: 'La rue', goal: 'Réunir la caution d’un local (3\u00a0000\u00a0DH)', min: 3, max: 7 }
+ { name: 'La rue', goal: 'Réunir la caution d’un local (8\u00a0500\u00a0DH)', min: 6, max: 13 }
 ];
 var $ = function (id) { return document.getElementById(id); };
 var G = null;            // the game (engine state)
@@ -1064,7 +1243,9 @@ function newDraft() { return { g: 'h', name: '', cafe: '', cafeSet: false, asked
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function heroName() { return draft.name || (draft.g === 'f' ? 'Salma' : 'Amine'); }
 function cafeName() { return draft.cafeSet && draft.cafe ? draft.cafe : 'Chez ' + heroName(); }
-function dh(v) { var r = Math.round(v * 10) / 10; return String(r).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0DH'; }
+// money is shown in whole dirhams; only the price of one cup keeps its decimal
+function dec(v) { return String(Math.round(v * 10) / 10).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); }
+function dh(v) { return dec(Math.round(v)) + '\u00a0DH'; }
 function fill(s, v) { return s.replace('{}', v); }
 function spotName(did, i) { var s = district(did).spots[i]; return s[3] || TXT.types[s[0]][0]; }
 
@@ -1127,6 +1308,12 @@ function mendGame(g) {
  var fresh = newGame({ seed: g.seed, vehicle: g.vehicle, gamme: g.gamme, district: g.district, spot: g.spot });
  var books = g.acc, opened = g.open;
  g = mend(g, fresh);
+  // saves from before the second supplier and the small goals
+  if (!g.plan.some(function (x) { return x[0] === 'supplier'; })) g.plan.splice(g.plan.length - 1, 0, ['supplier', 12]);
+  if (g.open.semi) g.open.gamme = g.open.gamme || g.open.semi;
+  ['cash', 'debt'].forEach(function (f) { g[f] = Math.round(g[f]); });
+  for (var p in g.price) g.price[p] = Math.round(g.price[p]);
+  for (var l in g.loans.khalti) g.loans.khalti[l] = Math.round(g.loans.khalti[l]);
  // an older, advanced game keeps every button; its first tries are behind it
  if (!opened && (g.day > 1 || g.stage > 1)) {
   ALL_OPEN.forEach(function (k) { g.open[k] = 1; });
@@ -1148,6 +1335,8 @@ function mendGame(g) {
  if (g.report && g.report.tip && !U.tips[g.report.tip.k]) g.report.tip = null;
  // older saves: the deposit reached, or a lease signed, without a weekly goal
  if (g.phase === 'morning') { if (checkStage(g) === 3) ready(g); else checkWeek(g); }
+  if (g.mini && !MINI[g.mini.k]) g.mini = null;
+  setMini(g);
  return g;
 }
 // a clean save, or null when the string is not a usable save
@@ -1947,6 +2136,7 @@ var pinPos = [];
 
 // ---- screens ----
 var ICON = {
+ pub: '<path d="M3 9h4l11-6v18L7 15H3z"/><path class="c" d="M8 16h4v6H8z"/>',
  stock: '<path d="M12 2l10 4.5v11L12 22 2 17.5v-11z"/><path class="c" d="M3.5 6.4L12 10.2l8.5-3.8.4 1.3-8 3.7v9.4h-1.8v-9.4l-8-3.7z"/>',
  price: '<path d="M2 11.5V3h8.5L22 14.5 14.5 22z"/><circle class="c" cx="7" cy="8" r="2.2"/>',
  place: '<path d="M12 22.5S4 15.5 4 9.5a8 8 0 0116 0c0 6-8 13-8 13z"/><circle class="c" cx="12" cy="9.5" r="3.2"/>',
@@ -2070,13 +2260,22 @@ function spotPicker(did, sel, veh) {
  else {
   var k = d.spots[sel][0], t = TYPES[k], ok = allowed(veh, did, sel), g = G;
   var p = t.p.reduce(function (a, b) { return a + b; }, 0);
+  var mean = function (key) { var x = G.hist[key]; return x && x.days ? x.gain / x.days : null; };
+  var tried = mean(did + ':' + sel), mine = mean(spotKey(G)), isHere = did === G.district && sel === G.spot;
+  var compare = '';
+  if (tried !== null) compare = '<div>' + fill(U.hereGain, dh(tried)) + (!isHere && mine !== null ? ' · ' + fill(U.yourGain, dh(mine)) : '') + '</div>';
+  else if (ok && !isHere) { var ratio = worth(g, did, sel) / Math.max(1, worth(g, g.district, g.spot)); compare = '<div>' + fill(U.never, U.guess[ratio > 1.15 ? 0 : ratio < 0.87 ? 1 : 2]) + '</div>'; }
   var who = t.veh.length > 1 ? U.both : U.veh[t.veh[0]];
-  h += '<div class="card" id="spotcard"><b>' + (sel + 1) + ' · ' + spotName(did, sel) + '</b><div class="sub">' + (d.spots[sel][3] ? TXT.types[k][0] + ' · ' : '') + who + '<span class="tight"> · ' + TXT.crowd[k] + '</span></div>' +
+  h += '<div class="card" id="spotcard"><b>' + (sel + 1) + ' · ' + spotName(did, sel) + '</b>' + compare + '<div class="sub tight">' + d.note + '</div><div class="sub' + (compare ? ' tight' : '') + '">' + (d.spots[sel][3] ? TXT.types[k][0] + ' · ' : '') + who + '<span class="tight"> · ' + TXT.crowd[k] + '</span></div>' +
    gauge(U.traffic, Math.round((p - 600) / 120), U.levels[p > 1050 ? 2 : p > 900 ? 1 : 0]) +
    gauge(U.rivals, t.comp === 'chain' ? 5 : t.comp ? 3 : 0, t.comp ? TXT.comp[t.comp] : U.none) +
    gauge(U.city_hall, TXT.expo[t.expo][1], TXT.expo[t.expo][0]) +
    '<div class="sub">' + (ok ? fill(U.perDay, Math.min(estimate(g, did, sel), capacity(g) * 4)) : U.notFor[veh]) + '</div></div>';
  }
+ // the places already tried, the best first
+ var best = Object.keys(G.hist).filter(function (k) { return G.hist[k].days; }).map(function (k) { var x = k.split(':'); return [spotName(x[0], +x[1]), G.hist[k].gain / G.hist[k].days]; })
+  .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
+ if (best.length > 1) h += '<p class="sub tight">' + U.ranking + best.map(function (b) { return b[0] + ' ' + dh(b[1]); }).join(' · ') + '</p>';
  var usable = sel >= 0 && allowed(veh, did, sel) && !(did === G.district && sel === G.spot) && !G.decided;
  var costly = !!CFG.vehicles[veh].lostSlot && !!G.free.move;
  if (G.decided) h += '<p class="sub" id="movecost">' + U.noDecision + '</p>';
@@ -2117,8 +2316,17 @@ function roundNotice() {
 // every message of the morning
 function morningNotes() {
  var here = G.round && G.round.district === G.district, notes = [];
+ var say = function (who, text) { notes.push('<strong>' + who + '</strong> : « ' + text + ' »'); }, rv = G.rival, told = rv && rv.from === G.day + 1;
+ // Hajj Larbi is heard the day before he moves
+ if (told) say(U.hajj, (G.open.rival === G.day ? 'Le café d’à côté, c’est moi. ' : '') + U.coming[rv.k]);
  // what opens today is said first, by someone
- if (G.day > 1) G.plan.forEach(function (x) { var a = U.arrive[x[0]]; if (a && G.open[x[0]] === G.day) notes.push('<strong>' + a[0] + '</strong> : « ' + a[1] + ' »'); });
+ if (G.day > 1) G.plan.forEach(function (x) {
+  var a = U.arrive[x[0]];
+  if (!a || G.open[x[0]] !== G.day || (told && x[0] === 'rival')) return;
+  var untrue = x[0] === 'thermos' ? !(G.last && G.last.lostQ >= CFG.lossShown) : x[0] === 'stock' && covered(G) >= forecast(G);
+  say(a[0], a[untrue ? 2 : 1]);
+ });
+ if (rv && rivalOn(G) && rv.reply) say(U.hajj, U.moving[rv.k]);
  if (here) notes.push(roundNotice());
  G.notice.split(' ').forEach(function (k) { var t = k === 'cleared' ? TXT.round.cleared : TXT.notice[k]; if (t) notes.push(t); });
  if (G.helped === G.day) notes.push(U.helped);
@@ -2138,19 +2346,23 @@ function signedCups(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n)
 function gearOpen() { return Object.keys(CFG.upgrades).some(function (u) { return upOpen(G, u) || G.up[u]; }) || G.told.wear > 0; }
 // "about 6 cups more a day", or why nothing
 function effectWords(e, upTo) {
+ if (!has(G, 'count')) return U.soon[e.cups > 0 ? (upTo ? 'faster' : 'more') : e.cups < 0 ? 'less' : e.why === 'cap' ? 'cap' : 'idle'];
  var one = function (t, n) { return fill(n > 1 ? t : t.replace('cafés', 'café').replace('servis', 'servi'), n); };
  if (e.cups > 0) return one(upTo ? U.upTo : U.more, e.cups);
  if (e.cups < 0) return one(U.less_, -e.cups);
  return U['same' + e.why] || U.same;
 }
 function num(v) { return dh(v).replace('\u00a0DH', ''); }
-function goalText(k, t) { return U.goals[k].replace('{t}', k === 'stars' ? stars(t) : num(t)); }
+function goalText(k, t, mini) { return (mini ? U.minis : U.goals)[k].replace('{t}', k === 'stars' ? stars(t) : num(t)); }
 function goalHtml() {
  var o = goal(G);
  if (!o) return '';
+ var bar = '<u class="gaugebar"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * o.now / o.target))) + '%"></i></u>';
+ var local = o.mini ? '<small>' + U.forLocal.replace('{n}', num(Math.min(G.cash, CFG.deposit))).replace('{t}', dh(CFG.deposit)) + '</small>' : '';
+ // a goal that is done or not is told without a count
+ if (o.mini && o.target === 1) return '<div id="goal" class="sub">' + (o.done ? '✓ ' : '') + goalText(o.k, o.target, true) + bar + local + '</div>';
  var now = o.k === 'stars' ? stars(o.now) : num(Math.max(0, o.now)), target = o.k === 'stars' ? stars(o.target) : num(o.target);
- return '<div id="goal" class="sub">' + (o.done ? '✓ ' : '') + goalText(o.k, o.target) + ' : <b class="nowrap">' + now + ' / ' + target + '</b>' +
-  '<u class="gaugebar"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * o.now / o.target))) + '%"></i></u></div>';
+ return '<div id="goal" class="sub">' + (o.done ? '✓ ' : '') + goalText(o.k, o.target, o.mini) + ' : <b class="nowrap">' + now + ' / ' + target + '</b>' + bar + local + '</div>';
 }
 function morningHtml() {
  // a round elsewhere is only a mention
@@ -2158,8 +2370,8 @@ function morningHtml() {
  var h = '<div class="scene"><canvas id="scene"></canvas><div class="plate"><b>' + esc(cafeName()) + '</b> · ' + spotName(G.district, G.spot) + '</div></div>';
  // with a week or deposit goal and a round elsewhere there is room for one message only
  // an announcement is long: it is shown alone
- var said = G.day > 1 && G.plan.some(function (x) { return G.open[x[0]] === G.day; });
- var shown = said || (G.stage > 1 && G.round && !here) ? 1 : 2, rest = notes.length - shown;
+ var said = G.day > 1 && G.plan.some(function (x) { return G.open[x[0]] === G.day; }) || (G.rival && G.rival.from === G.day + 1);
+ var shown = said || (G.stage > 1 && G.round && !here) || (window.innerHeight <= 620 && (notes[0] + notes[1]).length > 120) ? 1 : 2, rest = notes.length - shown;
  var lines = notes.map(function (n, i) { return '<span class="m"' + (i < shown ? '' : ' hidden') + '>' + n + '</span>'; }).join('');
  if (rest > 0) h += '<button type="button" class="card warn" id="note" data-a="notes">' + lines + '<b>+ ' + rest + ' ' + (rest > 1 ? U.messages : U.message) + '</b></button>';
  else if (notes.length) h += '<div class="card warn" id="note">' + lines + '</div>';
@@ -2171,7 +2383,7 @@ function morningHtml() {
  var gear = gearOpen();
  if (has(G, 'place') || gear) h += '<div class="tok" id="decision"><span>' + U.decision + '</span><b>' + (G.decided ? U.taken : U.free) + '</b></div>';
  var target = fixTarget(G.fix), act_ = function (k) { return btn('s:' + k, ico(k) + U[k === 'price' ? 'prices' : k], k === target ? 'fix' : ''); };
- var acts = [has(G, 'stock') && 'stock', has(G, 'price') && 'price', has(G, 'place') && 'place', gear && 'gear'].filter(Boolean);
+ var acts = [has(G, 'stock') && 'stock', has(G, 'price') && 'price', has(G, 'place') && 'place', gear && 'gear', has(G, 'sign') && 'pub'].filter(Boolean);
  if (acts.length) h += '<div class="acts">' + acts.map(act_).join('') + '</div>';
  var row = (G.debt > 0 && has(G, 'repay') ? btn('s:repay', U.repay, 'small') : '') + (has(G, 'place') ? btn('g:skip', U.skip, 'small') : '');
  h += (row ? '<div class="row">' + row + '</div>' : '') + btn('g:open', U.open, 'main');
@@ -2200,9 +2412,23 @@ function eventSheet() {
  };
  openSheet(title(t[0]) + '<p>' + t[1] + (G.ev === 'H6' ? fill(U.matchCap, capacity(G)) : '') + '</p>' + btn('ev:0', t[2] + '<small>' + tell(fx[0]) + '</small>') + btn('ev:1', t[3] + '<small>' + tell(fx[1]) + '</small>'), 'event');
 }
+function rivalSheet() {
+ var first = !G.free.rival, c = CFG.rival;
+ openSheet(title(U.hajj) + '<p>« ' + U.moving[G.rival.k] + ' »</p>' + (first ? '<p class="sub">' + U.firstTime + '</p>' : '') +
+  ['price', 'quality', 'loyal', 'none'].map(function (k) {
+   var t = U.replies[k];
+   return btn('reply:' + k, t[0] + '<small>' + (first && k !== 'none' ? U.offered : t[1].replace('{}', dh(c.fee[k] || 0))) + '</small>');
+  }).join(''), 'rival');
+}
 // ---- sheets
-var sheetKind = '', basket = {}, moveTo = null, size = 1, detail = false;
-function pickSize(n) { size = n; basket = refillLots(G, false, n) || {}; }
+var sheetKind = '', basket = {}, moveTo = null, size = 1, detail = false, from = 'mouad';
+function pickSize(n) { size = n; basket = refillLots(G, false, n, from) || {}; }
+// what is left on one black coffee bought from a supplier
+function cupGain(who) {
+ var use = CFG.products.noir.use, c = 0;
+ for (var k in use) c += use[k] * lotPrice(G, k, false, who) / CFG.items[k].lot;
+ return dec(G.price.noir - c) + '\u00a0DH';
+}
 function openSheet(html, kind) {
  sheetKind = kind;
  var s = $('sheet'); s.hidden = false; s.firstChild.innerHTML = html;
@@ -2213,26 +2439,30 @@ function closeSheet() { sheetKind = ''; $('sheet').hidden = true; $('sheet').fir
 function close() { return btn('close', U.close); }
 function sheet(kind) {
  if (kind === 'stock') {
-  var cost = orderCost(G, basket), h = title(U.stock);
+  var cost = orderCost(G, basket, false, from), h = title(U.stock), two = has(G, 'supplier');
   var gone = milkTonight(G);
   h += '<p class="sub">' + fill(U.have, covered(G)) + ' ' + fill(U.expect, forecast(G)) + '</p>';
-  h += '<p class="sub">' + U.milkTold + ' <b>' + (gone ? fill(G.free.milk ? U.milkTonight : U.milkFirst, gone) : U.milkSafe) + '</b></p>';
+  h += '<p class="sub' + (two ? ' tight' : '') + '">' + U.milkTold + ' <b>' + (gone ? fill(G.free.milk ? U.milkTonight : U.milkFirst, gone) : U.milkSafe) + '</b></p>';
+  if (two) h += '<div class="row">' + ['mouad', 'brahim'].map(function (k) {
+   var t = U.suppliers[k];
+   return btn('from:' + k, (from === k ? '✓ ' : '') + t[0] + '<small>' + t[1] + '<br><span class="cup">' + fill(U.perCup_, cupGain(k)) + '</span></small>', from === k ? 'on' : '', k === 'brahim' && G.pending ? ' disabled' : ' aria-pressed="' + (from === k) + '"');
+  }).join('') + '</div>' + (G.pending ? '<p class="sub">' + U.pendingBrahim + '</p>' : '');
   if (!detail) h += '<div class="row sizes">' + sizes(G).map(function (n, i) {
-   var lots = refillLots(G, false, i);
-   return btn('size:' + i, (size === i ? '✓ ' : '') + fill(U.forAbout, n) + '<small>' + (lots ? dh(orderCost(G, lots)) : U.enough) + '</small>', size === i ? 'on' : '', ' aria-pressed="' + (size === i) + '"');
+   var lots = refillLots(G, false, i, from);
+   return btn('size:' + i, (size === i ? '✓ ' : '') + fill(U.forAbout, n) + '<small>' + (lots ? dh(orderCost(G, lots, false, from)) : U.enough) + '</small>', size === i ? 'on' : '', ' aria-pressed="' + (size === i) + '"');
   }).join('') + '</div>';
   else Object.keys(CFG.items).forEach(function (k) {
    h += '<div class="line"><span>' + TXT.items[k] + ' <b>' + stockOf(G, k) + '</b><br><span class="sub">' + TXT.lot[k] + ' · ' + dh(lotPrice(G, k)) + (k === 'milk' ? ' · ' + (CFG.milkDays + (G.up.thermos ? 1 : 0)) + ' ' + U.dShort : '') + '</span></span>' +
     btn('lot:' + k + ':-1', '−', '', ' aria-label="' + U.less + '"') + '<span class="val">' + (basket[k] || 0) + '</span>' + btn('lot:' + k + ':1', '+', '', (basket[k] || 0) < room(G, k) ? ' aria-label="' + U.more_ + '"' : ' disabled') + '</div>';
   });
-  h += btn('detail', detail ? U.sizesBack : U.detail, 'link');
+  if (from === 'mouad') h += btn('detail', detail ? U.sizesBack : U.detail, 'link');
   h += '<div class="row">' + close() + btn('buy', U.order + ' · ' + dh(cost), 'on', cost > 0 && cost <= G.cash ? '' : ' disabled') + '</div>';
   openSheet(h, kind);
  } else if (kind === 'price') {
   var p = title(U.prices) + '<p class="sub tight">' + U.priceRule + '</p>';
   menu(G).forEach(function (k) {
-   p += '<div class="line"><span>' + TXT.products[k] + '</span>' + btn('pr:' + k + ':-0.5', '−', '', G.price[k] > 2 ? ' aria-label="' + U.less + '"' : ' disabled') + '<span class="val">' + dh(G.price[k]) + '</span>' + btn('pr:' + k + ':0.5', '+', '', G.price[k] < maxPrice(G, k) ? ' aria-label="' + U.more_ + '"' : ' disabled') + '</div>';
-   var c = cupCost(G, k); p += '<div class="cup">' + U.cup.replace('{c}', num(c)).replace('{v}', num(G.price[k])).replace('{g}', dh(money(G.price[k] - c))) + '</div>';
+   p += '<div class="line"><span>' + TXT.products[k] + '</span>' + btn('pr:' + k + ':-1', '−', '', G.price[k] > 2 ? ' aria-label="' + U.less + '"' : ' disabled') + '<span class="val">' + dh(G.price[k]) + '</span>' + btn('pr:' + k + ':1', '+', '', G.price[k] < maxPrice(G, k) ? ' aria-label="' + U.more_ + '"' : ' disabled') + '</div>';
+   var c = cupCost(G, k); p += '<div class="cup">' + U.cup.replace('{c}', dec(c)).replace('{v}', num(G.price[k])).replace('{g}', dec(G.price[k] - c) + '\u00a0DH') + '</div>';
   });
   if (has(G, 'gamme')) {
    var short = 0;
@@ -2246,6 +2476,16 @@ function sheet(kind) {
  } else if (kind === 'place') {
   if (!moveTo) moveTo = { d: G.district, s: G.spot };
   openSheet(spotPicker(moveTo.d, moveTo.s, G.vehicle) + close(), kind);
+ } else if (kind === 'pub') {
+  var a = title(U.adTitle) + '<p class="sub">' + U.adRule + (G.free.ad ? '' : ' ' + U.adFree) + '</p>';
+  if (G.ad) a += '<p class="sub"><b>' + U.ads[G.ad.k][0] + '</b> · ' + fill(U.adRuns, G.ad.to - G.day + 1) + '</p>';
+  else if (G.decided) a += '<p class="sub">' + U.noDecision + '</p>';
+  Object.keys(CFG.ads).forEach(function (k) {
+   var price = adPrice(G, k), ok = !G.ad && !G.decided && G.cash >= price;
+   var more = k === 'flyers' && !G.ad ? ' Aujourd’hui : ' + effectWords(predict(G, { type: 'ad', v: k })) + '.' : '';
+   a += '<div class="line"><span>' + U.ads[k][0] + '<br><span class="sub">' + U.ads[k][1] + more + '</span></span>' + btn('ad:' + k, price ? dh(price) : U.freeCost, '', ok ? '' : ' disabled') + '</div>';
+  });
+  openSheet(a + close(), kind);
  } else if (kind === 'gear') {
   var g = title(U.gear);
   if (G.decided) g += '<p class="sub">' + U.noDecision + '</p>';
@@ -2269,7 +2509,7 @@ function sheet(kind) {
  } else if (kind === 'notes') {
   openSheet(title(U.messagesTitle) + morningNotes().map(function (n) { return '<div class="card warn">' + n + '</div>'; }).join('') + close(), kind);
  } else if (kind === 'stageup') {
-  openSheet('<div class="card warn">' + U.stageUp + '</div>' + btn('stageok', U.go, 'main'), kind);
+  openSheet('<div class="card warn">' + fill(U.stageUp, dh(CFG.deposit)) + '</div>' + btn('stageok', U.go, 'main'), kind);
  } else if (kind === 'week') {
   openSheet(title(U.weekTitle) + '<p>' + U.weekPick + '</p>' + weekKinds(G).map(function (k) {
    var g = copy(G); setWeek(g, k, true);
@@ -2430,10 +2670,17 @@ function lossText(r) {
 }
 // what the decision of the day did, even nothing, and why
 function effectText(e) {
+ if (!has(G, 'count') && e.kind === 'upgrade') return U.done_[e.got > 0 ? (e.id === 'thermos' || e.id === 'semi' ? 'faster' : 'more') : 'none'].replace('{t}', U.thing[e.id]);
  if (e.kind !== 'upgrade') return fill(U[(e.kind === 'move' ? 'moved' : 'gamme') + (e.got < 0 ? 0 : 1)], Math.abs(e.got)) + (e.got > 0 ? '' : U.why[e.why] || '');
  if (e.stop > 0 && e.turned > 1) return U.gotCap.replace('{t}', U.stopper[e.id]).replace('{s}', e.stop).replace('{r}', e.turned) + (e.got > 0 ? fill(U.gotToo, e.got) : '');
  if (e.got > 0) return U.got.replace('{t}', U.thing[e.id]).replace('{n}', e.got);
  return U.gotNone.replace('{t}', U.thing[e.id]) + (U.why[e.why] || '');
+}
+// what an advertisement brought so far, against what it cost
+function adText(a) {
+ var t = U.ads[a.k][2], cost = a.cost ? fill(U.adSpent, dh(a.cost)) : U.adOffered;
+ var text = a.clients ? U.adGot.replace('{n}', a.clients).replace('{m}', dh(a.money)) : a.why === 'cap' ? U.adCap : U.adNone;
+ return (a.clients === 1 ? text.replace('clients', 'client') : text).replace('{t}', t).replace('{c}', cost) + (a.stars ? fill(U.adStars, dec(a.stars)) : '') + (a.regs ? fill(U.adRegs, a.regs) : '');
 }
 function reportHtml() {
  var r = G.report, f = r.flow, row = function (a, b, cls) { return '<div class="sum' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
@@ -2456,11 +2703,13 @@ function reportHtml() {
  var twice = r.effect && r.effect.turned > 1 && f && (topLoss(f, G) || [])[0] === 'queue';
  var why = f && !twice ? '<div>' + lossText(r) + '</div>' : '';
  if (r.effect) why += '<div id="effect">' + effectText(r.effect) + '</div>';
+ if (r.ad) why += '<div id="ad">' + adText(r.ad) + '</div>';
+ if (r.share && has(G, 'rival') && has(G, 'count')) why += '<div id="share">' + fill(U.share, r.share) + '</div>';
  if (why) h += '<div class="card warn" id="loss">' + why + '</div>';
  // one message: what matters most (the effect of a decision replaces the advice)
  var say = r.warned ? TXT.round['warn' + Math.min(3, G.run && G.run.seize ? 3 : r.warn)]
-  : r.stageUp ? (r.stageUp === 3 ? '<b>' + U.ready[draft.g === 'f' ? 'f' : 'h'] + ' !</b>' : U.stageUp)
-  : r.back ? fill(U.backNote, r.back) : r.forgiven ? U.forgiven : r.weekDone ? U.weekDone : '';
+  : r.stageUp ? (r.stageUp === 3 ? '<b>' + U.ready[draft.g === 'f' ? 'f' : 'h'] + ' !</b>' : fill(U.stageUp, dh(CFG.deposit)))
+  : r.back ? fill(U.backNote, r.back) : r.forgiven ? U.forgiven : r.weekDone ? U.weekDone : r.goalDone ? U.miniDone : '';
  if (say) say = '<div class="card warn" id="say">' + say + '</div>';
  else if (r.tip && !r.effect) say = '<div class="card warn" id="say"><b>' + U.friend + '</b> ' + fill(U.tips[r.tip.k], r.tip.k === 'short' ? TXT.short[r.tip.v] : r.tip.v) + '</div>';
  var top = f && topLoss(f, G), fix = top && !(G.run && G.run.seize) && r.stageUp !== 3 && fixTarget(top[0]);
@@ -2511,7 +2760,7 @@ var AFTER = {
  morning: function () {
   drawScene();
   if (view.moment === 'pluie' && !reduced && !still) { stopLoop(); raf = requestAnimationFrame(rainLoop); }
-  if (G.ev) eventSheet(); else if (G.stageUp) { sheet('stageup'); lock(); }
+  if (G.ev) eventSheet(); else if (rivalDue(G)) rivalSheet(); else if (G.stageUp) { sheet('stageup'); lock(); }
   else if (G.week && !G.week.chosen && G.stage >= 3) sheet('week');
  },
  run: function () { updateRun(); drawScene(); speedButtons(); startLoop(); }
@@ -2566,11 +2815,14 @@ function click(code) {
  else if (k === 'pin') { if (sheetKind === 'place') { moveTo.s = +v; sheet('place'); } }
  else if (k === 'md') { moveTo = { d: v, s: -1 }; sheet('place'); }
  else if (k === 'domove') { var m = moveTo; moveTo = null; act({ type: 'move', district: m.d, spot: m.s }); }
- else if (k === 's') { basket = {}; moveTo = null; detail = false; if (v === 'stock') pickSize(1); sheet(v); }
+ else if (k === 's') { basket = {}; moveTo = null; detail = false; from = 'mouad'; if (v === 'stock') pickSize(1); sheet(v); }
+ else if (k === 'from') { from = v; detail = false; pickSize(size); sheet('stock'); }
+ else if (k === 'ad') act({ type: 'ad', v: v });
+ else if (k === 'reply') act({ type: 'reply', v: v });
  else if (k === 'size') { pickSize(+v); sheet('stock'); }
  else if (k === 'detail') { detail = !detail; sheet('stock'); }
  else if (k === 'lot') { basket[v] = Math.max(0, (basket[v] || 0) + +p[2]); if (!basket[v]) delete basket[v]; sheet('stock'); }
- else if (k === 'buy') { var lots = basket; basket = {}; act({ type: 'buy', lots: lots }); }
+ else if (k === 'buy') { var lots = basket; basket = {}; act(from === 'brahim' ? { type: 'refill', size: size, from: from } : { type: 'buy', lots: lots }); }
  else if (k === 'pr') act({ type: 'price', p: v, v: G.price[v] + +p[2] });
  else if (k === 'up') act({ type: 'upgrade', id: v });
  else if (k === 'pay') act({ type: 'repay', v: +v });
@@ -2662,6 +2914,7 @@ function loadLevel(n) {
  if (n === 2) {
   G.stage = 2; G.day = 6; G.debt = 0; G.cash = 1100; G.lastRound = 5;
   G.plan.forEach(function (x) { if (x[1] <= 6) G.open[x[0]] = 1; });
+  setMini(G);
  }
  booted = true;
  show('morning'); store();

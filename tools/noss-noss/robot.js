@@ -8,7 +8,8 @@ const E = require('./engine').load();
 function value(g, d, i) {
   const cap = E.CFG.machines[g.up.semi ? 'semi' : 'gift'].rate * E.CFG.gammes[g.gamme].rate * 4;
   const t = E.spotType(d, i);
-  return Math.min(E.estimate(g, d, i), cap) * (t.ref * E.CFG.gammes[g.gamme].price - 2.2);
+  const pay = E.DISTRICTS.find(x => x.id === d).pay;
+  return Math.min(E.estimate(g, d, i), cap) * (t.ref * pay * E.CFG.gammes[g.gamme].price - 2.2);
 }
 function bestSpot(g, avoid) {
   let best = null;
@@ -34,6 +35,9 @@ function neglect(g) {
 // one morning: decisions then open (or stay home); the reference price follows the spot
 function morning(g, opts) {
   if (g.ev) return E.apply(g, { type: 'choose', i: opts.choice || 0 });
+  // Hajj Larbi moves: the answer that fits
+  const answer = E.legal(g).filter(a => a.type === 'reply');
+  if (answer.length) return E.apply(g, { type: 'reply', v: opts.ignoreRival || opts.negligent ? 'none' : { price: 'price', machine: 'quality', promo: 'loyal' }[g.rival.k] });
   if (opts.negligent) return neglect(g);
   const r = g.round;
   // the district to leave: the one a round is in today
@@ -48,17 +52,22 @@ function morning(g, opts) {
     if (danger === g.district) return E.apply(g, { type: 'skip' });
   }
   for (const p of E.menu(g)) {
-    const v = Math.max(p === 'noir' ? E.CFG.minNoir || 0 : 0, Math.round(E.refPrice(g, p)));
+    // the small goal of the day may ask for a dirham more on the black coffee
+    const dearer = p === 'noir' && g.mini && g.mini.k === 'price' && !g.mini.done && g.stage === 2;
+    const v = dearer ? g.mini.target : Math.max(p === 'noir' ? E.CFG.minNoir || 0 : 0, Math.round(E.refPrice(g, p)));
     if (g.price[p] !== v && can(g, { type: 'price', p, v })) E.apply(g, { type: 'price', p, v });
   }
+  const want = g.stage === 2 && g.mini && !g.mini.done ? g.mini.k : '';
   if (low(g) && can(g, { type: 'refill' })) E.apply(g, { type: 'refill' });
+  if (want === 'supplier' && can(g, { type: 'refill', size: 2, from: 'brahim' })) E.apply(g, { type: 'refill', size: 2, from: 'brahim' });
   // pays back once a day of orders would still be there afterwards
   if (g.stage === 1 && g.debt > 0 && g.cash >= g.debt + E.CFG.keep + 200) {
     const a = E.legal(g).filter(x => x.type === 'repay').pop();
     if (a) E.apply(g, a);
   }
   if (!g.up.sign && g.cash > 700) E.apply(g, { type: 'upgrade', id: 'sign' });
-  if (g.stage >= 2 && !g.up.semi && g.cash > 1500 && g.cash < 2400) E.apply(g, { type: 'upgrade', id: 'semi' });
+  if (g.stage >= 2 && !g.up.semi && g.cash > 1500) E.apply(g, { type: 'upgrade', id: 'semi' });
+  if (want === 'ad') E.apply(g, { type: 'ad', v: 'loyalty' });
   return E.apply(g, { type: 'open' });
 }
 function act(g, opts) {
@@ -68,11 +77,12 @@ function act(g, opts) {
   if (g.phase === 'seizure') return E.apply(g, { type: 'stay' });
   return E.apply(g, { type: 'continue' });
 }
-// best starting spot of a new game
+// a new game, at the better of the two places offered at the start (or in a given district)
 function start(seed, vehicle, gamme = 'std', districtId) {
-  const g = E.newGame({ seed, vehicle, gamme, district: districtId || 'maarif', spot: vehicle === 'car' ? 4 : 0 });
-  const b = bestSpot(Object.assign({}, g, { district: '', spot: -1 }), null);
-  return E.newGame({ seed, vehicle, gamme, district: districtId || b.district, spot: districtId ? firstSpot(vehicle, districtId) : b.spot });
+  const make = (district, spot) => E.newGame({ seed, vehicle, gamme, district, spot });
+  if (districtId) return make(districtId, firstSpot(vehicle, districtId));
+  const offered = E.CFG.firstSpots[vehicle].map(spot => ({ spot, v: value(make('maarif', spot), 'maarif', spot) }));
+  return make('maarif', offered.sort((a, b) => b.v - a.v)[0].spot);
 }
 function firstSpot(vehicle, id) { return E.DISTRICTS.find(d => d.id === id).spots.findIndex((s, i) => E.allowed(vehicle, id, i)); }
 
