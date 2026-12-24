@@ -562,6 +562,40 @@ test('16: a damaged save never leaves an empty screen, whichever field is missin
   await page.context().close();
 });
 
+test('18: every first display of a painted scene takes under 2 s with the processor slowed six times', async () => {
+  const context = await browser.newContext({ viewport: VIEWPORTS[1], hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  page.on('pageerror', e => problems.push('pageerror: ' + e.message));
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  const t0 = Date.now();
+  await page.goto(URL);
+  await page.waitForFunction(() => window.__game && document.getElementById('opening'));
+  await page.evaluate(() => document.getElementById('opening').getContext('2d').getImageData(0, 0, 1, 1));
+  const times = { opening: Date.now() - t0 };
+  // in the page: draw, then read a pixel so the canvas work is really done
+  const paint = run => page.evaluate(code => {
+    const start = performance.now();
+    new Function(code)();
+    document.querySelectorAll('canvas').forEach(c => { if (c.width) c.getContext('2d').getImageData(0, 0, 1, 1); });
+    return Math.round(performance.now() - start);
+  }, run);
+  const tapCode = a => `document.querySelector('[data-a="${a}"]').click();`;
+  times.friend = await paint(tapCode('intro'));
+  times.perso = await paint(tapCode('intro'));
+  times.vehicle = await paint(tapCode('to:vehicle'));
+  times.gamme = await paint(tapCode('veh:cart'));
+  times.district = await paint(tapCode('gamme:std'));
+  times.map = await paint(tapCode('district:maarif'));
+  times.morning = await paint('window.__game.loadLevel(1);');
+  await page.evaluate(() => window.__game.still());
+  times.run = await paint(`window.__game.act({ type: 'choose', i: 0 }); window.__game.act({ type: 'open' });`);
+  times.evening = await paint('window.__game.tick(46);');
+  if (SHOTS) console.log('     first display, ms: ' + JSON.stringify(times));
+  for (const [name, ms] of Object.entries(times)) assert.ok(ms < 2000, name + ' took ' + ms + ' ms');
+  await context.close();
+});
+
 test('11: the 15 events follow their fairness rules', async () => {
   const seen = new Set(), drawn = ['A1', 'M1', 'H9', 'F1'];
   for (const seed of SEEDS) for (const [vehicle, ignore] of [['car', false], ['cart', false], ['car', true]]) {
