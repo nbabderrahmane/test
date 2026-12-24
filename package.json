@@ -4,7 +4,6 @@
   "version": "0.1.0",
   "description": "Mini-jeux HTML5 (un fichier par jeu)",
   "scripts": {
-    "test": "node tests/run-all.js",
-    "levels:tri-couleurs": "node tools/gen-levels.js --write"
+    "test": "node tests/run-all.js"
   }
 }
