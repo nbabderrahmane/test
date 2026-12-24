@@ -31,7 +31,7 @@ Les chiffres sont des valeurs de départ. Seule l'étape 1 a été vérifiée à
 
 - **Le rêve** : partir d'une machine prêtée et devenir le café dont tout le quartier parle.
 - **Trois piliers** : « Chez nous » · « Tu décides, le café tourne » · « On tombe, on repart ».
-- **Le joueur crée son personnage** : genre, âge, prénom, quartier de départ. Tout reste sur le téléphone ; rien n'est envoyé.
+- **Le joueur crée son personnage** : prénom et genre au départ, puis quartier ; âge et nom du café au premier bilan. Tout reste sur le téléphone ; rien n'est envoyé.
 - **Ouverture en 40 secondes** : des réussites défilent sur le téléphone, « C'est mon tour » → le message de Yassine (« j'ai une machine qui ne tourne pas, j'ai pensé à toi ») → le prêt de Khalti Fatima → coffre ou carriole → gamme → emplacement. On joue.
 - **Huit personnages**, chacun porte un système : Yassine (conseils), Khalti Fatima (prêt familial), Si Brahim (grossiste), le patron du café d'en face (concurrence), Imane (première employée), le banquier, l'investisseuse, Mouad l'épicier (qui prévient des tournées). La commune n'a pas de visage : seulement des avis neutres.
 - **Sept actes**, calés sur les étapes : l'histoire avance quand le jeu débloque quelque chose.
@@ -142,7 +142,7 @@ Repris de la version 1, adapté à un jeu sans service au doigt :
 
 ## 8. Le poids
 
-Le propriétaire autorise 1 Mo et plus pour ce jeu. Estimation actuelle : environ 160 à 180 Ko avec les 36 quartiers, les saisons, les cinq modèles et les 109 événements. Le poids n'est plus une contrainte de conception ; on garde un fichier unique, sans réseau, et un contrôle du poids dans les tests pour rester léger sur un réseau lent.
+Le propriétaire autorise 1 Mo et plus pour ce jeu. Le lot 1 pèse 148 Ko avec 4 quartiers (un test le limite à 150 Ko). Estimation pour le jeu complet, à revoir : nettement plus, avec les 36 quartiers, les saisons, les cinq modèles et les 109 événements. Le poids n'est plus une contrainte de conception ; on garde un fichier unique, sans réseau, et un contrôle du poids dans les tests pour rester léger sur un réseau lent.
 
 ## 9. Lots
 

@@ -60,3 +60,23 @@ Confirmé : le rhabillage n'a pas touché au moteur (bloc identique octet pour o
 | 10 | Débordements à 320 px | « Rembourser » coupé à trois boutons (l.1576) ; « 7 % » sur deux lignes (l.1647) ; « Californie » touche les bords (l.1508) | marges, espace insécable ; `checkScreen` compare aussi le texte à son bouton |
 | 11 | Le test 18 ne vérifie pas que le dessin existe | des toiles vides passeraient | vérifier que chaque toile contient plusieurs couleurs ; seuil à 600 ms |
 | 12 | Restes de l'ancien habillage | `placeName` jamais appelée ; `TXT.title`, `city`, `shop`, `phoneDown`, `today` inutilisés ; `WHO` hors du bloc ART | supprimer, déplacer |
+
+## Troisième revue Opus (24 décembre 2026, commit 72eff41)
+
+**Verdict : livrable après corrections.** `npm test` 21/21, 147 878 octets, test 18 entre 228 et 487 ms pour 600. Aucun test affaibli. Contrôles Haiku passés (tests, poids, réseau, messages), écarts de documentation corrigés.
+
+**Les douze défauts de la seconde revue** : onze corrigés, chacun avec un test rouge sur l'ancien code ; le n° 5 (double appui) ne l'est qu'en partie, voir n° 1 ci-dessous. L'annulation de gamme le même matin n'est pas exploitable (20 000 suites aléatoires, aucun gain).
+
+| # | Gravité | Défaut | Décision |
+|---|---|---|---|
+| 1 | Avant livraison | Un double appui sur « Fermer » d'une feuille (Stock, Prix, Matériel, Menu) ou sur un choix d'événement ouvre la journée, ce qui ne s'annule pas. | Verrou aussi à la fermeture d'une feuille ; test 21 étendu. |
+| 2 | Avant livraison | Essayer plusieurs gammes le même matin fait payer plusieurs fois (jusqu'à 660 DH au lieu de 180). | Tant que rien n'est acheté, le coût se calcule depuis la gamme du matin ; test : tout chemin vers Premium coûte pareil. |
+| 3 | Mineur | Trois appuis rapides sur « C'est mon tour » sautent l'écran de Yassine. | Verrou. |
+| 4 | Mineur | Des clients sont servis loin du comptoir. | Seul le premier de la file part. |
+| 5 | Mineur | À 320 px, étape 2, la scène du matin tombe à 116 px. | Un seul message visible dans ce cas ; test 14 étendu. |
+| 6 | Mineur | Une image sans clients au changement de créneau. | Restaurer la file avant de peindre. |
+| 7 | Équilibre | En carriole, Classique n'est la meilleure gamme nulle part. | Classique devient la meilleure en rue dense ; test 17 à 20 graines. |
+
+**Écarts d'équilibre à reporter dans `systemes.md`** : débit Premium 0,8 → 0,86 ; attrait Premium bureaux 0,9 → 1,2, école 0,5 → 0,75 ; coefficient des quartiers aisés 0,85 / 1 / 1,3.
+
+**Non vérifié** : vrai téléphone, webview de la super-app, densité 3, stockage fourni par l'hôte.

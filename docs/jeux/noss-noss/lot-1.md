@@ -12,7 +12,7 @@
 Quand deux documents se contredisent, le plus haut dans cette liste gagne. La règle de commune de `systemes.md` §10 (jauge, autorisation payante) est **remplacée** par la section 3 bis de la fiche.
 
 ## Règles du dépôt
-`AGENTS.md` s'applique en entier, sauf la limite de poids (dérogation : 1 Mo ; viser moins de 120 Ko pour ce lot). Un seul fichier, vanilla, aucun réseau, portrait 320 à 430 px sans défilement de page, cibles ≥ 44 px, événements pointer, couleur jamais seule, texte français court, code et commentaires en anglais. Reprendre telles quelles les conventions de `games/semailles/index.html` : sauvegarde durable (`rev`, `MJ_CONFIG.storage`, `postMessage save`), `window.__game`, forme des `postMessage`. Clé `mj:noss-noss:v1`. Charte visuelle : `docs/design/DESIGN-SYSTEM.md`, direction « Soleil ».
+`AGENTS.md` s'applique en entier, sauf la limite de poids (dérogation : 1 Mo ; viser moins de 120 Ko pour ce lot ; cible non tenue après l'habillage, voir les mises à jour). Un seul fichier, vanilla, aucun réseau, portrait 320 à 430 px sans défilement de page, cibles ≥ 44 px, événements pointer, couleur jamais seule, texte français court, code et commentaires en anglais. Conventions (reprises de `semailles`, jeu archivé depuis, commit 35a1e96) : sauvegarde durable (`rev`, `MJ_CONFIG.storage`, `postMessage save`), `window.__game`, forme des `postMessage`. Clé `mj:noss-noss:v1`. Charte visuelle : `docs/design/DESIGN-SYSTEM.md`, direction « Soleil ».
 
 ## Ce que contient le lot
 
@@ -89,4 +89,6 @@ En cas de désaccord avec le texte ci-dessus, ces points priment.
 - **Ouverture** : deux écrans d'histoire, puis prénom et genre sur un seul écran ; l'âge et le nom du café se règlent au premier bilan. Première vente en moins de 30 secondes, mesurée par un test.
 - **Tournée de la commune** : 5 journées (le « environ une semaine » du propriétaire).
 - **Crochets** : en plus de ceux listés, `still` et `pin` existent pour les tests ; les niveaux portent `goal`, `min`, `max`.
+- **Personnage** : le point 2 du lot est remplacé : seuls prénom et genre sont demandés à l'ouverture.
+- **Poids** : 148 Ko après l'habillage de la direction B ; le test 10 limite à 150 Ko.
 - **Défauts à corriger** : `docs/qa/NOSS-NOSS-LOT-1-REVUE.md`.
