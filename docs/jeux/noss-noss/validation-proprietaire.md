@@ -109,3 +109,11 @@ Décisions de la session principale (délégation) :
 - Il approuve : clients par jour et clients perdus.
 
 Décisions de la session principale : le bilan des premiers jours parle en caisse (encaissé, dépensé, rendu, il te reste) ; la marge par produit s'ouvre avec la leçon du prix ; toute mécanique est annoncée par un personnage avant de pouvoir coûter quelque chose ; le parcours complet est écrit dans `parcours.md`.
+
+### Le crédit de famille : la confiance, pas les intérêts (propriétaire, 24 décembre 2026)
+Avant d'avoir accès à la banque ou à un investisseur, le seul recours en cas de besoin d'argent est la famille et les proches. Pas de frais, pas d'impatience : c'est la réputation qui joue.
+- Tant que Khalti Fatima n'est pas remboursée, le prêteur suivant dit « tu n'as pas encore payé ta tante » et ne donne qu'une partie de ce qu'on demande.
+- Échelle indicative donnée par le propriétaire : 1er prêt 1 500 DH (Khalti Fatima) ; 2e prêteur, 750 DH au plus ; 3e, 200 DH au plus ; 4e : « tu ne paies personne, je ne te donne rien ».
+- Sans plus personne, il reste deux issues : arrêter, ou appeler Yassine. Yassine dit : « vends la machine, tu me rembourseras après ».
+- Après la vente de la machine, la seule activité possible est de repartir avec une bouilloire : thé et sandwichs. C'est le filet de sécurité du jeu, pas une fin.
+- Rembourser rétablit la confiance (à régler : plafonds qui remontent quand on a payé).
