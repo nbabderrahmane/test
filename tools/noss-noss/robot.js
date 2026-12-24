@@ -1,16 +1,12 @@
 'use strict';
-// Simple player: restocks under a threshold, keeps the reference prices, stands at the best allowed
-// spot, leaves a district during a round (unless opts.ignore). Never embedded in the game.
+// The players of the tests. They only use what a player sees: the words of the price sheet, the forecasts and
+// past takings on the map, and the effect announced on each button. Never embedded in the game.
 //   node tools/noss-noss/robot.js [seeds]     prints the balance table
+// opts.simple: never touches a price and never moves (stays home while the commune is there).
 const E = require('./engine').load();
 
-// expected daily margin of a spot for this state
-function value(g, d, i) {
-  const cap = E.CFG.machines[g.up.semi ? 'semi' : 'gift'].rate * E.CFG.gammes[g.gamme].rate * 4;
-  const t = E.spotType(d, i);
-  const pay = E.DISTRICTS.find(x => x.id === d).pay;
-  return Math.min(E.estimate(g, d, i), cap) * (t.ref * pay * E.CFG.gammes[g.gamme].price - 2.2);
-}
+// "about N clients a day", as written on the card of a spot
+function clients(g, district, spot) { return E.forecast(Object.assign({}, g, { district, spot })); }
 function bestSpot(g, avoid) {
   let best = null;
   for (const d of E.DISTRICTS) {
@@ -18,7 +14,7 @@ function bestSpot(g, avoid) {
     d.spots.forEach((s, i) => {
       if (!E.allowed(g.vehicle, d.id, i)) return;
       // a small preference for the current district, so the regulars are not thrown away
-      const v = value(g, d.id, i) * (d.id === g.district && i === g.spot ? 1.08 : 1);
+      const v = clients(g, d.id, i) * (d.id === g.district && i === g.spot ? 1.08 : 1);
       if (!best || v > best.v) best = { district: d.id, spot: i, v };
     });
   }
@@ -32,30 +28,44 @@ function neglect(g) {
   if (g.stage === 1 && g.debt > 0 && g.cash >= g.debt + E.CFG.keep) E.apply(g, { type: 'repay', v: g.debt });
   return E.apply(g, { type: 'open' });
 }
-// one morning: decisions then open (or stay home); the reference price follows the spot
+// one morning: decisions then open (or stay home)
 function morning(g, opts) {
   if (g.ev) return E.apply(g, { type: 'choose', i: opts.choice || 0 });
-  // Hajj Larbi moves: the answer that fits
-  const answer = E.legal(g).filter(a => a.type === 'reply');
-  if (answer.length) return E.apply(g, { type: 'reply', v: opts.ignoreRival || opts.negligent ? 'none' : { price: 'price', machine: 'quality', promo: 'loyal' }[g.rival.k] });
+  // Hajj Larbi moves: the answer the sheet announces as the most profitable, if any is
+  if (E.legal(g).some(a => a.type === 'reply')) {
+    let best = { v: 'none', dh: 0 };
+    if (!(opts.simple || opts.ignoreRival || opts.negligent)) for (const v of ['price', 'quality', 'loyal']) {
+      const p = E.replyPreview(g, v);
+      if (p.dh > best.dh) best = { v, dh: p.dh };
+    }
+    return E.apply(g, { type: 'reply', v: best.v });
+  }
   if (opts.negligent) return neglect(g);
   const r = g.round;
   // the district to leave: the one a round is in today
   const danger = !opts.ignore && r && g.day >= r.from && g.day <= r.to ? r.district : null;
   if (!opts.ignore) {
-    const target = bestSpot(g, danger);
-    const better = target.v > value(g, g.district, g.spot) * 1.25;
-    if ((danger === g.district || better) && (target.district !== g.district || target.spot !== g.spot)) {
-      const move = { type: 'move', district: target.district, spot: target.spot };
-      if (can(g, move)) E.apply(g, move);
+    if (!opts.simple) {
+      const target = bestSpot(g, danger);
+      // moving would lose the regulars the small goal of the day asks for
+      const stay = g.mini && g.mini.k === 'habit' && !g.mini.done;
+      const better = !stay && target.v > clients(g, g.district, g.spot) * 1.25;
+      if ((danger === g.district || better) && (target.district !== g.district || target.spot !== g.spot)) {
+        const move = { type: 'move', district: target.district, spot: target.spot };
+        if (can(g, move)) E.apply(g, move);
+      }
     }
     if (danger === g.district) return E.apply(g, { type: 'skip' });
   }
-  for (const p of E.menu(g)) {
-    // the small goal of the day may ask for a dirham more on the black coffee
-    const dearer = p === 'noir' && g.mini && g.mini.k === 'price' && !g.mini.done && g.stage === 2;
-    const v = dearer ? g.mini.target : Math.max(p === 'noir' ? E.CFG.minNoir || 0 : 0, Math.round(E.refPrice(g, p)));
-    if (g.price[p] !== v && can(g, { type: 'price', p, v })) E.apply(g, { type: 'price', p, v });
+  if (!opts.simple) for (const p of E.menu(g)) {
+    // until the sheet says "prix d'ici"; the small goal of the day may ask for a dirham more on the black coffee
+    const goal = p === 'noir' && g.mini && g.mini.k === 'price' && !g.mini.done && g.stage === 2;
+    if (goal) { if (g.price[p] !== g.mini.target) E.apply(g, { type: 'price', p, v: g.mini.target }); continue; }
+    for (let i = 0; i < 40 && E.priceWord(g, p) !== 1; i++) {
+      const move = { type: 'price', p, v: g.price[p] + (E.priceWord(g, p) ? -1 : 1) };
+      if (!can(g, move)) break;
+      E.apply(g, move);
+    }
   }
   const want = g.stage === 2 && g.mini && !g.mini.done ? g.mini.k : '';
   if (low(g) && can(g, { type: 'refill' })) E.apply(g, { type: 'refill' });
@@ -67,7 +77,10 @@ function morning(g, opts) {
   }
   if (!g.up.sign && g.cash > 700) E.apply(g, { type: 'upgrade', id: 'sign' });
   if (g.stage >= 2 && !g.up.semi && g.cash > 1500) E.apply(g, { type: 'upgrade', id: 'semi' });
-  if (want === 'ad') E.apply(g, { type: 'ad', v: 'loyalty' });
+  if (want === 'ad') {
+    const ads = E.legal(g).filter(a => a.type === 'ad');
+    if (ads.length) E.apply(g, ads.find(a => E.adPreview(g, a.v).cups > 0) || ads[ads.length - 1]);
+  }
   return E.apply(g, { type: 'open' });
 }
 function act(g, opts) {
@@ -81,7 +94,7 @@ function act(g, opts) {
 function start(seed, vehicle, gamme = 'std', districtId) {
   const make = (district, spot) => E.newGame({ seed, vehicle, gamme, district, spot });
   if (districtId) return make(districtId, firstSpot(vehicle, districtId));
-  const offered = E.CFG.firstSpots[vehicle].map(spot => ({ spot, v: value(make('maarif', spot), 'maarif', spot) }));
+  const offered = E.CFG.firstSpots[vehicle].map(spot => ({ spot, v: E.dayMargin(make('maarif', spot)).dh }));
   return make('maarif', offered.sort((a, b) => b.v - a.v)[0].spot);
 }
 function firstSpot(vehicle, id) { return E.DISTRICTS.find(d => d.id === id).spots.findIndex((s, i) => E.allowed(vehicle, id, i)); }
@@ -98,7 +111,7 @@ function play(g, { days = 60, stop, ...opts } = {}) {
   }
   return { g, reached };
 }
-module.exports = { E, start, play, act, value, bestSpot };
+module.exports = { E, start, play, act, bestSpot };
 
 if (require.main === module) {
   const n = Number(process.argv[2] || 20);

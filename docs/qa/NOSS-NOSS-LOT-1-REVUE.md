@@ -133,3 +133,9 @@ Passés : tests, poids, aucun réseau, stockage, aléa à graine, postMessage, c
 
 ## Non vérifié
 Vrai téléphone, webview, vraies sauvegardes du lot 1, débutants.
+
+## Corrections (24 décembre, soir)
+Les 17 défauts sont déclarés corrigés par le codeur, tests 64 à 83. Vérifié par la session principale : `npm test` 82/82, 214 442 octets (test à 300 Kio).
+Constantes : caution 8 500 → 7 400 ; `dense.aff.eco` 0,8 ; Derb Ghallef prix 0,9 ; Californie passage 0,8 et prix 1,15 ; Ville Verte 0,78 et 1,15 ; Maârif passage 1,09.
+Local : robot au jour 15 (15 à 17), joueur simple au jour 20 (21 au pire).
+**Ces corrections n'ont pas été relues par Opus.** Doutes ouverts : « passent » affiche environ 1 000 pour 50 à 80 arrêts ; Premium en carriole atteint le local dès le jour 10 à 12 ; « 10 sur 10 » possible un jour de riposte sans concurrent ; l'effet prévu est une moyenne de cinq tirages.
