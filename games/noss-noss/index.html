@@ -92,7 +92,7 @@ button.small{font-size:14px;min-height:44px}
 .stacks .now{border-color:currentColor;font-weight:800}
 .stacks b{font-weight:400}
 .row>button.small{padding:2px;font-size:13px}
-.tabs{gap:4px}.tabs>button{font-size:12px;padding:0}
+.tabs{gap:4px}.tabs>button{flex:1 1 auto;min-width:auto;font-size:11px;padding:0 4px;line-height:1.2;white-space:normal}.tabs>button:last-child{min-width:44px}
 .gaugebar{display:block;height:8px;border:2px solid currentColor;border-radius:5px;text-decoration:none;overflow:hidden;margin-top:4px}
 .gaugebar i{display:block;height:100%;background:currentColor}
 #goal small{display:block;font-size:11px}
@@ -102,6 +102,8 @@ button.small{font-size:14px;min-height:44px}
 .gauge i{width:13px;height:13px;border:2px solid var(--nuit);border-radius:50%}
 .gauge i.f{background:var(--nuit)}
 .gauge em{font-size:13px;white-space:nowrap}
+.gauge i{flex:none}.gauge.long{flex-wrap:wrap}.gauge.long em{flex-basis:100%;white-space:normal;line-height:1.15}
+@media (max-height:620px){#sheet .scene.map.low{height:90px;min-height:0}.gauge.long em{font-size:12px}}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .acts button{padding:1px;font-size:11.5px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .acts svg{width:20px;height:20px;fill:currentColor}
@@ -167,7 +169,7 @@ var TXT = {
  },
  crowd: { road: 'Automobilistes, matin et soir', station: 'Routiers et pressés, toute la journée', exit: 'Départs du matin, retours du soir', dense: 'Voisins, surtout le soir', office: 'Salariés, matin et midi', factory: 'Ouvriers, tôt le matin', school: 'Élèves et profs, petits budgets', market: 'Gens qui font les courses, à midi' },
  comp: { cafe: 'café voisin', chain: 'franchise' },
- expo: { low: ['rare', 1], mid: ['parfois', 3], high: ['souvent', 5] },
+ expo: { low: ['rare', 1], mid: ['parfois', 3], high: ['souvent', 5], strict: ['très sévère : elle te fait partir tout de suite, sans avertir', 5] },
  slotShort: ['Matin', 'Midi', 'Ap.-m.', 'Soir'],
  upgrades: { sign: ['Enseigne', 'plus de passants s’arrêtent'], thermos: ['Thermos et glacière', 'sert plus vite, lait 1 jour de plus'], parasol: ['Parasol', 'plus de monde, moins gêné par la pluie'], semi: ['Machine semi-pro', 'sert plus vite, meilleur café'] },
  intro: {
@@ -189,6 +191,7 @@ var TXT = {
   C4: ['Grosse commande', 'Un bureau veut 40 cafés noirs demain. Il faut 40 doses, gobelets et sucres.', 'Accepter', 'Refuser'],
   H11: ['Vendredi midi', 'Le quartier déjeune en famille : moins de monde.', 'Fermer à midi', 'Rester ouvert']
  },
+ chase: { when: ['le matin', 'à midi', 'l’après-midi'], text: 'La commune t’a fait partir {w}. Tu as perdu la suite de la journée : environ {d}.', back: ' Demain, tu repars de ton ancienne place.' },
  round: {
   soon: 'Mouad : « La commune passe ici dès demain. Change de quartier : au 3e avertissement, elle saisit. »',
   here: 'Tournée ici jusqu’au jour ',
@@ -235,7 +238,7 @@ var TXT = {
    stock: 'Le lait ne se garde pas : prends juste ce qu’il faut.', thermos: 'Avec un thermos, tu sers plus vite.', repay: 'Qui rend, on lui reprête.',
    count: 'Regarde qui passe, s’arrête et repart.', price: 'Vendu moins coûté : c’est ce que tu gagnes.', sign: 'La publicité fait s’arrêter plus de monde.',
    place: 'Changer de place : la décision du jour.', rival: 'Hajj Larbi prévient la veille.', supplier: 'Si Brahim : moins cher, livré demain.',
-   semi: 'La semi-pro sert plus vite.', wear: 'Une machine usée tombe en panne.', round: 'La commune : au 3e avertissement, elle saisit.'
+   cfc: 'À CFC ça paie bien. Mais la commune ne discute pas.', semi: 'La semi-pro sert plus vite.', wear: 'Une machine usée tombe en panne.', round: 'La commune : au 3e avertissement, elle saisit.'
   },
   repaidTo: 'Rendu à {}', lentBy: 'Prêté par {}',
   goal: 'Objectif', rule: 'La commune : un avertissement poli, puis on s’absente le temps de la tournée. Trois avertissements : saisie.',
@@ -327,6 +330,7 @@ var TXT = {
    rival: 'Des gens sont allés chez le concurrent.', hajj: 'Des gens sont allés chez Hajj Larbi.', unseen: 'Beaucoup de gens sont passés sans te remarquer.', moved: 'Tu as changé de place : la matinée est perdue.', home: 'Tu n’as pas ouvert.'
   }, movedRound: ' La commune passe là-bas jusqu’au jour {}.',
   weekTitle: 'But de la semaine', weekPick: 'Choisis ce que tu veux réussir en 7 jours.', weekDone: '<b>But de la semaine réussi !</b> Choisis le suivant demain.',
+  strictRisk: ' CFC : un jour sur trois, journée coupée.',
   moveLost: 'Partir d’ici : matinée perdue, aucune vente avant midi.', moveFree: 'En voiture, ta matinée n’est pas perdue.', moveHabit: ' Tes {} habitués restent ici.', moveHere2: 'Aller ici sans la matinée',
   matchCap: ' Ta machine sert {} cafés par moment.', eveStock: ' cafés de stock', eveClients: ' % de clients ce soir',
   fx: { cl: ' % de clients', cap: 'service', cost: 'café +', hab: 'habitués', st: 'doses de café', us: 'usure', order: 'demain' },
@@ -421,6 +425,8 @@ var CFG = {
   tipItem: { thermos: 'thermos', semi: 'semi', sign: 'sign', cooler: 'thermos' },
   announced: ['A1', 'H9', 'H11'],  // the first one of each is told the day before and costs nothing
   // relatives lend from day `from`, in this order; `share` of what is missing, at most `caps`, by the number not repaid yet
+  // strict district: the commune comes on `chance` of the open days and sends you away at tick `tick` of one of the first three times of day
+  strict: { chance: 1 / 3, tick: 8 },
   lend: { from: 5, people: ['khalti', 'rachid', 'mouad'], share: [1, 1 / 2, 1 / 3], caps: [1500, 750, 200] },
   helpDays: 4,                  // the free help when nothing is left, once, in the first days
   // the last way out: Yassine's machine is sold, the stand carries on with a kettle
@@ -452,7 +458,11 @@ var DISTRICTS = [
   { id: 'californie', name: 'Californie', note: 'Villas, on paie plus cher', foot: 0.66, pay: 1.33, aff: { eco: 0.85, std: 1, prem: 1.3 }, boost: { office: 0.93, school: 1.31, exit: 1.06 }, map: ['VHVVHOOV', 'HS.HV..O', '...V..HH', '====t===', 'V.H..HVH', 'HV..VH.V', 'G.P=====', 'VHH=X.HV'],
     spots: [['school', 2, 1], ['office', 5, 1], ['dense', 1, 4], ['road', 4, 4, 'La Colline'], ['station', 1, 6], ['exit', 4, 7]] },
   { id: 'villeverte', name: 'Ville Verte', note: 'Calme, université et usine', foot: 0.96, pay: 1.01, aff: { eco: 1, std: 1, prem: 1.1 }, boost: { school: 1.45, factory: 1.45, office: 1.06, road: 0.8 }, map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
-    spots: [['office', 3, 1], ['school', 3, 2, 'Université internationale'], ['factory', 6, 3], ['road', 1, 5], ['station', 1, 6], ['exit', 5, 7, 'Sortie d’autoroute']] }
+    spots: [['office', 3, 1], ['school', 3, 2, 'Université internationale'], ['factory', 6, 3], ['road', 1, 5], ['station', 1, 6], ['exit', 5, 7, 'Sortie d’autoroute']] },
+  // Casa Finance City: the dearest cup and the harshest commune. `hours` shapes the passers-by of the day
+  { id: 'cfc', name: 'CFC', note: 'Tours de bureaux : très cher payé', strict: true, foot: 0.8, pay: 1.55, aff: { eco: 0.6, std: 1, prem: 1.45 }, hours: [1.2, 1.2, 0.7, 0.2], boost: { road: 1.85, dense: 0.8 },
+    crowd: { office: 'Cadres, matin et midi', road: 'Cadres en voiture, surtout le matin', dense: 'Arrêt du tram, matin et midi' }, map: ['VOOVOOVV', 'VOOVOOVV', '====t===', 'VVV.O.OO', 'V.V...OO', '===..===', 'OO.V.VOO', 'OO.VXVOO'],
+    spots: [['office', 2, 1, 'Pied des tours'], ['road', 1, 4, 'Anfa Park'], ['dense', 4, 5, 'Arrêt du tram']] }
 ];
 var EV = [ // id, sign, first stage; effects per choice: [key, value, days, start offset]
   { id: 'C3', s: '+', st: 1, fx: [[['ca', -2], ['hab', 2]], [['hab', 1], ['rep', 0.1]]], ok: function (g) { return g.stay >= 5; } },   // stay = days with sales in a row, here
@@ -477,7 +487,7 @@ function hashRng(seed) {
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   };
 }
-var R_DAY = 1, R_MIX = 2, R_EV = 3, R_ROUND = 4, R_PICK = 5, R_RIVAL = 6;
+var R_DAY = 1, R_MIX = 2, R_EV = 3, R_ROUND = 4, R_PICK = 5, R_RIVAL = 6, R_STRICT = 7;
 
 // ---- helpers -----------------------------------------------------------------------------------
 function district(id) { for (var i = 0; i < DISTRICTS.length; i++) if (DISTRICTS[i].id === id) return DISTRICTS[i]; return null; }
@@ -490,6 +500,8 @@ function shareOf(g, p) { return g.kettle ? CFG.fall.share[p] : CFG.products[p].s
 function spotKey(g) { return g.district + ':' + g.spot; }
 // what a district does to one kind of place (a busy university, a factory that fills the pavement)
 function boost(d, i) { var x = district(d); return x.boost && x.boost[x.spots[i][0]] || 1; }
+// people passing by one place at one time of day
+function footfall(d, i, slot) { var h = district(d).hours; return spotType(d, i).p[slot] * boost(d, i) * (h ? h[slot] : 1); }
 function regulars(g) { return g.reg[spotKey(g)] || 0; }
 // the regulars who come at one time of day: over the day they add up to the number shown
 function habitAt(g, slot) { return Math.floor((Math.round(regulars(g)) + slot) / CFG.slots); }
@@ -534,7 +546,7 @@ function slotDemand(g, d, i, slot, noise) {
   var q = CFG.machines[g.up.semi ? 'semi' : 'gift'].quality;
   var fq = g.kettle ? CFG.fall.draw : clamp(1 + 0.2 * (q - gm.quality), 0.4, 1.3);   // fewer people come for a tea
   var home = district(d).aff;   // well-off districts lean to the better coffee
-  return t.p[slot] * boost(d, i) * t.aff[g.gamme] * (home ? home[g.gamme] : 1) * draw * share * price * fq * noise;
+  return footfall(d, i, slot) * t.aff[g.gamme] * (home ? home[g.gamme] : 1) * draw * share * price * fq * noise;
 }
 function estimate(g, d, i) { var n = 0; for (var s = 0; s < CFG.slots; s++) n += slotDemand(g, d, i, s, 1); return Math.round(n); }
 function has(g, k) { return g.open[k] > 0; }
@@ -734,7 +746,7 @@ function newGame(o) {
     loans: { khalti: { lent: CFG.loan, back: 0, paid: 0 }, rachid: { lent: 0, back: 0, paid: 0 }, mouad: { lent: 0, back: 0, paid: 0 }, yassine: { lent: 0, back: 0, paid: 0 } },
     stock: { coffee: 0, cups: 0, sugar: 0, bread: 0 }, milk: [], price: {}, up: {}, wear: 0, stars: CFG.starsStart, reg: {}, stay: 0,
     warn: 0, round: null, lastRound: 0, gammeWas: null, mods: [], order: 0, ev: null, seen: {}, log: [], run: null, report: null,
-    spent: 0, moved: false, helped: 0, seized: 0, notice: '', stageUp: 0,
+    spent: 0, before: null, moved: false, helped: 0, seized: 0, notice: '', stageUp: 0,
     unit: { coffee: 0, milk: 0, cups: 0, sugar: 0, bread: 0 }, acc: null, kettle: false, sandwich: false, tab: 0, tabDay: 0, start: null, week: null, best: 0, bestServed: 0, bestSales: 0, fix: '', lastTip: '',
     told: { milk: 0, wear: 0, round: 0 },   // the day each costly mechanic was explained
     free: { milk: 0, stars: 0, service: 0, move: 0, ad: 0, rival: 0, brahim: 0, rescue: 0 },   // the day each free first try was used
@@ -752,6 +764,7 @@ function newGame(o) {
   return g;
 }
 function startDay(g, rng) {
+  if (g.report && g.report.chased) goBack(g);
   g.phase = 'morning'; g.day++; g.decided = false; g.bet = null; g.spent = 0; g.moved = false; g.gammeWas = null; g.run = null; g.report = null; g.ev = null; g.notice = '';
   g.mods = g.mods.filter(function (m) { return m[3] >= g.day; });
   g.acc = newBooks(g.cash); g.fix = ''; g.stageUp = 0;
@@ -807,7 +820,7 @@ function rivalMorning(g, rng) {
 }
 function drawRound(g, rng) {
   var c = CFG.round, since = g.day - g.lastRound;
-  if (g.round || !g.told.round || g.day <= g.told.round || since < c.quiet || badOn(g, g.day - 1)) return;
+  if (district(g.district).strict || g.round || !g.told.round || g.day <= g.told.round || since < c.quiet || badOn(g, g.day - 1)) return;
   if (since < c.force && rng(g.day, R_ROUND) >= c.chance[spotType(g.district, g.spot).expo]) return;
   g.round = { district: g.district, from: g.day + 1, to: g.day + c.days, warned: false, abused: false };
   logEv(g, 'L1', '-');
@@ -870,14 +883,36 @@ function openDay(g, rng, closed) {
   if (!closed && rivalHere(g) && !g.rival.free) { var fee = CFG.rival.fee[g.rival.reply]; if (fee) pay(g, fee, 'fees'); }
   var lost = g.moved ? CFG.vehicles[g.vehicle].lostSlot : 0;
   if (lost && !closed && !g.free.move) { g.free.move = g.day; lost = 0; }   // the first move costs no morning
-  g.run = { from: lost, slot: closed ? CFG.slots : lost, tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: !!closed, warned: false, seize: false, t: 0, last: [],
+  g.run = { from: lost, slot: closed ? CFG.slots : lost, tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: !!closed, chase: 0, chased: 0, lostDh: 0, warned: false, seize: false, t: 0, last: [],
     f: { pass: 0, stop: 0, price: 0, rival: 0, hajj: 0, away: 0, unseen: 0 } };
+  // strict district: does the commune come today, and at which time of day (stored as slot + 1)
+  if (!closed && district(g.district).strict && rng(g.day, R_STRICT) < CFG.strict.chance) g.run.chase = lost + Math.floor(rng(g.day, R_STRICT, 1) * (CFG.slots - 1 - lost)) + 1;
   // the hours not worked (morning lost moving, day at home): those customers are missed
-  for (var s = 0; s < g.run.slot; s++) {
-    var missed = slotCrowd(g, rng, s);
-    g.run.f.pass += missed.pass; g.run.f.away += missed.ref; g.run.f.unseen += missed.pass - missed.ref;
-  }
+  for (var s = 0; s < g.run.slot; s++) miss(g, rng, s);
   if (closed) endDay(g, rng); else startSlot(g, rng);
+}
+function miss(g, rng, slot) {
+  var missed = slotCrowd(g, rng, slot);
+  g.run.f.pass += missed.pass; g.run.f.away += missed.ref; g.run.f.unseen += missed.pass - missed.ref;
+}
+// Sent away: the till is kept, the rest of the day is lost. Never a warning, never a seizure.
+function chase(g, rng) {
+  var r = g.run, twin = copy(g);
+  twin.run.chase = 0;
+  while (twin.phase === 'run') tick(twin, rng);
+  r.lostDh = Math.round(twin.report.rev - r.rev); r.chased = r.chase;
+  if (r.f) {
+    var left = r.queue - r.arrived;
+    r.f.stop -= left; r.f.away += left;
+    for (var s = r.slot + 1; s < CFG.slots; s++) miss(g, rng, s);
+  }
+  endDay(g, rng);
+}
+// the morning after being sent away: back to the place held before going to the strict district
+function goBack(g) {
+  if (!g.before) return;
+  g.district = g.before.district; g.spot = g.before.spot; g.before = null; g.stay = 0;
+  g.leftDay = !g.rivalHome || g.district === g.rivalHome ? 0 : g.leftDay || g.day;
 }
 // One time of day. `pass` is the footfall of the place, whatever the sign or the advertising. Those who
 // stop are the queue; the others did not notice the stand (unseen), went next door (rival) or to Hajj Larbi,
@@ -890,7 +925,7 @@ function slotCrowd(g, rng, slot) {
   var atUsual = Math.max(q, Math.round(slotDemand(usual, d, i, slot, noise)) + habit);
   if (spotType(d, i).comp) usual.stars = CFG.starsMax;   // the café next door takes those we do not convince
   var ref = Math.max(atUsual, Math.round(slotDemand(usual, d, i, slot, noise)) + habit);
-  var pass = Math.max(ref, Math.round(spotType(d, i).p[slot] * boost(d, i) * district(d).foot * noise) + habit);
+  var pass = Math.max(ref, Math.round(footfall(d, i, slot) * district(d).foot * noise) + habit);
   return { queue: here, price: atUsual - q, rival: ref - atUsual, hajj: q - here, unseen: pass - ref, pass: pass, ref: ref };
 }
 // ---- said, then seen -----------------------------------------------------------------------------
@@ -997,6 +1032,7 @@ function tick(g, rng) {
   var target = Math.round(r.queue * (r.tick + 1) / CFG.ticks);
   while (r.arrived < target) serve(g, rng);
   r.t++; r.tick++;
+  if (r.chase === r.slot + 1 && r.tick === CFG.strict.tick) { chase(g, rng); return; }
   if (r.tick < CFG.ticks) return;
   r.slot++;
   if (r.slot < CFG.slots) startSlot(g, rng); else endDay(g, rng);
@@ -1036,10 +1072,10 @@ function shadowOf(g) {
 }
 function endDay(g, rng) {
   var r = g.run, key = spotKey(g), before = g.stars, forgiven = false;
-  var effect = g.bet && !r.closed ? seen(g, rng) : null;
+  var effect = g.bet && !r.closed && !r.chased ? seen(g, rng) : null;
   var running = !!g.ad && g.day <= g.ad.to, shadow = running ? shadowOf(g) : null;
-  var without = running && !r.closed ? replay(withChange(g, { ad: null, reg: shadow.reg, stars: shadow.stars }), rng, r.from) : null;
-  var reply = r.closed ? null : replyDay(g, rng);
+  var without = running && !r.closed && !r.chased ? replay(withChange(g, { ad: null, reg: shadow.reg, stars: shadow.stars }), rng, r.from) : null;
+  var reply = r.closed || r.chased ? null : replyDay(g, rng);
   if (!r.closed) {
     if (!g.kettle) g.wear = Math.min(100, g.wear + CFG.machines[g.up.semi ? 'semi' : 'gift'].wear);
     pay(g, CFG.vehicles[g.vehicle].fuel, 'fees');
@@ -1047,7 +1083,7 @@ function endDay(g, rng) {
     var mine = { stars: g.stars, reg: g.reg, freeStars: g.free.stars };
     forgiven = evening(g, mine, { served: r.served, lostQ: r.lostQ, lostS: r.lostS }, running ? g.ad.k : '');
     g.stars = mine.stars; g.free.stars = mine.freeStars;
-    if (shadow) evening(g, shadow, { served: without.served, lostQ: without.lostQ, lostS: r.lostS }, '');
+    if (shadow) evening(g, shadow, { served: without ? without.served : r.served, lostQ: without ? without.lostQ : r.lostQ, lostS: r.lostS }, '');
     g.stay = r.served ? g.stay + 1 : 0;
   } else g.stay = 0;
   fade(g.reg, r.closed ? '' : key);
@@ -1065,7 +1101,7 @@ function endDay(g, rng) {
   if (back) { backDh = Math.round(back * g.unit.milk); g.cash = money(g.cash + backDh); }
   g.acc.used += spoiled * g.unit.milk;   // thrown away is used up too
   var a = g.acc, sales = money(a.sales), used = Math.round(a.used), fees = money(a.fees), f = r.f;
-  var report = g.report = { day: g.day, rev: r.rev, by: r.by, served: r.served, lostQ: r.lostQ, lostS: r.lostS, short: r.short, spoiled: spoiled, stars: g.stars, starsWas: before, closed: r.closed, warned: r.warned, warn: g.warn, stageUp: 0,
+  var report = g.report = { day: g.day, rev: r.rev, by: r.by, served: r.served, lostQ: r.lostQ, lostS: r.lostS, short: r.short, spoiled: spoiled, stars: g.stars, starsWas: before, closed: r.closed, chased: r.chased, lostDh: r.lostDh, warned: r.warned, warn: g.warn, stageUp: 0,
     sales: sales, used: used, fees: fees, profit: money(sales - used - fees), buy: money(a.buy), equip: money(a.equip), repaid: money(a.repaid), lent: money(a.lent), lentBy: a.lentBy, backBy: a.backBy, cash0: a.cash0, cash1: g.cash,
     cap: capacity(g), moved: g.moved, flow: null, tip: null, weekDone: '', effect: effect, back: back, backDh: backDh, forgiven: forgiven,
     prods: null, margin: 0, ad: ad, reply: reply, share: 0, rival: rivalHere(g) ? { k: g.rival.k, reply: g.rival.reply, free: !!g.rival.free } : null, goalDone: '' };
@@ -1090,8 +1126,8 @@ function endDay(g, rng) {
     miniDay(g, report);
   }
   report.stageUp = checkStage(g);
-  report.tip = advice(g);
-  g.lastTip = report.tip.k;
+  report.tip = r.chased ? null : advice(g);
+  if (report.tip) g.lastTip = report.tip.k;
   g.phase = 'report';
 }
 // what the advertisement brought so far: the gap with the twin, the same day with the same luck
@@ -1148,6 +1184,17 @@ function playAhead(g, ad, n) {
   }
   return { cups: served / n, stars: s.stars, regs: s.reg[key] || 0 };
 }
+// share of a day's cups really served: less than 1 where the commune cuts days short
+function dayShare(g) {
+  if (!district(g.district).strict) return 1;
+  var q = [], total = 0, lost = 0, c, s;
+  for (s = 0; s < CFG.slots; s++) { q.push(queueAt(g, null, s)); total += q[s]; }
+  for (c = 0; c < CFG.slots - 1; c++) {
+    lost += q[c] * (1 - CFG.strict.tick / CFG.ticks);
+    for (s = c + 1; s < CFG.slots; s++) lost += q[s];
+  }
+  return total ? 1 - CFG.strict.chance * lost / (CFG.slots - 1) / total : 1;
+}
 // what an advertisement should bring: cups a day on average over its days, and the stars or regulars it builds
 function adPreview(g, k) {
   var ad = CFG.ads[k], out = { cups: 0, stars: 0, regs: 0, why: '' };
@@ -1156,7 +1203,7 @@ function adPreview(g, k) {
   var on = playAhead(g, k, ad.days), off = playAhead(g, '', ad.days);
   if (k === 'tasting') out.stars = money(on.stars - off.stars);
   else out.regs = Math.round(on.regs - off.regs);
-  out.cups = Math.round(on.cups - off.cups);
+  out.cups = Math.round((on.cups - off.cups) * dayShare(g));
   if (out.cups <= 0) {
     var cap = capacity(g), full = false;
     for (var t = 0; t < CFG.slots; t++) full = full || queueAt(g, null, t) >= cap;
@@ -1407,6 +1454,9 @@ function apply(g, a, rng) {
       pay(g, cost, 'fees'); g.wear = 0; break;
     case 'move':
       g.bet = { kind: 'move', id: '', was: { district: g.district, spot: g.spot, price: copy(g.price) }, said: predict(g, a).cups };
+      // the strict district remembers where one comes from, to send one back there
+      if (!district(a.district).strict) g.before = null;
+      else if (!district(g.district).strict) g.before = { district: g.district, spot: g.spot };
       // where coffee sells at another price, somebody says so
       if (a.district !== g.district && Math.round(refPrice(g, 'noir', a.district, a.spot)) !== Math.round(refPrice(g, 'noir'))) g.priceHint = g.day;
       g.decided = true; g.district = a.district; g.spot = a.spot; g.moved = true; g.stay = 0;
@@ -1614,8 +1664,8 @@ function mend(part, model) {
  }
  return part;
 }
-var RUN = { slot: 0, tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: false, warned: false, seize: false, t: 0, last: [], f: null };
-var REPORT = { day: 1, rev: 0, by: [0, 0, 0, 0], served: 0, lostQ: 0, lostS: 0, short: '', spoiled: 0, stars: 2, starsWas: 2, closed: false, warned: false, warn: 0, stageUp: 0,
+var RUN = { slot: 0, tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: false, chase: 0, chased: 0, lostDh: 0, warned: false, seize: false, t: 0, last: [], f: null };
+var REPORT = { day: 1, rev: 0, by: [0, 0, 0, 0], served: 0, lostQ: 0, lostS: 0, short: '', spoiled: 0, stars: 2, starsWas: 2, closed: false, chased: 0, lostDh: 0, warned: false, warn: 0, stageUp: 0,
  sales: 0, used: 0, fees: 0, profit: 0, buy: 0, equip: 0, repaid: 0, lent: 0, lentBy: {}, backBy: {}, prods: null, margin: 0, cash0: 0, cash1: 0, cap: 0, moved: false, flow: null, tip: null, weekDone: '', reply: null };
 function mendGame(g) {
  var fresh = newGame({ seed: g.seed, vehicle: g.vehicle, gamme: g.gamme, district: g.district, spot: g.spot });
@@ -1646,6 +1696,7 @@ function mendGame(g) {
  if (g.report) g.report = mend(g.report, REPORT);
  if (g.round && !(district(g.round.district) && g.round.to >= g.round.from)) g.round = null;
  if (g.ev && !TXT.ev[g.ev]) g.ev = null;
+ if (g.before && !(district(g.before.district) && district(g.before.district).spots[g.before.spot])) g.before = null;
  if (['morning', 'run', 'report', 'seizure', 'lotend'].indexOf(g.phase) < 0 || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
  if (g.week && !(U.goals[g.week.kind] && g.week.target > 0 && typeof g.week.now === 'number')) g.week = null;
  if (g.report && g.report.flow && !g.report.flow.lost) g.report.flow = null;
@@ -2518,7 +2569,7 @@ var SCREENS = {
  }
 };
 function gauge(label, n, word) {
- var h = '<div class="gauge"><span>' + label + '</span>';
+ var h = '<div class="gauge' + (word.length > 24 ? ' long' : '') + '"><span>' + label + '</span>';
  for (var i = 0; i < 5; i++) h += '<i class="' + (i < n ? 'f' : '') + '"></i>';
  return h + '<em>' + word + '</em></div>';
 }
@@ -2526,7 +2577,7 @@ function gauge(label, n, word) {
 function spotPicker(did, sel, veh) {
  var d = district(did), h = '';
  h += '<div class="row tabs">' + DISTRICTS.map(function (x) { return btn('md:' + x.id, x.name, x.id === did ? 'on' : ''); }).join('') + '</div>';
- h += '<div class="scene map"><canvas id="map" data-d="' + did + '" data-s="' + sel + '" data-v="' + veh + '"></canvas></div><div class="pins">';
+ h += '<div class="scene map' + (d.strict ? ' low' : '') + '"><canvas id="map" data-d="' + did + '" data-s="' + sel + '" data-v="' + veh + '"></canvas></div><div class="pins">';
  d.spots.forEach(function (s, i) {
   h += btn('pin:' + i, i + 1, (i === sel ? 'on' : '') + (allowed(veh, did, i) ? '' : ' off'), ' aria-label="' + (i + 1) + ' ' + spotName(did, i) + '"');
  });
@@ -2542,10 +2593,10 @@ function spotPicker(did, sel, veh) {
   if (tried !== null) compare = '<div>' + fill(U.hereGain, dh(tried)) + (!isHere && mine !== null ? ' · ' + fill(U.yourGain, dh(mine)) : '') + '</div>';
   else if (ok && !isHere) { var ratio = coming / Math.max(1, forecast(g)); compare = '<div>' + fill(U.never, U.guess[ratio > 1.15 ? 0 : ratio < 0.87 ? 1 : 2]) + '</div>'; }
   var who = t.veh.length > 1 ? U.both : U.veh[t.veh[0]];
-  h += '<div class="card" id="spotcard"><b>' + (sel + 1) + ' · ' + spotName(did, sel) + '</b>' + compare + '<div class="sub tight">' + d.note + '</div><div class="sub' + (compare ? ' tight' : '') + '">' + (d.spots[sel][3] ? TXT.types[k][0] + ' · ' : '') + who + '<span class="tight"> · ' + TXT.crowd[k] + '</span></div>' +
+  h += '<div class="card" id="spotcard"><b>' + (sel + 1) + ' · ' + spotName(did, sel) + '</b>' + compare + '<div class="sub tight">' + d.note + '</div><div class="sub' + (compare ? ' tight' : '') + '">' + (d.spots[sel][3] ? TXT.types[k][0] + ' · ' : '') + who + '<span class="tight"> · ' + (d.crowd && d.crowd[k] || TXT.crowd[k]) + '</span></div>' +
    gauge(U.traffic, Math.round((p - 600) / 120), U.levels[p > 1050 ? 2 : p > 900 ? 1 : 0]) +
    gauge(U.rivals, t.comp === 'chain' ? 5 : t.comp ? 3 : 0, t.comp ? TXT.comp[t.comp] : U.none) +
-   gauge(U.city_hall, TXT.expo[t.expo][1], TXT.expo[t.expo][0]) +
+   gauge(U.city_hall, TXT.expo[d.strict ? 'strict' : t.expo][1], TXT.expo[d.strict ? 'strict' : t.expo][0]) +
    '<div class="sub">' + (ok ? fill(U.perDay, coming) : U.notFor[veh]) + '</div></div>';
  }
  // the places already tried, the best first
@@ -2556,7 +2607,7 @@ function spotPicker(did, sel, veh) {
  var costly = !!CFG.vehicles[veh].lostSlot && !!G.free.move;
  if (G.decided) h += '<p class="sub" id="movecost">' + U.noDecision + '</p>';
  else if (usable) h += '<p class="sub" id="movecost">' + U.freeCost + ' : ' + effectWords(predict(G, { type: 'move', district: did, spot: sel })).replace('par jour', costly ? 'aujourd’hui' : 'par jour') + '. ' +
-  (costly ? U.moveLost : CFG.vehicles[veh].lostSlot ? U.firstMove : U.moveFree) + (regulars(G) >= 1 && has(G, 'count') ? fill(U.moveHabit, Math.round(regulars(G))) : '') + (G.round && G.round.district === did && G.day <= G.round.to ? fill(U.movedRound, G.round.to) : '') + '</p>';
+  (costly ? U.moveLost : CFG.vehicles[veh].lostSlot ? U.firstMove : U.moveFree) + (regulars(G) >= 1 && has(G, 'count') ? fill(U.moveHabit, Math.round(regulars(G))) : '') + (G.round && G.round.district === did && G.day <= G.round.to ? fill(U.movedRound, G.round.to) : '') + (d.strict ? U.strictRisk : '') + '</p>';
  h += btn('domove', costly ? U.moveHere2 : U.moveHere, 'main', usable ? '' : ' disabled');
  return h;
 }
@@ -2605,6 +2656,7 @@ function morningNotes() {
   var untrue = x[0] === 'thermos' ? !(G.last && G.last.lostQ >= CFG.lossShown) : x[0] === 'stock' && covered(G) >= forecast(G);
   say(a[0], a[untrue ? 2 : 1]);
  });
+ if (G.day > 1 && G.open.place === G.day) say('Mouad', U.rules.cfc);   // said the day the districts open
  if (rv && rivalHere(G) && rv.reply) say(U.hajj, U.moving[rv.k]);
  if (here) notes.push(roundNotice());
  G.notice.split(' ').forEach(function (k) { var t = k === 'cleared' ? TXT.round.cleared : TXT.notice[k]; if (t) notes.push(t); });
@@ -2751,6 +2803,7 @@ function adSoon(k) {
 // the rules already announced in this game, in the order they came
 function bookRules(g) {
  var list = g.plan.filter(function (x) { return U.rules[x[0]] && g.open[x[0]] > 0; }).map(function (x) { return [x[0], g.open[x[0]]]; });
+ if (g.open.place > 0) list.push(['cfc', g.open.place]);
  ['wear', 'round'].forEach(function (k) { if (g.told[k] > 0) list.push([k, g.told[k]]); });
  return list.sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return x[0]; });
 }
@@ -3086,7 +3139,8 @@ function reportHtml() {
  var twice = r.effect && r.effect.turned > 1 && f && (topLoss(f, G) || [])[0] === 'queue';
  // what happened, the most useful first: two lines on the screen, the rest behind "message"
  var lines = [];
- if (f && !twice) lines.push(['', lossText(r)]);
+ if (r.chased) lines.push(['chased', TXT.chase.text.replace('{w}', TXT.chase.when[r.chased - 1]).replace('{d}', dh(r.lostDh)) + TXT.chase.back]);
+ else if (f && !twice) lines.push(['', lossText(r)]);
  if (r.effect) lines.push(['effect', effectText(r.effect)]);
  if (r.reply) lines.push(['reply', replyText(r.reply)]);
  if (r.ad) lines.push(['ad', adText(r.ad)]);
@@ -3098,7 +3152,7 @@ function reportHtml() {
   : r.back ? fill(U.backNote, r.back) : r.forgiven ? U.forgiven : r.weekDone ? U.weekDone : r.goalDone ? U.miniDone : '';
  if (say) say = '<div class="card warn" id="say">' + say + '</div>';
  else if (r.tip && !r.effect) say = '<div class="card warn" id="say"><b>' + U.friend + '</b> ' + fill(U.tips[r.tip.k], r.tip.k === 'short' ? TXT.short[r.tip.v] : r.tip.v) + '</div>';
- var top = f && topLoss(f, G), fix = top && !(G.run && G.run.seize) && r.stageUp !== 3 && fixTarget(top[0]);
+ var top = f && !r.chased && topLoss(f, G), fix = top && !(G.run && G.run.seize) && r.stageUp !== 3 && fixTarget(top[0]);
  return h + say + '<div class="row next">' + (fix ? btn('fix', U.fix) : '') + btn('said', U.message, '', ' hidden') + btn('g:next', U.go, 'main') + '</div>';
 }
 // On a short screen, what does not fit waits behind a button of the last row, so that the scene keeps its

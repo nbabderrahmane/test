@@ -184,3 +184,8 @@ Vérifié par la session principale : `npm test` 103/103, 236 504 octets.
 - Test 75 : borne passée de « < 22 » à « ≤ 25 » sur 60 graines au lieu de 20 (seuil assoupli, échantillon triplé, conforme à la mesure d'Opus).
 - Marges faibles à surveiller : test 82 (1,197 pour 1,20), test 75 (25 pour 25).
 - **Restent ouverts au lot 1 ter : défauts 3 à 8 et 10 à 13** (choix payant gratuit à caisse vide, raison fausse le jour d'un remboursement, Yassine proposé avec du stock, bouilloire trop courte, marge à 1 DH près, textes). Ces corrections n'ont pas été relues.
+
+## Quartier CFC (25 décembre)
+Codé sur demande du propriétaire, tests 105 à 109. Vérifié par la session principale : `npm test` 108/108, 241 162 octets. **Non relu par Opus.**
+Tests modifiés sans changer de seuil : 4 et 79 (liste des quartiers), 82 (CFC exclu de la comparaison, son équilibre est au test 108).
+Doutes : Anfa Park s'affiche comme « Bord de route » ; l'effet annoncé du déménagement ne déduit pas les journées coupées (le risque est écrit à côté) ; « environ X DH perdus » est une recette, pas une marge ; noms des places à confirmer.

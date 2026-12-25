@@ -10,7 +10,7 @@ function clients(g, district, spot) { return E.forecast(Object.assign({}, g, { d
 function bestSpot(g, avoid) {
   let best = null;
   for (const d of E.DISTRICTS) {
-    if (d.id === avoid) continue;
+    if (d.id === avoid || d.strict) continue;   // the players of the tests stay out of the gamble
     d.spots.forEach((s, i) => {
       if (!E.allowed(g.vehicle, d.id, i)) return;
       // a small preference for the current district, so the regulars are not thrown away

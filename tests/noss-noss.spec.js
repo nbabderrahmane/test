@@ -206,8 +206,8 @@ test('4: stage 1 is won by the simple robot in the bounds of levels, three range
     const days = SEEDS.map(seed => play(begin(seed, vehicle, gamme), { days: 20, stop: g => g.stage >= 2 }).reached[2] || 99);
     if (!days.every(d => d >= levels[0].min && d <= levels[0].max)) faults.push(`${gamme} ${vehicle}: ${days}`);
     if (gamme === 'std' && median(days) !== 5) faults.push(`${gamme} ${vehicle}: median ${median(days)}, wanted 5`);
-    // every district lets both starts go through
-    for (const d of E.DISTRICTS) {
+    // every district lets both starts go through (no game starts in the strict one: it opens on day 10)
+    for (const d of E.DISTRICTS.filter(d => !d.strict)) {
       const n = play(begin(1, vehicle, gamme, d.id), { days: 20, stop: g => g.stage >= 2 }).reached[2] || 99;
       if (n > levels[0].max) faults.push(`${gamme} ${vehicle} starting in ${d.id}: ${n}`);
     }
@@ -2266,7 +2266,7 @@ test('79: no screen, sheet or message shows undefined, NaN, null or an object (3
           const asking = document.querySelector('#sheet [data-a^="ask:"]');
           if (asking) { asking.click(); scan(at + ' ask'); if ((seed + s.day) % 2) click('take'); else click('close'); scan(at + ' asked'); }
           if (k === 's:stock') { click('from:brahim'); scan(at + ' brahim'); click('from:mouad'); click('detail'); scan(at + ' detail'); }
-          if (k === 's:place') for (const d of ['maarif', 'ghallef', 'californie', 'villeverte']) { click('md:' + d); for (let p = s.day % 2; p < 6; p += 2) { click('pin:' + p); scan(at + ' place ' + d + p); } }
+          if (k === 's:place') for (const d of ['maarif', 'ghallef', 'californie', 'villeverte', 'cfc']) { click('md:' + d); for (let p = s.day % 2; p < 6; p += 2) { click('pin:' + p); scan(at + ' place ' + d + p); } }
           click('close');
         }
         s = G.state();
@@ -2331,7 +2331,8 @@ test('81: day 9 brings one thing only, the "Pub" button, with the sign and the p
 test('82: balance and places: no district far above the others; Hajj Larbi stays in his; Si Brahim\'s saving is in dirhams', async () => {
   const faults = [];
   for (const up of [{}, { semi: 1, thermos: 1 }]) for (const vehicle of ['car', 'cart']) {
-    const best = E.DISTRICTS.map(d => [d.id, Math.max(...d.spots.map((s, spot) => E.allowed(vehicle, d.id, spot)
+    // the strict district is paid more for its risk of a cut day: its balance, with that risk, is test 108
+    const best = E.DISTRICTS.filter(d => !d.strict).map(d => [d.id, Math.max(...d.spots.map((s, spot) => E.allowed(vehicle, d.id, spot)
       ? earn(fresh(vehicle, spot, { district: d.id, price: E.newGame({ seed: 1, vehicle, gamme: 'std', district: d.id, spot }).price, up, stars: 2.5 }), 5).total : -1e9))]);
     const v = best.map(x => x[1]);
     if (!(Math.max(...v) <= 1.25 * Math.min(...v))) faults.push(`${vehicle} ${JSON.stringify(up)}: ${best.map(b => b[0] + ' ' + Math.round(b[1] / 5))}`);
@@ -2846,6 +2847,143 @@ test('104: six days after a move to another district, Hajj Larbi opens there too
   await loaded(page, 1, { day: 19, ev: null, cash: 900, district: 'californie', spot: 3, rivalHome: 'californie', cameDay: 19, rivalAt: 99, rival: { k: 'promo', from: 20, to: 21, reply: null } }, 3);
   assert.match(await textOf(page), /Hajj Larbi.{0,10}J’ouvre aussi par ici\./);
   await checkScreen(page, 'morning-hajj-follows');
+  await page.context().close();
+});
+
+// ---- the strict district ------------------------------------------------------------------------
+const cfcSpot = vehicle => E.DISTRICTS.find(d => d.id === 'cfc').spots.findIndex((s, i) => E.allowed(vehicle, 'cfc', i));
+// seed whose first day at CFC is (or is not) visited by the commune
+const atCfc = (vehicle, patch) => fresh(vehicle, cfcSpot(vehicle), Object.assign({ district: 'cfc', before: { district: 'maarif', spot: vehicle === 'car' ? 4 : 0 } }, patch));
+
+test('105: at CFC the first check sends away at once: never a seizure, never a warning, about one day in three (200 days)', () => {
+  assert.ok(E.DISTRICTS.find(d => d.id === 'cfc'), 'no CFC');
+  let chased = 0;
+  const when = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    const vehicle = seed % 2 ? 'car' : 'cart', g = atCfc(vehicle, { seed });
+    const r = day(g, E.hashRng(seed));
+    if (r.chased) { chased++; when.add(r.chased); }
+    assert.deepEqual([g.warn, g.seized, r.warned, g.round], [0, 0, false, null]);
+    assert.equal(g.phase, 'report');
+  }
+  assert.ok(chased >= 50 && chased <= 85, 'chased ' + chased);
+  assert.deepEqual([...when].sort(), [1, 2, 3]);
+});
+
+test('106: a cut day keeps the till, its report adds up, and the next morning is at the old place', () => {
+  let cut = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const vehicle = seed % 2 ? 'car' : 'cart', rng = E.hashRng(seed);
+    const g = fresh(vehicle, vehicle === 'car' ? 4 : 0, { seed });
+    E.apply(g, { type: 'move', district: 'cfc', spot: cfcSpot(vehicle) }, rng);
+    ample(g); g.acc.cash0 = g.cash;
+    E.apply(g, { type: 'open' }, rng);
+    let till = 0;
+    while (g.phase === 'run') { till = g.run.rev; E.apply(g, { type: 'tick' }, rng); }
+    const r = g.report;
+    if (!r.chased) continue;
+    cut++;
+    assert.ok(r.rev >= till && r.rev > 0, 'till kept');
+    assert.ok(r.lostDh >= 0);
+    balanced(r, 'seed ' + seed);
+    const f = r.flow;
+    assert.equal(f.pass, f.served + f.lost.price + f.lost.queue + f.lost.stock + f.lost.rival + f.lost.hajj + f.lost.away + f.lost.unseen, 'flow ' + JSON.stringify(f));
+    tomorrow(g, rng);
+    assert.deepEqual([g.district, g.spot, g.before, g.seized, g.warn], ['maarif', vehicle === 'car' ? 4 : 0, null, 0, 0]);
+  }
+  assert.ok(cut >= 10, 'cut ' + cut);
+});
+
+test('107: the map, Mouad and the notebook say it before any move; the report of a cut day says what was lost', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  const plan = { stock: 2, thermos: 4, repay: 5, count: 7, price: 8, sign: 9, place: 10 };
+  await loaded(page, 2, { day: 10, ev: null, open: plan, told: { milk: 2, wear: 0, round: 10 }, rivalAt: 99 }, 3);
+  const notes = await page.evaluate(() => { const n = document.getElementById('note'); if (n.tagName === 'BUTTON') n.click(); return document.getElementById('app').textContent; });
+  assert.match(notes, /Mouad.*À CFC ça paie bien\. Mais la commune ne discute pas\./s);
+  if (await page.$('#sheet:not([hidden]) [data-a="close"]')) await tap(page, 'close');
+  await tap(page, 'menu'); await tap(page, 'book');
+  assert.match(await page.textContent('#sheet'), /la commune ne discute pas/);
+  await tap(page, 'close'); await tap(page, 's:place'); await tap(page, 'md:cfc'); await tap(page, 'pin:1');
+  assert.match(await page.textContent('#spotcard'), /très sévère : elle te fait partir tout de suite, sans avertir/);
+  assert.equal(await page.$$eval('#spotcard .gauge', l => l[l.length - 1].querySelectorAll('i.f').length), 5);
+  assert.match(await page.textContent('#movecost'), /un jour sur trois, journée coupée/);
+  for (const viewport of [VIEWPORTS[0], { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.waitForTimeout(150);
+    await checkScreen(page, 'cfc-map-' + viewport.width);
+    assert.equal(await page.$$eval('#sheet .tabs button', l => l.filter(b => b.scrollWidth <= b.clientWidth + 1).length), 5);
+    assert.ok(await page.$eval('#spotcard', c => [...c.querySelectorAll('.gauge em')].every(e => e.getBoundingClientRect().right <= c.getBoundingClientRect().right - 2)), 'the gauge words stay in the card');
+  }
+  await page.context().close();
+  // a cut day on screen: a seed whose first day there is visited
+  let seed = 1;
+  while (!day(atCfc('car', { seed }), E.hashRng(seed)).chased) seed++;
+  for (const viewport of [VIEWPORTS[0], { width: 390, height: 844 }]) {
+    const p = await open(viewport, { still: true });
+    await loaded(p, 2, { day: 14, ev: null, cash: 1288, district: 'cfc', spot: cfcSpot('car'), before: { district: 'maarif', spot: 4 }, rivalAt: 99, open: plan }, seed);
+    const morning = await p.textContent('#app');
+    assert.ok(!/undefined|NaN/.test(morning));
+    await p.evaluate(() => { window.__game.act({ type: 'open' }); window.__game.act({ type: 'finish' }); });
+    await p.waitForSelector('#loss');
+    assert.match(await p.textContent('#loss'), /La commune t’a fait partir (le matin|à midi|l’après-midi)\. Tu as perdu la suite de la journée : environ \d+\u00a0DH\./);
+    assert.ok(await p.isVisible('#loss > div:first-child'), 'the reason is in sight');
+    await checkScreen(p, 'cfc-report-' + viewport.width);
+    await p.context().close();
+  }
+  for (const viewport of [VIEWPORTS[0], { width: 390, height: 844 }]) {
+    const p = await open(viewport, { still: true });
+    await loaded(p, 2, { day: 10, ev: null, open: plan, told: { milk: 2, wear: 0, round: 10 }, rivalAt: 99 }, 3);
+    if (await p.$('#note[data-a="notes"]')) await tap(p, 'notes');
+    await shot(p, 'cfc-mouad-' + viewport.width);
+    await p.context().close();
+  }
+});
+
+// per day profits of one place over 20 seeds of 10 days, never short of stock
+function tenDays(vehicle, district, spot, up) {
+  const gains = [];
+  for (const seed of SEEDS) {
+    const g = fresh(vehicle, spot, { seed, district, up, stars: 2.5, price: E.newGame({ seed, vehicle, gamme: 'std', district, spot }).price,
+      before: district === 'cfc' ? { district: 'maarif', spot: vehicle === 'car' ? 4 : 0 } : null });
+    const rng = E.hashRng(seed);
+    for (let d = 0; d < 10; d++) {
+      // the stand goes back after a cut day: the next morning it moves there again
+      if (g.district !== district) { E.apply(g, { type: 'move', district, spot }, rng); g.moved = false; }
+      if (g.ev) g.ev = null;
+      g.mods = [];
+      gains.push(day(g, rng).profit);
+      tomorrow(g, rng);
+    }
+  }
+  const mean = gains.reduce((a, b) => a + b, 0) / gains.length;
+  return { mean, sd: Math.sqrt(gains.reduce((a, b) => a + (b - mean) * (b - mean), 0) / gains.length) };
+}
+
+test('108: CFC brings about what the best place elsewhere does, with the widest days (20 seeds, 10 days)', () => {
+  const faults = [];
+  assert.equal(E.DISTRICTS.length, 5);
+  for (const up of [{}, { semi: 1, thermos: 1 }]) for (const vehicle of ['car', 'cart']) {
+    const best = E.DISTRICTS.map(d => Object.assign({ id: d.id }, d.spots.map((s, i) => E.allowed(vehicle, d.id, i) ? tenDays(vehicle, d.id, i, up) : null)
+      .filter(Boolean).sort((a, b) => b.mean - a.mean)[0]));
+    const cfc = best.find(b => b.id === 'cfc'), others = best.filter(b => b !== cfc);
+    const ratio = cfc.mean / Math.max(...others.map(b => b.mean));
+    const at = `${vehicle} ${JSON.stringify(up)}: ratio ${ratio.toFixed(2)} ` + best.map(b => `${b.id} ${Math.round(b.mean)}±${Math.round(b.sd)}`).join(', ');
+    if (process.env.TABLE) console.log(at);
+    if (!(ratio >= 0.9 && ratio <= 1.25 && others.every(b => cfc.sd > b.sd))) faults.push(at);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('109: a save made before CFC opens and plays on, the stand where it was', async () => {
+  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8'));
+  const page = await open(VIEWPORTS[0], { still: true });
+  for (const { name, raw } of saves) {
+    await page.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = () => {}; }, [KEY, raw]);
+    await page.reload(); await page.waitForFunction(() => window.__game && window.__game.state().screen);
+    const want = JSON.parse(raw).game, s = await state(page);
+    assert.deepEqual([s.district, s.spot, s.before], [want.district, want.spot, null], name);
+    if (s.run) assert.deepEqual([s.run.chase, s.run.chased], [0, 0], name);
+  }
   await page.context().close();
 });
 
