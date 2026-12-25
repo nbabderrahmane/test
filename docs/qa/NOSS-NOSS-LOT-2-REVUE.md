@@ -60,3 +60,34 @@ Partie I : fonds de caisse 100 DH (test 162), réglage d'Opus appliqué, élasti
 Partie II : tour à la semaine dès le jour 8, compte en cinq lignes (test 168, 2 000 semaines lues à l'écran), recettes msemen 2 / 6 DH et meskouta 2,50 / 8 DH, choix des semaines 2 à 14, aide de Khalti Fatima, fin à la semaine 14.
 **Non relu par Opus.** Tests 166 à 173 écrits après le code, non vus rouges. Tests 151 et 152 affaiblis (marge de 5 % exigée pour Californie seulement ; retard autorisé 2 à 14 sur 20).
 Constats du codeur : lot trop facile (un joueur passif paie sa porte dès la semaine 5 et finit avec 61 000 à 76 000 DH) ; durée mesurée 39 minutes au total contre 65 visées ; Soumaya meilleur de 1 % seulement, Pelvoux de 4 % ; environ 28 clés de texte non branchées ; « Partager la photo » partage un texte ; poids 351 597 octets.
+
+## Lot 2b, relecture Opus (commit 703a64a)
+Verdict : **non livrable en l'état ; livrable après les points 1 à 6 et le réglage.** Lignes = index.html au commit 703a64a. Scripts : scratchpad/revue-2b/.
+
+1. **Bloquant.** La réserve de la semaine 8 détruit 1 500 DH, même sans rien choisir (1337, 1364, 1198) : choix par défaut, versé au bailleur avec la tirelire. Correction : `WK.reserve = 0` ; ne rien choisir ne coûte rien.
+2. **Bloquant.** « Ta rue faisait environ X DH » faux (1144) : `g.shop.street` calculé après la création de `g.shop`. Le calculer avant.
+3. **Bloquant.** Yassine commente des choix non faits (`wkVerdict`, 4051) : table choix → texte, phrase générale sinon.
+4. **Bloquant.** « Refaire la semaine » ne rend pas l'argent dépensé (1404) : copie à prendre à l'ouverture de la semaine 2.
+5. **Bloquant (équilibre).** Aucun enjeu après la semaine 1 : un joueur passif ne rate aucune semaine de 2 à 14.
+6. Règles cachées dans les choix gratuits (semaine 5 : −6 % ; semaine 6 : −15 % ; semaine 12 : −45 % le matin pendant quatre semaines) : note chiffrée sur chaque bouton.
+7. Retour à la rue : vitrine et deuxième frigo non revendus ; recettes effacées à la signature suivante.
+8. Calcul faux à l'écran (4111) : « 2 310 ÷ 7,60 = 303,9. Il en faut 308. » ; Prix parle en clients par jour, l'écran par semaine.
+9. L'usure ne sert plus à rien en mode semaine : effet annoncé, ou masquer.
+10. Jus et eau invisibles dans Prix à 320×568 (classe `tight`, 3740) ; test 164 lit `textContent`.
+11. Semaine 2 surchargée (cinq messages) : recette et objectif à la semaine 3 ; « Loyer payé » avant paiement en semaine 4.
+12. Parts épuisées en silence : `shopRecMissed` au bilan.
+13. Aide de Khalti (1396) : ne regarde pas la caisse ; condition : dernière semaine ratée ou caisse sous deux semaines de charges.
+14. Mineur. Achat qui vide la caisse sans fonds de 100 DH (1343, 2221) ; panneau et bidons rangés sous « Publicité » ; vieille sauvegarde au jour 20 qui joue une semaine de 2 jours ; « Partager la photo » partage un texte.
+15. Tests : 9 casses volontaires sur 12 non vues (coût des recettes, tasses de groupe et de mariage, panneau, bidons, reprise de Mouad, aide de Khalti, 3e essai, travaux, textes de semaine). 168 : ajouter caisse finale = caisse + ventes − achats − frais − équipement − rendu − mis de côté + prêté, et loyer versé = 28 × charge. 166 : refaire rend la caisse au dirham. 152 : 5 % pour les trois, borne haute au retard. 163 : aussi la semaine 10. 172 : écart réel entre deux choix. Nouveau : un passif rate au moins 2 semaines sur 7 entre 2 et 8.
+
+Choix actuels : prix +1 toujours bon, −1 jamais ; panneau, isolation, mariage jamais bons ; groupe, table, meskouta toujours ; commande petite / normale / grande sans effet. Semaines sans décision neuve : 4, 8, 14 (et 11 si deux recettes).
+Durée estimée pour un débutant, non mesurée : **42 à 50 minutes** de l'ouverture à la semaine 14.
+Textes manquants au joueur : `shopRecLess`, `shopRecBad2`, `shopZinebDone`, `shopNeedMoney`, `shopRedoUsed`, `shopOneDecision`, `shopSaveFail`.
+
+Réglage proposé et essayé : `SHOPS.later` 36/44/47, `extra` 12/34/38, `lag` 1 pour les trois, `SHOP.lagMax` 999, Californie `tau` 18, `SHOP.rate` 32, `SHOP.machine` 60 ; `WK` : `rivalHold` 0,80, `worksDemand` 0,70, `boardDemand` 0,95, `bidons` 200, `tableDemand` 0,90, `reserve` 0 ; riposte à Hajj Larbi `fx.cut` 2 DH. Résultat (50 graines) : passif, 2,1 à 2,5 semaines ratées sur 7 ; attentif, 0 à 1,2 ; caisse finale attentif 30 700 à 41 500 DH ; chaque local meilleur de 13 à 48 % dans sa situation.
+
+### Décisions (session principale)
+- **Réglage d'Opus adopté.** La règle « local équipé ≥ 1,2 fois la rue à la semaine 8 » est remplacée par : **le café rejoint la rue entre les semaines 11 et 14 et la dépasse ensuite** ; la rue, elle, plafonne. Yassine le dit à la signature : « Les premiers mois, tu gagneras moins que dans la rue. Après, la rue ne pourra plus te suivre. »
+- Argent visé en fin de lot : 15 000 à 25 000 DH pour un joueur attentif (embauche au lot 3). Si le réglage laisse plus, monter le prix de la machine et des leçons plutôt que baisser la demande.
+- Chaque choix de semaine doit être bon dans au moins un local ou une situation et mauvais dans une autre ; les semaines 4, 8, 11 et 14 reçoivent une vraie décision.
+- L'usure : en mode semaine, une machine à 100 % sert 30 % de clients en moins, annoncé par Yassine à 70 %.
