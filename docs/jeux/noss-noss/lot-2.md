@@ -283,3 +283,11 @@ Règles d'`AGENTS.md`. Ajout de 35 Ko au plus pour les deux séances. Aucun nouv
 4. Une machine deux groupes d'occasion à 6 000 DH, un frigo vitrine à 2 000 : trop bas ?
 5. Msemen à 6 DH, part de meskouta à 8, jus d'orange à 12 : tes prix à toi ?
 6. Si Abdellah pour le bailleur, Lalla Zineb pour la cuisinière : ça te plaît ?
+
+## Décisions après l'écriture des textes (session principale, 25 décembre)
+1. **Jour 1 au local** : le bailleur offre la première journée ; le loyer se compte « chaque soir » à partir du jour 2.
+2. **Pas de local à CFC dans ce lot** : le seuil avec week-end fermé demande quatre lignes de calcul. CFC reste un quartier de rue.
+3. **Premier essai sans perte pour tout équipement** : chaque achat affiche son effet prévu, et le premier équipement acheté peut être rendu le lendemain au prix payé.
+4. **Les décimales restent permises « par tasse »** (5,50 DH) ; la caisse, le loyer et le seuil sont en dirhams entiers.
+5. **Mouad ne dit « Voisin » qu'à Maârif** ; ailleurs il prête ses tables « pour la première semaine », par téléphone.
+Textes : `textes-lot-2a.md` (200 textes, à relire par le propriétaire).
