@@ -3108,6 +3108,258 @@ test('117: at the call, a big order waiting is cancelled and coffee on the way i
   assert.deepEqual([g.order, g.orderPay, g.cash, g.pending.lots, /nocoffee/.test(g.notice)], [0, 0, 568, { cups: 1 }, true]);
 });
 
+// ---- lot 2a: the first local --------------------------------------------------------------------
+// a game ready for a local: stage 3, the morning, `cash` in the till
+function atReady(seed = 1, patch = {}) {
+  const g = openAll(start(seed, seed % 2 ? 'car' : 'cart'));
+  Object.assign(g, { stage: 3, day: 14, debt: 0, cash: E.CFG.deposit, ev: null }, patch);
+  g.acc.cash0 = g.cash;
+  return g;
+}
+function atShop(seed = 1, id = 'pelvoux', patch) { const g = atReady(seed, patch); E.apply(g, { type: 'sign', v: id }); return g; }
+// Hajj Larbi moves: a morning starts with the answer to him
+const answer = g => { if (E.legal(g).some(a => a.type === 'reply')) E.apply(g, { type: 'reply', v: 'none' }); };
+// one day at the local by a simple player: orders, keeps the tables if asked, opens, finishes, goes on
+function shopDay(g) {
+  if (g.ev) E.apply(g, { type: 'choose', i: 0 });
+  if (E.legal(g).some(a => a.type === 'reply')) E.apply(g, { type: 'reply', v: 'none' });
+  if (E.isLegal(g, { type: 'refill' })) E.apply(g, { type: 'refill' });
+  E.apply(g, { type: 'open' }); E.apply(g, { type: 'finish' });
+  const r = g.report;
+  E.apply(g, { type: 'next' });
+  if (g.phase !== 'morning') E.apply(g, { type: 'continue' });
+  return r;
+}
+const SHOPS = ['soumaya', 'pelvoux', 'californie'];
+
+test('118: the threshold is right: at the number shown the margin pays the charges, one client less does not', () => {
+  const r = E.hashRng(7);
+  for (let i = 0; i < 5000; i++) {
+    const charge = 1 + Math.floor(r(i, 1) * 600), margin = Math.round(5 + r(i, 2) * 200) / 10, n = E.shopNeedFor(charge, margin);
+    assert.ok(n * margin >= charge - 1e-6 && (n - 1) * margin < charge - 1e-6, `${charge} / ${margin} = ${n}`);
+  }
+  assert.deepEqual(SHOPS.map(id => E.shopNeed(atShop(1, id))), [35, 39, 35]);
+});
+
+test('119: the threshold said before a price, a supplier or a piece of equipment is the one seen after', () => {
+  for (const id of SHOPS) {
+    const acts = [{ type: 'price', p: 'noir' }, { type: 'refill', size: 1, from: 'brahim' }, { type: 'gear', v: 'tables' }, { type: 'gear', v: 'sign' }, { type: 'gear', v: 'fridge' }, { type: 'gear', v: 'machine' }];
+    for (const a of acts) {
+      const g = atShop(3, id); g.cash = 20000; g.shop.n = 9; g.shop.queued = true;
+      if (a.type === 'price') a.v = g.price.noir + 1;
+      if (a.type === 'refill') { g.stock = { coffee: 0, cups: 0, sugar: 0, bread: 0 }; g.milk = []; }
+      assert.ok(E.isLegal(g, a), id + ' ' + JSON.stringify(a));
+      const said = E.needAfter(g, a);
+      E.apply(g, a);
+      assert.ok(Math.abs(E.shopNeed(g) - said) <= 1);
+      const r = shopDay(g);
+      assert.ok(Math.abs(r.need - said) <= 1, `${id} ${a.type} said ${said} seen ${r.need}`);
+    }
+  }
+});
+
+test('120: the jar: 28 evenings are exactly one month of rent and power, closed days included', () => {
+  for (const id of SHOPS) {
+    const g = atShop(2, id), month = E.SHOPS[id].rent + E.SHOPS[id].power;
+    for (let d = 1; d <= 28; d++) {
+      g.cash += 2000;
+      if (d % 7 === 0) { if (E.legal(g).some(a => a.type === 'reply')) E.apply(g, { type: 'reply', v: 'none' }); E.apply(g, { type: 'skip' }); E.apply(g, { type: 'next' }); if (g.phase !== 'morning') E.apply(g, { type: 'continue' }); }
+      else shopDay(g);
+      if (d < 28) assert.equal(g.shop.jar, d * month / 28, `${id} evening ${d}`);
+    }
+    assert.deepEqual([g.shop.jar, g.shop.hole, g.shop.late, g.shop.paid], [0, 0, null, month], id);
+  }
+});
+
+test('121: nothing of the local before "ready": no charge, no jar, no action; the first day is offered', () => {
+  for (const seed of SEEDS) {
+    const g = start(seed, seed % 2 ? 'car' : 'cart');
+    const { g: h } = play(g, { days: 40, stop: x => x.stage === 3 });
+    assert.equal(h.shop, null);
+    assert.ok(!E.legal(h).some(a => ['sign', 'fill', 'gear', 'leave'].includes(a.type)));
+  }
+  assert.ok(!E.legal(atReady(1, { stage: 2 })).some(a => a.type === 'sign'));
+  for (const id of SHOPS) {
+    const g = atShop(1, id), r = shopDay(g);
+    assert.deepEqual([r.saved, r.gift > 0, g.shop.jar], [0, true, E.shopCharge(atShop(1, id))]);
+  }
+});
+
+test('122: one can say no: signing then cancelling before the first opening gives back the same till', () => {
+  for (const id of SHOPS) {
+    const g = atReady(4), before = JSON.parse(JSON.stringify(g));
+    E.apply(g, { type: 'sign', v: id });
+    assert.equal(g.cash, before.cash - E.SHOPS[id].rent);
+    E.apply(g, { type: 'unsign' });
+    assert.deepEqual([g.cash, g.shop, g.district, g.spot, g.price, g.reg], [before.cash, null, before.district, before.spot, before.price, before.reg]);
+    E.apply(g, { type: 'sign', v: id }); shopDay(g);
+    assert.ok(!E.isLegal(g, { type: 'unsign' }));
+  }
+});
+
+test('123: something is at stake: Soumaya and Pelvoux are under the threshold 3 of the first 5 days and pass it before day 10 (20 seeds)', () => {
+  const faults = [];
+  for (const id of ['soumaya', 'pelvoux']) for (const seed of SEEDS) {
+    const g = atShop(seed, id), days = [];
+    for (let d = 1; d <= 9; d++) { const r = shopDay(g); days.push(r.served >= r.need ? 1 : 0); }
+    if (days.slice(0, 5).filter(x => !x).length < 3 || !days.includes(1)) faults.push(`${id} ${seed}: ${days.join('')}`);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('124: three real choices, and rich or poor the threshold is the same', () => {
+  const left = id => E.CFG.deposit - E.SHOPS[id].rent;
+  assert.deepEqual(SHOPS.map(left), [3200, 1800, 1100]);
+  const clients = id => { const g = atShop(1, id); return E.forecast(g); };
+  assert.ok(E.SHOPS.soumaya.rent < E.SHOPS.pelvoux.rent && E.SHOPS.californie.later > E.SHOPS.pelvoux.later);
+  assert.ok(clients('pelvoux') > clients('soumaya') && clients('soumaya') > clients('californie'));
+  for (const cash of [7400, 10000, 15000]) {
+    const g = atShop(1, 'pelvoux', { cash });
+    assert.equal(E.shopNeed(g), 39);
+    let paid = 0; for (let d = 1; d <= 7; d++) { const r = shopDay(g); paid += r.served >= r.need; }
+    assert.ok(paid > 0 && paid < 7, cash + ': ' + paid);
+  }
+});
+
+test('125: at the local the books add up to the dirham over 2000 days of random play', () => {
+  const r = E.hashRng(11);
+  let days = 0;
+  for (let game = 0; days < 2000 && game < 500; game++) {
+    const g = atShop(game + 1, SHOPS[game % 3], { cash: E.CFG.deposit + Math.floor(r(game, 0) * 3000) });
+    for (let d = 0; d < 60 && days < 2000; d++) {
+      if (!g.shop) break;
+      const acts = E.legal(g).filter(a => ['refill', 'fill', 'gear', 'tables', 'giveback', 'ad', 'leave', 'buy', 'price', 'ask'].includes(a.type));
+      for (let i = 0; i < 3 && acts.length; i++) if (r(game, d, i) < 0.5) E.apply(g, acts[Math.floor(r(game, d, i + 9) * acts.length)]);
+      const rep = shopDay(g); days++;
+      const out = rep.cash0 + Math.round(rep.sales) + rep.lent + rep.backDh - rep.buy - rep.equip - rep.fees - rep.repaid - rep.saved + rep.sold;
+      assert.equal(rep.cash1, out, `game ${game} day ${d}: ${JSON.stringify([rep.cash0, rep.sales, rep.buy, rep.equip, rep.fees, rep.saved, rep.sold, rep.cash1])}`);
+      assert.ok(g.cash >= 0 && Number.isInteger(g.cash));
+    }
+  }
+  assert.equal(days, 2000);
+});
+
+test('126: no dead end: doing nothing goes down the ladder of late rent, two warnings before the street, then one plays on', () => {
+  for (const id of SHOPS) {
+    const g = atShop(5, id, { cash: E.CFG.deposit }), seen = [];
+    g.cash = 0;
+    for (let d = 1; d <= 100 && g.shop; d++) {
+      g.cash = 0; g.stock = { coffee: 0, cups: 0, sugar: 0, bread: 0 }; g.milk = [];
+      if (E.legal(g).some(a => a.type === 'reply')) E.apply(g, { type: 'reply', v: 'none' });
+      E.apply(g, { type: 'open' }); E.apply(g, { type: 'finish' });
+      assert.ok(g.report);
+      if (g.report.rentNews) seen.push(g.report.rentNews);
+      E.apply(g, { type: 'next' }); if (g.phase !== 'morning') E.apply(g, { type: 'continue' });
+      assert.ok(E.legal(g).length > 0, id + ' day ' + d);
+    }
+    assert.equal(g.shop, null, id);
+    assert.deepEqual(seen, ['warn', 'late', 'deposit', 'last', 'end'], id);
+    assert.ok(E.legal(g).some(a => ['open', 'choose', 'reply'].includes(a.type)));
+  }
+});
+
+test('127: the tables are lent three days then kept or given back; the first purchase can be returned the next day', () => {
+  const g = atShop(1, 'pelvoux', { cash: 9000 });
+  for (let d = 1; d <= 3; d++) shopDay(g);
+  assert.equal(g.shop.gear.tables, 'lent');
+  for (let d = 4; d <= 6; d++) shopDay(g);
+  answer(g);
+  assert.ok(E.isLegal(g, { type: 'tables', v: 'keep' }) && E.isLegal(g, { type: 'tables', v: 'back' }));
+  E.apply(g, { type: 'tables', v: 'back' });
+  assert.ok(!g.shop.gear.tables);
+  const c = g.cash;
+  E.apply(g, { type: 'gear', v: 'sign' }); shopDay(g);
+  assert.ok(E.isLegal(g, { type: 'giveback' }));
+  answer(g);
+  const d = g.cash; E.apply(g, { type: 'giveback' });
+  assert.deepEqual([g.cash - d, !!g.shop.gear.sign], [1500, false]);
+});
+
+// the screens of the local: fit, targets, no "undefined"; the seventh evening ends on "La suite arrive"
+test('128: the screens of the local fit at 320 and 430, from the visits to the end of the week', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true, reduced: true });
+    await loaded(page, 2, { stage: 3, day: 14, debt: 0, cash: 7600, phase: 'lotend', ev: null, acc: { cash0: 7600 } }, 3);
+    await page.evaluate(() => window.__game.still());
+    const check = async name => {
+      await checkScreen(page, name);
+      const text = await page.evaluate(() => document.getElementById('app').innerText + document.getElementById('sheet').innerText);
+      assert.ok(!/undefined|NaN|\{|\d[.,]\d{3}/.test(text), name + ': ' + text);
+    };
+    await check('ready');
+    await tap(page, 'visit'); await check('visits');
+    for (const id of SHOPS) { await tap(page, 'see:' + id); await check('see-' + id); await tap(page, 'visitback'); }
+    await tap(page, 'compare'); await check('compare'); await tap(page, 'visitback');
+    await tap(page, 'see:pelvoux'); await tap(page, 'signing:pelvoux'); await check('sign');
+    await tap(page, 'sign:pelvoux'); await check('signed');
+    await tap(page, 'shopgo');
+    for (let d = 1; d <= 7; d++) {
+      for (let n = 0; n < 4 && !(await page.evaluate(() => document.getElementById('sheet').hidden)); n++) {
+        const a = await page.$eval('#sheet button:last-of-type', e => e.getAttribute('data-a'));
+        await check('day' + d + '-sheet' + n);
+        if (await page.$('#sheet [data-a="guess:20"]')) await tap(page, 'guess:20'); else await tap(page, a);
+      }
+      await check('day' + d + '-morning');
+      if (d === 5) for (const a of ['s:price', 's:shopgear', 's:stock']) { await tap(page, a); await check('day5-' + a.slice(2)); await tap(page, 'close'); }
+      await page.evaluate(() => { const G = window.__game; if (G.state().legal.some(a => a.type === 'refill')) G.act({ type: 'refill' }); G.act({ type: 'open' }); });
+      await check('day' + d + '-run');
+      await page.evaluate(() => window.__game.act({ type: 'finish' }));
+      await settled(page);
+      if (d === 1 && !(await page.evaluate(() => document.getElementById('sheet').hidden))) await tap(page, 'profile');
+      await check('day' + d + '-report');
+      await tap(page, 'g:next');
+    }
+    await check('week');
+    await page.reload(); await page.waitForFunction(() => window.__game.state().screen);
+    assert.equal((await state(page)).screen, 'shopweek');
+    await page.evaluate(() => window.__game.still());
+    assert.ok((await page.innerText('#main')).includes('La suite arrive'));
+    await tap(page, 'g:continue');
+    assert.equal((await state(page)).screen, 'morning');
+    assert.equal((await state(page)).shop.n, 8);
+    await page.context().close();
+  }
+});
+
+test('129: the street is untouched and level 3 is the local; old saves can sign', async () => {
+  const page = await open();
+  const levels = await page.evaluate(() => window.__game.levels);
+  assert.deepEqual([levels.length, levels[2].name, levels[2].goal], [3, 'Le petit local', 'Payer ton loyer sept jours de suite']);
+  await page.evaluate(() => window.__game.loadLevel(3));
+  assert.equal((await state(page)).shop.id, 'pelvoux');
+  await page.context().close();
+  const olds = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'noss-noss', 'old-saves.json'), 'utf8'));
+  for (const { raw } of olds) {
+    const p = await open(VIEWPORTS[0], { raw });
+    const s = await state(p);
+    assert.ok(s.screen && !s.shop);
+    await p.context().close();
+  }
+  for (const seed of SEEDS) {
+    const g = atReady(seed); delete g.shop; delete g.acc.saved;
+    assert.ok(SHOPS.every(v => E.isLegal(Object.assign({ shop: null }, g), { type: 'sign', v })));
+  }
+  for (const id of SHOPS) {
+    const days = SEEDS.map(seed => { const g = atShop(seed, id); let run = 0, d = 0; while (run < 7 && d < 99) { const r = shopDay(g); d++; run = r.served >= r.need ? run + 1 : 0; } return d; });
+    console.log(`     ${id}: 7 days paid in a row after ${Math.min(...days)} / ${median(days)} / ${Math.max(...days)} days`);
+    assert.ok(days.every(d => d >= levels[2].min && d <= levels[2].max), id + ': ' + days);
+  }
+});
+
+test('130: keys given back with a week of notice: deposit returned, street regulars still there; signing is never blocked by the morning', () => {
+  const blocked = atReady(1, { ev: 'H9' });
+  E.apply(blocked, { type: 'sign', v: 'pelvoux' });
+  assert.ok(blocked.shop && !blocked.ev && E.legal(blocked).some(a => ['open', 'reply'].includes(a.type)));
+  const g = atReady(2, { cash: 9000, reg: { 'maarif:1': 12 } });
+  E.apply(g, { type: 'sign', v: 'californie' }); shopDay(g); answer(g);
+  E.apply(g, { type: 'leave' });
+  let n = 0, sold = 0;
+  while (g.shop && n < 20) { g.cash += 500; shopDay(g); sold += g.report ? g.report.sold : g.acc.sold; n++; }
+  assert.equal(n, 8);
+  assert.ok(sold >= E.SHOPS.californie.rent, 'sold ' + sold);
+  assert.equal(g.reg['maarif:1'], 12);
+});
+
 (async () => {
   await startServer();
   browser = await chromium.launch();

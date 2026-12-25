@@ -88,8 +88,26 @@ function morning(g, opts) {
   }
   return E.apply(g, { type: 'open' });
 }
+// the local, when asked for (opts.lease: which one): sign, answer the question, equip with money to spare
+function local(g, opts) {
+  if (!g.shop) {
+    const sign = { type: 'sign', v: opts.lease };
+    if (g.stage >= 3 && can(g, sign)) E.apply(g, sign);
+    return;
+  }
+  if (g.shop.n >= 2 && !g.shop.asked) E.apply(g, { type: 'guess', v: E.shopNeed(g) });
+  if (can(g, { type: 'tables', v: 'back' })) E.apply(g, { type: 'tables', v: g.cash > 1500 ? 'keep' : 'back' });
+  if (can(g, { type: 'fill' })) E.apply(g, { type: 'fill' });
+  if (!opts.simple) for (const v of ['sign', 'tables', 'machine']) {
+    const buy = { type: 'gear', v };
+    if (can(g, buy) && g.cash > { sign: 1500, tables: 900, machine: 6000 }[v] + 1000) E.apply(g, buy);
+  }
+}
 function act(g, opts) {
-  if (g.phase === 'morning') return morning(g, opts);
+  if (g.phase === 'morning') {
+    if (opts.lease && !g.ev && !E.legal(g).some(a => a.type === 'reply')) local(g, opts);
+    return morning(g, opts);
+  }
   if (g.phase === 'run') return E.apply(g, { type: 'finish' });
   if (g.phase === 'report') return E.apply(g, { type: 'next' });
   if (g.phase === 'seizure') return E.apply(g, { type: 'stay' });
