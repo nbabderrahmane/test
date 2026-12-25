@@ -53,3 +53,16 @@ Règles d'`AGENTS.md`. Poids : test à 300 Kio, dérogation du propriétaire à 
 1. Prénoms des prêteurs : Rachid (cousin), Nabil (ami qui refuse) — à ton goût ?
 2. Prix : machine revendue 600 DH, bouilloire 100 DH, thé 7 DH, sandwich 12 DH — crédibles dans la rue ?
 3. Le sandwich de rue : lequel (thon, kefta, œuf-fromage) ?
+
+## E. Cinquième quartier : CFC (demande du propriétaire, 25 décembre)
+**Idée : le quartier où l'on gagne le plus, et dont on se fait chasser le plus vite.** Leçon : un gros gain avec un gros risque, écrit avant de choisir.
+
+1. **Le quartier** : CFC (Casa Finance City, Casa-Anfa). Tours de bureaux, cadres, peu d'habitants. Prix les plus hauts des cinq quartiers, fort passage le matin et à midi, presque rien le soir. Premium fort, petit prix faible. Ouvert avec les autres quartiers (jour 10).
+2. **Places** (noms à confirmer par le propriétaire) : « Pied des tours » (bureaux), « Anfa Park » (parc), « Arrêt du tram » (passage).
+3. **La commune y est sans avertissement** : au premier contrôle, on est chassé tout de suite. La journée s'arrête au moment du contrôle (on garde ce qui est déjà encaissé), et on repart le lendemain de son ancienne place. Pas de saisie, pas d'avertissement compté : ici on ne prévient pas, on fait partir.
+4. **Contrôles fréquents** : environ une journée sur trois (ailleurs « rare » à « souvent » avec trois avertissements). Tirage à graine.
+5. **C'est écrit avant** : sur la carte, la ligne Commune dit « très sévère : elle te fait partir tout de suite, sans avertir », avec cinq points pleins. Mouad l'annonce le jour où les quartiers s'ouvrent : « À CFC ça paie bien. Mais la commune ne discute pas. »
+6. **Le bilan le dit** : « La commune t'a fait partir à midi. Tu as perdu l'après-midi et le soir : environ X DH. »
+7. **Équilibre** : sur 10 jours, CFC rapporte en moyenne à peu près autant que la meilleure place d'ailleurs, mais avec des journées très hautes et des journées coupées. Aucune impasse : être chassé ne coûte jamais plus que la journée.
+
+Tests : le contrôle à CFC chasse dès la première fois et ne saisit jamais ; la journée coupée garde l'encaissé ; la carte et Mouad l'annoncent avant tout déplacement possible ; sur 20 graines × 10 jours, la moyenne de CFC est entre 0,9 et 1,25 fois la meilleure place d'un autre quartier, et son écart d'un jour à l'autre est le plus grand ; cinq quartiers tiennent sur la carte à 320 px ; anciennes sauvegardes lisibles.
