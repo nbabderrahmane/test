@@ -28,3 +28,8 @@ Juste : bilan au local (2 860 journées), seuil avant → après, aucun blocage,
 - **10.** Frigo : ouvre les boissons fraîches (ventes de l'après-midi), remboursé en 30 à 45 jours. Fidélité : les habitués comptent au local. Prospectus : chaque répétition rapporte 30 % de moins, et l'écran le dit. Grande machine : proposée seulement quand la file fait partir du monde, remboursée en moins de 8 semaines dans ce cas.
 - **11.** Hajj Larbi ne bouge pas avant le jour 8 au local.
 - **12.** Barre visible pendant la journée ; le matin : « Hier : 23 clients sur 39 ».
+
+## Lot 2a, corrections (25 décembre, 161 tests)
+Défauts 1 à 15 traités (tests 140 à 161). Équilibre mesuré (20 graines, médianes, DH par semaine, semaines 1 / 4 / 8 / 12, équipé) : Soumaya −29 / 5 789 / 8 711 / 9 539 ; Pelvoux −228 / 5 118 / 8 533 / 9 788 ; Californie −579 / 2 692 / 8 380 / 10 323 ; rue au robot 5 415 / 5 580 / 5 855 / 5 375. Seuils 35 / 39 / 44. Californie : loyer 7 100, 330 DH par jour, 6 retards sur 20 au premier loyer dont 4 rattrapés. Frigo remboursé en 35 à 43 jours.
+Ajouts du codeur hors commande, à relire : dépannage de 100 cafés une fois par bail quand stock et caisse sont vides ; comptoir plus grand et bouche-à-oreille à partir du jour 14 ; montée ralentie à Californie sans tables ni enseigne (non dit à l'écran) ; habitués au local même sans carte.
+Doutes ouverts : sans la grande machine, Pelvoux bat Soumaya à 7 400 DH ; écarts minces entre locaux ; retard à Californie sensible à 10 DH de loyer ; test 129 assoupli (bornes de `STAGES` 10 à 22 jours) ; tests 151 à 156 écrits après le réglage.
