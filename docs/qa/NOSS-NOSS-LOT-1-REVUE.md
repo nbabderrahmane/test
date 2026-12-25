@@ -139,3 +139,17 @@ Les 17 défauts sont déclarés corrigés par le codeur, tests 64 à 83. Vérifi
 Constantes : caution 8 500 → 7 400 ; `dense.aff.eco` 0,8 ; Derb Ghallef prix 0,9 ; Californie passage 0,8 et prix 1,15 ; Ville Verte 0,78 et 1,15 ; Maârif passage 1,09.
 Local : robot au jour 15 (15 à 17), joueur simple au jour 20 (21 au pire).
 **Ces corrections n'ont pas été relues par Opus.** Doutes ouverts : « passent » affiche environ 1 000 pour 50 à 80 arrêts ; Premium en carriole atteint le local dès le jour 10 à 12 ; « 10 sur 10 » possible un jour de riposte sans concurrent ; l'effet prévu est une moyenne de cinq tirages.
+
+## Seconde relecture Opus (commit a04702d, 25 décembre)
+Verdict : **livrable après correction de A et B.** 15 défauts sur 17 corrigés, le 9 en partie, le 5 non. Bilan juste sur 16 972 journées ; une décision par jour incontournable sur 400 parties ; aucune impasse.
+
+Restants (`J` = games/noss-noss/index.html au commit a04702d) :
+- **A, grave.** « Sur 10 clients du coin » affiche 10 à côté d'une chaîne quand le moteur donne 5,2 (J:972, J:790-792). Correction : `10 × part × (1 − rivalLoss)` avec `part = me / (me + compFans)` (J:503) ; pas de ligne quand la première riposte est offerte ; plafond à 9 tant que Hajj Larbi prend quelqu'un.
+- **B, grave.** Dégustation et fidélité annoncent environ 2,5 fois trop (J:1026-1042) : 6,7 et 12,5 cafés par jour annoncés pour 2,7 et 4,4 réels. Correction : rejouer les N jours avec et sans publicité et afficher la moyenne par jour.
+- **C, moyen.** Californie et Ville Verte sont le même quartier à 2 % près (J:431, J:433).
+- **D, mineur.** Hajj Larbi disparaît pour toujours quand on quitte son quartier (J:532, J:707) : le faire réapparaître après environ 6 jours.
+- **E, mineur.** Scène du matin à 130 px au lieu de 140 à 320×568 (graine 1, carriole, Usine, jour 13) : ligne `#away` (J:2489) derrière « message ».
+- **F, mineur.** Clients comptés deux fois quand tous les prix sont refusés (J:879).
+
+Tests qui ne prouvent pas leur titre : 72 (ne vérifie pas les chiffres prévus), 73 (cherche seulement le mot « Prévu »), 67 (recopie la formule), 59 (ne voit pas C), 82 (seuil 1,25 pour 1,244 mesuré), 75 (« avant le jour 22 » faux sur 60 graines : 25 au pire).
+À garder : la moyenne de cinq tirages pour l'effet prévu ; le but « habitués » retiré pendant une ronde. « Passent » : garder, arrondi à la cinquantaine. Premium en carriole : rien à corriger (le « 10 à 12 » était une durée d'étape, pas un jour).
