@@ -291,3 +291,14 @@ Règles d'`AGENTS.md`. Ajout de 35 Ko au plus pour les deux séances. Aucun nouv
 4. **Les décimales restent permises « par tasse »** (5,50 DH) ; la caisse, le loyer et le seuil sont en dirhams entiers.
 5. **Mouad ne dit « Voisin » qu'à Maârif** ; ailleurs il prête ses tables « pour la première semaine », par téléphone.
 Textes : `textes-lot-2a.md` (200 textes, à relire par le propriétaire).
+
+## Décisions après l'écriture des textes de 2b (25 décembre)
+Textes : `textes-lot-2b.md` (283 textes, clés `shop…`).
+1. **Compte de la semaine en cinq lignes** (remplace les quatre lignes de la section G) : ventes ; coût de ce qui est vendu ; loyer et électricité ; autres dépenses (restes jetés, publicité, essais, réparations) ; ce qui reste. Le test du cahier suit.
+2. **Effets non chiffrés** (panneau, prix de groupe, bidons, isolation, commande de mariage) : le codeur fixe des nombres simples, les mesure au robot et les dit ; chacun doit être un vrai choix (ni toujours bon ni jamais), effet prévu puis constaté.
+3. **Décimales** permises « par tasse » et « par part ». Caisse, loyer, bilans en dirhams entiers.
+4. **Semaine 9** : si la grande machine est déjà achetée, le choix devient « Deuxième frigo ou vitrine à gâteaux » ; sinon le texte prévu.
+5. **Aide après six semaines sous le seuil** : Khalti Fatima vient aider en salle, sans donner d'argent. Validé.
+6. **Écran de fin** : « Bientôt : travailler à deux » gardé.
+7. Les trois locaux restent Soumaya, Pelvoux, Boulevard de Californie ; les clés `shopTowers*` de `textes-lot-2a.md` ne servent plus.
+8. Le lot 2b s'arrête à la fin de la semaine 14 au local (ou plus tôt si le cahier le dit), sur « La suite arrive » ; la semaine suivante reste jouable sans nouveauté.
