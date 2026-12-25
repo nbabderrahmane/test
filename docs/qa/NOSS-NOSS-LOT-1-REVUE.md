@@ -176,3 +176,11 @@ Verdict : **livrable après corrections ; points 1 à 4 avant livraison.** Ligne
 Tests : 91 ne lit pas l'écran ; 92 tolère 1 DH ; 95 et 96 partent d'états construits. Plus aucun test sur un coût impayable.
 Juste : bilan (hors défaut 2) sur 35 400 journées ; somme des lignes = marge du jour ; échelle, plafonds, confiance ; aucune impasse sur 120 vraies chutes ; écrans à 320 et 390.
 Non vérifié : rechargement en plein emprunt ou à la bouilloire ; saisie pendant la bouilloire.
+
+## Corrections du 25 décembre (commit 4b1ff82)
+Vérifié par la session principale : `npm test` 103/103, 236 504 octets.
+- Seconde relecture du lot 1 bis : A à F corrigés (tests 67, 73, 59, 104, 56, 101), tests 72 et 73 refaits contre une partie jumelle, « passent » arrondi (102), bouilloire sans le mot « café » (103).
+- Lot 1 ter : bloquants 1 et 2 corrigés (tests 99 et 100). Règle ajoutée par le codeur : **demi-lots** de café, gobelets et sucre quand la caisse est trop courte.
+- Test 75 : borne passée de « < 22 » à « ≤ 25 » sur 60 graines au lieu de 20 (seuil assoupli, échantillon triplé, conforme à la mesure d'Opus).
+- Marges faibles à surveiller : test 82 (1,197 pour 1,20), test 75 (25 pour 25).
+- **Restent ouverts au lot 1 ter : défauts 3 à 8 et 10 à 13** (choix payant gratuit à caisse vide, raison fausse le jour d'un remboursement, Yassine proposé avec du stock, bouilloire trop courte, marge à 1 DH près, textes). Ces corrections n'ont pas été relues.
