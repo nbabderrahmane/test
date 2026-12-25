@@ -103,7 +103,30 @@ function local(g, opts) {
     if (can(g, buy) && g.cash > { sign: 1500, tables: 900, machine: 6000 }[v] + 1000) E.apply(g, buy);
   }
 }
+// by the week (lot 2b): learns a recipe, takes the choice announced as the most profitable, launches the week.
+// The simple player changes nothing and only launches.
+function week(g, opts) {
+  if (!opts.simple) {
+    for (const how of ['zineb', 'try']) for (const r of Object.keys(E.RECIPES)) {
+      const learn = { type: 'learn', r, how };
+      if (can(g, learn) && (how === 'try' || g.cash > 2500)) E.apply(g, learn);
+    }
+    for (const v of ['sign', 'tables', 'fridge', 'machine']) {
+      const buy = { type: 'gear', v };
+      if (can(g, buy) && g.cash > { sign: 1500, tables: 900, fridge: 5000, machine: 9000 }[v] + 1000) E.apply(g, buy);
+    }
+    let best = { v: null, dh: 0 };
+    for (const v of E.wkChoices(g)) {
+      if (!can(g, { type: 'pick', v }) || E.wkCost(v) > g.cash / 2) continue;
+      const dh = v === 'equip' || v === 'gear' || v === 'save' ? 0 : E.wkDelta(g, v, E.calm(g));
+      if (dh > best.dh) best = { v, dh };
+    }
+    if (best.v) E.apply(g, { type: 'pick', v: best.v });
+  }
+  return E.apply(g, { type: 'runweek' });
+}
 function act(g, opts) {
+  if (g.phase === 'morning' && g.shop && g.shop.wk) return week(g, opts);
   if (g.phase === 'morning') {
     if (opts.lease && !g.ev && !E.legal(g).some(a => a.type === 'reply')) local(g, opts);
     return morning(g, opts);

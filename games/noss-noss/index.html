@@ -148,6 +148,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--turq)}
 label{font-size:14px;display:block}
 .bar{display:block;font-size:14px}.bar .gaugebar{height:12px;margin:2px 0}#jar{min-height:44px;font-weight:400}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;padding:6px}.week u{display:block;position:relative;height:70px;text-decoration:none;border-bottom:2px solid var(--nuit)}.week u i{position:absolute;bottom:0;left:15%;width:70%;border:2px solid var(--nuit)}.week .ok u i{background:var(--turq)}.week u s{position:absolute;left:0;width:100%;border-top:2px dashed var(--verm)}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin-top:4px;min-height:44px;font-weight:700}.acc span{min-width:0}.acc small{display:block;font-weight:400;font-size:12px;line-height:1.2}.acc b{white-space:nowrap;font-variant-numeric:tabular-nums}.acc.total{background:var(--nuit);color:var(--creme)}
+.anim .week>div{opacity:0;animation:pop .3s forwards;animation-delay:var(--d)}@keyframes pop{to{opacity:1}}
+.fold{display:flex;justify-content:center;gap:4px}.gs>[data-a^="pick"]{display:block;width:100%;margin-top:6px}
+button.card{box-shadow:none;text-align:left;font-weight:400;min-height:44px;width:100%}#wkmsg>b{float:right;text-decoration:underline}
+@media (max-height:620px){.week u{height:40px}.week.end u{height:28px}.gs .card,.gs>p{font-size:13px;line-height:1.15;margin:4px 0}#wkbar,#wkgot,#wkfood,#wkmsg,#forecast,#endmsg,#beforeafter{font-size:13px;line-height:1.15;padding-top:5px;padding-bottom:5px;margin:0}}
+.fold i{background:var(--creme);position:relative;font-style:normal;border:2px solid var(--nuit);width:32px;padding:8px 0;text-align:center;animation:fold 1.6s forwards;animation-delay:.4s}@keyframes fold{to{transform:translateX(calc((4 - var(--d)) * 36px))}}@media (prefers-reduced-motion:reduce){.anim .week>div{opacity:1;animation:none}.fold i{animation:none}}
 .cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.cmp th,.cmp td{border-bottom:1px solid var(--turq);padding:2px 3px;text-align:center}.cmp td:first-child{text-align:left}
 @media (max-height:620px){.gs .line>span{font-size:14px;line-height:1.15}.gs h2{margin:0}.gs p{margin:2px 0}#need,#need .bar,#bar,#bar .bar{font-size:13px;line-height:1.15}#jar{font-size:13px}#sheet .rule{font-size:12px}#door{font-size:12px}.week u{height:44px}#sheet .line.debt button{font-size:13px}.sum.prod{font-size:13px}#margin small{margin-left:6px}#sheet .line .sub{font-size:12px;line-height:1.15;display:inline-block}.pubs{gap:4px}#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}.jars{padding:2px}.acts button{min-height:46px}.tight{display:none}#sheet .scene.map{height:72px}#spotcard{font-size:13px;line-height:1.15}#goal small{display:none}#decision{min-height:0;margin:-3px 0}#movecost{font-size:13px;line-height:1.2}#away{margin:-5px 0}#note,#away,#goal,#start,#loss{font-size:13px;line-height:1.2}.money{font-size:13px}.money .coffees{font-size:12px}.money .detail{display:none}.money{line-height:1.15;padding:2px 9px}.money .total{font-size:15px}.flow{padding:1px 4px}.flow b{font-size:17px}.scene.eve+h2{display:none}.next>button{font-size:13px}#effect,#ad,#share{font-size:13px;line-height:1.2}.cup{font-size:12px}.gaugebar{height:6px;margin-top:2px}.msg b{display:inline;margin-right:4px}}
 </style>
@@ -164,7 +170,7 @@ label{font-size:14px;display:block}
 var TXT = {
  items: { coffee: 'Café', milk: 'Lait', cups: 'Gobelets', sugar: 'Sucre et thé', bread: 'Sandwichs' },
  lot: { coffee: '50 doses', milk: '10 doses', cups: '100', sugar: '200', bread: '5' },
- products: { noir: 'Café noir', noss: 'Noss-noss', the: 'Thé à la menthe', louiza: 'Louiza', creme: 'Café crème', cappu: 'Cappuccino', sandwich: 'Sandwich', jus: 'Jus d’orange', eau: 'Eau' },
+ products: { noir: 'Café noir', noss: 'Noss-noss', the: 'Thé à la menthe', louiza: 'Louiza', creme: 'Café crème', cappu: 'Cappuccino', sandwich: 'Sandwich', jus: 'Jus d’orange', eau: 'Eau', msemen: 'Msemen', meskouta: 'Meskouta' },
  gammes: { eco: ['Petit prix', 'beaucoup de monde, petite marge'], std: ['Classique', 'le bon équilibre'], prem: ['Premium', 'belle marge, il faut une bonne machine'] },
  vehicles: { car: ['Le coffre de la voiture', 'Gratuit. Essence 20 DH par jour. Bords de route.'], cart: ['La carriole', '200 DH. Rues denses, bureaux, usines.'] },
  types: {
@@ -208,7 +214,266 @@ var TXT = {
  notice: { orderok: 'Commande de 40 cafés livrée et payée.', orderko: 'Stock insuffisant : commande annulée.', nocoffee: 'Plus de machine : tes commandes de café sont annulées, rien à payer.' },
  short: { coffee: 'café', milk: 'lait', cups: 'gobelets', sugar: 'sucre', bread: 'sandwichs' },
  // the first local (textes-lot-2a.md); {x} {y} {a} {b} {c} are computed
+ wk: {
+  shopEndBefore: 'Le premier jour', shopEndNow: 'Aujourd’hui',
+  shopWeekAnnounce: 'Tu connais tes matins par cœur. À partir de maintenant, tu décides pour la semaine.',
+  shopWeekPartyTitle: 'Une case, une semaine',
+  shopWeekPartyText: 'Sept jours d’un coup. Tu ne cours plus après la journée.',
+  shopWeekTrial: 'On essaie une fois : regarde la prévision. Si la semaine te déplaît, tu la refais.',
+  shopWeekReal: 'Cette fois, c’est pour de vrai. Une semaine validée reste validée.',
+  shopBtnWeekStart: 'Passer à la semaine',
+  shopWeekForecast: 'Prévu : environ {x} clients sur la semaine.',
+  shopWeekForecastMoney: 'Prévu : environ {x} DH pour toi.',
+  shopWeekForecastNote: 'C’est une prévision, pas une promesse.',
+  shopBtnRedoWeek: 'Refaire la semaine',
+  shopBtnKeepWeek: 'Garder ce résultat',
+  shopRedoAsk: 'Tu reviens au début de la semaine 2. Tu ne peux le faire qu’une fois.',
+  shopRedoDone: 'On efface et on recommence. Change une chose, et regarde ce qui bouge.',
+  shopWkTitle: 'Semaine {x}',
+  shopWkChoose: 'Une grande décision cette semaine.',
+  shopOrderTitle: 'Ta commande',
+  shopOrderIntro: 'Dis-moi le rythme, je livre chaque matin.',
+  shopOrderSmall: 'Petite',
+  shopOrderNormal: 'Normale',
+  shopOrderBig: 'Grande',
+  shopOrderSmallText: 'Peu de restes. Tu risques de manquer.',
+  shopOrderNormalText: 'Pour une semaine comme les autres.',
+  shopOrderBigText: 'Tu ne manques de rien. Gare aux restes.',
+  shopOrderCost: 'Environ {x} DH pour la semaine.',
+  shopBtnRunWeek: 'Lancer la semaine',
+  shopBtnEndWeek: 'Finir',
+  shopTypicalDay: 'Une journée comme les autres',
+  shopWeekEventTitle: 'Cette semaine',
+  shopWkNeed: 'Le loyer est payé à partir de {x} clients par semaine.',
+  shopWkBar: '{x} clients sur {y} cette semaine',
+  shopWkShort: 'Il en manque {x} pour payer la semaine.',
+  shopWkShortOne: 'Plus qu’un client pour payer la semaine.',
+  shopWkPaid: 'Semaine payée. {x} DH pour toi.',
+  shopWkExplain: 'Sept soirs de loyer : {x} DH. C’est ta porte pour la semaine.',
+  shopWkCalc: '{a} ÷ {b} = {c}. Il en faut {x} par semaine.',
+  shopWkJar: 'Mis de côté cette semaine : {x} DH',
+  shopSumTitle: 'Ta semaine {x}',
+  shopSumGood: 'Belle semaine. La porte est payée, et il te reste de quoi souffler.',
+  shopSumGood2: 'Ça, c’est une semaine de patron. Regarde ton meilleur jour.',
+  shopSumBad: 'Semaine dure. Regarde la ligne la plus lourde : on commence par là.',
+  shopSumBad2: 'Pas assez de monde cette fois. Change une seule chose et regarde.',
+  shopSumNeutral: 'Semaine tranquille. Rien de cassé, rien de gagné en plus.',
+  shopSumNeutral2: 'Tu tiens. Pour avancer, essaie une chose nouvelle.',
+  shopSumBest: 'Ton meilleur jour : {x} clients.',
+  shopSumDaysPaid: 'Jours au-dessus du loyer : {x}',
+  shopBtnSeeAccount: 'Voir les comptes',
+  shopBtnNextWeek: 'Semaine suivante',
+  shopRecipeAsk: 'Et avec le café, tu n’as rien à manger ?',
+  shopRecipeTrial: 'Cette première semaine, je reprends ce qui ne part pas. Essaie tranquille.',
+  shopRecipeReal: 'Cette fois je les prends. La prochaine, ils sont perdus.',
+  shopRecipeRealSell: 'Maintenant, ce qui reste le soir est jeté.',
+  shopMenuTitle: 'Ta carte',
+  shopMenuEmpty: 'Pour l’instant, tu ne vends que des boissons.',
+  shopMenuMax: 'Deux recettes au plus sur ta carte.',
+  shopMsemenText: 'Une crêpe feuilletée, chaude, avec le café.',
+  shopMeskoutaText: 'Le gâteau maison, coupé en parts.',
+  shopRecCost: 'Il te coûte {x} DH',
+  shopRecPrice: 'Tu le vends {x} DH',
+  shopRecMargin: 'Il te laisse {x} DH',
+  shopRecCostF: 'Elle te coûte {x} DH',
+  shopRecPriceF: 'Tu la vends {x} DH',
+  shopRecMarginF: 'Elle te laisse {x} DH',
+  shopMarginExplain: 'Ta marge, c’est ce qu’une vente te laisse, une fois son coût payé.',
+  shopRecShare: 'Environ {x} clients sur 10 en prennent.',
+  shopRecQty: 'Combien par jour ?',
+  shopRecQtyText: '{x} par jour. Tu paies tout ce que tu prépares.',
+  shopBtnAddRecipe: 'Ajouter à la carte',
+  shopBtnDropRecipe: 'Retirer de la carte',
+  shopRecBefore: 'Avant : {x} clients pour payer',
+  shopRecAfter: 'Après : {x} clients pour payer',
+  shopRecPlan: 'Prévu : environ {x} DH de plus par semaine.',
+  shopRecGot: 'Constaté : {x} DH de plus cette semaine.',
+  shopRecLost: 'Constaté : {x} DH perdus cette semaine.',
+  shopRecZero: 'Constaté : ni gagné ni perdu cette semaine.',
+  shopRecSold: '{a} préparés, {b} vendus.',
+  shopRecWaste: 'Jetés : {x}, soit {y} DH.',
+  shopRecMissed: 'Plus rien à servir : environ {x} clients en auraient pris.',
+  shopRecCalcTitle: 'Le calcul, avec tes nombres',
+  shopRecCalc1: 'Vendus : {a} × {b} DH = {c} DH',
+  shopRecCalc2: 'Préparés : {a} × {b} DH = {c} DH',
+  shopRecCalc3: 'Il te reste : {a} − {b} = {x} DH',
+  shopRecSame: 'Regarde : avec {x} préparés, le même argent, et rien à la poubelle.',
+  shopRecGood: 'Ça part bien. Tes clients dépensent un peu plus chacun.',
+  shopRecGood2: 'Ton msemen, je reviens pour lui.',
+  shopRecBad: 'Trop de restes. Prépares-en moins la semaine prochaine.',
+  shopRecNeutral: 'Ça se vend un peu. Laisse une semaine avant de juger.',
+  shopRecNeutral2: 'Ni mieux ni moins bien. Essaie une autre quantité.',
+  shopLearnAnnounce: 'Le msemen, ça ne s’apprend pas en vidéo. Enfin, si. Mais c’est plus long.',
+  shopLearnAnnounceYas: 'Deux chemins : essayer seul avec des vidéos, ou payer Lalla Zineb.',
+  shopLearnTitle: 'Comment l’apprendre ?',
+  shopLearnFreeTry: 'Goûtons d’abord. Regarder et demander ne te coûte rien.',
+  shopLearnReal: 'Une fois lancé, l’argent des ingrédients est dépensé.',
+  shopLearnOnline: 'Seul, en vidéo',
+  shopLearnOnlineText: 'Gratuit. {x} DH d’ingrédients par essai, un essai par semaine.',
+  shopLearnOnlineSum: '1 à {x} essais, {y} DH au plus.',
+  shopLearnZineb: 'Avec Lalla Zineb',
+  shopLearnZinebText: '{x} DH. Prête cette semaine, c’est sûr.',
+  shopBtnTry: 'Faire un essai',
+  shopBtnPayZineb: 'Payer la leçon',
+  shopBtnLearnLater: 'Plus tard',
+  shopTryFail: 'Raté, les feuilles ont collé. On réessaie la semaine prochaine.',
+  shopTryFail2: 'Pas encore ça. Au troisième essai, tu y arrives à coup sûr.',
+  shopTryWin: 'Cette fois, c’est bon. Tu peux le mettre à la carte.',
+  shopAccAnnounce: 'La caisse te dit ce que tu as. Ça, ça te dit ce que tu gagnes.',
+  shopAccTrial: 'Regarde-le d’abord sur ta première semaine. Rien à décider, juste lire.',
+  shopAccReal: 'À partir d’ici, lis-le chaque semaine avant de décider.',
+  shopAccTitle: 'Les comptes de la semaine',
+  shopAccSales: 'Ventes',
+  shopAccGoods: 'Coût de ce qui est vendu',
+  shopAccPlace: 'Loyer et électricité',
+  shopAccOther: 'Autres dépenses',
+  shopAccLeft: 'Il te reste',
+  shopAccShort: 'Il te manque',
+  shopAccSalesHelp: 'Tout ce que tes clients t’ont payé cette semaine.',
+  shopAccGoodsHelp: 'Café, lait, gobelets, nourriture : la part qui est partie chez les clients.',
+  shopAccPlaceHelp: 'Sept soirs de loyer et d’électricité, même les jours calmes.',
+  shopAccOtherHelp: 'Les restes jetés, la publicité, les leçons, les réparations.',
+  shopAccLeftHelp: 'Les ventes, moins les trois lignes de dépenses.',
+  shopAccTap: 'Touche une ligne pour voir le détail.',
+  shopAccWaste: 'Restes jetés : {x} DH',
+  shopAccAdLine: 'Publicité : {x} DH',
+  shopAccLessonLine: 'Essais et leçons : {x} DH',
+  shopAccPlaced: 'Placé dans ton café : {x} DH',
+  shopAccPlacedHelp: 'Un achat qui reste chez toi n’est pas une perte de la semaine.',
+  shopAccPaidBack: 'Rendu à tes proches : {x} DH',
+  shopAccPaidBackHelp: 'Me rendre, ce n’est pas perdre. C’est régler.',
+  shopAccGood: 'Il te reste plus que la semaine d’avant. Regarde quelle ligne a changé.',
+  shopAccBad: 'Il te reste moins. Cherche la ligne qui a grossi.',
+  shopAccNeutral: 'À peu près comme la semaine d’avant.',
+  shopAccBeatStreet: 'Ton café a fait mieux que la rue. Je te l’avais dit.',
+  shopW2a: 'Alors, on mange quoi chez toi ? Un café seul, ça ne tient pas au ventre.',
+  shopW2b: 'J’ai pensé à toi. Avec une bouchée, les gens restent un peu plus.',
+  shopW3a: 'Il paraît que tu veux faire du msemen. Passe, on en parle.',
+  shopW3b: 'Ton msemen, je peux t’aider. Essaie seul si tu préfères, sans rancune.',
+  shopW4a: 'C’est la semaine du loyer. Ta tirelire doit être prête.',
+  shopW4b: 'Je passe cette semaine pour le loyer. Bonne journée.',
+  shopW4Rest: 'Loyer payé. Ce qui reste, tu le gardes de côté ou tu équipes ?',
+  shopBtnSaveRest: 'Garder de côté',
+  shopBtnSpendRest: 'Équiper le café',
+  shopW4Good: 'Le loyer est parti sans te faire mal. C’est ça, un café qui tient.',
+  shopW4Bad: 'Le loyer a pris presque tout. Garde un peu de côté cette fois.',
+  shopW4Neutral: 'Loyer payé. Le mois prochain, on vise un reste plus gros.',
+  shopW5a: 'Les jeunes ouvrent vite. Cette semaine, mon café est moins cher.',
+  shopW5b: 'Bienvenue. Moi, cette semaine, je baisse mon prix. Trente ans de métier.',
+  shopW5Ask: 'Tu réponds, ou tu le laisses faire ? Les deux se défendent.',
+  shopBtnFight: 'Baisser mon prix',
+  shopBtnHold: 'Garder mon prix',
+  shopW5Good: 'Ton choix a tenu : tes clients sont restés.',
+  shopW5Bad: 'Des clients sont allés en face. Ils peuvent revenir.',
+  shopW5Neutral: 'Pas grand-chose n’a bougé. Chacun a gardé les siens.',
+  shopWorksWarn: 'Des travaux arrivent dans ta rue dans deux semaines. Je te préviens tôt.',
+  shopW6a: 'Les travaux sont là. Les gens voient mal ta porte.',
+  shopW6b: 'La rue est ouverte en deux. Il faut montrer que tu es là.',
+  shopBtnBoard: 'Mettre un panneau',
+  shopBtnWait: 'Attendre',
+  shopBoardCost: 'Panneau : {x} DH',
+  shopW6Good: 'Tu as bien passé les travaux. Ils sont finis.',
+  shopW6Bad: 'Semaine creuse à cause des travaux. Ils sont finis, ça remonte.',
+  shopW6Neutral: 'Les travaux sont finis. Tu as tenu.',
+  shopW7a: 'Demain je viens avec tout le bureau. Tu peux nous arranger ça ?',
+  shopW7b: 'Mes collègues veulent ton café. Vous faites quelque chose pour un groupe ?',
+  shopBtnGroup: 'Prix de groupe',
+  shopBtnTable: 'Réserver une table',
+  shopW7Group: 'Moins cher par tasse, plus de tasses. Environ {x} DH en plus.',
+  shopW7Table: 'Prix normal, mais des places en moins pour les autres.',
+  shopW7Good: 'Le bureau est content. Ils reviendront.',
+  shopW7Bad: 'Le groupe a pris la place des autres. À régler autrement.',
+  shopW7Neutral: 'Ils sont venus, ils ont payé. Une semaine normale.',
+  shopW8a: 'Deuxième loyer. Et une vraie question : ton café bat-il la rue ?',
+  shopW8b: 'Huit semaines déjà. On compare avec la rue, et tu décides pour la suite.',
+  shopW8Above: 'Cette semaine : {x} DH au café. Ta rue faisait environ {y} DH.',
+  shopBtnBigGear: 'Gros équipement',
+  shopBtnReserve: 'Garder une réserve',
+  shopW8Good: 'Deux loyers payés, et ton café prend de la force.',
+  shopW8Bad: 'La rue fait encore mieux. Ton café peut encore grandir.',
+  shopW8Neutral: 'Loyer payé. Tu es à peu près au niveau de la rue.',
+  shopW9a: 'Bon café, mais j’ai attendu trop longtemps. Je ne suis pas resté.',
+  shopW9b: 'La file n’avance pas. J’ai dû partir au travail sans mon café.',
+  shopW9Ask: 'Ça pique, mais c’est utile. Servir plus vite, ou servir moins de monde ?',
+  shopBtnMachine: 'Grande machine',
+  shopBtnRaise: 'Monter le prix',
+  shopW9Good: 'La file a fondu. Plus personne ne repart.',
+  shopW9Bad: 'Des gens repartent encore. Il reste à faire.',
+  shopW9Neutral: 'Un peu moins d’attente. On garde l’œil dessus.',
+  shopWaterWarn: 'Coupure d’eau annoncée pour demain. Prépare-toi.',
+  shopW10a: 'Demain matin, pas d’eau dans la rue. Tu fais comment ?',
+  shopW10b: 'L’eau est coupée demain jusqu’à midi. Mieux vaut le savoir ce soir.',
+  shopBtnWaterStock: 'Acheter des bidons',
+  shopBtnOpenNoon: 'Ouvrir à midi',
+  shopWaterCost: 'Bidons : {x} DH',
+  shopW10Good: 'Tu as servi pendant que d’autres attendaient l’eau.',
+  shopW10Bad: 'La matinée perdue se voit. La prochaine fois, tu sauras.',
+  shopW10Neutral: 'L’eau est revenue. Rien de grave.',
+  shopW11a: 'Tu as pensé à une deuxième chose à manger ?',
+  shopW11b: 'J’aimerais changer, de temps en temps. Tu as autre chose ?',
+  shopW11Ask: 'Regarde qui vient chez toi, et choisis la recette qui leur va.',
+  shopW11Good: 'Deux choses à manger, et les deux partent.',
+  shopW11Bad: 'La nouvelle prend des clients à l’autre. Ajuste les quantités.',
+  shopW11Neutral: 'La nouvelle démarre doucement.',
+  shopW12a: 'Troisième loyer cette semaine. Et le voisin du dessus se plaint du bruit.',
+  shopW12b: 'Je passe pour le loyer. Au fait, on entend ta machine jusqu’à l’étage.',
+  shopBtnInsulate: 'Isoler la salle',
+  shopBtnOpenLater: 'Ouvrir plus tard',
+  shopInsulateCost: 'Isolation : {x} DH',
+  shopW12Good: 'Le voisin dort, et ta porte est payée.',
+  shopW12Bad: 'La paix revient, mais elle t’a coûté des clients.',
+  shopW12Neutral: 'Voisin calmé, loyer réglé. On avance.',
+  shopW13a: 'Je marie mon frère. Tu pourrais faire le café et les gâteaux ?',
+  shopW13b: 'On a une noce samedi. Il nous faudrait {x} parts. Tu peux ?',
+  shopW13Ask: 'Grosse commande. Ne promets que ce que tu peux préparer.',
+  shopBtnAll: 'Tout prendre',
+  shopBtnPart: 'Une partie',
+  shopBtnNone: 'Refuser',
+  shopOrderGain: 'Cette commande te laisse environ {x} DH.',
+  shopW13Good: 'Commande livrée, famille ravie.',
+  shopW13Bad: 'Tu as manqué de temps : moins de monde servi au comptoir.',
+  shopW13Neutral: 'Tu as dit non poliment. Ils reviendront boire un café.',
+  shopW14a: 'La file déborde et je n’en peux plus. Il te faut quelqu’un.',
+  shopW14b: 'Regarde-toi : tu sers, tu encaisses, tu nettoies. Il te faut quelqu’un.',
+  shopGoalWeeks: 'Objectif : quatre semaines de suite où ta porte est payée.',
+  shopGoalCount: 'Semaines payées de suite : {x} sur {y}',
+  shopGoalOne: 'Encore une. Ne change pas tout d’un coup.',
+  shopGoalReset: 'La série repart de zéro, pas ton café. On recommence.',
+  shopHelpOffer: 'Je vois que c’est dur. Je viens t’aider en salle, et trois bonnes semaines suffiront.',
+  shopHelpYas: 'On regarde les comptes ensemble. Commence par la ligne la plus lourde.',
+  shopEndTitle: 'Ta porte est payée',
+  shopEndWeeks: 'Tes {x} semaines au café',
+  shopEndYas: 'Tu sais ce que tu vends, ce que ça te coûte et ce qui reste. C’est du métier.',
+  shopEndFatima: 'Je suis passée devant. Il y avait du monde. Je suis fière de toi.',
+  shopEndImane: 'Bonjour, j’ai vu l’annonce.',
+  shopNextTitle: 'La suite arrive',
+  shopNextText: 'Bientôt : travailler à deux. En attendant, ton café reste ouvert.',
+  shopBtnKeepPlaying: 'Continuer à jouer',
+  shopBtnPhoto: 'Partager la photo',
+  shopFreeGoal: 'Ton café tourne. Choisis un but pour la semaine, si tu veux.',
+  shopShortMoney: 'Il te manque {x} DH.',
+  shopShortAll: 'Caisse trop basse, même pour une petite commande.',
+  shopBtnAskFamily: 'Demander à un proche',
+  shopNeedRecipe: 'Apprends d’abord la recette.',
+  shopTriedThisWeek: 'Un essai par semaine. Le prochain : semaine prochaine.',
+  shopBookWeek: 'Un patron regarde la semaine : un mauvais jour ne dit pas tout.',
+  shopBookMargin: 'La marge : ce qu’une vente te laisse, une fois son coût payé.',
+  shopBookWaste: 'Préparer trop, c’est jeter de l’argent. Préparer trop peu, c’est en rater.',
+  shopBookBasket: 'Un client qui prend aussi à manger t’aide à payer la porte plus vite.',
+  shopBookAccount: 'Ce qui entre, ce qui sort, ce qui reste : on appelle ça le compte de résultat.',
+  shopBookCharges: 'Loyer et électricité tombent même sans vente : ce sont des charges fixes.',
+  shopBookProfit: 'Quand il reste de l’argent après toutes les dépenses, c’est le bénéfice.',
+  shopBookLoss: 'Quand les dépenses dépassent les ventes, on dit que c’est une perte.',
+  shopBookPlaced: 'Un frigo ou une machine, c’est un investissement : de l’argent placé pour durer.',
+  shopBookRival: 'Baisser son prix, c’est gagner moins sur chaque tasse. Compte avant.',
+  shopBookReserve: 'Une réserve, c’est l’argent gardé pour la semaine qui tourne mal.',
+  shopShareWeek: 'Ma semaine au café : {x} clients. Et ton café, il paierait son loyer ?',
+  shopShareEnd: 'Ma porte est payée. {x} semaines de café à Casablanca. À toi d’essayer.',
+  shopBtnShare: 'Partager',
+  shopShareCopied: 'Texte copié.'
+ },
  shop: {
+  fridge2: 'Deuxième frigo', vitrine: 'Vitrine à gâteaux', card: 'Carte', sheet_: 'Voir', choose: 'Choisir', bookWeeks: 'Le café, semaine après semaine', planLess: 'Prévu : environ {x} DH de moins par semaine.',
   intro: 'Le loyer tombe tous les mois. Que tu vendes ou pas.', free: 'Visite autant que tu veux. Regarder ne coûte rien.', title: 'Trois locaux à visiter', text: 'Ta caisse ne bouge pas tant que tu n’as pas signé.',
   visit: 'Visiter les locaux', compare: 'Comparer les trois', back: 'Revoir les visites', later: 'Attendre encore', compareTitle: 'Les trois côte à côte',
   rows: ['Taille', 'Loyer par mois', 'Caution', 'Il te reste', 'Électricité, eau', 'Coût par jour', 'Gagné par client', 'Clients pour payer', 'Clients au début', 'Dans deux mois'],
@@ -220,14 +485,14 @@ var TXT = {
    pelvoux: { name: 'Rue Pelvoux', title: 'Rue Pelvoux, Maârif', card: 'Tes habitués du Maârif te suivent, jusqu’à 10.', say: 'Belle rue. Il faudra donner envie de s’arrêter chez toi.',
     lines: ['La plus grande salle, avec une large vitrine.', 'Boutiques et bureaux autour : ça passe du matin au soir.', 'D’autres cafés sont tout près.', 'Un loyer moyen, à payer sans traîner les pieds.'] },
    californie: { name: 'Boulevard de Californie', title: 'Boulevard de Californie', card: 'En un mot : gros gain, départ lent, loyer très lourd.', say: 'Ici on paie bien son café. Le loyer aussi, il se paie bien.',
-    lines: ['Une salle claire sur le boulevard.', 'Des villas et une clientèle aisée.', 'Chaque client te laisse plus qu’ailleurs.', 'Le loyer est le plus lourd des trois.'] }
+    lines: ['Une salle claire sur le boulevard.', 'Des villas et une clientèle aisée.', 'Chaque client te laisse plus qu’ailleurs.', 'Le loyer est le plus lourd des trois.', 'Ici, sans tables ni enseigne, on met plus longtemps à te connaître.'] }
   },
   sign: ['Les clés sont là. Le loyer, lui, revient chaque mois.', 'Les premières semaines, tu gagneras moins que dans la rue. Après, la rue ne pourra plus te suivre.', 'Signe ou attends. Moi, je suis déjà fière de toi.', 'Alors, tu signes ?'],
   see: 'Voir ce local', needCash: 'Il te faut {x}.', signing: 'Signer ce local', yes: 'Je signe', pay: 'Tu donnes la caution : {x}.', garage: 'Ta carriole ou ta voiture reste au garage.', done: 'C’est signé. Jusqu’à l’ouverture, tu peux encore changer d’avis.',
   cancel: 'Annuler la signature', cancelAsk: 'Rendre les clés avant d’ouvrir ?', keep: 'Garder le local', cancelDone: 'Pas de souci. Voici ta caution, en entier.',
   welcome: { h: 'Bienvenue dans ta rue, patron. C’est toi qui as les clés maintenant.', f: 'Bienvenue dans ta rue, patronne. C’est toi qui as les clés maintenant.' },
   jarIntro: 'Avant de compter tes gains, paie ta porte. Chaque soir, mets {x} de côté.', jarFirst: 'La première journée, je la paie pour toi. Demain, c’est toi.',
-  jarTitle: 'La tirelire du loyer', jarText: 'Pour le loyer et l’électricité, payés en fin de mois.', jarTotal: 'Dans la tirelire : {x}', jarDue: 'À payer en fin de mois : {x}', hole: 'Il manque {x}', fill: 'Combler le manque', filled: 'La tirelire est à jour.',
+  word: 'On parle de ton café dans le quartier.', jarTitle: 'La tirelire du loyer', jarText: 'Pour le loyer et l’électricité, payés en fin de mois.', jarTotal: 'Dans la tirelire : {x}', jarDue: 'À payer en fin de mois : {x}', hole: 'Il manque {x}', fill: 'Combler le manque', filled: 'La tirelire est à jour.', float: 'Je te laisse 100 DH pour ouvrir demain.',
   rows_: ['Encaissé', 'Dépensé', 'Mis de côté'], gift: 'Offert par le bailleur', resold: 'Repris ou rendu',
   eveGood: 'Porte payée ce soir. Le reste est à toi.', eveBad: 'Il manque un peu ce soir. Tu peux rattraper avant la fin du mois.', eveExact: 'Juste pour la porte. Demain, on vise un peu plus.', eveThin: 'Peu de monde ce soir, mais ta caisse a payé la porte.', eveClosed: 'Fermé aujourd’hui. La tirelire prend quand même {x}.',
   rent: { first: ['Si Abdellah', 'Premier loyer reçu. Merci, et bonne continuation.'], paid: ['Si Abdellah', 'Loyer reçu. Merci.'], warn: ['Si Abdellah', 'Il manque {x} dans ta tirelire. Il te reste une semaine.'], late: ['Si Abdellah', 'Il manque {x}. Je t’attends une semaine, sans frais. Sinon, ta caution paiera ce qui manque.'], caught: ['Si Abdellah', 'C’est réglé. Merci d’avoir tenu parole.'],
@@ -237,12 +502,12 @@ var TXT = {
   need: 'Le loyer est payé à partir de {x} clients', bar: '{x} clients sur {y}', yesterday: 'Hier : {x} clients sur {y}', short: 'Il en manque {x} pour payer la journée.', shortOne: 'Plus qu’un client pour payer la journée.', paid: 'Loyer payé.', forYou: '{x} pour toi', expect: 'Prévu aujourd’hui : {x} clients',
   askIntro: 'À ton avis, combien de clients pour payer la porte ?', askFree: 'Réponds au hasard si tu veux. Se tromper ne coûte rien.', answer: '{x} clients', right: 'Bien vu. Regarde, voici le calcul.', low: 'Il en faut plus que ça. Regarde le calcul.', high: 'Moins que ça, heureusement. Regarde le calcul.',
   calcTitle: 'Le calcul de ta porte', calc1: 'Loyer et électricité : {x} par jour.', calc2: 'Un client te laisse {x}, café payé.', calc3: '{a} ÷ {b} = {c}. Il en faut {x}.', gotIt: 'J’ai compris',
-  needMove: 'Clients pour payer le loyer : {a} → {b}.', down: 'Ta porte se paie avec moins de monde.', up: 'Il faudra plus de monde pour payer ta porte.', same: 'Ta porte ne bouge pas.', lose: 'Tu perdras environ {x} clients.',
+  needMove: 'Clients pour payer le loyer : {a} → {b}.', weekly: 'Marge prévue par semaine : {x}.', weeklyMove: 'Marge prévue par semaine : {a} → {b}.', down: 'Ta porte se paie avec moins de monde.', up: 'Il faudra plus de monde pour payer ta porte.', same: 'Ta porte ne bouge pas.', lose: 'Tu perdras environ {x} clients.',
   party: { h: 'Voisin, ta porte est payée !', f: 'Voisine, ta porte est payée !' }, partyFar: 'Je passais par là. Ta porte est payée, bravo.',
   bookRent: 'Le loyer et l’électricité tombent chaque mois. Mets-en un peu de côté chaque soir.', bookNeed: 'Les clients qu’il te faut pour payer la porte : on appelle ça le seuil de rentabilité.',
   gearBtn: 'Équiper', gearTitle: 'Équiper ton café', gearRule: 'Un achat à la fois. Regarde d’abord ce qui te manque.', price: 'Prix : {x}', placed: 'Placé dans ton café', returnIt: 'Rendre l’achat d’hier', counter: 'Comptoir et quatre tabourets : compris.',
   items: { tables: ['Tables et chaises d’occasion', 'Plus de clients s’arrêtent et s’assoient.'], sign: ['Enseigne lumineuse', 'On te voit mieux, surtout le soir.'], fridge: ['Frigo vitrine', 'Jus et eau frais, lait gardé 4 jours.'], machine: ['Grande machine d’occasion', 'Tu sers bien plus de monde en même temps.'] },
-  power: 'Électricité : {x} de plus par jour.', flyersRule: 'Refait dans la semaine : 30 % d’effet en moins.', flyersLess: 'Déjà fait cette semaine : {x} % d’effet en moins.', drinks: 'Environ {x} boissons fraîches par jour : {y} de plus.', plus: 'Environ {x} clients de plus par jour.', noQueue: 'Personne n’attend encore. Cette machine peut patienter.', fromDay: 'Dès le jour {x}.', bought: 'Acquis', lent: 'Prêtées par Mouad',
+  power: 'Électricité : {x} de plus par jour.', flyersRule: 'Refait dans la semaine : 30 % d’effet en moins.', flyersLess: 'Déjà fait cette semaine : {x} % d’effet en moins.', drinks: 'Environ {x} boissons fraîches par jour : {y} de plus.', plus: 'Environ {x} clients de plus par jour.', drinkGain: 'gagné {x}', drinkFixed: 'Prix fixes.', coldSold: 'Boissons fraîches : {x} vendues, {y} gagnés.', noQueue: 'Personne n’attend encore. Cette machine peut patienter.', fromDay: 'Dès le jour {x}.', bought: 'Acquis', lent: 'Prêtées par Mouad',
   lend: 'J’ai des tables qui dorment : je te les prête 3 jours, gratuit.', lendFar: 'Je te prête mes tables pour la première semaine, gratuit.', lendAsk: 'Les trois jours sont passés. Tu les prends ou je les reprends ?', tablesKeep: 'Garder les tables', tablesBack: 'Rendre les tables', tablesNeutral: 'Je les reprends, sans souci. Tu sais où me trouver.',
   gearGood: { tables: 'Tables : {x} clients de plus aujourd’hui.', sign: 'Enseigne : {x} clients de plus aujourd’hui.', fridge: 'Ton lait est au frais.', machine: 'Grande machine : {x} clients de plus servis.' },
   gearBad: { tables: 'Les tables sont restées vides aujourd’hui.', sign: 'L’enseigne n’a amené personne de plus.', fridge: 'Ton lait est au frais.', machine: 'La grande machine n’a servi à rien : personne n’attendait.' },
@@ -586,11 +851,11 @@ function capacity(g) {
   var m = CFG.machines[g.up.semi ? 'semi' : 'gift'];
   // the counter of a café serves more than the stand does
   if (g.shop) m = { rate: g.shop.gear.machine ? SHOP.machine : Math.max(m.rate, SHOP.rate) };
-  return Math.round(m.rate * CFG.gammes[g.gamme].rate * (g.up.thermos ? 1.2 : 1) * (1 + mod(g, 'cap') / 100));
+  return Math.round(m.rate * CFG.gammes[g.gamme].rate * (g.up.thermos ? 1.2 : 1) * (1 + mod(g, 'cap') / 100) * (g.shop && g.shop.fx ? g.shop.fx.cap : 1));
 }
 // expected customers of one slot (without regulars) at a spot; noise is the day factor
 function slotDemand(g, d, i, slot, noise) {
-  if (g.shop) return shopDemand(g) * SHOP.slots[slot] * (g.shop.gear.sign ? SHOP.evening[slot] : 1) * noise;
+  if (g.shop) return shopDemand(g) * morningFactor(g, slot) * SHOP.slots[slot] * (g.shop.gear.sign ? SHOP.evening[slot] : 1) * noise;
   var t = spotType(d, i), gm = CFG.gammes[g.gamme], v = CFG.vehicles[g.vehicle];
   var draw = v.draw + (g.up.sign ? 0.015 : 0) + (g.up.parasol ? 0.008 : 0);
   draw *= (1 + CFG.starPull * (g.stars - CFG.starsStart)) * district(d).foot * (1 + flyerPull(g));
@@ -721,7 +986,7 @@ function giveBack(g, v, who) {
   });
 }
 // the books of one day: what was sold, used up, paid as a cost, placed, lent or given back
-function newBooks(cash) { return { saved: 0, sold: 0, cash0: cash, sales: 0, used: 0, fees: 0, buy: 0, equip: 0, repaid: 0, lent: 0, lentBy: {}, backBy: {}, prods: {} }; }
+function newBooks(cash) { return { lesson: 0, saved: 0, sold: 0, cash0: cash, sales: 0, used: 0, fees: 0, buy: 0, equip: 0, repaid: 0, lent: 0, lentBy: {}, backBy: {}, prods: {} }; }
 // what each product sold today: [cups, takings, cost of what was used]
 function sold(g, p, n, rev, cost) { var l = g.acc.prods[p] || (g.acc.prods[p] = [0, 0, 0]); l[0] += n; l[1] += rev; l[2] += cost; }
 // [cups, margin] by product in whole dirhams; the lines add up to the margin of the day
@@ -795,16 +1060,15 @@ function tab(g) {
 // Days 1 to 4, once: the family gives a little stock when there is none and no money for any. A present.
 function rescue(g) {
   if (g.kettle) return tab(g);
-  // at the café too, once: an empty counter and an empty till would leave nothing to sell, ever
-  if (g.shop ? g.shop.rescued : g.day > CFG.helpDays || g.free.rescue) return;
+  if (g.shop || g.day > CFG.helpDays || g.free.rescue) return;
   var missing = ['coffee', 'cups', 'sugar'].filter(function (k) { return g.stock[k] < 2; });
   if (!missing.length || g.cash >= missing.reduce(function (s, k) { return s + lotPrice(g, k); }, 0)) return;
   var give = function (k, n) { addCost(g, k, n, n * unitCost(g, k)); addStock(g, k, n); };
-  var cups = g.shop ? SHOP.rescue : 20;
+  var cups = 20;
   ['coffee', 'cups', 'sugar'].forEach(function (k) { if (g.stock[k] < cups) give(k, cups - g.stock[k]); });
   if (milkStock(g) < cups / 2) give('milk', cups / 2);
   g.helped = g.day; g.helpedGift = g.day;
-  if (g.shop) g.shop.rescued = true; else g.free.rescue = g.day;
+  g.free.rescue = g.day;
 }
 function logEv(g, id, sign) { g.log.push([g.day, id, sign]); if (g.log.length > 60) g.log.shift(); }
 function badOn(g, day) { return g.log.some(function (l) { return l[0] === day && l[2] === '-'; }); }
@@ -815,12 +1079,12 @@ function badOn(g, day) { return g.log.some(function (l) { return l[0] === day &&
 // (`extra` more, pace `spread`; `lag`: days lost for each day without tables and sign). `cap`: the most
 // regulars of the district who follow. Then the prices the street around it pays.
 var SHOPS = {
-  soumaya: { district: 'ghallef', m2: 30, rent: 4200, power: 1120, first: 20, later: 82, tau: 30, extra: 105, spread: 10, lag: 0, cap: 5, price: { noir: 7, noss: 8, the: 7, louiza: 7, creme: 9, cappu: 9, sandwich: 12 } },
-  pelvoux: { district: 'maarif', m2: 40, rent: 5600, power: 1400, first: 22, later: 87, tau: 30, extra: 76, spread: 14, lag: 0, cap: 10, price: { noir: 8, noss: 9, the: 8, louiza: 8, creme: 10, cappu: 10, sandwich: 12 } },
-  californie: { district: 'californie', m2: 35, rent: 7100, power: 2140, first: 18, later: 106, tau: 24, extra: 50, spread: 20, lag: 1, cap: 5, price: { noir: 9, noss: 10, the: 9, louiza: 9, creme: 12, cappu: 12, sandwich: 14 } }
+  soumaya: { district: 'ghallef', m2: 30, rent: 4200, power: 1120, first: 20, later: 82, tau: 22, extra: 60, spread: 5, lag: 0, cap: 5, elast: 2.4, price: { noir: 7, noss: 8, the: 7, louiza: 7, creme: 9, cappu: 9, sandwich: 12 } },
+  pelvoux: { district: 'maarif', m2: 40, rent: 5600, power: 1400, first: 22, later: 87, tau: 30, extra: 65, spread: 20, lag: 0, cap: 10, elast: 1.4, price: { noir: 8, noss: 9, the: 8, louiza: 8, creme: 10, cappu: 10, sandwich: 12 } },
+  californie: { district: 'californie', m2: 35, rent: 7100, power: 2140, first: 18, later: 106, tau: 24, extra: 70, spread: 24, lag: 1, cap: 5, elast: 0.8, price: { noir: 9, noss: 10, the: 9, louiza: 9, creme: 12, cappu: 12, sandwich: 14 } }
 };
-var SHOP = { month: 28, word: 14, lagMax: 14, elast: 1.5, slots: [0.34, 0.26, 0.2, 0.2], evening: [1.15, 1.15, 1.2, 1.35], tables: 1.2,
-  lendDays: [4, 7], quiet: 8, warnDay: 21, grace: 7, weekEnd: 7, storage: 400, rate: 60, machine: 85, lost: 3, rescue: 100, flyerFade: 0.7, loyal: 0.002, card: 0.04, regs: 30,
+var SHOP = { month: 28, word: 14, lagMax: 14, slots: [0.34, 0.26, 0.2, 0.2], evening: [1.15, 1.15, 1.2, 1.35], tables: 1.2,
+  lendDays: [4, 7], quiet: 8, warnDay: 21, grace: 7, weekEnd: 7, storage: 400, rate: 50, machine: 70, lost: 3, float: 100, flyerFade: 0.7, loyal: 0.002, card: 0.04, regs: 30,
   // the fridge sells two cold drinks, mostly in the afternoon: price, cost, share of the clients of each time of day
   drinks: { jus: { price: 12, cost: 6, share: [0.02, 0.06, 0.16, 0.05] }, eau: { price: 5, cost: 2, share: [0.02, 0.08, 0.12, 0.04] } }, fridgeDays: 4,
   // equipment: price, first day it can be bought (the machine: once the queue has lost somebody)
@@ -835,9 +1099,17 @@ function shopMargin(g) {
     for (var k in use) c += use[k] * lotPrice(g, k, false, g.shop.from) / CFG.items[k].lot;
     sum += w * (g.price[p] - cut - c); shares += w;
   });
-  return money(sum / shares);
+  return money(sum / shares + recipeMargin(g.shop));
 }
 function shopNeedFor(charge, margin) { return margin > 0 ? Math.ceil(charge / margin - 1e-9) : 999; }
+// the morning lost to a water cut (the first day of the week) or to the later opening
+function morningFactor(g, slot) {
+  var s = g.shop;
+  if (slot) return 1;
+  if (s.fx && s.fx.shut && (s.n - 1) % 7 === 0) return 0;
+  return s.lateTo >= wkNo(g) ? WK.laterDemand : 1;
+}
+function shopWeek(g) { return Math.round(7 * forecast(g) * shopMargin(g)); }
 function shopNeed(g) { return shopNeedFor(shopCharge(g), shopMargin(g)); }
 function needAfter(g, a) { var c = copy(g); apply(c, a); return shopNeed(c); }
 // clients on day `n` of the café before prices and gear; `bare` days were spent without tables and sign
@@ -850,8 +1122,8 @@ function shopDemand(g) {
   var d = shopDef(g), s = g.shop, price = 0, ref = 0;
   var n = streetClients(d, s.n, s.bare || 0);
   menu(g).forEach(function (p) { price += shareOf(g, p) * g.price[p]; ref += shareOf(g, p) * refPrice(g, p); });
-  n *= clamp(1 - SHOP.elast * (price - ref) / ref, 0, 1.5);
-  return n * (s.gear.tables ? SHOP.tables : 1) * (1 + flyerPull(g)) * (1 + CFG.starPull * (g.stars - s.stars0));
+  n *= clamp(1 - d.elast * (price - ref) / ref, 0, 1.5);
+  return n * (s.gear.tables ? SHOP.tables : 1) * (s.fx ? s.fx.d : 1) * (s.helped ? WK.helpDemand : 1) * (1 + flyerPull(g)) * (1 + CFG.starPull * (g.stars - s.stars0));
 }
 // gear that can be bought today
 function gearFor(g, id) {
@@ -867,7 +1139,9 @@ function shopSign(g, id) {
   var before = { district: g.district, spot: g.spot, price: copy(g.price), reg: copy(g.reg), rivalHome: g.rivalHome, leftDay: g.leftDay, mods: copy(g.mods), rival: copy(g.rival),
     round: copy(g.round), ev: g.ev, week: copy(g.week), soon: g.soon, mini: copy(g.mini), decided: g.decided, bet: copy(g.bet), gammeWas: copy(g.gammeWas), before: copy(g.before) };
   g.shop = { id: id, n: 1, opened: false, jar: 0, hole: 0, late: null, deposit: d.rent, gear: {}, first: null, follow: follow, stars0: g.stars, from: 'mouad',
-    asked: 0, rescued: false, bare: 0, lostDays: 0, queued: false, queuedOn: -1, party: false, warned: false, leave: 0, end: '', week: [], paid: 0, newGear: '', home: { district: g.district, spot: g.spot }, before: before };
+    asked: 0, bare: 0, lostDays: 0, queued: false, queuedOn: -1, party: false, warned: false, leave: 0, end: '', week: [], paid: 0, newGear: '', home: { district: g.district, spot: g.spot }, before: before };
+  Object.assign(g.shop, shopWeeks());
+  g.shop.street = Math.max(0, Math.round(dayMargin(g).dh * 7));
   g.cash = money(g.cash - d.rent); g.acc.cash0 = money(g.acc.cash0 - d.rent);
   g.district = d.district; g.spot = DISTRICTS.filter(function (x) { return x.id === d.district; })[0].spots.map(function (s, i) { return i; }).filter(function (i) { return allowed(g.vehicle, d.district, i); })[0];
   g.reg['shop:' + id] = follow; g.mods = []; g.rival = null; g.round = null; g.week = null; g.mini = null; g.decided = false; g.bet = null; g.gammeWas = null; g.before = null; g.soon = ''; g.ev = null;
@@ -894,8 +1168,10 @@ function shopLeave(g) {
   if (g.rivalHome) g.rivalHome = g.district;
   setPrices(g);
 }
+// what the till can give the jar: it always keeps the float that buys tomorrow's stock
+function spare(g) { return Math.max(0, money(g.cash - SHOP.float)); }
 // the jar takes one day of rent and power; what the till cannot give stays as a hole
-function shopSave(g, v) { var put = Math.min(g.cash, v); pay(g, put, 'saved'); return put; }
+function shopSave(g, v) { var put = Math.min(spare(g), v); pay(g, put, 'saved'); if (put < v) g.shop.floored = true; return put; }
 function shopFill(g) {
   var s = g.shop, put;
   if (s.late) { s.late.amt -= shopSave(g, s.late.amt); if (s.late.amt <= 0) s.late = null; }
@@ -904,6 +1180,7 @@ function shopFill(g) {
 // the evening at the local: jar, rent day, late rent; returns what the landlord has to say
 function shopRent(g, report) {
   var s = g.shop, charge = shopCharge(g), news = '';
+  s.floored = false;
   if (s.n === 1) { s.jar += charge; report.gift = charge; }
   else { var put = shopSave(g, charge); s.jar += put; s.hole += charge - put; }
   if (s.late && s.n >= s.late.by) {
@@ -929,13 +1206,13 @@ function shopRent(g, report) {
     }
   }
   if (s.leave && s.n >= s.leave && !s.end) s.end = 'leave';
-  report.rentNews = news;
+  report.rentNews = news; report.floored = s.floored;
 }
 // cold drinks for `clients[slot]` people: how many, what they bring and what they cost
-function drinksFor(clients) {
+function drinksFor(clients, more) {
  var out = {};
  Object.keys(SHOP.drinks).forEach(function (k) {
-  var x = SHOP.drinks[k], n = Math.round(clients.reduce(function (t, c, s) { return t + c * x.share[s]; }, 0));
+  var x = SHOP.drinks[k], n = Math.round(clients.reduce(function (t, c, s) { return t + c * x.share[s] * (more || 1); }, 0));
   out[k] = { n: n, sales: n * x.price, cost: n * x.cost };
  });
  return out;
@@ -944,7 +1221,7 @@ function drinksFor(clients) {
 function sellDrinks(g) {
   var r = g.run;
   if (!g.shop.gear.fridge || r.closed || !r.rev) return;
-  var d = drinksFor(r.by.map(function (v) { return r.served * v / r.rev; }));
+  var d = drinksFor(r.by.map(function (v) { return r.served * v / r.rev; }), g.shop.fridge2 ? WK.fridge2Drinks : 1);
   Object.keys(d).forEach(function (k) {
     if (!d[k].n) return;
     sold(g, k, d[k].n, d[k].sales, d[k].cost);
@@ -953,7 +1230,7 @@ function sellDrinks(g) {
 }
 // what the fridge should bring on the forecast of today: drinks and dirhams
 function fridgeWorth(g) {
-  var cap = capacity(g), d = drinksFor([0, 1, 2, 3].map(function (s) { return Math.min(queueAt(g, null, s), cap); }));
+  var cap = capacity(g), d = drinksFor([0, 1, 2, 3].map(function (s) { return Math.min(queueAt(g, null, s), cap); }), g.shop.fridge2 ? WK.fridge2Drinks : 1);
   return { n: d.jus.n + d.eau.n, dh: d.jus.sales - d.jus.cost + d.eau.sales - d.eau.cost - SHOP.gear.fridge.power };
 }
 // the figures of an evening at the local
@@ -973,6 +1250,7 @@ function shopDayEnd(g, rng, report) {
   if (!s.party && r.served >= report.need) { s.party = true; report.party = true; }
   s.week.push([r.served, report.need, Math.round(money(g.acc.sales) - g.acc.used - g.acc.fees - report.charge)]); if (s.week.length > SHOP.month) s.week.shift();
   shopRent(g, report);
+  dayLine(g, report);
   if (s.n === 5) report.day5 = s.day5;
   report.jar = s.jar; report.hole = s.hole;
 }
@@ -982,6 +1260,199 @@ function shopMorning(g) {
   if (s.end) { shopLeave(g); return; }
   s.n++;
   if (s.n === SHOP.lendDays[0] && !s.gear.tables) { s.gear.tables = 'lent'; s.newGear = 'tables'; }
+}
+
+// ---- the week (lot 2b): from day 8 at the local one turn covers seven days ---------------------
+// what a recipe costs, sells for and who takes it (share of the clients of each local)
+var RECIPES = {
+  msemen: { cost: 2, price: 6, step: 5, share: { soumaya: 0.30, pelvoux: 0.30, californie: 0.16 } },
+  meskouta: { cost: 2.5, price: 8, step: 5, share: { soumaya: 0.14, pelvoux: 0.20, californie: 0.26 } }
+};
+// every figure of the choices of the weeks 2 to 14: costs in dirhams, demand factors
+var WK = { tryCost: 40, tryOdds: 0.4, lesson: 600, streak: 4, helpedStreak: 3, helpWeek: 7, helpDemand: 1.08, last: 14,
+  rivalHold: 0.94, board: 750, boardDemand: 0.97, worksDemand: 0.85, groupCups: 90, groupOff: 3, tableCups: 50, tableDemand: 0.995,
+  reserve: 1500, fridge2: 2000, fridge2Drinks: 2.2, vitrine: 1200, vitrineShare: 1.25, bidons: 300, insulate: 1200, laterDemand: 0.55, laterWeeks: 4,
+  allCups: 300, allCap: 0.75, partCups: 100, partCap: 0.9, cupGain: 4 };
+var R_LEARN = 8, R_FOOD = 9;
+// an ordinary luck, the same for every forecast of a game: what the screens announce
+function calm(g) { return hashRng(g.seed ^ 0x5A5A5A); }
+function wkNo(g) { return Math.floor((g.shop.n - 1) / 7) + 1; }
+function onMenu(s) { return Object.keys(RECIPES).filter(function (k) { return s.menu && s.menu[k]; }); }
+function recipeShare(s, k) { return RECIPES[k].share[s.id] * (s.vitrine ? WK.vitrineShare : 1); }
+// what one client leaves on average through the recipes of the card
+function recipeMargin(s) {
+  return onMenu(s).reduce(function (t, k) { return t + recipeShare(s, k) * (RECIPES[k].price - RECIPES[k].cost); }, 0);
+}
+function defaultQty(g, k) {
+  var x = RECIPES[k];
+  return clamp(Math.round(forecast(g) * recipeShare(g.shop, k) / x.step) * x.step, x.step, 100);
+}
+// the recipes of the evening: what was prepared is paid, what did not sell is thrown away
+function sellRecipes(g, rng) {
+  var s = g.shop, r = g.run;
+  s.food = {};
+  if (r.closed) return;
+  onMenu(s).forEach(function (k, i) {
+    var x = RECIPES[k], want = Math.round(r.served * recipeShare(s, k) * (0.85 + 0.3 * rng(g.day, R_FOOD, i)));
+    var made = Math.min(s.qty[k] || 0, Math.floor((g.cash) / x.cost)), sold_ = Math.min(made, want);
+    var cost = Math.round(sold_ * x.cost), sales = sold_ * x.price, waste = Math.round((made - sold_) * x.cost);
+    // the first week of a recipe, Mouad takes back what did not sell
+    if (s.trialFood === wkNo(g)) waste = 0;
+    if (sold_) sold(g, k, sold_, sales, cost);
+    g.cash = money(g.cash + sales - cost - waste);
+    g.acc.sales += sales; g.acc.used += cost; g.acc.buy += cost; g.acc.fees += waste;
+    s.food[k] = { made: made, sold: sold_, waste: waste, missed: Math.max(0, want - made) };
+  });
+}
+// cups sold apart (a group, a wedding): sales and what they cost, spread over the week
+function sellExtra(g) {
+  var s = g.shop, fx = s.fx, r = g.run;
+  if (!fx || !fx.cups || r.closed) return;
+  var day = (s.n - 1) % 7, n = Math.floor(fx.cups * (day + 1) / 7) - Math.floor(fx.cups * day / 7);
+  if (!n) return;
+  var c = cupCost(g, 'noir'), cost = Math.round(n * c), sales = Math.round(n * (fx.gain ? c + fx.gain : g.price.noir - fx.off));
+  sold(g, 'noir', n, sales, cost);
+  g.cash = money(g.cash + sales - cost); g.acc.sales += sales; g.acc.used += cost; g.acc.buy += cost;
+}
+// the recipes that can still be learned, the msemen first
+function toLearn(s) { return Object.keys(RECIPES).filter(function (k) { return !s.learned[k]; }); }
+function canTry(g, k) { var s = g.shop; return !s.learned[k] && s.tried !== wkNo(g) && g.cash >= WK.tryCost; }
+function learned(g, k) {
+  var s = g.shop;
+  s.learned[k] = 1; s.menu[k] = 1; s.qty[k] = defaultQty(g, k);
+  if (!s.trialFood) s.trialFood = wkNo(g);
+}
+function learn(g, k, how) {
+  var s = g.shop;
+  if (how === 'zineb') { pay(g, WK.lesson, 'fees'); g.acc.lesson += WK.lesson; learned(g, k); return; }
+  pay(g, WK.tryCost, 'fees'); g.acc.lesson += WK.tryCost;
+  s.tried = wkNo(g); s.tries[k] = (s.tries[k] || 0) + 1;
+  s.triedOk = s.tries[k] >= 3 || hashRng(g.seed)(wkNo(g), R_LEARN, s.tries[k]) < WK.tryOdds;
+  s.triedWhat = k;
+  if (s.triedOk) learned(g, k);
+}
+// the choices of this week (the first ones are the free path)
+function wkChoices(g) {
+  var W = wkNo(g), s = g.shop;
+  if (s.ended || W > WK.last) return [];
+  return { 4: ['save', 'equip'], 5: ['hold', 'fight'], 6: ['wait', 'board'], 7: ['none', 'group', 'table'], 8: ['reserve', 'gear'],
+    9: s.gear.machine ? ['none'].concat(s.gear.fridge && !s.fridge2 ? ['fridge2'] : [], onMenu(s).length && !s.vitrine ? ['vitrine'] : [], ['raise']) : ['none', 'machine', 'raise'], 10: ['noon', 'bidons'], 12: ['later', 'insulate'], 13: ['none', 'all', 'part'] }[W] || [];
+}
+// what a choice costs on the spot
+function wkCost(id) { return { board: WK.board, bidons: WK.bidons, insulate: WK.insulate, machine: SHOP.gear.machine.price, fridge2: WK.fridge2, vitrine: WK.vitrine }[id] || 0; }
+function canPick(g, id) { return wkChoices(g).indexOf(id) >= 0 && g.cash >= wkCost(id); }
+// sets the effects of the week, and pays what the choice costs
+function applyPick(g) {
+  var s = g.shop, W = wkNo(g), list = wkChoices(g), id = s.pick && canPick(g, s.pick) ? s.pick : list[0], fx = { cap: 1, d: 1, cups: 0, off: 0, gain: 0, morning: 1, cut: 0, shut: 0 };
+  if (W === 5) { if (id === 'fight') fx.cut = 1; else fx.d = WK.rivalHold; }
+  if (W === 6) { fx.d = id === 'board' ? WK.boardDemand : WK.worksDemand; }
+  if (W === 7 && id === 'group') { fx.cups = WK.groupCups; fx.off = WK.groupOff; }
+  if (W === 7 && id === 'table') { fx.cups = WK.tableCups; fx.d = WK.tableDemand; }
+  if (W === 10 && id === 'noon') fx.shut = 1;
+  if (W === 13 && id === 'all') { fx.cups = WK.allCups; fx.gain = WK.cupGain; fx.cap = WK.allCap; }
+  if (W === 13 && id === 'part') { fx.cups = WK.partCups; fx.gain = WK.cupGain + 0.5; fx.cap = WK.partCap; }
+  if (id === 'board' || id === 'bidons') pay(g, wkCost(id), 'fees');
+  if (id === 'insulate') { pay(g, WK.insulate, 'equip'); s.insulated = 1; }
+  if (W === 12 && id === 'later') s.lateTo = W + WK.laterWeeks - 1;
+  if (id === 'machine') { pay(g, SHOP.gear.machine.price, 'equip'); s.gear.machine = 1; }
+  if (id === 'raise') menu(g).forEach(function (p) { g.price[p] = Math.min(g.price[p] + 1, maxPrice(g, p)); });
+  if (id === 'fridge2') { pay(g, WK.fridge2, 'equip'); s.fridge2 = 1; }
+  if (id === 'vitrine') {
+    pay(g, WK.vitrine, 'equip'); s.vitrine = 1;
+    for (var k in s.qty) s.qty[k] = Math.min(100, Math.round(s.qty[k] * WK.vitrineShare / RECIPES[k].step) * RECIPES[k].step);   // more on show, more prepared
+  }
+  if (W === 8 && id === 'reserve') { var put = Math.min(spare(g), WK.reserve); pay(g, put, 'saved'); s.jar += put; }
+  s.fx = fx;
+  return id || '';
+}
+// the figures of one evening, kept until the week is counted: [sales, goods, rent and power, other] in whole dirhams
+function dayLine(g, report) {
+  var s = g.shop, a = g.acc, spoiled = report.spoiledDh;
+  var line = [Math.round(a.sales), Math.round(a.used) - spoiled, Math.round(report.charge), Math.round(a.fees) + spoiled];
+  if ((s.n - 1) % 7 === 0 || !s.wkd) s.wkd = [];
+  if (s.n === 1) s.day1 = report.served;
+  var waste = spoiled;
+  for (var k in s.food) waste += s.food[k].waste;
+  s.wkd.push({ n: s.n, l: line, served: report.served, need: report.need, waste: waste, lesson: a.lesson, equip: Math.round(a.equip), repaid: Math.round(a.repaid), food: s.food, news: report.rentNews, owed: report.owed || 0 });
+}
+// the account of a week in five lines: what is left is what the four others leave
+function account(days) {
+  var t = { sales: 0, goods: 0, place: 0, other: 0, left: 0, served: 0, need: 0, waste: 0, lesson: 0, equip: 0, repaid: 0, food: {}, news: '', owed: 0, days: [] };
+  days.forEach(function (d) {
+    t.sales += d.l[0]; t.goods += d.l[1]; t.place += d.l[2]; t.other += d.l[3]; t.served += d.served; t.need += d.need; t.waste += d.waste; t.lesson += d.lesson; t.equip += d.equip; t.repaid += d.repaid;
+    t.days.push([d.served, d.need]);
+    if (d.news) { t.news = d.news; t.owed = d.owed; }
+    for (var k in d.food) { var f = t.food[k] || (t.food[k] = { made: 0, sold: 0, waste: 0, missed: 0 }), x = d.food[k]; f.made += x.made; f.sold += x.sold; f.waste += x.waste; f.missed += x.missed; }
+  });
+  t.left = t.sales - t.goods - t.place - t.other;
+  return t;
+}
+// the series of paid weeks, the help after six hard weeks, the end of the lot
+function countWeek(g, t, W) {
+  var s = g.shop;
+  if (W >= 2) {
+    var paid = t.served >= t.need;
+    s.streak = paid ? s.streak + 1 : 0; s.best = Math.max(s.best, s.streak);
+    if (!s.helped && W >= WK.helpWeek && s.best < WK.streak) { s.helped = 1; s.helpNews = W; }
+    if (!s.won && s.streak >= (s.helped ? WK.helpedStreak : WK.streak)) s.won = W;
+  }
+}
+// plays the seven days (or the rest of the week for an older save), choices paid on the first
+function runWeek(g, rng) {
+  rng = rng || hashRng(g.seed);
+  var s = g.shop, W = wkNo(g);
+  if (W === 2 && !s.redone && !s.redo) { var snap = copy(g); delete snap.shop.redo; s.redo = JSON.stringify(snap); }
+  if (W > 2) s.redo = '';
+  var before = copy(g.price), pick = applyPick(g), fx = s.fx, days = [];
+  if (fx.cut) menu(g).forEach(function (p) { g.price[p] = Math.max(2, g.price[p] - fx.cut); });
+  var cut = copy(g.price);
+  s.wkRun = 1; g.rival = null; g.ev = null; s.wkd = [];
+  for (var d = 0; d < 7; d++) {
+    var lots = refillLots(g, false, s.size, 'mouad');
+    if (lots) order(g, lots, false, 'mouad');
+    openDay(g, rng, false);
+    while (g.phase === 'run') tick(g, rng);
+    days = s.wkd;
+    if (s.n % 7 === 0 || s.end || g.report.stageUp === 3) break;
+    startDay(g, rng);
+    if (!g.shop) break;
+    g.rival = null; g.ev = null;
+  }
+  s.wkRun = 0;
+  if (fx.cut) menu(g).forEach(function (p) { if (g.price[p] === cut[p]) g.price[p] = before[p]; });
+  var t = account(days);
+  t.w = W; t.pick = pick; t.cash = g.cash;
+  countWeek(g, t, W);
+  s.rep = t; s.hist = (s.hist || []).concat([[t.served, t.need, t.left]]).slice(-WK.last);
+  s.prev = s.cur; s.cur = t.left;
+  s.fx = null; s.pick = null;
+  g.phase = 'weekrep';
+  return t;
+}
+// what the week would leave with this choice, against the free path, on a given luck
+function wkDelta(g, pick, rng) {
+  var a = copy(g), b = copy(g);
+  a.shop.pick = pick; b.shop.pick = null;
+  var x = runWeek(a, rng), y = runWeek(b, rng);
+  return x.left - y.left;
+}
+// the same for a recipe on or off the card
+function recipeDelta(g, k, rng) {
+  var a = copy(g), b = copy(g);
+  a.shop.menu[k] = 1; a.shop.qty[k] = a.shop.qty[k] || defaultQty(a, k); b.shop.menu[k] = 0;
+  a.shop.pick = b.shop.pick = null;
+  return runWeek(a, rng).left - runWeek(b, rng).left;
+}
+// a week begins: the choices of the last one are gone
+function wkStart(g) {
+  var s = g.shop;
+  s.pick = null; s.triedWhat = '';
+  if (s.helpNews && s.helpNews < wkNo(g) - 1) s.helpNews = 0;
+}
+
+// what a lease carries for the weeks (also given to a lease signed by an older version)
+function shopWeeks() {
+  return { wk: false, pick: null, size: 1, menu: {}, qty: {}, learned: {}, tries: {}, tried: 0, triedOk: false, triedWhat: '', trialFood: 0, food: {}, wkd: [], hist: [], streak: 0, best: 0, won: 0, helped: 0, helpNews: 0, ended: 0, redo: '', redone: false, fx: null, rep: null, vitrine: 0, fridge2: 0, insulated: 0, lateTo: 0, cur: null, prev: null, street: 0, seen: {}, v2: 1 };
 }
 
 // ---- days --------------------------------------------------------------------------------------
@@ -1390,7 +1861,7 @@ function endDay(g, rng) {
   });
   if (back) { backDh = Math.round(back * g.unit.milk); g.cash = money(g.cash + backDh); }
   g.acc.used += spoiled * g.unit.milk;   // thrown away is used up too
-  if (g.shop) sellDrinks(g);
+  if (g.shop) { sellDrinks(g); sellRecipes(g, rng); sellExtra(g); }
   var a = g.acc, sales = money(a.sales), used = Math.round(a.used), fees = money(a.fees), f = r.f;
   var report = g.report = { day: g.day, rev: r.rev, by: r.by, served: r.served, lostQ: r.lostQ, lostS: r.lostS, short: r.short, spoiled: spoiled, stars: g.stars, starsWas: before, closed: r.closed, chased: r.chased, lostDh: r.lostDh, warned: r.warned, warn: g.warn, stageUp: 0,
     sales: sales, used: used, fees: fees, profit: money(sales - used - fees), buy: money(a.buy), equip: money(a.equip), repaid: money(a.repaid), lent: money(a.lent), lentBy: a.lentBy, backBy: a.backBy, cash0: a.cash0, cash1: g.cash,
@@ -1654,7 +2125,8 @@ function legal(g) {
   }
   if (g.phase === 'report') return [{ type: 'next' }];
   if (g.phase === 'seizure') return [{ type: 'stay' }];
-  if (g.phase === 'lotend' || g.phase === 'shopweek') return [{ type: 'continue' }];
+  if (g.phase === 'lotend' || g.phase === 'shopweek' || g.phase === 'shopend') return [{ type: 'continue' }];
+  if (g.phase === 'weekrep') return isLegal(g, { type: 'redo' }) ? [{ type: 'continue' }, { type: 'redo' }] : [{ type: 'continue' }];
   if (g.ev) return [0, 1].filter(function (i) { return !choiceCost(g, i) || choiceCost(g, i) <= g.cash; }).map(function (i) { return { type: 'choose', i: i }; });
   if (rivalDue(g)) return ['price', 'quality', 'loyal', 'none'].filter(function (v) { return !g.free.rival || !replyFee(v) || g.cash >= replyFee(v); }).map(function (v) { return { type: 'reply', v: v }; });
   a.push({ type: 'open' });
@@ -1662,7 +2134,7 @@ function legal(g) {
   var s = g.shop;
   if (s) {
     if (!s.opened) a.push({ type: 'unsign' });
-    if ((s.hole > 0 || s.late) && g.cash > 0) a.push({ type: 'fill' });
+    if ((s.hole > 0 || s.late) && spare(g) > 0) a.push({ type: 'fill' });
     if (s.n >= 2 && !s.asked) [20, shopNeed(g), 60].forEach(function (v) { a.push({ type: 'guess', v: v }); });
     if (s.gear.tables === 'lent' && s.n >= SHOP.lendDays[1]) { a.push({ type: 'tables', v: 'back' }); if (g.cash >= SHOP.gear.tables.price) a.push({ type: 'tables', v: 'keep' }); }
     if (s.first && s.first.n === s.n - 1 && s.gear[s.first.id] === 1) a.push({ type: 'giveback' });
@@ -1724,6 +2196,9 @@ function isLegal(g, a, list) {
   if (!a || typeof a !== 'object') return false;
   // signing is open whatever the morning brings: what happens in the street no longer matters
   if (a.type === 'sign') return g.phase === 'morning' && !g.shop && g.stage >= 3 && !g.kettle && !!SHOPS[a.v] && g.cash >= CFG.deposit;
+  if (a.type === 'redo') return g.phase === 'weekrep' && !!g.shop && g.shop.rep.w === 2 && !!g.shop.redo && !g.shop.redone;
+  if (a.type === 'keepweek') return false;
+  if (WEEK_ACTS[a.type]) return g.phase === 'morning' && !!g.shop && g.shop.n >= 8 && WEEK_ACTS[a.type](g, a);
   if (a.type === 'ask') return canAsk(g) && a.v > 0 && isFinite(a.v) && askAnswer(g, a.v).give > 0;
   if (a.type === 'repay') return g.phase === 'morning' && !g.ev && !rivalDue(g) && has(g, 'repay') && a.v > 0 && a.v === Math.floor(a.v) && a.v <= g.cash && a.v <= (a.who ? owed(g, a.who) : g.debt);
   if (a.type === 'price') return g.phase === 'morning' && !g.ev && has(g, 'price') && menu(g).indexOf(a.p) >= 0 && a.v >= 2 && a.v <= Math.max(2, maxPrice(g, a.p)) && a.v !== g.price[a.p];
@@ -1739,6 +2214,14 @@ function isLegal(g, a, list) {
   }
   return (list || legal(g)).some(function (b) { return same(a, b); });
 }
+var WEEK_ACTS = {
+  runweek: function () { return true; },
+  pick: function (g, a) { return a.v === null || canPick(g, a.v); },
+  rhythm: function (g, a) { return a.v === 0 || a.v === 1 || a.v === 2; },
+  learn: function (g, a) { return !!RECIPES[a.r] && !g.shop.learned[a.r] && (a.how === 'zineb' ? g.cash >= WK.lesson : a.how === 'try' && canTry(g, a.r)); },
+  card: function (g, a) { return !!g.shop.learned[a.r] && !!a.on !== !!g.shop.menu[a.r]; },
+  qty: function (g, a) { return !!g.shop.learned[a.r] && a.v > 0 && a.v <= 100 && a.v % RECIPES[a.r].step === 0 && a.v !== g.shop.qty[a.r]; }
+};
 // The whole game: applies one action to the state IN PLACE. rng(day, subject, index) in [0,1).
 function apply(g, a, rng) {
   rng = rng || hashRng(g.seed);
@@ -1752,6 +2235,19 @@ function apply(g, a, rng) {
       var id = g.ev; g.ev = null;
       applyFx(g, effectsOf(g, id, a.i));
       morningStage(g); break;
+    case 'runweek':
+      var pk = g.shop.pick && canPick(g, g.shop.pick) && ['gear', 'equip', 'save', 'reserve', 'none'].indexOf(g.shop.pick) < 0 && g.shop.pick !== wkChoices(g)[0] ? g.shop.pick : null;
+      var won_ = pk ? wkDelta(g, pk, rng) : null, food = {};
+      onMenu(g.shop).forEach(function (k) { food[k] = recipeDelta(g, k, rng); });
+      var t_ = runWeek(g, rng); t_.delta = won_; t_.gain = food; break;
+    case 'pick': g.shop.pick = a.v; break;
+    case 'rhythm': g.shop.size = a.v; break;
+    case 'learn': learn(g, a.r, a.how); break;
+    case 'card': g.shop.menu[a.r] = a.on ? 1 : 0; if (a.on && !g.shop.qty[a.r]) g.shop.qty[a.r] = defaultQty(g, a.r); break;
+    case 'qty': g.shop.qty[a.r] = a.v; break;
+    case 'redo':
+      var snap = JSON.parse(g.shop.redo); snap.shop.redone = true; snap.shop.redo = '';
+      Object.keys(g).forEach(function (k) { delete g[k]; }); Object.assign(g, snap); break;
     case 'refill':
       var express = g.phase === 'run';
       order(g, refillLots(g, express, a.size, a.from), express, a.from); break;
@@ -1817,7 +2313,7 @@ function apply(g, a, rng) {
     case 'unsign': shopUnsign(g); break;
     case 'fill': shopFill(g); break;
     case 'guess': g.shop.asked = a.v; break;
-    case 'leave': g.shop.leave = g.shop.n + SHOP.grace; break;
+    case 'leave': g.shop.leave = g.shop.n + SHOP.grace - (g.shop.wk ? 1 : 0); break;   // by the week, the notice ends with the week
     case 'gear':
       var item = SHOP.gear[a.v];
       pay(g, item.price, 'equip'); g.shop.gear[a.v] = 1; g.shop.newGear = a.v; g.decided = true;
@@ -1858,6 +2354,14 @@ function apply(g, a, rng) {
       break;
     case 'continue':
       // after the evening message the next day starts; after the morning one the day goes on
+      if (g.phase === 'shopend') { g.shop.ended = 1; g.phase = 'morning'; break; }
+      if (g.shop && (g.phase === 'shopweek' || g.phase === 'weekrep')) {
+        var last = g.phase === 'weekrep' ? g.shop.rep.w : 0;
+        if (g.phase === 'shopweek') { var w1 = account(g.shop.wkd || []); g.shop.hist = [[w1.served, w1.need, w1.left]]; g.shop.cur = w1.left; }
+        g.shop.wk = true; startDay(g, rng);
+        if (g.shop) { wkStart(g); if (last >= WK.last && g.shop.won && !g.shop.ended) g.phase = 'shopend'; }
+        break;
+      }
       if (g.run) startDay(g, rng); else { g.phase = 'morning'; checkWeek(g); }
       break;
   }
@@ -1939,7 +2443,7 @@ var GAME = 'noss-noss', KEY = 'mj:noss-noss:v1';
 var STAGES = [
  { name: 'Les débuts', goal: 'Rembourser le prêt et garder 1\u00a0000\u00a0DH', min: 4, max: 8 },
  { name: 'La rue', goal: 'Réunir la caution d’un local (7\u00a0400\u00a0DH)', min: 6, max: 13 },
- { name: 'Le petit local', goal: 'Payer ton loyer sept jours de suite', min: 10, max: 22 }
+ { name: 'Le petit local', goal: 'Payer ton loyer sept jours de suite', min: 10, max: 22, weeks: 14, streak: 4 }
 ];
 var $ = function (id) { return document.getElementById(id); };
 var G = null;            // the game (engine state)
@@ -2043,9 +2547,15 @@ function mendGame(g) {
  if (g.ev && !TXT.ev[g.ev]) g.ev = null;
  if (g.shop && !(SHOPS[g.shop.id] && g.shop.gear && g.shop.home)) g.shop = null;
  // the days counted so far: a damaged list is emptied, never a reason to lose the café
+ if (g.shop) {
+   // a lease of an older version: it goes on by the week from the second one
+   var old = !g.shop.v2, more = shopWeeks();
+   for (var w in more) if (g.shop[w] === undefined) g.shop[w] = more[w];
+   if (old) g.shop.wk = g.shop.n >= 8;
+ }
  if (g.shop) g.shop.week = Array.isArray(g.shop.week) ? g.shop.week.filter(function (d) { return Array.isArray(d) && d[1] > 0; }) : [];
  if (g.before && !(district(g.before.district) && district(g.before.district).spots[g.before.spot])) g.before = null;
- if (['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek'].indexOf(g.phase) < 0 || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
+ if (['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrep', 'shopend'].indexOf(g.phase) < 0 || (g.phase === 'weekrep' && !(g.shop && g.shop.rep)) || (g.phase === 'shopend' && !g.shop) || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
  if (g.week && !(U.goals[g.week.kind] && g.week.target > 0 && typeof g.week.now === 'number')) g.week = null;
  if (g.report && g.report.flow && !g.report.flow.lost) g.report.flow = null;
  if (g.report && g.report.tip && !U.tips[g.report.tip.k]) g.report.tip = null;
@@ -2864,8 +3374,8 @@ function header() {
  var h = $('hd');
  h.hidden = screen === 'intro';
  if (h.hidden) h.innerHTML = '';
- else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek'].indexOf(screen) >= 0) {
-  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
+ else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrun', 'weekrep', 'shopend'].indexOf(screen) >= 0) {
+  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (G.shop && G.shop.wk ? tx(K.shopWkTitle, screen === 'morning' || !G.shop.rep ? wkNo(G) : G.shop.rep.w) : G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
   setBrush($('cash'), dh(G.cash), 21);
  } else h.innerHTML = '<h2>' + ART.brush(setupTitle(), 18, 290) + '</h2>';
 }
@@ -2928,7 +3438,7 @@ var SCREENS = {
    '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' +
    msgBox('Si Abdellah', TXT.shop.intro) + (G.kettle ? '' : btn('visit', TXT.shop.visit, 'main')) + btn('g:continue', TXT.shop.later);
  },
- shopweek: weekHtml
+ shopweek: weekHtml, weekrun: wkRunHtml, weekrep: wkRepHtml, shopend: shopEndHtml
 };
 function gauge(label, n, word) {
  var h = '<div class="gauge' + (word.length > 24 ? ' long' : '') + '"><span>' + label + '</span>';
@@ -3064,7 +3574,7 @@ function goalHtml() {
  return '<div id="goal" class="sub">' + (o.done ? '✓ ' : '') + goalText(o.k, o.target, o.mini) + ' : <b class="nowrap">' + now + ' / ' + target + '</b>' + bar + local + '</div>';
 }
 function morningHtml() {
- if (G.shop) return shopMorningHtml();
+ if (G.shop) return G.shop.wk ? wkHtml() : shopMorningHtml();
  // a round elsewhere is only a mention
  var here = G.round && G.round.district === G.district, notes = morningNotes();
  var h = '<div class="scene"><canvas id="scene"></canvas><div class="plate"><b>' + esc(cafeName()) + '</b> · ' + spotName(G.district, G.spot) + '</div></div>';
@@ -3193,6 +3703,7 @@ function debtsHtml() {
 }
 function sheet(kind) {
  if (/^(visits|see|compare|signing|signed|shopcancel|unsigned|guess|calc|shopjar|shopgear|tables|givekeys)\b/.test(kind)) { shopSheet(kind); return; }
+ if (/^(party|wknotes|wk|learn|card|fiche|order|acc|redo|reccalc|wkbook)\b/.test(kind)) { wkSheet(kind); return; }
  if (kind === 'stock') {
   var cost = orderCost(G, basket, false, from), h = title(U.stock), two = has(G, 'supplier');
   var gone = milkTonight(G);
@@ -3226,6 +3737,7 @@ function sheet(kind) {
    p += '<div class="line"><span>' + TXT.products[k] + '<small class="word">' + U.priceWords[priceWord(G, k)] + '</small>' + (G.lastProds ? '<small class="word">' + lastDay(G.lastProds[k] ? G.lastProds[k][1] : 0) + '</small>' : '') + '</span>' + btn('pr:' + k + ':-1', '−', '', G.price[k] > 2 ? ' aria-label="' + U.less + '"' : ' disabled') + '<span class="val">' + dh(G.price[k]) + '</span>' + btn('pr:' + k + ':1', '+', '', G.price[k] < maxPrice(G, k) ? ' aria-label="' + U.more_ + '"' : ' disabled') + '</div>';
    var c = cupCost(G, k); p += '<div class="cup">' + (k === 'sandwich' ? U.cup.replace('tasse', 'sandwich') : U.cup).replace('{c}', dec(c)).replace('{v}', num(G.price[k])).replace('{g}', earned(G.price[k] - c)) + '</div>';
   });
+  if (G.shop && G.shop.gear.fridge) p += '<p class="sub tight" id="drinks">' + Object.keys(SHOP.drinks).map(function (k) { var x = SHOP.drinks[k]; return TXT.products[k] + ' ' + dh(x.price) + ' (' + tx(S.drinkGain, dh(x.price - x.cost)) + ')'; }).join(' · ') + '. ' + S.drinkFixed + '</p>';
   if (has(G, 'gamme') && !G.kettle && !G.shop) {
    var short = 0;
    p += '<div class="row">' + ['eco', 'std', 'prem'].map(function (k) {
@@ -3238,7 +3750,9 @@ function sheet(kind) {
    var dearer = copy(G); dearer.price.noir++;
    var lost = Math.round(demandWas - shopDemand(G));
    var now = shopNeed(G), moved = now === needWas ? tx(S.need, now) + '.' : S.needMove.replace('{a}', needWas).replace('{b}', now) + ' ' + (now < needWas ? S.down : S.up);
-   p += '<p class="sub" id="door">' + moved + (lost > 0 ? ' ' + tx(S.lose, lost) : '') + '<br>Noir +1 DH : ' + tx(S.clients, shopNeed(dearer)) + '.</p>';
+   var week = shopWeek(G);
+   p += '<p class="sub" id="door">' + moved + (lost > 0 ? ' ' + tx(S.lose, lost) : '') + '<br>Noir +1 DH : ' + tx(S.clients, shopNeed(dearer)) + '.</p><p class="sub" id="weekly">' +
+    (week === weekWas ? tx(S.weekly, dh(week)) : S.weeklyMove.replace('{a}', dh(weekWas)).replace('{b}', dh(week))) + '</p>';
   }
   openSheet(p + close() + '</div>', kind);
  } else if (kind === 'place') {
@@ -3286,7 +3800,7 @@ function sheet(kind) {
  } else if (kind === 'book') {
   var rules = bookRules(G);
   if (G.shop) rules = rules.filter(function (k) { return k !== 'cfc' && k !== 'round' && k !== 'place'; });
-  var mine = G.shop ? '<div class="rule">' + S.bookRent + '</div>' + (G.shop.asked ? '<div class="rule">' + S.bookNeed + '</div>' : '') : '';
+  var mine = G.shop ? '<div class="rule">' + S.bookRent + '</div>' + (G.shop.asked ? '<div class="rule">' + S.bookNeed + '</div>' : '') + (wkBook().length ? btn('wkbook:0', S.bookWeeks) : '') : '';
   openSheet(title(U.book) + mine + (rules.length ? rules.map(function (k) { return '<div class="rule">' + U.rules[k] + '</div>'; }).join('') : '<p class="sub">' + U.bookEmpty + '</p>') + close(), kind);
  } else if (kind === 'ask') {
   var ans = askAnswer(G, askCost), who = ans.who;
@@ -3311,7 +3825,7 @@ function sheet(kind) {
  } else if (kind === 'skip') {
   openSheet(title((G.shop ? S.closeToday : U.skip) + ' ?') + '<p>' + U.skipWarn + '</p>' + btn('skip!', U.yesSkip) + btn('close', U.noOpen, 'main'), kind);
  } else if (kind === 'menu') {
-  openSheet(title(U.menu) + '<p>' + U.goal + ' : ' + (STAGES[G.stage - 1] && (G.stage < 3 || G.shop) ? STAGES[G.stage - 1].goal : U.goal3) + '.</p>' + (G.shop && G.shop.opened && !G.shop.leave && !G.shop.end && G.phase === 'morning' ? btn('s:givekeys', S.giveKeys) : '') + (has(G, 'place') && !G.shop ? '<p class="sub">' + U.rule + '</p>' : '') + btn('book', U.book) + btn('reset?', U.restart) + close(), kind);
+  openSheet(title(U.menu) + '<p>' + (G.shop && G.shop.wk ? K.shopGoalWeeks : U.goal + ' : ' + (STAGES[G.stage - 1] && (G.stage < 3 || G.shop) ? STAGES[G.stage - 1].goal : U.goal3) + '.') + '</p>' + (G.shop && G.shop.opened && !G.shop.leave && !G.shop.end && G.phase === 'morning' ? btn('s:givekeys', S.giveKeys) : '') + (has(G, 'place') && !G.shop ? '<p class="sub">' + U.rule + '</p>' : '') + btn('book', U.book) + btn('reset?', U.restart) + close(), kind);
  } else if (kind === 'reset') {
   openSheet(title(U.erase) + '<p>' + U.lost + '</p>' + btn('reset!', U.yesRestart) + btn('close', U.noKeep, 'main'), kind);
  }
@@ -3335,6 +3849,7 @@ function cents(v) { return Math.round(v * 10) % 10 ? (Math.round(v * 10) / 10).t
 function per(v) { return cents(v) + '\u00a0DH'; }
 function shopNotes() {
  var s = G.shop, out = [], f = draft.g === 'f' ? 'f' : 'h', m = G.district === 'maarif';
+ if (s.n === SHOP.word + 1) out.push(said('Yassine', S.word));
  if (s.n === 1) out.push(said('Mouad', S.welcome[f]), said('Yassine', S.morning1), said('Yassine', tx(S.jarIntro, dh(shopCharge(G)))));
  if (s.n === 2) out.push(said('Yassine', S.morning2));
  if (s.n === 3) out.push(said(S.woman, S.tablesNeed));
@@ -3371,7 +3886,7 @@ function weekHtml() {
  return title(S.weekTitle) + '<p class="sub">' + S.weekBars + '</p><div class="card week">' + w.map(function (d, i) {
   return '<div class="' + (d[0] >= d[1] ? 'ok' : '') + '"><b>' + d[0] + '</b><u><i style="height:' + Math.round(100 * d[0] / top) + '%"></i><s style="bottom:' + Math.round(100 * d[1] / top) + '%"></s></u><small>' + (d[0] >= d[1] ? '✓ ' : '') + (i + 1) + '</small></div>';
  }).join('') + '</div><p><b>' + tx(S.weekCount, paid) + '</b></p>' + msgBox('Yassine', weekWord(w, paid)) +
-  '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div><div class="card"><b>' + S.soon + '</b><br><span class="sub">' + S.soonText + '</span></div>' + btn('g:continue', S.nextDay, 'main');
+  '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div><div class="card sub">' + said('Yassine', K.shopAccAnnounce) + '</div>' + btn('s:acc', K.shopBtnSeeAccount) + btn('g:continue', S.nextDay, 'main');
 }
 function shopReportHtml() {
  var r = G.report, s = G.shop, row = function (a, b, cls) { return '<div class="sum' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><b>' + b + '</b></div>'; };
@@ -3384,6 +3899,7 @@ function shopReportHtml() {
  var lines = [], day = r.shopN;
  var news = r.rentNews === 'deposit' && !r.kept ? 'empty' : r.rentNews;
  if (news) lines.push(['rentnews', said(S.rent[news][0], tx(S.rent[news][1], dh(r.owed || 0)).replace('{y}', dh(r.kept || 0)))]);
+ if (r.floored) lines.push(['float', said('Si Abdellah', S.float)]);
  if (r.party) lines.push(['party', said('Mouad', G.district === 'maarif' ? S.party[draft.g === 'f' ? 'f' : 'h'] : S.partyFar)]);
  if (s.end) {
   var resale = 0;
@@ -3391,9 +3907,12 @@ function shopReportHtml() {
   lines.push(['end', S.backNote + (resale ? ' ' + tx(S.resale, dh(resale)) : '')], ['', said('Yassine', S.backYassine)]);
  }
  if (day === 3) lines.push(['', r.served >= r.need ? S.day3Good : S.day3Bad]);
+ if (day === SHOP.weekEnd) lines.push(['weeknews', said('Yassine', K.shopWeekAnnounce)]);
  if (r.day5) lines.push(['day5', r.day5 === 'bad' ? said('Yassine', S.day5.bad) : S.day5[r.day5]]);
  if (day === 1) lines.push(['gift', said('Si Abdellah', S.jarFirst)], ['', said('Yassine', r.served >= r.need ? S.day1Good : S.day1Bad)]);
  else lines.push(['', r.closed ? tx(S.eveClosed, dh(r.charge)) : said('Yassine', r.hole > 0 || r.rentNews === 'late' || r.rentNews === 'last' ? S.eveBad : r.served > r.need ? S.eveGood : r.served < r.need ? S.eveThin : S.eveExact)]);
+ var cold = ['jus', 'eau'].reduce(function (t, k) { var l = r.prods && r.prods[k]; return l ? [t[0] + l[0], t[1] + l[1]] : t; }, [0, 0]);
+ if (cold[0]) h += '<p class="sub" id="cold">' + tx(S.coldSold, cold[0]).replace('{y}', dh(cold[1])) + '</p>';
  if (r.gear) lines.push(['effect', tx((r.gear.got > 0 ? S.gearGood : S.gearBad)[r.gear.id], r.gear.got)]);
  if (!r.closed && r.flow && topLoss(r.flow, G)) lines.push(['lost', lossText(r)]);
  h += '<div class="card warn" id="loss">' + lines.map(function (l, i) { return '<div' + (l[0] ? ' id="' + l[0] + '"' : '') + (i < 2 ? '' : ' hidden') + '>' + l[1] + '</div>'; }).join('') + '</div>';
@@ -3408,7 +3927,7 @@ function visitFigures(id) {
 }
 function one(k) { var o = {}; o[k] = 1; return o; }
 function canSignHere() { return !G.kettle && G.cash >= CFG.deposit; }
-var needWas = 0, demandWas = 0;
+var needWas = 0, demandWas = 0, weekWas = 0;
 function shopSheet(kind) {
  var p = kind.split(':'), k = p[0], id = p[1], s = G.shop;
  if (k === 'visits') {
@@ -3440,8 +3959,8 @@ function shopSheet(kind) {
    '<div class="card">1. ' + tx(S.calc1, dh(c)) + '</div><div class="card">2. ' + tx(S.calc2, per(m)) + '</div><div class="card">3. ' + tx(S.calc3, n).replace('{a}', cents(c)).replace('{b}', cents(m)).replace('{c}', dec(c / m)) + '</div>' + btn('shopgo', S.gotIt, 'main'), kind);
  } else if (k === 'shopjar') {
   var due = s.hole + (s.late ? s.late.amt : 0);
-  openSheet(title(S.jarTitle) + '<p class="sub">' + S.jarText + '</p><div class="card"><div>' + tx(S.jarTotal, dh(s.jar)) + '</div><div>' + tx(S.jarDue, dh(SHOP.month * shopCharge(G))) + '</div>' + (due ? '<div><b>' + tx(S.hole, dh(due)) + '</b></div>' : '<div>' + S.filled + '</div>') + '</div>' +
-   (due ? btn('g:fill', S.fill, '', G.cash > 0 ? '' : ' disabled') : '') + (due > G.cash && canAsk(G) ? btn('ask:' + due, U.ask) : '') + close(), kind);
+  openSheet(title(S.jarTitle) + '<p class="sub">' + S.jarText + '</p><div class="card"><div>' + tx(S.jarTotal, dh(s.jar)) + '</div><div>' + tx(S.jarDue, dh(SHOP.month * shopCharge(G))) + '</div>' + (due ? '<div><b>' + tx(S.hole, dh(due)) + '</b></div>' : '<div>' + S.filled + '</div>') + '</div>' + (due ? '<p class="sub">' + said('Si Abdellah', S.float) + '</p>' : '') +
+   (due ? btn('g:fill', S.fill, '', spare(G) > 0 ? '' : ' disabled') : '') + (due > spare(G) && canAsk(G) ? btn('ask:' + due, U.ask) : '') + close(), kind);
  } else if (k === 'shopgear') {
   var h = title(S.gearTitle) + '<p class="sub tight">' + S.gearRule + ' ' + S.counter + '</p>';
   if (G.decided) h += '<p class="sub">' + U.noDecision + '</p>';
@@ -3449,7 +3968,7 @@ function shopSheet(kind) {
   Object.keys(SHOP.gear).forEach(function (x) {
    var item = SHOP.gear[x], own = s.gear[x], open_ = gearFor(G, x), note = S.items[x][1];
    if (x === 'fridge' && !own) { var w = fridgeWorth(G); note += ' ' + tx(S.drinks, w.n).replace('{y}', dh(w.dh)); }
-   if (!own && open_) { var n = needAfter(withChange(G, { cash: 1e6, decided: false }), { type: 'gear', v: x }); note += ' ' + S.needMove.replace('{a}', shopNeed(G)).replace('{b}', n);
+   if (!own && open_) { var n = needAfter(withChange(G, { cash: 1e6, decided: false }), { type: 'gear', v: x }); if (n !== shopNeed(G)) note += ' ' + S.needMove.replace('{a}', shopNeed(G)).replace('{b}', n);
     var more = Math.round(forecast(withChange(G, { shop: withChange(s, { gear: withChange(s.gear, one(x)) }) })) - forecast(G));
     if (more > 0) note += ' ' + tx(S.plus, more); }
    else if (!own) note = x === 'machine' ? S.noQueue : tx(S.fromDay, item.from);
@@ -3468,6 +3987,217 @@ function shopSheet(kind) {
 }
 
 function paintMap(cv) { pinPos = ART.drawDistrict(cv, cv.getAttribute('data-d'), +cv.getAttribute('data-s'), cv.getAttribute('data-v')); }
+
+// ---- the week at the local (lot 2b) ----
+var K = TXT.wk, wkAt = '', wkTimer = 0, accLine = -1;
+var WK_WHO = { 2: 'Khalti Fatima', 3: 'Lalla Zineb', 4: 'Si Abdellah', 5: 'Hajj Larbi', 6: 'Mouad', 7: null, 8: 'Yassine', 9: null, 10: 'Mouad', 11: null, 12: 'Si Abdellah', 13: null, 14: 'Yassine' };
+var WK_LABEL = { fight: 'shopBtnFight', hold: 'shopBtnHold', board: 'shopBtnBoard', wait: 'shopBtnWait', group: 'shopBtnGroup', table: 'shopBtnTable', save: 'shopBtnSaveRest', equip: 'shopBtnSpendRest', reserve: 'shopBtnReserve', gear: 'shopBtnBigGear',
+ machine: 'shopBtnMachine', raise: 'shopBtnRaise', bidons: 'shopBtnWaterStock', noon: 'shopBtnOpenNoon', insulate: 'shopBtnInsulate', later: 'shopBtnOpenLater', all: 'shopBtnAll', part: 'shopBtnPart', none: 'shopBtnNone' };
+function wkLabel(id) { return id === 'fridge2' ? S.fridge2 : id === 'vitrine' ? S.vitrine : K[WK_LABEL[id]]; }
+function wkFill(t, map) { return t.replace(/\{(\w)\}/g, function (m, k) { return map[k] === undefined ? m : map[k]; }); }
+// the lines that call the player "seul"
+function she(t) { return draft.g === 'f' ? t.replace(/\b([Ss]eul)\b/, '$1e') : t; }
+function wkVariant(w) { return hashRng(G.seed)(w, 11) < 0.5 ? 'a' : 'b'; }
+function wkWho(w) { return WK_WHO[w] || (w === 7 || w === 13 ? S.man : S.woman); }
+function wkMessage(w) { var t = K['shopW' + w + wkVariant(w)]; return t ? said(wkWho(w), wkFill(w === 3 ? she(t) : t, { x: WK.allCups })) : ''; }
+function wkNotes() {
+ var s = G.shop, w = wkNo(G), out = [];
+ if (s.helpNews && w <= s.helpNews + 1) out.push(said('Khalti Fatima', K.shopHelpOffer), said('Yassine', K.shopHelpYas));
+ if (w === 2 && s.redone) out.push(said('Yassine', K.shopRedoDone));
+ if (s.triedWhat) out.push(said('Yassine', s.triedOk ? K.shopTryWin : s.triedWhat === 'msemen' && s.tries.msemen === 1 ? K.shopTryFail : K.shopTryFail2));
+ if (wkMessage(w)) out.push(wkMessage(w));
+ var ask = { 5: 'shopW5Ask', 9: 'shopW9Ask', 11: 'shopW11Ask', 13: 'shopW13Ask' }[w];
+ if (ask) out.push(said('Yassine', K[ask]));
+ if (w === 2) out.push(said(S.woman, K.shopRecipeAsk), said('Yassine', she(K.shopLearnAnnounceYas)), said('Yassine', K.shopGoalWeeks), said('Yassine', K.shopWeekTrial));
+ if (w === 3) out.push(said('Yassine', K.shopWeekReal), said('Lalla Zineb', K.shopLearnAnnounce));
+ if (w === 4) out.push(said('Mouad', K.shopWorksWarn));
+ if (w === 10) out.unshift(said('Mouad', K.shopWaterWarn));
+ if (s.trialFood === w) out.push(said('Mouad', K.shopRecipeTrial));
+ if (s.trialFood && s.trialFood === w - 1) out.push(K.shopRecipeRealSell);
+ var target = s.helped ? WK.helpedStreak : WK.streak;
+ if (!s.won && s.streak === target - 1) out.push(said('Yassine', K.shopGoalOne));
+ if (!s.won && !s.streak && s.best) out.push(said('Yassine', K.shopGoalReset));
+ if (w > WK.last && s.ended) out = [said('Yassine', K.shopFreeGoal)];
+ return out;
+}
+function wkPredict() { var c = copy(G); return runWeek(c, calm(G)); }
+function wkHtml() {
+ var s = G.shop, w = wkNo(G), notes = wkNotes(), target = s.helped ? WK.helpedStreak : WK.streak;
+ var h = title(tx(K.shopWkTitle, w)) + '<p class="sub tight">' + K.shopWkChoose + '</p>';
+ if (notes.length) h += '<button type="button" class="card warn" id="note" data-a="s:wknotes">' + notes[0] + (notes.length > 1 ? '<b>+ ' + (notes.length - 1) + ' ' + (notes.length > 2 ? U.messages : U.message) + '</b>' : '') + '</button>';
+ h += '<div id="need" class="sub"><b>' + tx(K.shopWkNeed, shopNeed(G) * 7) + '</b>' + (w > 2 && !s.won ? '<br>' + wkFill(K.shopGoalCount, { x: s.streak, y: target }) : '') + '</div>';
+ if (w === 2) {
+  var p = wkPredict();
+  h += '<div class="card sub" id="forecast">' + tx(K.shopWeekForecast, p.served) + '<br>' + tx(K.shopWeekForecastMoney, num(p.left)) + '<br><i>' + K.shopWeekForecastNote + '</i></div>';
+ }
+ var learnWeek = (w === 2 || w === 3 || w === 11) && toLearn(s).length, choices = wkChoices(G);
+ h += '<div class="grow"></div>';
+ if (learnWeek || choices.length) h += btn('s:' + (learnWeek ? 'learn' : 'wk'), '<span>' + K.shopWeekEventTitle + '</span><small>' + (s.pick ? wkLabel(s.pick) : learnWeek ? K.shopLearnTitle : S.choose) + '</small>', 'fix');
+ h += btn('s:order', K.shopOrderTitle + ' : ' + [K.shopOrderSmall, K.shopOrderNormal, K.shopOrderBig][s.size]);
+ var act_ = function (k, icon, label) { return btn('s:' + k, ico(icon) + label); };
+ h += '<div class="acts">' + act_('price', 'price', U.prices) + act_('pub', 'pub', U.pub) + act_('card', 'stock', S.card) + act_('shopgear', 'gear', S.gearBtn) + '</div>';
+ h += '<button type="button" id="jar" data-a="s:shopjar" class="small">' + tx(S.jarTotal, dh(s.jar)) + (s.hole || s.late ? ' · <b>' + tx(S.hole, dh(s.hole + (s.late ? s.late.amt : 0))) + '</b>' : '') + '</button>';
+ return h + btn('g:runweek', K.shopBtnRunWeek, 'main');
+}
+function weekBars(days) {
+ var top = Math.max.apply(null, days.map(function (d) { return Math.max(d[0], d[1]); }).concat(1));
+ return '<div class="card week">' + days.map(function (d, i) {
+  return '<div class="' + (d[0] >= d[1] ? 'ok' : '') + '" style="--d:' + (i * 1.3) + 's"><b>' + d[0] + '</b><u><i style="height:' + Math.round(100 * d[0] / top) + '%"></i><s style="bottom:' + Math.round(100 * d[1] / top) + '%"></s></u><small>' + (d[0] >= d[1] ? '✓ ' : '') + (i + 1) + '</small></div>';
+ }).join('') + '</div>';
+}
+function wkRunHtml() {
+ return title(tx(K.shopWkTitle, G.shop.rep.w)) + '<div class="scene"><canvas id="scene"></canvas></div><p class="sub">' + K.shopTypicalDay + '</p><div class="anim">' + weekBars(G.shop.rep.days) + '</div>' + btn('wkend', K.shopBtnEndWeek, 'main');
+}
+function wkVerdict(t) {
+ var s = G.shop, paid = t.served >= t.need, prev = s.prev;
+ var kind = !paid || (prev !== null && t.left < prev * 0.9) ? 'Bad' : prev === null || t.left > prev * 1.05 ? 'Good' : 'Neutral';
+ if (t.delta !== null && t.delta !== undefined && WK_WHO[t.w] !== undefined) kind = t.delta < -50 ? 'Bad' : t.delta > 50 ? 'Good' : kind;
+ var own = K['shopW' + t.w + kind], v = wkVariant(t.w) === 'b' ? '2' : '';
+ return said('Yassine', own || K['shopSum' + kind + v]);
+}
+function gainText(d) { return d > 0 ? tx(K.shopRecGot, num(d)) : d < 0 ? tx(K.shopRecLost, num(-d)) : K.shopRecZero; }
+function wkRepHtml() {
+ var s = G.shop, t = s.rep, best = Math.max.apply(null, t.days.map(function (d) { return d[0]; })), paidDays = t.days.filter(function (d) { return d[0] >= d[1]; }).length, more = t.served - t.need;
+ var h = title(tx(K.shopSumTitle, t.w)) + weekBars(t.days) + '<p class="sub tight">' + tx(K.shopSumBest, best) + ' ' + tx(K.shopSumDaysPaid, paidDays) + '</p>';
+ h += '<div class="card sub" id="wkbar"><b>' + wkFill(K.shopWkBar, { x: t.served, y: t.need }) + '</b><br>' + (more >= 0 ? tx(K.shopWkPaid, num(t.left)) : more === -1 ? K.shopWkShortOne : tx(K.shopWkShort, -more)) + '</div>';
+ if (t.delta !== null && t.delta !== undefined) h += '<p class="sub" id="wkgot"><b>' + wkLabel(t.pick) + '</b> · ' + gainText(t.delta) + '</p>';
+ var foods = Object.keys(t.food);
+ if (foods.length) h += '<button type="button" class="card sub" id="wkfood" data-a="s:reccalc">' + foods.map(function (k) { var f = t.food[k]; return '<b>' + TXT.products[k] + '</b> : ' + wkFill(K.shopRecSold, { a: f.made, b: f.sold }) + (t.gain && t.gain[k] !== undefined ? '<br>' + gainText(t.gain[k]) : ''); }).join('<br>') + '</button>';
+ var lines = [];
+ if (t.news) lines.push(said(S.rent[t.news][0], tx(S.rent[t.news][1], dh(t.owed || 0)).replace('{y}', dh(0))));
+ lines.push(wkVerdict(t));
+ if (foods.length) {
+  var f0 = t.food[foods[0]], v_ = wkVariant(t.w) === 'b' ? '2' : '';
+  var kind_ = f0.made - f0.sold > 0.25 * f0.made ? 'Bad' : f0.sold > 0.85 * f0.made ? 'Good' : 'Neutral';
+  lines.push(said('Yassine', K['shopRec' + kind_ + (kind_ === 'Bad' ? '' : v_ && kind_ === 'Neutral' ? v_ : '')]));
+  if (s.trialFood === t.w) lines.push(said('Mouad', K.shopRecipeReal));
+ }
+ h += '<button type="button" class="card warn sub" id="wkmsg" data-a="repnotes">' + lines[0] + (lines.length > 1 ? '<span hidden>' + lines.slice(1).join(' ') + '</span><b>+ ' + (lines.length - 1) + ' ' + (lines.length > 2 ? U.messages : U.message) + '</b>' : '') + '</button><div class="grow"></div>';
+ h += '<div class="row">' + btn('s:acc', K.shopBtnSeeAccount) + btn('share:week', K.shopBtnShare) + '</div>';
+ if (isLegal(G, { type: 'redo' })) h += btn('s:redo', K.shopBtnRedoWeek);
+ return h + btn('g:continue', K.shopBtnNextWeek, 'main');
+}
+function shopEndHtml() {
+ var s = G.shop;
+ return title(K.shopEndTitle) + '<p class="sub">' + tx(K.shopEndWeeks, WK.last) + '</p>' + weekBars(s.hist.slice(-WK.last).map(function (d) { return [d[0], d[1]]; })).replace(/<small>[^<]*<\/small>/g, '').replace('card week', 'card week end') +
+  (s.day1 !== undefined && s.rep ? '<p class="sub" id="beforeafter">' + K.shopEndBefore + ' : ' + s.day1 + ' clients · <b>' + K.shopEndNow + ' : ' + s.rep.days[s.rep.days.length - 1][0] + ' clients</b></p>' : '') +
+  '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div><div class="msg sub" id="endmsg">' + said('Yassine', K.shopEndYas) + '<br>' + said('Khalti Fatima', K.shopEndFatima) + '<br>' + said('Imane', K.shopEndImane) + '</div>' +
+  '<p class="sub"><b>' + K.shopNextTitle + '</b> · ' + K.shopNextText + '</p><div class="row">' + btn('share:end', K.shopBtnPhoto) + btn('g:continue', K.shopBtnKeepPlaying, 'main') + '</div>';
+}
+function shareText(which, button) {
+ var t = which === 'end' ? tx(K.shopShareEnd, WK.last) : tx(K.shopShareWeek, G.shop.rep ? G.shop.rep.served : 0);
+ var copied = function () { button.textContent = K.shopShareCopied; };
+ var copyIt = function () { try { navigator.clipboard.writeText(t).then(copied, copied); } catch (e) { copied(); } };
+ try { if (navigator.share) { navigator.share({ text: t }).then(null, function () { /* the player closed it */ }); return; } } catch (e) { /* no share */ }
+ copyIt();
+}
+// the account of the week: the report's, or the seven first days
+function accRows() {
+ var t = G.phase === 'weekrep' ? G.shop.rep : account(G.shop.wkd);
+ return { t: t, rows: [[K.shopAccSales, t.sales, K.shopAccSalesHelp, 'sales'], [K.shopAccGoods, t.goods, K.shopAccGoodsHelp, 'goods'], [K.shopAccPlace, t.place, K.shopAccPlaceHelp, 'place'], [K.shopAccOther, t.other, K.shopAccOtherHelp, 'other'],
+  [t.left < 0 ? K.shopAccShort : K.shopAccLeft, Math.abs(t.left), K.shopAccLeftHelp, 'left']] };
+}
+function accDetail(t, i) {
+ if (i === 3) return [tx(K.shopAccWaste, t.waste), tx(K.shopAccLessonLine, t.lesson), tx(K.shopAccAdLine, Math.max(0, t.other - t.waste - t.lesson))].join(' · ');
+ if (i === 0 || i === 1) {
+  var food = Object.keys(t.food).map(function (k) { var f = t.food[k]; return TXT.products[k] + ' : ' + wkFill(K.shopRecSold, { a: f.made, b: f.sold }) + (f.waste ? ' ' + wkFill(K.shopRecWaste, { x: f.made - f.sold, y: f.waste }) : '') + (f.missed > 5 ? ' ' + tx(K.shopRecMissed, f.missed) : ''); });
+  return food.length ? food.join('<br>') : t.served + ' clients';
+ }
+ return i === 2 ? wkFill(K.shopWkJar, { x: t.place }) : [K.shopAccSales, K.shopAccGoods, K.shopAccPlace, K.shopAccOther].join(', ');
+}
+function wkSheet(kind) {
+ var p = kind.split(':'), k = p[0], id = p[1], s = G.shop, w = wkNo(G), h = '';
+ if (k === 'party') {
+  openSheet(title(K.shopWeekPartyTitle) + '<div class="fold">' + [1, 2, 3, 4, 5, 6, 7].map(function (d) { return '<i style="--d:' + d + '">' + d + '</i>'; }).join('') + '</div><p>' + K.shopWeekPartyText + '</p>' + msgBox('Yassine', K.shopWkExplain.replace('{x}', num(shopCharge(G) * 7))) + '<p class="sub">' + wkFill(K.shopWkCalc, { a: num(shopCharge(G) * 7), b: cents(shopMargin(G)), c: dec(shopCharge(G) * 7 / shopMargin(G)), x: shopNeed(G) * 7 }) + '</p>' + btn('wkgo', K.shopBtnWeekStart, 'main'), kind);
+ } else if (k === 'wknotes') {
+  openSheet(wkNotes().map(function (n) { return '<div class="card warn sub">' + n + '</div>'; }).join('') + close(), kind);
+ } else if (k === 'wk') {
+  h = title(K.shopWeekEventTitle) + (w === 4 ? '<p class="sub">' + said('Yassine', K.shopW4Rest) + '</p>' : wkMessage(w) ? '<p class="sub">' + wkMessage(w) + '</p>' : '');
+  if (w === 8 && s.street && s.cur !== null) h += '<p class="sub">' + wkFill(K.shopW8Above, { x: num(s.cur), y: num(s.street) }) + '</p>';
+  var list = wkChoices(G), free = list[0];
+  list.forEach(function (c) {
+   if (c === 'none' && w !== 13) return;
+   var cost = wkCost(c), own_ = { board: 'shopBoardCost', bidons: 'shopWaterCost', insulate: 'shopInsulateCost' }[c], note = own_ ? tx(K[own_], num(cost)) : cost ? dh(cost) : '';
+   if (cost > G.cash) note = tx(K.shopShortMoney, num(cost - G.cash));
+   else if (c !== free && c !== 'equip' && c !== 'gear') { var d = wkDelta(G, c, calm(G)); note += (note ? '. ' : '') + (d >= 0 ? tx(c === 'all' || c === 'part' ? K.shopOrderGain : K.shopRecPlan, num(d)) : tx(S.planLess, num(-d))); }
+   if (c === 'group') note = tx(K.shopW7Group, num(Math.max(0, wkDelta(G, c, calm(G)))));
+   if (c === 'table') note = K.shopW7Table;
+   h += btn('pick:' + c, wkLabel(c) + (note ? '<small>' + note + '</small>' : ''), s.pick === c ? 'on' : '', canPick(G, c) ? ' aria-pressed="' + (s.pick === c) + '"' : ' disabled');
+  });
+  openSheet('<div class="gs">' + h + close() + '</div>', kind);
+ } else if (k === 'learn') {
+  h = title(K.shopLearnTitle) + '<p class="sub">' + K.shopLearnFreeTry + '</p>';
+  toLearn(s).forEach(function (r) {
+   h += '<p class="sub"><b>' + TXT.products[r] + '</b></p><div class="row">' +
+    btn('learn:' + r + ':try', she(K.shopLearnOnline) + '<small>' + K.shopBtnTry + ' · ' + dh(WK.tryCost) + '</small>', '', isLegal(G, { type: 'learn', r: r, how: 'try' }) ? '' : ' disabled') +
+    btn('learn:' + r + ':zineb', K.shopLearnZineb + '<small>' + K.shopBtnPayZineb + ' · ' + dh(WK.lesson) + '</small>', '', isLegal(G, { type: 'learn', r: r, how: 'zineb' }) ? '' : ' disabled') + '</div>';
+  });
+  h += '<p class="sub">' + wkFill(K.shopLearnOnlineText, { x: WK.tryCost }) + ' ' + wkFill(K.shopLearnOnlineSum, { x: 3, y: 3 * WK.tryCost }) + '</p><p class="sub">' + tx(K.shopLearnZinebText, WK.lesson) + ' ' + K.shopLearnReal + '</p>' + (s.tried === w ? '<p class="sub">' + K.shopTriedThisWeek + '</p>' : '');
+  openSheet(h + btn('close', K.shopBtnLearnLater), kind);
+ } else if (k === 'card') {
+  h = title(K.shopMenuTitle) + '<p class="sub tight">' + (onMenu(s).length ? K.shopMenuMax : K.shopMenuEmpty) + '</p>';
+  Object.keys(RECIPES).forEach(function (r) {
+   h += line(TXT.products[r] + (s.menu[r] ? ' ✓' : ''), s.learned[r] ? K['shop' + (r === 'msemen' ? 'Msemen' : 'Meskouta') + 'Text'] : K.shopNeedRecipe, btn('fiche:' + r, S.sheet_));
+  });
+  openSheet(h + (toLearn(s).length ? btn('s:learn', K.shopLearnTitle) : '') + close(), kind);
+ } else if (k === 'fiche') {
+  var x = RECIPES[id], fem = id === 'meskouta' ? 'F' : '', on = !!s.menu[id], tenth = Math.max(1, Math.round(recipeShare(s, id) * 10));
+  var withIt = copy(G), without = copy(G); withIt.shop.menu[id] = 1; without.shop.menu[id] = 0;
+  var share = tx(K.shopRecShare, tenth); if (tenth === 1) share = share.replace('clients', 'client').replace('prennent', 'prend');
+  h = title(TXT.products[id]) + '<div class="card sub">' + tx(K['shopRecCost' + fem], cents(x.cost)) + '<br>' + tx(K['shopRecPrice' + fem], cents(x.price)) + '<br><b>' + tx(K['shopRecMargin' + fem], cents(x.price - x.cost)) + '</b><br>' + share + '</div>';
+  h += (s.seen.margin ? '' : '<p class="sub">' + said('Yassine', K.shopMarginExplain) + '</p>') + '<p class="sub">' + tx(K.shopRecBefore, shopNeed(without) * 7).replace(' DH', '') + '<br>' + tx(K.shopRecAfter, shopNeed(withIt) * 7) + '</p>';
+  if (s.learned[id]) {
+   var q = s.qty[id] || defaultQty(G, id), d = recipeDelta(G, id, calm(G));
+   h += '<div class="line"><span>' + K.shopRecQty + '</span>' + btn('qty:' + id + ':-1', '−', '', q > x.step ? ' aria-label="' + U.less + '"' : ' disabled') + '<span class="val">' + q + '</span>' + btn('qty:' + id + ':1', '+', '', q < 100 ? ' aria-label="' + U.more_ + '"' : ' disabled') + '</div>';
+   h += '<p class="sub" id="plan">' + tx(K.shopRecQtyText, q) + '<br>' + (d >= 0 ? tx(K.shopRecPlan, num(d)) : tx(S.planLess, num(-d))) + '</p>';
+   h += btn('card:' + id + ':' + (on ? 0 : 1), on ? K.shopBtnDropRecipe : K.shopBtnAddRecipe, on ? '' : 'main');
+  } else h += '<p class="sub">' + K.shopNeedRecipe + '</p>';
+  openSheet('<div class="gs">' + h + btn('fback', U.back) + '</div>', kind);
+ } else if (k === 'order') {
+  h = title(K.shopOrderTitle) + msgBox('Si Brahim', K.shopOrderIntro);
+  var empty = copy(G); empty.cash = 1e9; empty.milk = []; for (var k_ in empty.stock) empty.stock[k_] = 0;
+  [['Small', 0], ['Normal', 1], ['Big', 2]].forEach(function (o) {
+   var lots = refillLots(empty, false, o[1], 'mouad'), cost = lots ? Math.round(orderCost(G, lots) * 7) : 0;
+   h += btn('rhythm:' + o[1], K['shopOrder' + o[0]] + '<small>' + K['shopOrder' + o[0] + 'Text'] + '<br>' + tx(K.shopOrderCost, num(cost)) + '</small>', s.size === o[1] ? 'on' : '', ' aria-pressed="' + (s.size === o[1]) + '"');
+  });
+  var one_ = refillLots(empty, false, 0, 'mouad'), day_ = one_ ? orderCost(G, one_) : 0;
+  if (day_ > G.cash && covered(G) < sizes(G)[0]) h += '<p class="sub">' + K.shopShortAll + '</p>' + (canAsk(G) ? btn('ask:' + Math.ceil(day_), K.shopBtnAskFamily) : '');
+  openSheet(h + close(), kind);
+ } else if (k === 'acc') {
+  var a = accRows(), first = !s.seen.acc;
+  h = title(K.shopAccTitle);
+  a.rows.forEach(function (r, i) {
+   h += '<button type="button" class="acc' + (i === 4 ? ' total' : '') + '" data-a="accline:' + i + '" data-l="' + r[3] + '"><span>' + (i && i < 4 ? '− ' : i === 4 ? '= ' : '') + r[0] + (first ? '<small>' + r[2] + '</small>' : '') + (accLine === i ? '<small class="det">' + accDetail(a.t, i) + '</small>' : '') + '</span><b>' + num(r[1]) + ' DH</b></button>';
+  });
+  if (a.t.equip) h += '<p class="sub tight">' + tx(K.shopAccPlaced, num(a.t.equip)) + '. ' + K.shopAccPlacedHelp + '</p>';
+  if (a.t.repaid) h += '<p class="sub tight">' + tx(K.shopAccPaidBack, num(a.t.repaid)) + '. ' + K.shopAccPaidBackHelp + '</p>';
+  var note = G.phase !== 'weekrep' ? K.shopAccTrial : s.rep.w === 2 ? K.shopAccReal : s.prev === null ? '' : a.t.left > s.prev * 1.05 ? K.shopAccGood : a.t.left < s.prev * 0.95 ? K.shopAccBad : K.shopAccNeutral;
+  if (G.phase === 'weekrep' && s.street && a.t.left > s.street && s.hist.filter(function (d) { return d[2] > s.street; }).length === 1) note = K.shopAccBeatStreet;
+  if (G.phase === 'weekrep' && s.rep.w === 8 && s.street) h += '<p class="sub tight">' + wkFill(K.shopW8Above, { x: num(a.t.left), y: num(s.street) }) + '</p>';
+  h += (note ? '<p class="sub">' + said('Yassine', note) + '</p>' : '') + '<p class="sub tight">' + K.shopAccTap + '</p>';
+  openSheet('<div class="gs">' + h + close() + '</div>', kind);
+ } else if (k === 'reccalc') {
+  var rid = Object.keys(s.rep.food)[0], rf = s.rep.food[rid], rx = RECIPES[rid], in_ = rf.sold * rx.price, out_ = Math.round(rf.made * rx.cost), same = Math.round((in_ - out_) / (rx.price - rx.cost));
+  h = title(K.shopRecCalcTitle) + '<div class="card">' + wkFill(K.shopRecCalc1, { a: rf.sold, b: rx.price, c: num(in_) }) + '<br>' + wkFill(K.shopRecCalc2, { a: rf.made, b: dec(rx.cost), c: num(out_) }) + '<br><b>' + wkFill(K.shopRecCalc3, { a: num(in_), b: num(out_), x: num(in_ - out_) }) + '</b></div>';
+  if (rf.made > rf.sold && same > 0 && Math.abs(same * (rx.price - rx.cost) - (in_ - out_)) < 0.5) h += msgBox('Yassine', tx(K.shopRecSame, same));
+  if (rf.waste) h += '<p class="sub">' + wkFill(K.shopRecWaste, { x: rf.made - rf.sold, y: rf.waste }) + '</p>';
+  if (rf.missed > 5) h += '<p class="sub">' + tx(K.shopRecMissed, rf.missed) + '</p>';
+  openSheet(h + close(), kind);
+ } else if (k === 'wkbook') {
+  var all_ = wkBook(), at = +id || 0;
+  openSheet(title(U.friend) + all_.slice(at * 4, at * 4 + 4).join('') + (all_.length > (at + 1) * 4 ? btn('wkbook:' + (at + 1), U.go) : '') + close(), kind);
+ } else if (k === 'redo') {
+  openSheet(title(K.shopBtnRedoWeek) + '<p>' + K.shopRedoAsk + '</p>' + btn('g:redo', K.shopBtnRedoWeek, 'main') + btn('close', K.shopBtnKeepWeek), kind);
+ }
+}
+// Yassine's notebook: what has been seen so far at the local
+function wkBook() {
+ var s = G.shop, out = [], w = wkNo(G), h = s.hist, add = function (c, t) { if (c) out.push(t); };
+ add(s.wk, K.shopBookWeek); add(Object.keys(s.learned).length, K.shopBookMargin); add(h.length && s.trialFood, K.shopBookWaste); add(onMenu(s).length && s.trialFood < w, K.shopBookBasket);
+ add(w > 2, K.shopBookAccount); add(w > 2, K.shopBookCharges); add(h.some(function (d) { return d[2] > 0; }), K.shopBookProfit); add(h.some(function (d) { return d[2] < 0; }), K.shopBookLoss);
+ add(w > 2 && s.first, K.shopBookPlaced); add(w > 5, K.shopBookRival); add(w > 8, K.shopBookReserve);
+ return out.map(function (t) { return '<div class="rule">' + t + '</div>'; });
+}
 
 // ---- the day ----
 var raf = 0, lastT = 0, acc = 0, frame = 0, lastDt = 0;
@@ -3750,9 +4480,11 @@ var AFTER = {
  },
  // the café name and the age are asked once, on the first report
  report: function () { fitReport(); paintEvening(); if (G.day === 1 && !draft.asked) sheet('profile'); },
- vehicle: paintArt, seizure: paintArt, lotend: paintArt, shopweek: paintArt,
+ vehicle: paintArt, seizure: paintArt, lotend: paintArt, shopweek: paintArt, shopend: paintArt, weekrep: function () {},
+ weekrun: function () { drawScene(); clearTimeout(wkTimer); if (!still) wkTimer = setTimeout(function () { if (screen === 'weekrun') { show('weekrep'); store(); } }, 10000); },
  spot: paintArt,
  morning: function () {
+  if (G.shop && G.shop.wk) { if (!G.shop.seen.party) { sheet('party'); lock(); } return; }
   drawScene();
   if (view.moment === 'pluie' && !reduced && !still) { stopLoop(); raf = requestAnimationFrame(rainLoop); }
   if (G.ev) eventSheet(); else if (rivalDue(G)) rivalSheet(); else if (G.stageUp) { sheet('stageup'); lock(); }
@@ -3783,6 +4515,7 @@ function act(a) {
  if (!isLegal(G, a)) return false;
  var was = G.phase, stage = G.stage, seized = G.seized, kind = sheetKind;
  apply(G, a);
+ if (a.type === 'runweek') { show('weekrun'); store(); emit({ event: 'day_done', day: G.day, stage: G.stage }); return true; }
  if (G.phase === 'run') {
   if (was !== 'run') show('run'); else updateRun();
  } else if (G.phase === 'report' && was !== 'report') { dayOver(); return true; }
@@ -3790,6 +4523,7 @@ function act(a) {
   show(G.phase);
   if ((a.type === 'price' || a.type === 'gamme') && kind === 'price') sheet('price');
   if (a.type === 'service' && (kind === 'gear' || kind === 'shopgear')) sheet(kind);
+  if ((a.type === 'card' || a.type === 'qty') && kind.indexOf('fiche') === 0) sheet(kind);
  }
  store();
  if (stage === 1 && G.stage === 2) emit({ event: 'stage_up', stage: 2 });
@@ -3797,7 +4531,7 @@ function act(a) {
  if (stage < 3 && G.stage === 3) { emit({ event: 'stage_up', stage: 3 }); emit({ event: 'lot_end' }); }
  return true;
 }
-function click(code) {
+function click(code, share_) {
  var p = code.split(':'), k = p[0], v = p[1];
  if (k === 'intro' || k === 'hesit') {
   if (k === 'hesit') draft.hesit = true;
@@ -3812,7 +4546,7 @@ function click(code) {
  else if (k === 'pin') { if (sheetKind === 'place') { moveTo.s = +v; sheet('place'); } }
  else if (k === 'md') { moveTo = { d: v, s: -1 }; sheet('place'); }
  else if (k === 'domove') { var m = moveTo; moveTo = null; act({ type: 'move', district: m.d, spot: m.s }); }
- else if (k === 's') { if (G.shop && v === 'price') { needWas = shopNeed(G); demandWas = shopDemand(G); } basket = {}; moveTo = null; detail = false; from = 'mouad'; if (v === 'stock') pickSize(1); sheet(v); }
+ else if (k === 's') { if (G.shop && v === 'price') { needWas = shopNeed(G); demandWas = shopDemand(G); weekWas = shopWeek(G); } basket = {}; moveTo = null; detail = false; from = 'mouad'; if (v === 'stock') pickSize(1); sheet(v); }
  else if (k === 'from') { from = v; detail = false; pickSize(size); sheet('stock'); }
  else if (k === 'ad') act({ type: 'ad', v: v });
  else if (k === 'reply') act({ type: 'reply', v: v });
@@ -3848,7 +4582,7 @@ function click(code) {
  else if (k === 'notes') sheet('notes');
  else if (k === 'said') openSheet(waitingHtml() + close(), 'said');
  else if (k === 'flee') { act({ type: 'reply', v: 'none' }); moveTo = null; sheet('place'); }
- else if (k === 'close') closeSheet();
+ else if (k === 'close') { if (sheetKind === 'acc') { G.shop.seen.acc = 1; accLine = -1; store(); } closeSheet(); }
  else if (k === 'visit' || k === 'visitback') sheet('visits');
  else if (k === 'shopgo') { closeSheet(); show(G.phase); }
  else if (k === 'compare') sheet('compare');
@@ -3856,6 +4590,18 @@ function click(code) {
  else if (k === 'sign') { if (G.phase === 'lotend') act({ type: 'continue' }); if (act({ type: 'sign', v: v })) sheet('signed'); }
  else if (k === 'unsign') { if (act({ type: 'unsign' })) sheet('unsigned'); }
  else if (k === 'guess') { if (act({ type: 'guess', v: +v })) sheet('calc'); }
+ else if (k === 'wkgo') { G.shop.seen.party = 1; closeSheet(); render(); store(); }
+ else if (k === 'wkend') { show('weekrep'); store(); }
+ else if (k === 'rhythm') act({ type: 'rhythm', v: +v });
+ else if (k === 'pick') { if (act({ type: 'pick', v: v }) && (v === 'gear' || v === 'equip')) sheet('shopgear'); }
+ else if (k === 'learn') { var r_ = v, how_ = p[2]; if (act({ type: 'learn', r: r_, how: how_ })) sheet('wknotes'); }
+ else if (k === 'card') act({ type: 'card', r: v, on: +p[2] === 1 });
+ else if (k === 'qty') act({ type: 'qty', r: v, v: (G.shop.qty[v] || defaultQty(G, v)) + +p[2] * RECIPES[v].step });
+ else if (k === 'accline') { accLine = accLine === +v ? -1 : +v; sheet('acc'); }
+ else if (k === 'share') shareText(v, share_);
+ else if (k === 'repnotes') { var all = $('wkmsg'), more_ = all.querySelector('span'); if (more_) openSheet('<div class="card warn sub">' + all.firstChild.parentNode.innerHTML.split('<span hidden="">')[0] + '</div><div class="card warn sub">' + more_.innerHTML + '</div>' + close(), 'repnotes'); }
+ else if (k === 'fiche' || k === 'wkbook') sheet(k + ':' + v);
+ else if (k === 'fback') { G.shop.seen.margin = 1; store(); sheet('card'); }
  else if (k === 'gr') act({ type: 'gear', v: v });
  else if (k === 'tb') act({ type: 'tables', v: v });
 }
@@ -3863,7 +4609,7 @@ document.addEventListener('click', function (e) {
  var b = e.target.closest ? e.target.closest('[data-a]') : null;
  if (!b || b.disabled || locked()) return;
  var was = sheetKind;
- click(b.getAttribute('data-a'));
+ click(b.getAttribute('data-a'), b);
  if (sheetKind !== was) lock();
 });
 // a tap on the map picks the nearest pin

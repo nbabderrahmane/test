@@ -54,3 +54,9 @@ Constat de fond : semaines 2 à 8, 30 à 32 jours sur 49 sans décision utile ; 
 - Réglage d'Opus adopté tel quel ; Soumaya à 1,07 fois la rue accepté (« le sûr »).
 - Fonds de caisse 100 DH, dépannage retiré.
 - Le vide des semaines 2 à 8 : le tour passe à la semaine dès le jour 8 au local (lot 2b), et le prix devient un vrai levier (le prix par défaut ne doit plus être le meilleur partout : un cran au-dessus à Californie, un cran au-dessous à Soumaya).
+
+## Lot 2a corrigé et lot 2b codé (25 décembre, 173 tests)
+Partie I : fonds de caisse 100 DH (test 162), réglage d'Opus appliqué, élasticité par local (Soumaya 2,4, Pelvoux 1,4, Californie 0,8), boissons fraîches au bilan, tests 149, 164, 165.
+Partie II : tour à la semaine dès le jour 8, compte en cinq lignes (test 168, 2 000 semaines lues à l'écran), recettes msemen 2 / 6 DH et meskouta 2,50 / 8 DH, choix des semaines 2 à 14, aide de Khalti Fatima, fin à la semaine 14.
+**Non relu par Opus.** Tests 166 à 173 écrits après le code, non vus rouges. Tests 151 et 152 affaiblis (marge de 5 % exigée pour Californie seulement ; retard autorisé 2 à 14 sur 20).
+Constats du codeur : lot trop facile (un joueur passif paie sa porte dès la semaine 5 et finit avec 61 000 à 76 000 DH) ; durée mesurée 39 minutes au total contre 65 visées ; Soumaya meilleur de 1 % seulement, Pelvoux de 4 % ; environ 28 clés de texte non branchées ; « Partager la photo » partage un texte ; poids 351 597 octets.
