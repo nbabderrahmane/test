@@ -153,3 +153,26 @@ Restants (`J` = games/noss-noss/index.html au commit a04702d) :
 
 Tests qui ne prouvent pas leur titre : 72 (ne vérifie pas les chiffres prévus), 73 (cherche seulement le mot « Prévu »), 67 (recopie la formule), 59 (ne voit pas C), 82 (seuil 1,25 pour 1,244 mesuré), 75 (« avant le jour 22 » faux sur 60 graines : 25 au pire).
 À garder : la moyenne de cinq tirages pour l'effet prévu ; le but « habitués » retiré pendant une ronde. « Passent » : garder, arrondi à la cinquantaine. Premium en carriole : rien à corriger (le « 10 à 12 » était une durée d'étape, pas un jour).
+
+---
+
+# Lot 1 ter : relecture Opus (commit 7bde39f, 25 décembre)
+Verdict : **livrable après corrections ; points 1 à 4 avant livraison.** Lignes = games/noss-noss/index.html au commit 7bde39f.
+
+1. **Bloquant.** Emprunter puis « Commander » donne souvent une journée sans vente (l.667 `orderLots`) : le prêt partiel (moitié) laisse la commande s'arrêter avant le sucre. Les trois tailles affichent alors le même prix. Correction : acheter d'abord un lot de chaque article indispensable, puis compléter ; afficher le vrai prix et le nombre de cafés couvert.
+2. **Bloquant.** Yassine prête sans limite (jusqu'à 7 500 DH) et le bilan devient faux après rachat puis nouvel appel le même matin (l.1374-1380, l.1307). Correction : dette seulement la première fois ; ensuite c'est sa propre machine (+600 sans dette) ; cumuler `lentBy` ; pas de rachat et revente le même jour.
+3. La riposte à Hajj Larbi et certains choix d'événement sont gratuits si la caisse est vide (l.844, l.661). Règle retenue : **un choix payant se paie au moment du choix ; sans l'argent, bouton grisé avec « Il te faut X DH »** ; le 2e jour de riposte est prélevé le matin, sinon elle s'arrête. Essence : inchangée.
+4. Refus et issue Yassine avec une raison fausse le jour d'un remboursement (l.619, 628, 1307) : compter les dettes réelles ; « Tu as rendu aujourd'hui, on le saura demain. »
+5. Yassine propose de vendre la machine alors que le stock suffit pour la journée (l.1307).
+6. La bouilloire ne dure qu'un jour (médiane 1 sur 120 chutes ; cahier : environ 4). Décision : pas de rachat le jour de la vente, machine d'occasion à 900 DH, à simuler.
+7. La marge affichée peut différer de 1 DH (l.650, l.1041) : un seul arrondi, puis répartir ; lait perdu montré à part.
+8. Feuille Stock à la bouilloire : « gagné 18,3 DH par tasse » (l.2671).
+9. Feuille Prix à la bouilloire : gammes de café affichées et inactives (l.2747) ; feuille Pub parle de « cafés ».
+10. Mineur. Semi-pro gardée après l'appel à Yassine.
+11. Mineur. Bouton « Fermer » de la feuille Prix petit et à gauche (l.2755).
+12. Mineur. « gagné -0,5 DH » ; libellé « Yassine veut te parler » ; « Cette partie sera terminée » puis « Fermer ».
+13. Mineur. Grosse commande de cafés acceptée avant la chute, livrée à la bouilloire.
+
+Tests : 91 ne lit pas l'écran ; 92 tolère 1 DH ; 95 et 96 partent d'états construits. Plus aucun test sur un coût impayable.
+Juste : bilan (hors défaut 2) sur 35 400 journées ; somme des lignes = marge du jour ; échelle, plafonds, confiance ; aucune impasse sur 120 vraies chutes ; écrans à 320 et 390.
+Non vérifié : rechargement en plein emprunt ou à la bouilloire ; saisie pendant la bouilloire.
