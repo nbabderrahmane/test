@@ -102,8 +102,9 @@ button.small{font-size:14px;min-height:44px}
 .gauge i{width:13px;height:13px;border:2px solid var(--nuit);border-radius:50%}
 .gauge i.f{background:var(--nuit)}
 .gauge em{font-size:13px;white-space:nowrap}
+@media (max-width:340px){#spotcard .gauge{gap:3px}#spotcard .gauge span{width:74px}#spotcard .gauge i{width:11px;height:11px}#spotcard .gauge em{font-size:12px}}
 .gauge i{flex:none}.gauge.long{flex-wrap:wrap}.gauge.long em{flex-basis:100%;white-space:normal;line-height:1.15}
-@media (max-height:620px){#sheet .scene.map.low{height:90px;min-height:0}.gauge.long em{font-size:12px}}
+@media (max-height:620px){#sheet .scene.map.low{height:72px;min-height:0}.gauge.long em{font-size:12px}}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .acts button{padding:1px;font-size:11.5px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .acts svg{width:20px;height:20px;fill:currentColor}
@@ -126,7 +127,7 @@ button.small{font-size:14px;min-height:44px}
 #loss>div+div{border-top:2px solid var(--nuit);margin-top:3px;padding-top:2px}
 .scene.eve.keep{min-height:144px}
 .sizes>button{font-size:14px;line-height:1.2;padding:4px 2px}
-.prices>[data-a=close],.five>[data-a=close]{display:block;width:100%}.cup{font-size:13px;margin-top:0;white-space:nowrap}.five .line button{min-height:44px}
+.prices>[data-a=close],.five>[data-a=close]{display:block;width:100%}.cup{font-size:13px;margin-top:0;white-space:nowrap}div.cup{margin:8px 0}@media (max-height:620px){.five h2{margin:0}.five .row button{font-size:13px;padding:2px}.five .row button small{font-size:11px;line-height:1.1}}.five .line button{min-height:44px}
 button .cup{display:block;margin:0;white-space:normal;font-size:12px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:3px 4px}
 .flow b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -172,7 +173,7 @@ var TXT = {
  },
  crowd: { road: 'Automobilistes, matin et soir', station: 'Routiers et pressés, toute la journée', exit: 'Départs du matin, retours du soir', dense: 'Voisins, surtout le soir', office: 'Salariés, matin et midi', factory: 'Ouvriers, tôt le matin', school: 'Élèves et profs, petits budgets', market: 'Gens qui font les courses, à midi' },
  comp: { cafe: 'café voisin', chain: 'franchise' },
- expo: { low: ['rare', 1], mid: ['parfois', 3], high: ['souvent', 5], strict: ['très sévère : elle te fait partir tout de suite, sans avertir', 5] },
+ expo: { low: ['rare', 1], mid: ['parfois', 3], high: ['souvent', 5], strict: ['te chasse sans avertir', 5] },
  slotShort: ['Matin', 'Midi', 'Ap.-m.', 'Soir'],
  upgrades: { sign: ['Enseigne', 'plus de passants s’arrêtent'], thermos: ['Thermos et glacière', 'sert plus vite, lait 1 jour de plus'], parasol: ['Parasol', 'plus de monde, moins gêné par la pluie'], semi: ['Machine semi-pro', 'sert plus vite, meilleur café'] },
  intro: {
@@ -212,7 +213,7 @@ var TXT = {
   visit: 'Visiter les locaux', compare: 'Comparer les trois', back: 'Revoir les visites', later: 'Attendre encore', compareTitle: 'Les trois côte à côte',
   rows: ['Taille', 'Loyer par mois', 'Caution', 'Il te reste', 'Électricité, eau', 'Coût par jour', 'Gagné par client', 'Clients pour payer', 'Clients au début', 'Dans deux mois'],
   m2: '{x} m²', clients: '{x} clients', month: 'Ici, un mois dure quatre semaines.', cost: 'Un local, ça se paie même si personne ne vient.', deposit: 'La caution reste à toi. Je la garde, au cas où.',
-  some: '{x} habitués de la rue te suivent.', one: 'Un habitué de la rue te suit.', none: 'Tes habitués de la rue ne suivent pas ici.',
+  half: 'La moitié de tes habitués te suit.', some: '{x} habitués de la rue te suivent.', one: 'Un habitué de la rue te suit.', none: 'Tes habitués de la rue ne suivent pas ici.',
   places: {
    soumaya: { name: 'Rue Soumaya', title: 'Rue Soumaya, Derb Ghallef', card: 'Petit risque. Il te reste de quoi t’équiper.', say: 'Ici on se connaît. Un bon café, et on revient.',
     lines: ['Une petite salle et un rideau de fer.', 'Des voisins passent toute la journée.', 'Ils comptent leurs pièces : garde des prix doux.', 'Le loyer est le plus léger des trois.'] },
@@ -236,17 +237,17 @@ var TXT = {
   need: 'Le loyer est payé à partir de {x} clients', bar: '{x} clients sur {y}', short: 'Il en manque {x} pour payer la journée.', shortOne: 'Plus qu’un client pour payer la journée.', paid: 'Loyer payé.', forYou: '{x} pour toi', expect: 'Prévu aujourd’hui : {x} clients',
   askIntro: 'À ton avis, combien de clients pour payer la porte ?', askFree: 'Réponds au hasard si tu veux. Se tromper ne coûte rien.', answer: '{x} clients', right: 'Bien vu. Regarde, voici le calcul.', low: 'Il en faut plus que ça. Regarde le calcul.', high: 'Moins que ça, heureusement. Regarde le calcul.',
   calcTitle: 'Le calcul de ta porte', calc1: 'Loyer et électricité : {x} par jour.', calc2: 'Un client te laisse {x}, café payé.', calc3: '{a} ÷ {b} = {c}. Il en faut {x}.', gotIt: 'J’ai compris',
-  before: 'Avant : {x} clients', after: 'Après : {x} clients', down: 'Ta porte se paie avec moins de monde.', up: 'Il faudra plus de monde pour payer ta porte.', same: 'Ta porte ne bouge pas.', lose: 'Tu perdras environ {x} clients.',
+  needMove: 'Clients pour payer le loyer : {a} → {b}.', down: 'Ta porte se paie avec moins de monde.', up: 'Il faudra plus de monde pour payer ta porte.', same: 'Ta porte ne bouge pas.', lose: 'Tu perdras environ {x} clients.',
   party: { h: 'Voisin, ta porte est payée !', f: 'Voisine, ta porte est payée !' }, partyFar: 'Je passais par là. Ta porte est payée, bravo.',
   bookRent: 'Le loyer et l’électricité tombent chaque mois. Mets-en un peu de côté chaque soir.', bookNeed: 'Les clients qu’il te faut pour payer la porte : on appelle ça le seuil de rentabilité.',
   gearBtn: 'Équiper', gearTitle: 'Équiper ton café', gearRule: 'Un achat à la fois. Regarde d’abord ce qui te manque.', price: 'Prix : {x}', placed: 'Placé dans ton café', returnIt: 'Rendre l’achat d’hier', counter: 'Comptoir et quatre tabourets : compris.',
   items: { tables: ['Tables et chaises d’occasion', 'Plus de clients s’arrêtent et s’assoient.'], sign: ['Enseigne lumineuse', 'On te voit mieux, surtout le soir.'], fridge: ['Frigo vitrine', 'Ton lait se garde quatre jours.'], machine: ['Grande machine d’occasion', 'Tu sers bien plus de monde en même temps.'] },
-  power: 'Électricité : {x} de plus par jour.', plus: 'Environ {x} clients de plus.', noQueue: 'Personne n’attend encore. Cette machine peut patienter.', fromDay: 'Dès le jour {x}.', bought: 'Acquis', lent: 'Prêtées par Mouad',
+  power: 'Électricité : {x} de plus par jour.', plus: 'Environ {x} clients de plus par jour.', noQueue: 'Personne n’attend encore. Cette machine peut patienter.', fromDay: 'Dès le jour {x}.', bought: 'Acquis', lent: 'Prêtées par Mouad',
   lend: 'J’ai des tables qui dorment. Je te les prête trois jours, gratuit.', lendFar: 'Je te prête mes tables pour la première semaine, gratuit.', lendAsk: 'Les trois jours sont passés. Tu les prends ou je les reprends ?', tablesKeep: 'Garder les tables', tablesBack: 'Rendre les tables', tablesNeutral: 'Je les reprends, sans souci. Tu sais où me trouver.',
   gearGood: { tables: 'Tables : {x} clients de plus aujourd’hui.', sign: 'Enseigne : {x} clients de plus aujourd’hui.', fridge: 'Ton lait est au frais.', machine: 'Grande machine : {x} clients de plus servis.' },
   gearBad: { tables: 'Les tables sont restées vides aujourd’hui.', sign: 'L’enseigne n’a amené personne de plus.', fridge: 'Ton lait est au frais.', machine: 'La grande machine n’a servi à rien : personne n’attendait.' },
-  day: 'Jour {x} au café', morning1: 'Ouvre, sers, et regarde qui entre. Le quartier ne te connaît pas encore.', morning2: 'Aujourd’hui, une barre te montre où tu en es.', morning4: 'Tes clients restent debout. J’ai une idée pour toi.', morning5: 'À toi de choisir : le prix, la publicité ou un équipement.', morning6: 'Demain soir, on compte la semaine entière. Une première semaine un peu juste, c’est courant.',
-  day1Good: 'Ta première journée au café. Elle compte.', day1Bad: 'Peu de monde, c’est normal au début. Ils vont apprendre le chemin.',
+  day: 'Jour {x} au café', closeToday: 'Fermer aujourd’hui', closeNote: 'le loyer compte quand même', morning1: 'Ouvre, sers, et regarde qui entre. Le quartier ne te connaît pas encore.', morning2: 'Aujourd’hui, une barre te montre où tu en es.', morning4: 'Tes clients restent debout. J’ai une idée pour toi.', morning5: 'À toi de choisir : le prix, la publicité ou un équipement.', morning6: 'Demain soir, on compte la semaine entière. Une première semaine un peu juste, c’est courant.',
+  day1Good: 'Ta première journée au café. Elle compte.', day5: { good: 'Ton choix se voit : la porte est plus facile à payer.', bad: 'Pas le résultat attendu. Tu peux encore changer demain.', neutral: 'Pas de grand changement aujourd’hui.' }, day1Bad: 'Peu de monde, c’est normal au début. Ils vont apprendre le chemin.',
   weekTitle: 'Ta première semaine', weekBars: 'Une barre par jour. Pleine, la porte est payée.', weekCount: 'Jours payés : {x}', weekGood: 'Belle semaine. Ton café paie sa porte.', weekBad: 'Semaine un peu courte. Regarde les derniers jours : c’est là que ça se joue.', weekNeutral: 'Ni gagné ni perdu, ou presque. Tu tiens debout.',
   tablesNeed: 'On peut s’asseoir quelque part, chez toi ?', signNeed: 'Je ne savais pas que c’était ouvert, ici.', fridgeNeed: 'Ton lait ne tient pas. Au frais, tu en jetterais moins.', machineNeed: 'Tu as vu la file ? Des gens repartent. Ma petite machine n’en peut plus.', woman: 'Une cliente', man: 'Un client',
   day3Good: 'La barre est pleine.', day3Bad: 'La barre n’est pas encore pleine.', resale: 'Le matériel du local se revend à moitié prix : {x}.', backYassine: 'La rue te connaît. On remonte la pente, et on reviendra.',
@@ -281,7 +282,7 @@ var TXT = {
   fallAsk: 'Je n’y arrive plus', fallWho: 'Trois personnes attendent et la caisse ne paie pas une commande. Rien n’est obligatoire.',
   sellSemi: 'Revendre la semi-pro', semiSold: 'Semi-pro revendue', soldOwn: 'Machine vendue', sellOwn: 'Vendre ta machine : +{a}. Bouilloire : {b}.', callYassine: 'Appeler Yassine', callNote: 'Vendre sa machine : +{a}, {a} à lui rendre sans date. Bouilloire : {b}.', quit: 'Arrêter', quitAsk: 'Arrêter ?', quitText: 'Tu verras ton chemin. Ta partie reste là.', yesQuit: 'Oui, arrêter', noQuit: 'Non, continuer',
   path: 'Ton chemin', pathDays: '{} jours de travail.', pathBest: 'Meilleure journée : {} gagnés.', pathRegs: 'Des habitués t’attendaient : {}.', newGame: 'Nouvelle partie',
-  calm: 'J’ai commencé plus bas que ça. Mets l’eau à chauffer.', sold_: 'Machine vendue (à rendre à Yassine)', remount: 'Racheter une machine · {}', tab: 'Mouad t’avance de quoi faire 20 thés. Tu le paies ce soir.',
+  calm: 'J’ai commencé plus bas que ça. Mets l’eau à chauffer.', sold_: 'Machine vendue (à rendre à Yassine)', remount: 'Racheter une machine · {}', remountLeft: 'Il te restera {} pour le café.', tab: 'Mouad t’avance de quoi faire 20 thés. Tu le paies ce soir.',
   book: 'Le carnet de Yassine', bookEmpty: 'Rien à noter pour l’instant.',
   rules: {
    stock: 'Le lait ne se garde pas : prends juste ce qu’il faut.', thermos: 'Avec un thermos, tu sers plus vite.', repay: 'Qui rend, on lui reprête.',
@@ -380,8 +381,8 @@ var TXT = {
    rival: 'Des gens sont allés chez le concurrent.', hajj: 'Des gens sont allés chez Hajj Larbi.', unseen: 'Beaucoup de gens sont passés sans te remarquer.', moved: 'Tu as changé de place : la matinée est perdue.', home: 'Tu n’as pas ouvert.'
   }, movedRound: ' La commune passe là-bas jusqu’au jour {}.',
   weekTitle: 'But de la semaine', weekPick: 'Choisis ce que tu veux réussir en 7 jours.', weekDone: '<b>But de la semaine réussi !</b> Choisis le suivant demain.',
-  strictRisk: ' CFC : un jour sur trois, journée coupée.',
-  moveLost: 'Partir d’ici : matinée perdue, aucune vente avant midi.', moveFree: 'En voiture, ta matinée n’est pas perdue.', moveHabit: ' Tes {} habitués restent ici.', moveHere2: 'Aller ici sans la matinée',
+  strictRisk: ' CFC : un jour sur trois, journée coupée ; revenir coûte la décision du jour', strictMorning: ' et la matinée', cutCounted: ', en comptant les journées coupées (une sur trois)', perDayFull: '≈ {} clients si la journée est entière',
+  moveLost: 'Partir d’ici : matinée perdue, aucune vente avant midi.', moveFree: 'En voiture, ta matinée n’est pas perdue.', moveHabit: ' Tes {} habitués restent ici.', moveHere2: 'Y aller sans matinée',
   matchCap: ' Ta machine sert {} cafés par moment.', eveStock: ' cafés de stock', eveClients: ' % de clients ce soir',
   fx: { cl: ' % de clients', cap: 'service', cost: 'café +', hab: 'habitués', st: 'doses de café', us: 'usure', order: 'demain' },
   goals: {
@@ -510,7 +511,7 @@ var DISTRICTS = [
   { id: 'villeverte', name: 'Ville Verte', note: 'Calme, université et usine', foot: 0.96, pay: 1.01, aff: { eco: 1, std: 1, prem: 1.1 }, boost: { school: 1.45, factory: 1.45, office: 1.06, road: 0.8 }, map: ['VVVOOVVV', 'VH.....V', 'V.F.HV.U', '===.VV..', 'HVH=HH..', 'V.V=V=VV', 'G..=====', 'VVV=X.VV'],
     spots: [['office', 3, 1], ['school', 3, 2, 'Université internationale'], ['factory', 6, 3], ['road', 1, 5], ['station', 1, 6], ['exit', 5, 7, 'Sortie d’autoroute']] },
   // Casa Finance City: the dearest cup and the harshest commune. `hours` shapes the passers-by of the day
-  { id: 'cfc', name: 'CFC', note: 'Tours de bureaux : très cher payé', strict: true, foot: 0.8, pay: 1.55, aff: { eco: 0.6, std: 1, prem: 1.45 }, hours: [1.2, 1.2, 0.7, 0.2], boost: { road: 1.85, dense: 0.8 },
+  { id: 'cfc', name: 'CFC', note: 'Tours de bureaux : très cher payé', strict: true, foot: 0.8, pay: 1.55, aff: { eco: 0.6, std: 1, prem: 1.38 }, hours: [1.2, 1.2, 0.7, 0.2], boost: { road: 1.85, office: 1.1, dense: 1.32 },
     crowd: { office: 'Cadres, matin et midi', road: 'Cadres en voiture, surtout le matin', dense: 'Arrêt du tram, matin et midi' }, map: ['VOOVOOVV', 'VOOVOOVV', '====t===', 'VVV.O.OO', 'V.V...OO', '===..===', 'OO.V.VOO', 'OO.VXVOO'],
     spots: [['office', 2, 1, 'Pied des tours'], ['road', 1, 4, 'Anfa Park'], ['dense', 4, 5, 'Arrêt du tram']] }
 ];
@@ -684,11 +685,16 @@ var OWED_ORDER = CFG.lend.people.concat('yassine');
 function owed(g, who) { var l = g.loans[who]; return l ? money(l.lent - l.back) : 0; }
 // who is still waiting: owed money, or repaid only today (trust comes back the next day)
 function waiting(g) { return CFG.lend.people.filter(function (w) { return owed(g, w) > 0 || g.loans[w].paid === g.day; }); }
+// half a lot of everything no cup goes without and the stock lacks: the least that gets one cup sold
+function halfLots(g) {
+  return Math.ceil(['coffee', 'cups', 'sugar'].filter(function (k) { return itemsOf(g).indexOf(k) >= 0 && stockOf(g, k) < CFG.items[k].lot / 2; })
+    .reduce(function (t, k) { return t + lotPrice(g, k) / 2; }, 0) - 1e-9);
+}
 // what would be answered to somebody who needs `cost` DH and has g.cash
 function askAnswer(g, cost) {
   var L = CFG.lend, missing = Math.max(0, Math.round(cost - g.cash)), n = waiting(g).length;
   var who = L.people.filter(function (w) { return waiting(g).indexOf(w) < 0; })[0];
-  var give = n < L.caps.length && who ? Math.min(L.caps[n], Math.ceil(missing * L.share[n] - 1e-9)) : 0;
+  var give = missing && n < L.caps.length && who ? Math.min(L.caps[n], Math.max(Math.ceil(missing * L.share[n] - 1e-9), halfLots(g) - Math.floor(g.cash))) : 0;
   return { who: give || !missing ? who || 'nabil' : 'nabil', give: give, missing: missing, owing: L.people.filter(function (w) { return owed(g, w) > 0; }) };
 }
 // the answer and its reason, in the words of the one who speaks
@@ -836,9 +842,11 @@ function gearFor(g, id) {
   var x = SHOP.gear[id];
   return !g.shop.gear[id] && g.shop.n >= x.from && (!x.queue || g.shop.queued);
 }
+function regularsIn(g, district) {
+  return Object.keys(g.reg).reduce(function (t, k) { return k.split(':')[0] === district ? t + g.reg[k] : t; }, 0);
+}
 function shopSign(g, id) {
-  var d = SHOPS[id], near = 0, k;
-  for (k in g.reg) if (k.split(':')[0] === d.district) near += g.reg[k];
+  var d = SHOPS[id], near = regularsIn(g, d.district);
   var follow = d.district === g.district ? Math.min(SHOP.followers, Math.floor(near / 2)) : 0;
   var before = { district: g.district, spot: g.spot, price: copy(g.price), reg: copy(g.reg), rivalHome: g.rivalHome, leftDay: g.leftDay, mods: copy(g.mods), rival: copy(g.rival) };
   g.shop = { id: id, n: 1, opened: false, jar: 0, hole: 0, late: null, deposit: d.rent, gear: {}, first: null, follow: follow, stars0: g.stars, from: 'mouad',
@@ -917,6 +925,7 @@ function shopDayEnd(g, rng, report) {
   if (!s.party && r.served >= report.need) { s.party = true; report.party = true; }
   s.week.push([r.served, report.need]); if (s.week.length > SHOP.month) s.week.shift();
   shopRent(g, report);
+  if (s.n === 5) report.day5 = s.day5;
   report.jar = s.jar; report.hole = s.hole;
 }
 // a new morning at the local
@@ -982,6 +991,8 @@ function startDay(g, rng) {
   drawEvent(g, rng);
   rescue(g);
   rivalMorning(g, rng);
+  // how far the forecast is from the rent on the morning of the day the player is asked to choose
+  if (g.shop && g.shop.n === 5) g.shop.gap = forecast(g) - shopNeed(g);
   checkWeek(g);
   if (checkStage(g) === 3) { ready(g); return; }
   setMini(g);
@@ -1092,6 +1103,10 @@ function openDay(g, rng, closed) {
     g.shop.opened = true;
     // tables still on loan after the last lent day go back to their owner
     if (g.shop.gear.tables === 'lent' && g.shop.n >= SHOP.lendDays[1]) delete g.shop.gear.tables;
+    if (g.shop.n === 5 && typeof g.shop.gap === 'number') {
+      var moved = closed ? 0 : forecast(g) - shopNeed(g) - g.shop.gap;
+      g.shop.day5 = moved > 0 ? 'good' : moved < 0 ? 'bad' : 'neutral';
+    }
   }
   if (!closed) payReply(g);
   var lost = g.moved ? CFG.vehicles[g.vehicle].lostSlot : 0;
@@ -1119,6 +1134,9 @@ function chase(g, rng) {
     r.f.stop -= left; r.f.away += left;
     for (var s = r.slot + 1; s < CFG.slots; s++) miss(g, rng, s);
   }
+  // what was ordered during the day is paid: it goes to the stock though no next time of day comes
+  for (var k in r.coming) addStock(g, k, r.coming[k]);
+  r.coming = {};
   endDay(g, rng);
 }
 // the morning after being sent away: back to the place held before going to the strict district
@@ -1162,7 +1180,9 @@ function halved(reg) { var out = {}; for (var k in reg) out[k] = money(reg[k] / 
 function moveLost(g) { return g.free.move ? CFG.vehicles[g.vehicle].lostSlot : 0; }
 // what a decision should bring today: cups served, and why nothing when it brings nothing
 function predict(g, a) {
-  var after = withChange(g, changeFor(g, a)), cups = Math.round(average(after) - average(g)), stop = 0;
+  var after = withChange(g, changeFor(g, a)), stop = 0;
+  // a day the commune may cut short counts for the share of it really served, before and after
+  var cups = Math.round(average(after) * dayShare(after) - average(g) * dayShare(g));
   for (var s = 0; s < CFG.slots; s++) stop += queueAt(after, null, s) - queueAt(g, null, s);
   if (a.type === 'move') {
     for (var m = 0; m < moveLost(g); m++) cups -= Math.min(queueAt(after, null, m), capacity(after));
@@ -2790,7 +2810,7 @@ function header() {
  h.hidden = screen === 'intro';
  if (h.hidden) h.innerHTML = '';
  else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek'].indexOf(screen) >= 0) {
-  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + U.day + ' ' + G.day + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
+  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
   setBrush($('cash'), dh(G.cash), 21);
  } else h.innerHTML = '<h2>' + ART.brush(setupTitle(), 18, 290) + '</h2>';
 }
@@ -2884,7 +2904,7 @@ function spotPicker(did, sel, veh) {
    gauge(U.traffic, Math.round((p - 600) / 120), U.levels[p > 1050 ? 2 : p > 900 ? 1 : 0]) +
    gauge(U.rivals, t.comp === 'chain' ? 5 : t.comp ? 3 : 0, t.comp ? TXT.comp[t.comp] : U.none) +
    gauge(U.city_hall, TXT.expo[d.strict ? 'strict' : t.expo][1], TXT.expo[d.strict ? 'strict' : t.expo][0]) +
-   '<div class="sub">' + (ok ? fill(U.perDay, coming) : U.notFor[veh]) + '</div></div>';
+   '<div class="sub">' + (ok ? fill(d.strict ? U.perDayFull : U.perDay, coming) : U.notFor[veh]) + '</div></div>';
  }
  // the places already tried, the best first
  var best = Object.keys(G.hist).filter(function (k) { return G.hist[k].days; }).map(function (k) { var x = k.split(':'); return [spotName(x[0], +x[1]), G.hist[k].gain / G.hist[k].days]; })
@@ -2893,8 +2913,8 @@ function spotPicker(did, sel, veh) {
  var usable = sel >= 0 && allowed(veh, did, sel) && !(did === G.district && sel === G.spot) && !G.decided;
  var costly = !!CFG.vehicles[veh].lostSlot && !!G.free.move;
  if (G.decided) h += '<p class="sub" id="movecost">' + U.noDecision + '</p>';
- else if (usable) h += '<p class="sub" id="movecost">' + U.freeCost + ' : ' + effectWords(predict(G, { type: 'move', district: did, spot: sel })).replace('par jour', costly ? 'aujourd’hui' : 'par jour') + '. ' +
-  (costly ? U.moveLost : CFG.vehicles[veh].lostSlot ? U.firstMove : U.moveFree) + (regulars(G) >= 1 && has(G, 'count') ? fill(U.moveHabit, Math.round(regulars(G))) : '') + (G.round && G.round.district === did && G.day <= G.round.to ? fill(U.movedRound, G.round.to) : '') + (d.strict ? U.strictRisk : '') + '</p>';
+ else if (usable) h += '<p class="sub" id="movecost">' + U.freeCost + ' : ' + effectWords(predict(G, { type: 'move', district: did, spot: sel })).replace('par jour', costly ? 'aujourd’hui' : 'par jour') + (d.strict && has(G, 'count') ? U.cutCounted : '') + '. ' +
+  (costly ? U.moveLost : CFG.vehicles[veh].lostSlot ? U.firstMove : U.moveFree) + (regulars(G) >= 1 && has(G, 'count') ? fill(U.moveHabit, Math.round(regulars(G))) : '') + (G.round && G.round.district === did && G.day <= G.round.to ? fill(U.movedRound, G.round.to) : '') + (d.strict ? U.strictRisk + (CFG.vehicles[veh].lostSlot ? U.strictMorning : '') + '.' : '') + '</p>';
  h += btn('domove', costly ? U.moveHere2 : U.moveHere, 'main', usable ? '' : ' disabled');
  return h;
 }
@@ -3009,7 +3029,7 @@ function morningHtml() {
  var target = fixTarget(G.fix), act_ = function (k) { return btn('s:' + k, ico(k) + U[k === 'price' ? 'prices' : k], k === target ? 'fix' : ''); };
  var acts = [has(G, 'stock') && 'stock', has(G, 'price') && 'price', has(G, 'place') && 'place', gear && 'gear', has(G, 'sign') && 'pub'].filter(Boolean);
  if (acts.length) h += '<div class="acts">' + acts.map(act_).join('') + '</div>';
-   if (G.kettle && G.soldDay !== G.day && G.cash >= CFG.fall.machine) h += btn('g:remount', fill(U.remount, dh(CFG.fall.machine)));
+   if (G.kettle && G.soldDay !== G.day && G.cash >= CFG.fall.machine) h += btn('g:remount', fill(U.remount, dh(CFG.fall.machine)) + (G.cash < CFG.fall.machine + 100 ? '<small>' + fill(U.remountLeft, dh(G.cash - CFG.fall.machine)) + '</small>' : ''));
   if (fallOpen(G)) h += btn('fall', U.fallAsk, 'small');
   var row = (G.debt > 0 && has(G, 'repay') ? btn('s:repay', U.repay, 'small') : '') + (has(G, 'place') ? btn('g:skip', U.skip, 'small') : '') + (legal(G).some(function (a) { return a.type === 'sign'; }) ? btn('visit', S.visit, 'small') : '');
  h += (row ? '<div class="row">' + row + '</div>' : '') + btn('g:open', U.open, 'main');
@@ -3136,7 +3156,9 @@ function sheet(kind) {
   });
   if (from === 'mouad') h += btn('detail', detail ? U.sizesBack : U.detail, 'link');
   if (G.shop && two) h += '<p class="sub">Porte : ' + ['mouad', 'brahim'].map(function (k) { return U.suppliers[k][0] + ' ' + shopNeed(withChange(G, { shop: withChange(G.shop, { from: k }) })); }).join(' · ') + '</p>';
-  h += '<div class="row">' + close() + btn('buy', cost > G.cash ? needs(cost) : U.order + ' · ' + dh(cost), 'on', cost > 0 && cost <= G.cash ? '' : ' disabled') + '</div>';
+  // an order that leaves nothing to sell says what the least one takes
+  var short_ = cost > G.cash ? cost : !ordered(G, basket) ? halfLots(G) : 0;
+  h += '<div class="row">' + close() + btn('buy', short_ > G.cash ? needs(short_) : U.order + ' · ' + dh(cost), 'on', cost > 0 && cost <= G.cash && !short_ ? '' : ' disabled') + '</div>';
   var need_ = detail ? cost : askNeed(G, size, from);
   if (need_ > G.cash && canAsk(G)) h += btn('ask:' + need_, U.ask + '<small>' + fill(U.askShort, dh(need_ - G.cash)) + '</small>');
   openSheet(h, kind);
@@ -3157,7 +3179,7 @@ function sheet(kind) {
   if (G.shop) {
    var dearer = copy(G); dearer.price.noir++;
    var lost = Math.round(demandWas - shopDemand(G));
-   var now = shopNeed(G), moved = now === needWas ? tx(S.need, now) + '.' : tx(S.before, needWas) + ' · ' + tx(S.after, now) + '. ' + (now < needWas ? S.down : S.up);
+   var now = shopNeed(G), moved = now === needWas ? tx(S.need, now) + '.' : S.needMove.replace('{a}', needWas).replace('{b}', now) + ' ' + (now < needWas ? S.down : S.up);
    p += '<p class="sub" id="door">' + moved + (lost > 0 ? ' ' + tx(S.lose, lost) : '') + '<br>Noir +1 DH : ' + tx(S.clients, shopNeed(dearer)) + '.</p>';
   }
   openSheet(p + close() + '</div>', kind);
@@ -3228,7 +3250,7 @@ function sheet(kind) {
  } else if (kind === 'empty') {
   openSheet(title(U.emptyTitle) + '<p>' + U.empty[openWarn(G)] + '</p>' + btn('s:stock', U.buyFirst, 'main') + btn('open!', U.openAnyway), kind);
  } else if (kind === 'skip') {
-  openSheet(title(U.skip + ' ?') + '<p>' + U.skipWarn + '</p>' + btn('skip!', U.yesSkip) + btn('close', U.noOpen, 'main'), kind);
+  openSheet(title((G.shop ? S.closeToday : U.skip) + ' ?') + '<p>' + U.skipWarn + '</p>' + btn('skip!', U.yesSkip) + btn('close', U.noOpen, 'main'), kind);
  } else if (kind === 'menu') {
   openSheet(title(U.menu) + '<p>' + U.goal + ' : ' + (STAGES[G.stage - 1] && (G.stage < 3 || G.shop) ? STAGES[G.stage - 1].goal : U.goal3) + '.</p>' + (G.shop && G.shop.opened && !G.shop.leave && !G.shop.end && G.phase === 'morning' ? btn('s:givekeys', S.giveKeys) : '') + (has(G, 'place') && !G.shop ? '<p class="sub">' + U.rule + '</p>' : '') + btn('book', U.book) + btn('reset?', U.restart) + close(), kind);
  } else if (kind === 'reset') {
@@ -3274,7 +3296,7 @@ function shopMorningHtml() {
  h += jars();
  var act_ = function (k, icon, label) { return btn('s:' + k, ico(icon) + label); };
  h += '<div class="acts">' + act_('stock', 'stock', U.stock) + act_('price', 'price', U.prices) + act_('shopgear', 'gear', S.gearBtn) + act_('pub', 'pub', U.pub) + '</div>';
- h += (!s.opened ? btn('s:shopcancel', S.cancel, 'link') : '') + (has(G, 'place') ? '<div class="row">' + (G.debt > 0 && has(G, 'repay') ? btn('s:repay', U.repay, 'small') : '') + btn('g:skip', U.skip, 'small') + '</div>' : '') + btn('g:open', U.open, 'main');
+ h += (!s.opened ? btn('s:shopcancel', S.cancel, 'link') : '') + (has(G, 'place') ? '<div class="row">' + (G.debt > 0 && has(G, 'repay') ? btn('s:repay', U.repay, 'small') : '') + btn('g:skip', S.closeToday + '<small>' + S.closeNote + '</small>', 'small') + '</div>' : '') + btn('g:open', U.open, 'main');
  return h;
 }
 function weekHtml() {
@@ -3301,6 +3323,7 @@ function shopReportHtml() {
   lines.push(['end', S.backNote + (resale ? ' ' + tx(S.resale, dh(resale)) : '')], ['', said('Yassine', S.backYassine)]);
  }
  if (day === 3) lines.push(['', r.served >= r.need ? S.day3Good : S.day3Bad]);
+ if (r.day5) lines.push(['day5', r.day5 === 'bad' ? said('Yassine', S.day5.bad) : S.day5[r.day5]]);
  if (day === 1) lines.push(['gift', said('Si Abdellah', S.jarFirst)], ['', said('Yassine', r.served >= r.need ? S.day1Good : S.day1Bad)]);
  else lines.push(['', r.closed ? tx(S.eveClosed, dh(r.charge)) : said('Yassine', r.served > r.need ? S.eveGood : r.served < r.need ? S.eveBad : S.eveExact)]);
  if (r.gear) lines.push(['effect', tx((r.gear.got > 0 ? S.gearGood : S.gearBad)[r.gear.id], r.gear.got)]);
@@ -3312,7 +3335,7 @@ function visitFigures(id) {
  var d = SHOPS[id], fake = copy(G);
  if (!fake.shop) shopSign(fake, id);
  var charge = shopCharge(fake), margin = shopMargin(fake);
- return { d: d, follow: fake.shop.follow, charge: charge, margin: margin, need: shopNeedFor(charge, margin),
+ return { d: d, follow: fake.shop.follow, half: fake.shop.follow === Math.floor(regularsIn(G, d.district) / 2), charge: charge, margin: margin, need: shopNeedFor(charge, margin),
   values: [tx(S.m2, d.m2), dh(d.rent), dh(d.rent), dh(G.cash - d.rent), dh(d.power), dh(charge), per(margin), String(shopNeedFor(charge, margin)), String(d.first - SHOP.followers + fake.shop.follow), String(d.later - SHOP.followers + fake.shop.follow)] };
 }
 function one(k) { var o = {}; o[k] = 1; return o; }
@@ -3325,7 +3348,7 @@ function shopSheet(kind) {
  } else if (k === 'see') {
   var f = visitFigures(id), t = S.places[id], near = f.follow;
   openSheet(title(t.title, 15) + '<div class="rule">' + t.lines.join('<br>') + '</div>' + msgBox('Si Abdellah', t.say) +
-   '<div class="rule">' + [1, 3, 5, 7, 8].map(function (i) { return '<div class="sum"><span>' + S.rows[i] + '</span><b>' + f.values[i] + '</b></div>'; }).join('') + '</div><p class="sub">' + (near > 1 ? tx(S.some, near) : near ? S.one : S.none) + '</p>' +
+   '<div class="rule">' + [1, 3, 5, 7, 8].map(function (i) { return '<div class="sum"><span>' + S.rows[i] + '</span><b>' + f.values[i] + '</b></div>'; }).join('') + '</div><p class="sub">' + (!near ? S.none : f.half ? S.half : near > 1 ? tx(S.some, near) : S.one) + '</p>' +
    '<div class="row">' + btn('visitback', S.back) + btn('signing:' + id, S.signing, 'on', canSignHere(id) ? '' : ' disabled') + '</div>', kind);
  } else if (k === 'compare') {
   var all = Object.keys(SHOPS).map(visitFigures);
@@ -3358,7 +3381,7 @@ function shopSheet(kind) {
   Object.keys(SHOP.gear).forEach(function (x) {
    var item = SHOP.gear[x], own = s.gear[x], open_ = gearFor(G, x), note = S.items[x][1];
    if (x === 'fridge') note += ' ' + tx(S.power, dh(item.power));
-   if (!own && open_) { var n = needAfter(withChange(G, { cash: 1e6, decided: false }), { type: 'gear', v: x }); note += ' ' + tx(S.before, shopNeed(G)) + ' · ' + tx(S.after, n) + '.';
+   if (!own && open_) { var n = needAfter(withChange(G, { cash: 1e6, decided: false }), { type: 'gear', v: x }); note += ' ' + S.needMove.replace('{a}', shopNeed(G)).replace('{b}', n);
     var more = Math.round(forecast(withChange(G, { shop: withChange(s, { gear: withChange(s.gear, one(x)) }) })) - forecast(G));
     if (more > 0) note += ' ' + tx(S.plus, more); }
    else if (!own) note = x === 'machine' ? S.noQueue : tx(S.fromDay, item.from);
@@ -3573,7 +3596,7 @@ function reportHtml() {
   var out = money(r.buy + r.equip + r.fees);
   var detail = [[U.stockWord, r.buy], [U.gearWord, r.equip], [U.feesWord, r.fees]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + '\u00a0' + num(x[1]); }).join(' · ');
   var byProduct = has(G, 'price') && r.prods ? marginHtml(r) : '';
-  var coffees = has(G, 'price') ? kw(fill(U.coffees, dh(r.used))) + (byProduct ? '' : U.margin.replace('{}', dh(money(r.sales - r.used)))) : '';
+  var coffees = has(G, 'price') ? kw(fill(U.coffees, dh(r.used - (r.spoiledDh || 0)))) + (byProduct ? '' : U.margin.replace('{}', dh(money(r.sales - r.used + (r.spoiledDh || 0))))) : '';
   if (r.spoiled) coffees += ' ' + U.spoiled.replace('{n}', r.spoiled).replace('{d}', dh(money(r.spoiled * G.unit.milk)));
   if (G.week && G.week.kind === 'profit' && !(has(G, 'price') && !r.fees && !r.spoiled)) coffees += fill(r.profit < 0 ? U.lostDay : U.gained, dh(Math.abs(r.profit)));   // what the weekly goal counts
   money_ = row(U.had, dh(r.cash0)) + row(U.took, signed(r.sales)) + row(U.spent, out ? signed(-out) : dh(0)) + (detail ? '<div class="detail">' + detail + '</div>' : '') +
