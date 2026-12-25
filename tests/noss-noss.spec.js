@@ -532,19 +532,19 @@ test('13: the decision of the day shows free or taken; the seizure button is rea
 
 test('14: every morning message is shown, a round elsewhere leaves the goal in sight', async () => {
   const page = await open(VIEWPORTS[0], { still: true });
-  await loaded(page, 1, { day: 8, ev: null, notice: 'orderok orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } });
+  await loaded(page, 1, { day: 8, ev: null, notice: 'orderok orderko', helped: 8, helpedGift: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } });
   const text = await page.textContent('#main');
-  for (const re of [/livrée et payée/, /commande annulée/, /famille t’a dépanné/, /Tournée à Californie/]) assert.match(text, re);
+  for (const re of [/livrée et payée/, /commande annulée/, /Cette fois c’est pour moi/, /Tournée à Californie/]) assert.match(text, re);
   assert.ok(await page.isVisible('#goal'), 'the goal stays');
   await checkScreen(page, 'morning-messages');
   assert.equal(await page.$$eval('#note .m', l => l.filter(e => e.offsetParent).length), 2, 'two messages at most on the screen');
   const h = await page.$eval('.scene', e => e.clientHeight);
   assert.ok(h >= 140, 'the scene keeps its room: ' + h);
   await tap(page, 'notes');
-  for (const re of [/livrée et payée/, /commande annulée/, /famille t’a dépanné/]) assert.match(await page.textContent('#sheet'), re);
+  for (const re of [/livrée et payée/, /commande annulée/, /Cette fois c’est pour moi/]) assert.match(await page.textContent('#sheet'), re);
   await checkScreen(page, 'sheet-notes');
   // stage 2 adds the deposit bar: with a round elsewhere, one message only so that the scene keeps its room
-  await loaded(page, 2, { day: 8, ev: null, notice: 'orderok orderko', helped: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } });
+  await loaded(page, 2, { day: 8, ev: null, notice: 'orderok orderko', helped: 8, helpedGift: 8, round: { district: 'californie', from: 7, to: 11, warned: false, abused: false } });
   assert.ok(await page.isVisible('#goal .gaugebar'), 'the deposit bar is there');
   await checkScreen(page, 'morning-messages-stage2');
   const h2 = await page.$eval('.scene', e => e.clientHeight);
@@ -1105,8 +1105,8 @@ test('33: the report explains the day and leads to the right screen the next mor
     await tap(page, 'g:open');
     await tap(page, 'g:finish');
     const text = await page.textContent('#main');
-    for (const re of [/passent/, /s’arrêtent/, /servis/, /reviendront/, /Encaissé/, /Dépensé/, /Il te reste/, /Tes cafés t’ont coûté/, /Gagné aujourd’hui sur tes cafés/, /repartis/, /gobelets/]) assert.match(text, re);
-    assert.ok(!/bénéfice|marge|charges|ticket/i.test(text), 'accounting words');
+    for (const re of [/passent/, /s’arrêtent/, /servis/, /reviendront/, /Encaissé/, /Dépensé/, /Il te reste/, /Tes cafés t’ont coûté/, /Marge du jour/, /repartis/, /gobelets/]) assert.match(text, re);
+    assert.ok(!/bénéfice|charges|ticket/i.test(text), 'accounting words');   // "marge" is taught from day 8 (lot 1 ter)
     assert.match(await page.textContent('#hd'), /habitué/);
     await checkScreen(page, 'report-stock');
     await tap(page, 'fix');
@@ -1127,7 +1127,7 @@ test('34: the family loan has no fee, no date and no demand; it moves only when 
   // 60 days of play with money never short: the debt only goes down, and only by what is given back
   for (const seed of SEEDS) {
     const g = start(seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
-    assert.deepEqual(g.loans, { khalti: { lent: 1500, back: 0 } });
+    assert.deepEqual(g.loans, { khalti: { lent: 1500, back: 0, paid: 0 }, rachid: { lent: 0, back: 0, paid: 0 }, mouad: { lent: 0, back: 0, paid: 0 }, yassine: { lent: 0, back: 0, paid: 0 } });
     let guard = 0;
     while (g.day <= 30 && guard++ < 3000) {
       g.cash = Math.max(g.cash, 1200);
@@ -1487,11 +1487,11 @@ test('49: the report counts clients from day 7 and the coffees from day 8; befor
     assert.equal(texts[day].flow, 0, 'day ' + day);
     assert.ok(!/\d/.test(texts[day].loss), `day ${day}: ${texts[day].loss}`);
     assert.ok(!/habitué/.test(texts[day].head), 'no count of regulars yet');
-    assert.ok(!/sur tes cafés/.test(texts[day].main));
+    assert.ok(!/Marge du jour/.test(texts[day].main));
   }
   assert.equal(texts[7].flow, 1);
-  assert.ok(!/sur tes cafés/.test(texts[7].main));
-  assert.match(texts[8].main, /Gagné aujourd’hui sur tes cafés/);
+  assert.ok(!/Marge du jour/.test(texts[7].main));
+  assert.match(texts[8].main, /Marge du jour/);
   await page.context().close();
 });
 
@@ -2165,6 +2165,10 @@ test('79: no screen, sheet or message shows undefined, NaN, null or an object (3
         for (const k of ['s:stock', 's:price', 's:gear', 's:pub', 's:repay', 's:place', 'menu', 'notes', 'g:skip']) {
           if (!click(k)) continue;
           scan(at + ' ' + k);
+          if (k === 'menu' && click('book')) scan(at + ' notebook');
+          if (k === 'menu') click('close');
+          const asking = document.querySelector('#sheet [data-a^="ask:"]');
+          if (asking) { asking.click(); scan(at + ' ask'); if ((seed + s.day) % 2) click('take'); else click('close'); scan(at + ' asked'); }
           if (k === 's:stock') { click('from:brahim'); scan(at + ' brahim'); click('from:mouad'); click('detail'); scan(at + ' detail'); }
           if (k === 's:place') for (const d of ['maarif', 'ghallef', 'californie', 'villeverte']) { click('md:' + d); for (let p = s.day % 2; p < 6; p += 2) { click('pin:' + p); scan(at + ' place ' + d + p); } }
           click('close');
@@ -2192,7 +2196,7 @@ test('79: no screen, sheet or message shows undefined, NaN, null or an object (3
   assert.deepEqual([...faults].slice(0, 12), []);
 });
 
-test('80: the family helps once for free, milk included; then it is added to the loan and said', async () => {
+test('80: the family helps once for free in the first days, milk included; it is never added to a debt', async () => {
   const g = openAll(start(1, 'car'));
   const empty = () => Object.assign(g, { cash: 0, stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], ev: null });
   empty();
@@ -2202,13 +2206,10 @@ test('80: the family helps once for free, milk included; then it is added to the
   assert.ok(g.helped === g.day && g.stock.cups + g.run.served >= 20);
   E.apply(g, { type: 'finish' }, quiet); tomorrow(g); empty();
   E.apply(g, { type: 'open' }, quiet);
-  const want = ['coffee', 'cups', 'sugar'].reduce((t, k) => t + 20 * E.lotPrice(g, k) / E.CFG.items[k].lot, 0) + 10 * E.lotPrice(g, 'milk') / E.CFG.items.milk.lot;
-  assert.equal(g.debt - debt, Math.round(want), 'then it is owed, milk included');
+  assert.deepEqual([g.debt, g.stock.cups], [debt, 0], 'the second time, somebody has to be asked');
   const page = await open(VIEWPORTS[0], { still: true });
-  await loaded(page, 1, { day: 8, ev: null, helped: 8, helpedGift: 8 }, 3);
+  await loaded(page, 1, { day: 3, ev: null, helped: 3, helpedGift: 3 }, 3);
   assert.match(await page.textContent('#main'), /Cette fois c’est pour moi/);
-  await loaded(page, 1, { day: 8, ev: null, helped: 8, helpedDh: 40 }, 3);
-  assert.match(await page.textContent('#main'), /famille t’a dépanné.*lait compris.*40\u00a0DH/);
   await page.context().close();
 });
 
@@ -2283,6 +2284,341 @@ test('83: saves of the first lot and of the three groups open and play on', asyn
     assert.deepEqual(problems, [], name);
   }
   await page.context().close();
+});
+
+// ---- lot 1 ter, slice A: the credit of relatives ----
+const lender = (patch = {}) => Object.assign(rich(), { day: 8, cash: 0, ev: null }, patch);
+const loansOf = owing => ({ khalti: { lent: 0, back: 0, paid: 0 }, rachid: { lent: 0, back: 0, paid: 0 }, mouad: { lent: 0, back: 0, paid: 0 }, ...owing });
+// n people not yet repaid, in the order they lend
+function owingGame(n, extra = {}) {
+  const who = ['khalti', 'rachid', 'mouad'].slice(0, n), owing = {};
+  who.forEach(w => { owing[w] = { lent: 100, back: 0, paid: 0 }; });
+  return lender(Object.assign({ loans: loansOf(owing), debt: 100 * n }, extra));
+}
+const askTap = async page => { await tap(page, await page.getAttribute('[data-a^="ask:"]', 'data-a')); await settled(page); };
+const total = g => ['khalti', 'rachid', 'mouad'].reduce((t, w) => t + E.owed(g, w), 0);
+
+test('84: the scale: 1500, half up to 750, a third up to 200, then nothing', () => {
+  for (const [missing, want] of [[1000, [1000, 500, 200, 0]], [3000, [1500, 750, 200, 0]]]) {
+    assert.deepEqual([0, 1, 2, 3].map(n => E.askAnswer(owingGame(n), missing).give), want, 'missing ' + missing);
+  }
+  assert.deepEqual([0, 1, 2, 3].map(n => E.askAnswer(owingGame(n), 1000).who), ['khalti', 'rachid', 'mouad', 'nabil']);
+  const g = owingGame(1);
+  const start_ = start(1, 'car');
+  assert.deepEqual([E.askAnswer(start_, 3000).who, E.askAnswer(start_, 3000).give], ['rachid', 750], 'the starting loan is already one person');
+  E.apply(g, { type: 'ask', v: 1000 }, quiet);
+  assert.deepEqual([g.cash, E.owed(g, 'rachid'), g.debt, g.decided], [500, 500, 600, false], 'borrowing is not the decision of the day');
+});
+
+test('85: no cost, no date, no demand: a debt left for 60 days stays the same and nobody claims it', () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const g = lender({ seed, cash: 5000, loans: loansOf({ khalti: { lent: 900, back: 0, paid: 0 }, mouad: { lent: 200, back: 0, paid: 0 } }), debt: 1100 });
+    let guard = 0;
+    while (g.day < 70 && guard++ < 3000) {
+      g.cash = 5000; g.stage = 2;
+      if (g.phase === 'morning' && !g.ev && !E.legal(g).some(a => a.type === 'reply')) E.apply(g, { type: 'open' });
+      else act(g, { choice: seed % 2 });
+      assert.deepEqual([g.debt, E.owed(g, 'khalti'), E.owed(g, 'mouad')], [1100, 900, 200], 'seed ' + seed);
+      assert.ok(!/rends|rembourse|échéance/i.test(g.notice), g.notice);
+    }
+    assert.ok(g.day >= 70);
+  }
+  const src = fs.readFileSync(FILE, 'utf8');
+  assert.ok(!/intérêt\b|échéance|relance/i.test(src.slice(src.indexOf('var TXT'), src.indexOf('/* ENGINE START */'))), 'no interest, no date, no reminder in the texts');
+});
+
+test('86: every reduced answer names somebody who is really not repaid', () => {
+  const NAMES = { khalti: 'Khalti Fatima', rachid: 'Rachid', mouad: 'Mouad' };
+  for (const owing of [['khalti'], ['rachid'], ['mouad'], ['khalti', 'rachid'], ['rachid', 'mouad'], ['khalti', 'mouad'], ['khalti', 'rachid', 'mouad']]) {
+    const o = {};
+    owing.forEach(w => { o[w] = { lent: 100, back: 0, paid: 0 }; });
+    const g = lender({ loans: loansOf(o), debt: 100 * owing.length });
+    const a = E.askAnswer(g, 1000), said = E.askWords(g, a);
+    assert.ok(a.give < 1000, 'reduced ' + owing);
+    if (owing.length === 3) { assert.equal(a.give, 0); assert.match(said, /Tu ne paies personne/); continue; }   // the refusal, word for word
+    assert.ok(owing.some(w => said.includes(NAMES[w])), owing + ': ' + said);
+    Object.keys(NAMES).filter(w => !owing.includes(w) && w !== a.who).forEach(w => assert.ok(!said.includes(NAMES[w]), 'names somebody repaid: ' + said));
+  }
+});
+
+test('87: trust comes back the day after a full repayment; a partial one changes nothing; all repaid, 1500 again', () => {
+  const g = owingGame(2, { cash: 1000 });
+  assert.equal(E.askAnswer(g, 5000).give, 200);
+  E.apply(g, { type: 'repay', who: 'rachid', v: 50 }, quiet);
+  assert.equal(E.askAnswer(g, 5000).give, 200, 'partial');
+  E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet); tomorrow(g); g.ev = null; g.rival = null;
+  assert.equal(E.askAnswer(g, 5000).give, 200, 'partial, next day');
+  E.apply(g, { type: 'repay', who: 'rachid', v: 50 }, quiet);
+  assert.equal(E.askAnswer(g, 5000).give, 200, 'not the same day');
+  E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet); tomorrow(g); g.ev = null; g.rival = null;
+  assert.equal(E.askAnswer(g, 9999).give, 750, 'the day after');
+  E.apply(g, { type: 'repay', who: 'khalti', v: 100 }, quiet);
+  E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet); tomorrow(g); g.ev = null; g.rival = null;
+  assert.equal(E.askAnswer(g, 99999).give, 1500, 'all repaid');
+});
+
+test('88: 20000 random borrowings and repayments: never more than 2450 owed, one loan per person', () => {
+  let x = 7, g = lender({ loans: loansOf({}), debt: 0 }), top = 0;
+  const random = n => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % n; };
+  for (let i = 0; i < 20000; i++) {
+    const r = random(10), who = ['khalti', 'rachid', 'mouad'][random(3)];
+    if (r < 4) {
+      const before = ['khalti', 'rachid', 'mouad'].map(w => E.owed(g, w));
+      E.apply(g, { type: 'ask', v: g.cash + 1 + random(4000) });
+      ['khalti', 'rachid', 'mouad'].forEach((w, k) => { if (E.owed(g, w) > before[k]) assert.equal(before[k], 0, 'second loan of ' + w); });
+    } else if (r < 8) { const o = E.owed(g, who); if (o) E.apply(g, { type: 'repay', who, v: random(3) ? o : 1 + random(o) }); }
+    else g.day++;
+    g.cash = random(3000);
+    top = Math.max(top, total(g));
+    assert.ok(total(g) <= 2450 && g.debt === total(g), 'owed ' + total(g) + ' debt ' + g.debt);
+  }
+  assert.ok(top > 1500, 'the walk reached the top: ' + top);
+});
+
+test('89: announced before it counts: nobody lends before day 5 and the announcement; the first help of days 1 to 4 is free, once', () => {
+  const ask = g => E.isLegal(g, { type: 'ask', v: g.cash + 500 });
+  const g = openAll(start(1, 'car'));
+  Object.assign(g, { cash: 0, ev: null });
+  for (let d = 1; d <= 4; d++) { g.day = d; assert.ok(!ask(g), 'day ' + d); }
+  g.day = 5; delete g.open.repay; assert.ok(!ask(g), 'not before the announcement');
+  g.open.repay = 5; assert.ok(ask(g));
+  const h = openAll(start(2, 'car')), empty = () => Object.assign(h, { cash: 0, stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], ev: null });
+  empty(); E.apply(h, { type: 'open' }, quiet);
+  assert.deepEqual([h.debt, h.helpedGift], [1500, h.day], 'a present');
+  E.apply(h, { type: 'finish' }, quiet); tomorrow(h); empty(); E.apply(h, { type: 'open' }, quiet);
+  assert.deepEqual([h.debt, h.stock.cups], [1500, 0], 'only once, and never added to a debt');
+});
+
+test('90: the button shows from day 5 only when money is missing; the answer is read before it is taken; "Mes dettes"', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    const empty = { cash: 0, stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], ev: null, rivalAt: 99 };
+    await loaded(page, 1, { ...empty, day: 4 }, 3);
+    await tap(page, 's:stock');
+    assert.equal(await page.$('[data-a^="ask:"]'), null, 'not before day 5');
+    await loaded(page, 1, { ...empty, day: 8, cash: 5000 }, 3);
+    await tap(page, 's:stock');
+    assert.equal(await page.$('[data-a^="ask:"]'), null, 'nothing missing');
+    await loaded(page, 1, { ...empty, day: 8, cash: 0, open: { ...ALL, gamme: 0 } }, 3);
+    await tap(page, 's:stock');
+    assert.match(await page.textContent('[data-a^="ask:"]'), /Demander à un proche/);
+    await checkScreen(page, 'stock-ask');
+    await askTap(page);
+    let said = await page.textContent('#sheet');
+    assert.match(said, /Rachid.*Tu n’as pas encore payé Khalti Fatima.*Il te manque \d+\u00a0DH.*Tu reçois \d+\u00a0DH/s);
+    await checkScreen(page, 'ask-half');
+    await tap(page, 'close');
+    assert.deepEqual([(await state(page)).cash, (await state(page)).debt], [0, 1500], 'giving up costs nothing');
+    await tap(page, 's:stock'); await askTap(page); await tap(page, 'take');
+    const s = await state(page);
+    assert.ok(s.cash > 0 && s.debt > 1500 && !s.decided);
+    assert.equal(await page.isVisible('#sheet [data-a="buy"]'), true, 'back to the order');
+    await tap(page, 'close'); await tap(page, 's:repay');
+    said = await page.textContent('#sheet');
+    assert.match(said, /Mes dettes.*Khalti Fatima.*encore 1\u00a0500\u00a0DH.*Rachid.*encore \d+\u00a0DH.*Le prochain te donnerait 200\u00a0DH au plus/s);
+    await checkScreen(page, 'debts');
+    await loaded(page, 1, { ...empty, day: 8, loans: loansOf({ khalti: { lent: 100, back: 0, paid: 0 }, rachid: { lent: 100, back: 0, paid: 0 }, mouad: { lent: 100, back: 0, paid: 0 } }), debt: 300 }, 3);
+    await tap(page, 's:stock'); await askTap(page);
+    assert.match(await page.textContent('#sheet'), /Nabil.*Tu ne paies personne/s);
+    assert.equal(await page.$('[data-a="take"]'), null);
+    await checkScreen(page, 'ask-no');
+    await loaded(page, 1, { ...empty, day: 8, cash: 100, loans: loansOf({}), debt: 0, stock: { coffee: 100, cups: 100, sugar: 200 } }, 3);
+    await tap(page, 's:gear');
+    await tap(page, 'ask:150');
+    assert.match(await page.textContent('#sheet'), /Khalti Fatima.*Tu reçois 50\u00a0DH/s);
+    await checkScreen(page, 'ask-full');
+    await page.context().close();
+  }
+});
+
+test('91: the evening says who lent and who was paid back, and the till adds up; an old debt is owed to Khalti Fatima', async () => {
+  const g = owingGame(1, { cash: 500 });
+  g.acc.cash0 = 500;
+  E.apply(g, { type: 'ask', v: 800 }, quiet);
+  E.apply(g, { type: 'repay', who: 'khalti', v: 100 }, quiet);
+  E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet);
+  assert.deepEqual([g.report.lentBy, g.report.backBy, g.report.lent, g.report.repaid], [{ rachid: 150 }, { khalti: 100 }, 150, 100]);
+  balanced(g.report, 'lent and repaid');
+  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8'));
+  const old = saves.find(x => x.name === 'lot1bis debt');
+  const page = await open(VIEWPORTS[0], { still: true, raw: old.raw });
+  const s = await state(page);
+  assert.deepEqual([s.debt, s.cash, s.loans.khalti.lent - s.loans.khalti.back, s.loans.rachid.lent, s.loans.mouad.lent], [1740, Math.round(JSON.parse(old.raw).game.cash), 1740, 0, 0]);
+  await page.context().close();
+});
+
+// ---- lot 1 ter, slice C: the margin of each product ----
+test('92: over 5000 random days the lines by product add up to the margin of the day, to the dirham', () => {
+  let days = 0, seed = 0, x = 99, withOrder = 0;
+  const random = n => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % n; };
+  while (days < 5000) {
+    seed++;
+    const g = start(seed, seed % 2 ? 'car' : 'cart', GAMMES[seed % 3]);
+    openAll(g);
+    for (let i = 0; i < 400 && days < 5000; i++) {
+      const was = g.phase;
+      if (g.phase === 'morning' && !g.ev) { const l = E.legal(g).filter(a => a.type === 'price'); if (l.length && !random(3)) E.apply(g, l[random(l.length)]); }
+      act(g, { choice: random(2), negligent: !(seed % 5) });
+      if (g.phase !== 'report' || was === 'report') continue;
+      days++;
+      const r = g.report, lines = Object.values(r.prods);
+      assert.equal(lines.reduce((t, l) => t + l[1], 0), r.margin, 'seed ' + seed);
+      assert.ok(Math.abs(r.margin - (r.sales - r.used + r.spoiled * g.unit.milk)) <= 1, `seed ${seed} day ${g.day}: ${r.margin} ${r.sales} ${r.used} ${r.spoiled}`);
+      assert.ok(lines.reduce((t, l) => t + l[0], 0) >= r.served, 'cups');
+      if (lines.reduce((t, l) => t + l[0], 0) > r.served) withOrder++;
+    }
+  }
+  assert.ok(withOrder, 'a big order is counted too');
+});
+
+test('93: no margin before day 8; from day 8 a line by product and the margin of the day, "Continuer" in sight', async () => {
+  const words = /marge|gagné [^.]*par tasse/i;
+  for (const viewport of VIEWPORTS) {
+    const page = await unlocked(viewport);
+    await page.evaluate(() => { window.__game.seed(1); window.__game.loadLevel(1); });
+    for (let d = 1; d <= 9; d++) {
+      if ((await state(page)).ev) await page.evaluate(() => window.__game.act({ type: 'choose', i: 0 }));
+      const s = await state(page);
+      if (s.day < 8) assert.doesNotMatch(await textOf(page), words, 'morning ' + s.day);
+      else if (s.day === 9) {
+        await tap(page, 's:price');
+        assert.match(await page.textContent('#sheet'), /hier : \d+\u00a0DH gagnés/);
+        await checkScreen(page, 'price-margin'); await tap(page, 'close');
+      }
+      await page.evaluate(() => { const G = window.__game; G.act({ type: 'refill' }); G.act({ type: 'open' }); G.act({ type: 'finish' }); document.querySelector('[data-a="profile"]')?.click(); });
+      const rep = await state(page);
+      if (rep.day < 8) assert.doesNotMatch(await textOf(page), words, 'report ' + rep.day);
+      else {
+        assert.match(await textOf(page), /Marge du jour/);
+        await checkScreen(page, 'report-margin');
+        const prods = Object.keys(rep.report.prods).length;
+        assert.ok(prods > 1);
+        if (await page.isVisible('[data-a="margin"]')) { await tap(page, 'margin'); assert.equal((await page.$$('#sheet .prod')).length, prods); await checkScreen(page, 'margin-detail'); await tap(page, 'close'); }
+        else assert.equal(await page.locator('#margin .prod:visible').count(), prods);
+      }
+      await page.evaluate(() => window.__game.act({ type: 'next' }));
+    }
+    await page.context().close();
+  }
+});
+
+// ---- lot 1 ter, slice B: Yassine and the kettle ----
+// three people waiting and a till that does not pay the smallest order
+function broke(seed = 1, patch = {}) {
+  const g = openAll(start(seed, seed % 2 ? 'car' : 'cart'));
+  return Object.assign(g, { day: 14, cash: 0, ev: null, stock: { coffee: 0, cups: 0, sugar: 0, bread: 0 }, milk: [], debt: 2450, rivalAt: 999,
+    loans: { khalti: { lent: 1500, back: 0, paid: 0 }, rachid: { lent: 750, back: 0, paid: 0 }, mouad: { lent: 200, back: 0, paid: 0 }, yassine: { lent: 0, back: 0, paid: 0 } } }, patch);
+}
+const offered = g => E.legal(g).map(a => a.type).filter(t => t === 'yassine' || t === 'sellsemi');
+
+test('94: Yassine is offered only with three people waiting and no money for an order; the kettle sells tea and sandwiches', () => {
+  assert.deepEqual(offered(broke()), ['yassine']);
+  assert.deepEqual(offered(broke(1, { cash: 5000 })), [], 'money for an order');
+  const two = broke(); two.loans.mouad.back = 200; two.debt = 2250;
+  assert.deepEqual(offered(two), [], 'only two are waiting');
+  const s = broke(1, { up: { semi: 1 } });
+  assert.deepEqual(offered(s), ['sellsemi', 'yassine']);
+  E.apply(s, { type: 'sellsemi' }, quiet);
+  assert.deepEqual([s.cash, !!s.up.semi, !!s.kettle, s.debt], [450, false, false, 2450]);
+  const g = broke(), place = g.spot, habits = JSON.stringify(g.reg);
+  E.apply(g, { type: 'yassine' }, quiet);
+  assert.deepEqual([g.cash, E.owed(g, 'yassine'), g.debt, g.kettle], [500, 600, 3050, true], '600 for the machine, 100 for the kettle');
+  assert.deepEqual(E.menu(g), ['the', 'sandwich']);
+  assert.deepEqual([g.price.the, g.price.sandwich], [7, 12]);
+  assert.equal(E.cupCost(Object.assign(g, { unit: { coffee: 0, milk: 0, cups: 0.4, sugar: 0.1, bread: 7 } }), 'sandwich'), 7);
+  assert.equal(E.cupCost(g, 'the'), 0.6);
+  assert.deepEqual([g.spot, JSON.stringify(g.reg)], [place, habits]);
+  g.cash = 700; E.apply(g, { type: 'remount' }, quiet);
+  assert.deepEqual([g.cash, g.kettle, E.owed(g, 'yassine')], [100, false, 600]);
+  assert.ok(E.menu(g).includes('noir') && E.menu(g).includes('sandwich'), 'coffee is back, sandwiches stay');
+});
+
+test('95: no dead end: from the kettle with 0 DH a simple robot buys a machine back within 8 days (20 seeds)', () => {
+  for (const seed of SEEDS) {
+    const g = broke(seed);
+    E.apply(g, { type: 'yassine' }, quiet);
+    Object.assign(g, { cash: 0, stock: { coffee: 0, cups: 0, sugar: 0, bread: 0 }, milk: [] });
+    const from = g.day;
+    play(g, { days: from + 20, stop: x => !x.kettle });
+    assert.ok(!g.kettle && g.day - from <= 8, `seed ${seed}: ${g.day - from} days, cash ${g.cash}`);
+  }
+});
+
+test('96: no shortcut: over 30 days, giving up the machine on purpose always earns less than managing', () => {
+  for (const seed of SEEDS) {
+    const worth_ = g => g.cash - g.debt;
+    const a = start(seed, seed % 2 ? 'car' : 'cart'), b = start(seed, seed % 2 ? 'car' : 'cart');
+    for (const g of [a, b]) play(g, { days: 30, stop: x => x.day >= 10 && x.phase === 'morning' && !x.ev, noLease: true });
+    // the same till and the same debts, then one of the two sells the machine
+    b.kettle = b.sandwich = true; b.cash += E.CFG.fall.sale - E.CFG.fall.kettle; b.debt += E.CFG.fall.sale; b.loans.yassine = { lent: E.CFG.fall.sale, back: 0, paid: 0 };
+    b.price.the = 7; b.price.sandwich = 12;
+    for (const g of [a, b]) play(g, { days: 40, stop: x => x.day >= 40 });
+    assert.ok(worth_(b) < worth_(a), `seed ${seed}: ${worth_(b)} against ${worth_(a)}`);
+  }
+});
+
+test('97: the choices are offered, never imposed; stopping asks first; the kettle day fits 320x568', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    const b = broke();
+    const patch = { day: b.day, cash: 0, ev: null, stock: b.stock, milk: [], debt: 2450, loans: b.loans, rivalAt: 999 };
+    await loaded(page, 1, patch, 3);
+    await checkScreen(page, 'broke-morning');
+    assert.ok((await state(page)).legal.some(a => a.type === 'open'), 'never imposed');
+    await tap(page, 'fall');
+    assert.match(await page.textContent('#sheet'), /Appeler Yassine.*600.*Arrêter/s);
+    await checkScreen(page, 'yassine-choice');
+    await tap(page, 'quit?');
+    assert.match(await page.textContent('#sheet'), /Arrêter \?/);
+    await checkScreen(page, 'quit-confirm');
+    await tap(page, 'close');
+    assert.ok((await state(page)).day === b.day && (await state(page)).legal.some(a => a.type === 'open'), 'nothing happened');
+    await tap(page, 'fall'); await tap(page, 'quit?'); await tap(page, 'quit!');
+    assert.match(await page.textContent('#sheet'), /Ton chemin.*14 jours.*Nouvelle partie/s);
+    await checkScreen(page, 'quit-recap');
+    await tap(page, 'close');
+    await tap(page, 'fall'); await tap(page, 'g:yassine');
+    assert.match(await page.textContent('body'), /J’ai commencé plus bas que ça\. Mets l’eau à chauffer\./);
+    await checkScreen(page, 'kettle-called');
+    await tap(page, 'close'); await checkScreen(page, 'kettle-morning');
+    await tap(page, 's:stock'); await checkScreen(page, 'kettle-stock'); await tap(page, 'buy');
+    await tap(page, 'g:open'); await checkScreen(page, 'kettle-run'); await tap(page, 'g:finish');
+    const s = await state(page);
+    assert.deepEqual(Object.keys(s.report.prods).sort(), ['sandwich', 'the']);
+    assert.match(await textOf(page), /Marge du jour/);
+    assert.doesNotMatch(await textOf(page), /undefined|NaN|cafés/);
+    await checkScreen(page, 'kettle-report');
+    await page.evaluate(saveWith, { key: KEY, patch: { phase: 'morning', report: null, cash: 900, kettle: true } });
+    await page.reload(); await page.waitForFunction(() => window.__game.state().screen);
+    await tap(page, 'g:remount');
+    assert.ok(!(await state(page)).kettle);
+    await checkScreen(page, 'remount-morning');
+    await tap(page, 's:price'); await checkScreen(page, 'price-five');
+    await page.context().close();
+  }
+});
+
+// ---- lot 1 ter, slice D: Yassine's notebook ----
+test('98: the notebook holds the rules already announced in this game, in the order they came, and nothing else', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    const lines = async patch => {
+      await loaded(page, 1, { day: 14, ev: null, rivalAt: 999, told: { milk: 0, wear: 0, round: 0 }, ...patch }, 3);
+      await tap(page, 'menu'); await tap(page, 'book');
+      return page.$$eval('#sheet .rule', l => l.map(e => e.textContent));
+    };
+    assert.equal((await lines({ day: 1, open: {} })).length, 0);
+    const two = await lines({ open: { stock: 2, thermos: 4 } });
+    assert.equal(two.length, 2);
+    assert.match(two[0], /lait/); assert.match(two[1], /thermos/i);
+    const swapped = await lines({ open: { stock: 7, thermos: 4 } });
+    assert.match(swapped[0], /thermos/i, 'in the order they came');
+    const all = await lines({ open: ALL, told: { milk: 2, wear: 3, round: 10 } });
+    assert.ok(all.length >= 11);
+    await checkScreen(page, 'notebook');
+    assert.doesNotMatch(await page.textContent('#sheet'), /undefined|NaN/);
+    await page.context().close();
+  }
 });
 
 (async () => {

@@ -68,13 +68,18 @@ function morning(g, opts) {
     }
   }
   const want = g.stage === 2 && g.mini && !g.mini.done ? g.mini.k : '';
+  // asks a relative only when the money does not pay an order
+  const ask = E.legal(g).find(a => a.type === 'ask');
+  if (ask) E.apply(g, ask);
+  // at the kettle: a used machine as soon as it is paid and an order stays possible
+  if (g.kettle && g.cash >= E.CFG.fall.machine + 100) E.apply(g, { type: 'remount' });
   if (low(g) && can(g, { type: 'refill' })) E.apply(g, { type: 'refill' });
   if (want === 'supplier' && can(g, { type: 'refill', size: 2, from: 'brahim' })) E.apply(g, { type: 'refill', size: 2, from: 'brahim' });
   // pays back once a day of orders would still be there afterwards
-  if (g.stage === 1 && g.debt > 0 && g.cash >= g.debt + E.CFG.keep + 200) {
-    const a = E.legal(g).filter(x => x.type === 'repay').pop();
-    if (a) E.apply(g, a);
-  }
+  // the smallest debt first
+  const owing = ['khalti', 'rachid', 'mouad', 'yassine'].filter(w => E.owed(g, w) > 0).sort((a, b) => E.owed(g, a) - E.owed(g, b))[0];
+  if (owing && !g.kettle && g.cash >= E.owed(g, owing) + E.CFG.keep + 200) E.apply(g, { type: 'repay', who: owing, v: E.owed(g, owing) });
+  if (g.kettle) return E.apply(g, { type: 'open' });
   if (!g.up.sign && g.cash > 700) E.apply(g, { type: 'upgrade', id: 'sign' });
   if (g.stage >= 2 && !g.up.semi && g.cash > 1500) E.apply(g, { type: 'upgrade', id: 'semi' });
   if (want === 'ad') {

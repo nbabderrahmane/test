@@ -7,9 +7,10 @@ const FILE = process.env.GAME_FILE || path.join(__dirname, '..', '..', 'games', 
 
 function load(file = FILE) {
   const src = fs.readFileSync(file, 'utf8');
-  const code = src.slice(src.indexOf('/* ENGINE START */'), src.indexOf('/* ENGINE END */'));
+  // the text table comes first: what a lender answers is made of it
+  const code = src.slice(src.indexOf('var TXT = {'), src.indexOf('/* ENGINE END */'));
   const names = ['CFG', 'TYPES', 'DISTRICTS', 'EV', 'hashRng', 'newGame', 'apply', 'step', 'legal', 'isLegal', 'estimate',
-    'allowed', 'need', 'room', 'stockOf', 'menu', 'spotType', 'refPrice', 'lotPrice', 'refillLots', 'slotDemand', 'regulars', 'startDay', 'goal', 'topLoss', 'queueAt', 'regularsMax', 'priceWord', 'replyPreview', 'adPreview', 'dayMargin', 'openWarn', 'milkTonight', 'cupCost', 'forecast', 'sizes', 'covered', 'worth'];
+    'allowed', 'need', 'room', 'stockOf', 'menu', 'spotType', 'refPrice', 'lotPrice', 'refillLots', 'slotDemand', 'regulars', 'startDay', 'goal', 'topLoss', 'queueAt', 'regularsMax', 'priceWord', 'replyPreview', 'adPreview', 'dayMargin', 'openWarn', 'milkTonight', 'cupCost', 'forecast', 'sizes', 'covered', 'worth', 'owed', 'askAnswer', 'askWords', 'askNeed'];
   return new Function(code + '\nreturn {' + names.map(n => n + ':typeof ' + n + " === 'undefined' ? null : " + n).join(',') + '};')();
 }
 module.exports = { load, FILE };
