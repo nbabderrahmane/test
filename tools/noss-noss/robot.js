@@ -30,7 +30,7 @@ function neglect(g) {
 }
 // one morning: decisions then open (or stay home)
 function morning(g, opts) {
-  if (g.ev) return E.apply(g, { type: 'choose', i: opts.choice || 0 });
+  if (g.ev) { const want = { type: 'choose', i: opts.choice || 0 }; return E.apply(g, can(g, want) ? want : { type: 'choose', i: 1 - want.i }); }
   // Hajj Larbi moves: the answer the sheet announces as the most profitable, if any is
   if (E.legal(g).some(a => a.type === 'reply')) {
     let best = { v: 'none', dh: 0 };

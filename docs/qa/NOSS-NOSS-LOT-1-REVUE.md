@@ -189,3 +189,14 @@ Vérifié par la session principale : `npm test` 103/103, 236 504 octets.
 Codé sur demande du propriétaire, tests 105 à 109. Vérifié par la session principale : `npm test` 108/108, 241 162 octets. **Non relu par Opus.**
 Tests modifiés sans changer de seuil : 4 et 79 (liste des quartiers), 82 (CFC exclu de la comparaison, son équilibre est au test 108).
 Doutes : Anfa Park s'affiche comme « Bord de route » ; l'effet annoncé du déménagement ne déduit pas les journées coupées (le risque est écrit à côté) ; « environ X DH perdus » est une recette, pas une marge ; noms des places à confirmer.
+
+## Lot 1 ter : défauts 3 à 13 fermés (25 décembre, après-midi)
+Vérifié par la session principale : `npm test` 117/117, 245 210 octets. **Non relu par Opus.**
+- Choix payant payé au moment du choix, sinon bouton grisé « Il te faut X DH » (tests 110, 110b). Le 110 n'a pas été vu rouge pour la bonne raison.
+- Marge au dirham, lait perdu à part (test 92 sans tolérance).
+- Machine d'occasion : 600 → **1 100 DH** (à 900, la bouilloire ne durait que 2 jours ; à 1 100, médiane 3, de 2 à 5). Tests 95 et 96 sur 120 vraies chutes (`tools/noss-noss/falls.js`).
+- Tests modifiés : 94, 97, 100 (préparation adaptée au nouveau prix et à la revente de la semi-pro).
+- Non vérifié : rechargement en plein emprunt ou à la bouilloire.
+
+## Mesure du temps (`node tools/noss-noss/duree.js`)
+Jusqu'à « prêt pour un local », 20 graines : robot 15 jours, **environ 10 minutes** ; joueur simple 20 jours, **environ 12 minutes** ; 2 à 3 jours creux. Barème : 32 s par journée regardée (une sur deux), 4 s sinon, 6 s par feuille, 10 s par bilan. Un humain qui lit sera plus lent : non mesuré.

@@ -10,6 +10,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const { E, start, play, act } = require('../tools/noss-noss/robot');
+const { falls, climb } = require('../tools/noss-noss/falls');
 
 const FILE = require('../tools/noss-noss/engine').FILE;
 const KEY = 'mj:noss-noss:v1';
@@ -2536,6 +2537,13 @@ test('91: the evening says who lent and who was paid back, and the till adds up;
   E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet);
   assert.deepEqual([g.report.lentBy, g.report.backBy, g.report.lent, g.report.repaid], [{ rachid: 150 }, { khalti: 100 }, 150, 100]);
   balanced(g.report, 'lent and repaid');
+  const screen = await open(VIEWPORTS[0], { still: true });
+  await loaded(screen, 1, { day: 14, ev: null, cash: 500, debt: 1500, loans: loansOf({ khalti: { lent: 1500, back: 0, paid: 0 } }), stock: { coffee: 0, cups: 0, sugar: 0 }, milk: [], rivalAt: 999 }, 3);
+  await screen.evaluate(() => { const G = window.__game; G.act({ type: 'ask', v: 800 }); G.act({ type: 'repay', who: 'khalti', v: 100 }); G.act({ type: 'open' }); G.act({ type: 'finish' }); });
+  const read = await screen.textContent('#main');
+  assert.match(read, /Rendu à Khalti Fatima−\u00a0100\u00a0DH/);
+  assert.match(read, /Prêté par Rachid\+\u00a0150\u00a0DH/);
+  await screen.context().close();
   const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8'));
   const old = saves.find(x => x.name === 'lot1bis debt');
   const page = await open(VIEWPORTS[0], { still: true, raw: old.raw });
@@ -2546,7 +2554,7 @@ test('91: the evening says who lent and who was paid back, and the till adds up;
 
 // ---- lot 1 ter, slice C: the margin of each product ----
 test('92: over 5000 random days the lines by product add up to the margin of the day, to the dirham', () => {
-  let days = 0, seed = 0, x = 99, withOrder = 0;
+  let days = 0, seed = 0, x = 99, withOrder = 0, withLost = 0;
   const random = n => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 8) % n; };
   while (days < 5000) {
     seed++;
@@ -2560,12 +2568,14 @@ test('92: over 5000 random days the lines by product add up to the margin of the
       days++;
       const r = g.report, lines = Object.values(r.prods);
       assert.equal(lines.reduce((t, l) => t + l[1], 0), r.margin, 'seed ' + seed);
-      assert.ok(Math.abs(r.margin - (r.sales - r.used + r.spoiled * g.unit.milk)) <= 1, `seed ${seed} day ${g.day}: ${r.margin} ${r.sales} ${r.used} ${r.spoiled}`);
+      assert.equal(r.margin, Math.round(r.sales) - r.used + (r.spoiledDh || 0), `seed ${seed} day ${g.day}: ${r.sales} ${r.used} ${r.spoiled}`);
+      if (r.spoiled) { assert.equal(r.spoiledDh, Math.round(r.spoiled * g.unit.milk)); withLost++; }
       assert.ok(lines.reduce((t, l) => t + l[0], 0) >= r.served, 'cups');
       if (lines.reduce((t, l) => t + l[0], 0) > r.served) withOrder++;
     }
   }
   assert.ok(withOrder, 'a big order is counted too');
+  assert.ok(withLost, 'a day with milk thrown away is met');
 });
 
 test('93: no margin before day 8; from day 8 a line by product and the margin of the day, "Continuer" in sight', async () => {
@@ -2614,7 +2624,7 @@ test('94: Yassine is offered only with three people waiting and no money for an 
   const two = broke(); two.loans.mouad.back = 200; two.debt = 2250;
   assert.deepEqual(offered(two), [], 'only two are waiting');
   const s = broke(1, { up: { semi: 1 } });
-  assert.deepEqual(offered(s), ['sellsemi', 'yassine']);
+  assert.deepEqual(offered(s), ['sellsemi']);
   E.apply(s, { type: 'sellsemi' }, quiet);
   assert.deepEqual([s.cash, !!s.up.semi, !!s.kettle, s.debt], [450, false, false, 2450]);
   const g = broke(), place = g.spot, habits = JSON.stringify(g.reg);
@@ -2625,32 +2635,30 @@ test('94: Yassine is offered only with three people waiting and no money for an 
   assert.equal(E.cupCost(Object.assign(g, { unit: { coffee: 0, milk: 0, cups: 0.4, sugar: 0.1, bread: 7 } }), 'sandwich'), 7);
   assert.equal(E.cupCost(g, 'the'), 0.6);
   assert.deepEqual([g.spot, JSON.stringify(g.reg)], [place, habits]);
-  g.cash = 700; g.day++; E.apply(g, { type: 'remount' }, quiet);   // never the day of the sale
+  g.cash = E.CFG.fall.machine + 100; g.day++; E.apply(g, { type: 'remount' }, quiet);   // never the day of the sale
   assert.deepEqual([g.cash, g.kettle, E.owed(g, 'yassine')], [100, false, 600]);
   assert.ok(E.menu(g).includes('noir') && E.menu(g).includes('sandwich'), 'coffee is back, sandwiches stay');
 });
 
-test('95: no dead end: from the kettle with 0 DH a simple robot buys a machine back within 8 days (20 seeds)', () => {
-  for (const seed of SEEDS) {
-    const g = broke(seed);
-    E.apply(g, { type: 'yassine' }, quiet);
-    Object.assign(g, { cash: 0, stock: { coffee: 0, cups: 0, sugar: 0, bread: 0 }, milk: [] });
-    const from = g.day;
-    play(g, { days: from + 20, stop: x => !x.kettle });
-    assert.ok(!g.kettle && g.day - from <= 8, `seed ${seed}: ${g.day - from} days, cash ${g.cash}`);
-  }
+test('95: no dead end: from 120 real falls a simple robot buys a machine back, 3 to 5 days at the kettle in the middle', () => {
+  const all = falls(), days = all.map(f => {
+    const d = climb(f.g);
+    assert.ok(d !== null && d <= 8, `${f.at}: ${d} days`);
+    return d;
+  });
+  assert.equal(all.length, 120);
+  assert.ok(median(days) >= 3 && median(days) <= 5, 'median ' + median(days));
 });
 
-test('96: no shortcut: over 30 days, giving up the machine on purpose always earns less than managing', () => {
-  for (const seed of SEEDS) {
-    const worth_ = g => g.cash - g.debt;
-    const a = start(seed, seed % 2 ? 'car' : 'cart'), b = start(seed, seed % 2 ? 'car' : 'cart');
-    for (const g of [a, b]) play(g, { days: 30, stop: x => x.day >= 10 && x.phase === 'morning' && !x.ev, noLease: true });
-    // the same till and the same debts, then one of the two sells the machine
-    b.kettle = b.sandwich = true; b.cash += E.CFG.fall.sale - E.CFG.fall.kettle; b.debt += E.CFG.fall.sale; b.loans.yassine = { lent: E.CFG.fall.sale, back: 0, paid: 0 };
-    b.price.the = 7; b.price.sandwich = 12;
-    for (const g of [a, b]) play(g, { days: 40, stop: x => x.day >= 40 });
-    assert.ok(worth_(b) < worth_(a), `seed ${seed}: ${worth_(b)} against ${worth_(a)}`);
+test('96: no shortcut: over 30 days after it, a real fall earns less than managing the same game', () => {
+  for (const { g, at } of falls()) {
+    const [style, vehicle, , seed] = at.split(' '), end = g.day + 30;
+    const b = JSON.parse(JSON.stringify(g));
+    climb(b);
+    play(b, { days: end, stop: x => x.day >= end, noLease: true });
+    const a = E.newGame({ seed: +seed, vehicle, gamme: 'std', district: 'maarif', spot: vehicle === 'car' ? 4 : 0 });
+    play(a, { days: end, stop: x => x.day >= end, noLease: true });
+    assert.ok(b.cash - b.debt < a.cash - a.debt, `${style} ${vehicle} ${seed}: ${b.cash - b.debt} against ${a.cash - a.debt}`);
   }
 });
 
@@ -2685,7 +2693,7 @@ test('97: the choices are offered, never imposed; stopping asks first; the kettl
     assert.match(await textOf(page), /Marge du jour/);
     assert.doesNotMatch(await textOf(page), /undefined|NaN|cafés/);
     await checkScreen(page, 'kettle-report');
-    await page.evaluate(saveWith, { key: KEY, patch: { phase: 'morning', report: null, cash: 900, kettle: true, soldDay: 0 } });
+    await page.evaluate(saveWith, { key: KEY, patch: { phase: 'morning', report: null, cash: 1200, kettle: true, soldDay: 0 } });
     await page.reload(); await page.waitForFunction(() => window.__game.state().screen);
     await tap(page, 'g:remount');
     assert.ok(!(await state(page)).kettle);
@@ -2756,7 +2764,9 @@ test('100: Yassine lends his machine once; later it is the player\'s own, sold w
         // a spendthrift: borrows, throws money at milk, ads and machines, sells and buys back at once
         const milk = E.room(g, 'milk'), lots = Math.min(milk, Math.floor(g.cash / E.CFG.items.milk.price));
         const spend = !g.kettle && lots > 0 && E.isLegal(g, { type: 'buy', lots: { milk: lots } }) ? [{ type: 'buy', lots: { milk: lots } }] : [];
-        const wants = [...of('yassine'), ...of('remount'), ...of('ask'), ...of('choose'), ...of('reply'), ...of('week'), ...of('ad'), ...of('upgrade'), ...of('sellsemi'), ...spend];
+        // at the kettle he saves up: a used machine costs more than one morning brings
+        const wants = g.kettle ? [...of('remount'), ...of('choose'), ...of('reply'), ...of('refill')]
+          : [...of('yassine'), ...of('ask'), ...of('choose'), ...of('reply'), ...of('week'), ...of('ad'), ...of('upgrade'), ...of('sellsemi'), ...spend];
         a = wants.length && random(4) ? wants[random(Math.min(3, wants.length))] : of('open')[0] || all[random(all.length)];
       }
       if (a.type === 'yassine' && ++sales === 2) again++;
@@ -2985,6 +2995,117 @@ test('109: a save made before CFC opens and plays on, the stand where it was', a
     if (s.run) assert.deepEqual([s.run.chase, s.run.chased], [0, 0], name);
   }
   await page.context().close();
+});
+
+// ---- open defects of lot 1 ter ----
+test('110: a choice is paid when it is made: emptying the till afterwards never makes it free; unpaid, the second day stops', () => {
+  const make = () => Object.assign(broke(1), { cash: 1000, debt: 2450, stock: { coffee: 500, cups: 500, sugar: 500, bread: 0 }, milk: [[500, 3]], rival: { k: 'price', from: 14, to: 16, reply: null }, rivalHome: 'maarif', free: { rival: 1, stars: 1 } });
+  const worth_ = g => Math.round((g.cash - g.debt) * 10) / 10;
+  const a = make(), b = make(), fee = E.CFG.rival.fee.quality;
+  for (const g of [a, b]) E.apply(g, { type: 'reply', v: 'quality' }, quiet);
+  assert.equal(a.cash, 1000 - fee, 'paid at once');
+  E.apply(a, { type: 'repay', v: a.cash }, quiet);
+  for (const g of [a, b]) { E.apply(g, { type: 'open' }, quiet); E.apply(g, { type: 'finish' }, quiet); }
+  assert.equal(worth_(a), worth_(b));
+  // the next morning is taken before anything else; with an empty till the answer stops and the evening says it
+  b.cash = 1000; a.cash = 0; a.tab = 0;
+  for (const g of [a, b]) E.apply(g, { type: 'next' }, quiet);
+  assert.equal(b.cash, 1000 - fee);
+  assert.deepEqual([a.rival.reply, a.cash >= 0], ['none', true]);
+  Object.assign(a, { ev: null }); E.apply(a, { type: 'open' }, quiet); E.apply(a, { type: 'finish' }, quiet);
+  assert.equal(a.report.rival.stopped, fee);
+  // without the money a paid answer or a paid choice cannot be taken
+  const c = Object.assign(make(), { cash: fee - 1 });
+  assert.ok(!E.isLegal(c, { type: 'reply', v: 'quality' }) && E.isLegal(c, { type: 'reply', v: 'none' }));
+  const d = Object.assign(make(), { rival: null, ev: 'C6', cash: 0 });
+  assert.ok(!E.isLegal(d, { type: 'choose', i: 0 }) && E.isLegal(d, { type: 'choose', i: 1 }));
+});
+
+test('110b: the buttons that cannot be paid are grayed and say what it takes', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 2, { day: 14, cash: 0, ev: 'C6', rivalAt: 999 }, 3);
+  assert.match(await page.textContent('[data-a="ev:0"]'), /Il te faut \d+\u00a0DH/);
+  assert.ok(await page.isDisabled('[data-a="ev:0"]'));
+  await checkScreen(page, 'event-unpaid');
+  await loaded(page, 2, { day: 14, cash: 0, ev: null, rival: { k: 'price', from: 14, to: 16, reply: null }, rivalHome: 'maarif', district: 'maarif', free: { rival: 1 } }, 3);
+  assert.match(await page.textContent('[data-a="reply:quality"]'), /Il te faut \d+\u00a0DH/);
+  assert.ok(await page.isDisabled('[data-a="reply:quality"]'));
+  await checkScreen(page, 'reply-unpaid');
+  await page.context().close();
+});
+
+test('111: on the day of a full repayment the next lender says to come back; Yassine counts the real debts only', () => {
+  const g = broke(1);
+  g.loans.mouad = { lent: 200, back: 200, paid: g.day }; g.debt = 2250;
+  assert.deepEqual(offered(g), [], 'only two are really owed');
+  const a = E.askAnswer(g, 200);
+  assert.equal(a.give, 0);
+  assert.equal(E.askWords(g, a), 'Tu as rendu aujourd’hui, on le saura demain. Reviens me voir.');
+});
+
+test('112: Yassine is not offered while the stock still makes the day (20 sales)', () => {
+  const stock = n => broke(1, { stock: { coffee: 1000, cups: n, sugar: 1000, bread: 0 } });
+  assert.deepEqual(offered(stock(20)), []);
+  assert.deepEqual(offered(stock(19)), ['yassine']);
+});
+
+const kettleDay = { day: 12, ev: null, cash: 500, kettle: true, sandwich: true, soldDay: 0, stock: { coffee: 0, cups: 100, sugar: 200, bread: 20 }, milk: [], price: { noir: 25, the: 7, sandwich: 12 }, rivalAt: 999 };
+
+test('113: at the kettle the stock sheet gives what a cup of tea earns, the pub sheet speaks of no coffee', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 1, kettleDay, 3);
+  await tap(page, 's:stock');
+  const earned = [...(await page.textContent('#sheet')).matchAll(/gagné ([\d,]+)\u00a0DH par tasse/g)].map(m => +m[1].replace(',', '.'));
+  assert.ok(earned.length && earned.every(v => v < 7), 'on a tea at 7 DH: ' + earned);
+  await tap(page, 'close'); await tap(page, 's:pub');
+  assert.doesNotMatch(await page.textContent('#sheet'), /café/i);
+  await page.context().close();
+});
+
+test('114: "Fermer" of the price sheet takes the whole width', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await open(viewport, { still: true });
+    for (const patch of [{ day: 12, ev: null }, kettleDay]) {
+      await loaded(page, 1, patch, 3);
+      await tap(page, 's:price');
+      const [b, s] = await page.evaluate(() => [document.querySelector('#sheet [data-a="close"]').getBoundingClientRect().width, document.querySelector('#sheet>div').clientWidth]);
+      assert.ok(b >= s - 26, b + ' of ' + s);
+      await checkScreen(page, 'price-close');
+    }
+    await page.context().close();
+  }
+});
+
+test('115: a price under cost says "perdu"; the way out has one name and stopping promises nothing false', async () => {
+  const page = await open(VIEWPORTS[0], { still: true });
+  await loaded(page, 1, { day: 12, ev: null, price: { noir: 2, noss: 2, the: 2, cap: 2 }, unit: { coffee: 1, milk: 1, cups: 1, sugar: 0.1, bread: 7 }, lastProds: { noir: [10, -5] } }, 3);
+  await tap(page, 's:price');
+  const t = await page.textContent('#sheet');
+  assert.match(t, /hier : 5\u00a0DH perdus.*perdu [\d,]+\u00a0DH par tasse/s);
+  assert.doesNotMatch(t, /gagné -|-[\d,]+\u00a0DH/);
+  await checkScreen(page, 'price-loss');
+  const b = broke();
+  await loaded(page, 1, { day: b.day, cash: 0, ev: null, stock: b.stock, milk: [], debt: 2450, loans: b.loans, rivalAt: 999 }, 3);
+  assert.equal(await page.textContent('[data-a="fall"]'), 'Je n’y arrive plus');
+  await tap(page, 'fall');
+  assert.match(await page.textContent('#sheet h2'), /Je n’y arrive plus/);
+  await tap(page, 'quit?');
+  assert.doesNotMatch(await page.textContent('#sheet'), /terminée/);
+  await page.context().close();
+});
+
+test('116: Yassine comes only once the semi-pro is sold back', () => {
+  const g = broke(1, { up: { semi: 1 } });
+  assert.deepEqual(offered(g), ['sellsemi']);
+  E.apply(g, { type: 'yassine' }, quiet);
+  assert.ok(!g.kettle);
+});
+
+test('117: at the call, a big order waiting is cancelled and coffee on the way is paid back, with a word', () => {
+  const lots = { coffee: 1, milk: 1, cups: 1 }, paid = { coffee: 60, milk: 8, cups: 40 };
+  const g = broke(1, { order: 40, orderPay: 200, pending: { lots, paid } });
+  E.apply(g, { type: 'yassine' }, quiet);
+  assert.deepEqual([g.order, g.orderPay, g.cash, g.pending.lots, /nocoffee/.test(g.notice)], [0, 0, 568, { cups: 1 }, true]);
 });
 
 (async () => {
