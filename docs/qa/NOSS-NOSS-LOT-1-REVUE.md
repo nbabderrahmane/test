@@ -200,3 +200,24 @@ Vérifié par la session principale : `npm test` 117/117, 245 210 octets. **Non 
 
 ## Mesure du temps (`node tools/noss-noss/duree.js`)
 Jusqu'à « prêt pour un local », 20 graines : robot 15 jours, **environ 10 minutes** ; joueur simple 20 jours, **environ 12 minutes** ; 2 à 3 jours creux. Barème : 32 s par journée regardée (une sur deux), 4 s sinon, 6 s par feuille, 10 s par bilan. Un humain qui lit sera plus lent : non mesuré.
+
+---
+
+# Relecture Opus du commit 1e8982c (corrections et CFC, 25 décembre)
+Verdict : **livrable après correction des points 1 à 4. Aucun bloquant.** Bilan juste au dirham sur 76 700 journées (CFC, emprunts, demi-lots, chutes, bouilloire). Lignes = games/noss-noss/index.html au commit 1e8982c.
+
+1. **À corriger.** L'effet prévu d'un départ vers CFC ne compte pas la journée coupée (`predict` l.966-974, texte l.2650) : voiture nue annoncé +3, réel −8,1. Multiplier par `dayShare` (l.1235), avant et après ; même oubli pour prospectus et matériel à CFC (`adPreview` l.1251). Phrase : « Environ N cafés de moins par jour, en comptant les journées coupées (une sur trois). » Et « ≈ 66 clients si la journée est entière ».
+2. **À corriger.** Commande passée pendant la journée payée et jamais livrée si la commune chasse dans le même créneau (`chase` l.925-937) : livrer `r.coming` avant `endDay`.
+3. **À corriger.** Le troisième prêt peut encore donner une journée sans vente (`askAnswer` l.632-638, `shortLots` l.690) : prêt d'au moins un demi-lot de chaque indispensable (60 / 105 / 45 DH selon la gamme) dans la limite de 200 ; griser « Commander » à 0 café ; test 99 étendu aux trois prêteurs et trois gammes.
+4. **À corriger.** À 320×568 la feuille Place de CFC déborde en carriole ou avec des habitués (l.105, 2620-2653) ; test 107 à étendre.
+5. Mineur. Le retour à CFC après avoir été chassé coûte la décision du jour (et la matinée en carriole) sans le dire.
+6. Mineur. Test 108 : `g.moved=false` flatte CFC en carriole (tests l.2960).
+7. Mineur. « Arrêt du tram » inutile (0,38 à 0,70 fois la meilleure place d'ailleurs).
+8. Mineur. Premium équipé en voiture à Anfa Park : rapport 1,29.
+9. Mineur. Racheter la machine à 1 100 DH pile laisse 0 DH : écrire « Il te restera X DH pour le café. »
+10. Mineur. « Commander · 0 DH » grisé sans « Il te faut X DH » (l.2889).
+11. Mineur. Bilan avec lait perdu : « Tes cafés t'ont coûté » inclut le lait perdu (l.3177).
+
+Lot 1 ter : défauts 2 à 13 corrigés (le 1 en partie, voir point 3 ; le 6 à médiane 3 jours pour 4 visés). Le test 110 prouve son titre.
+CFC : ni dominant ni inutile (rapport 0,87 à 1,14 selon l'équipement), le plus risqué ; aucun abus trouvé.
+**`duree.js` sous-estime** : la lecture du matin et l'ouverture ne comptent pas. Estimation du relecteur pour une première partie : **15 à 25 minutes** jusqu'au local, non mesurée sur un humain. « Jour creux » trop indulgent (un événement déjà vu compte comme nouveauté). Pour caler : cinq vrais joueurs, durée par écran.
