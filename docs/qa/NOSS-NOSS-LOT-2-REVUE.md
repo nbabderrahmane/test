@@ -1,0 +1,30 @@
+# Noss-Noss, lot 2 : revues
+
+## Lot 2a, relecture Opus (commit 6a0094b, 25 décembre)
+Verdict : **livrable après corrections 1 à 7 ; 8 et 9 sont des décisions de conception.** Lignes = games/noss-noss/index.html au commit 6a0094b. Scripts : scratchpad/revue-2a/.
+
+1. **Bloquant.** Au retour à la rue, le bilan ne tombe pas juste (3565-3581) : caution, tirelire et revente vont dans `acc.sold`, sans ligne au bilan de la rue. 166 retours faux sur 168. Correction : ligne « Repris ou rendu » dans `reportHtml`, test qui additionne les lignes affichées.
+2. **Bloquant.** Partir avant le jour 28 rend toute la tirelire, journée offerte comprise (`shopLeave`, 861) ; signer, fermer, rendre en boucle rapporte 190 DH par tour. Correction : le bailleur garde la tirelire ; on rend la caution moins le dû.
+3. **Bloquant.** La caution entière disparaît pour un petit retard (885). Correction : `deposit -= late.amt`, afficher le reste.
+4. **Bloquant.** Signer puis annuler efface la tournée de la commune, le but de semaine, et remet la décision du jour à zéro (839-860). Correction : garder et rendre `round`, `ev`, `week`, `soon`, `mini`, `decided`, `bet`, `gammeWas`.
+5. Phrase fausse au bilan : « Il manque un peu ce soir » alors que la tirelire est pleine (3287) : 86 soirs sur 120. La lier à `r.hole > 0`.
+6. Faux message de file dès le jour 1 (845, 3259) : `queuedOn: -1`.
+7. La machine ne peut plus être entretenue au local (3190) : entretien dans « Équiper ».
+8. « Après, la rue ne pourra plus te suivre » est faux pour Soumaya et Pelvoux sur 16 semaines.
+9. Les trois locaux ne sont pas de vrais choix : Californie gagne partout, son risque ne se voit jamais (0 retard sur 20 parties) ; Pelvoux n'est jamais la meilleure.
+10. Choix inutiles : frigo (perte d'environ 2 000 DH), carte de fidélité sans effet au local (`habitAt` renvoie 0), prospectus toujours bons en boucle, grande machine non remboursée au jour 56.
+11. Hajj Larbi prend des clients 4 jours sur 7 la première semaine.
+12. La barre du loyer est absente pendant la journée ; le matin elle montre le chiffre d'hier sans le dire (3266).
+13. Mineur. « X DH pour toi » est une moyenne (3247) : utiliser `sales − used − fees − charge`.
+14. Mineur. « Ni gagné ni perdu » à −430 DH (3280) ; mot de Mouad de 118 caractères ; signature possible avec 4 200 DH ; « 5,5 » au lieu de « 5,50 ».
+15. Tests 118 à 130 : 12 casses volontaires sur 18 passent sans être vues (écran jamais lu, effets des équipements, combler le trou, retard rattrapé, départ avant le jour 28).
+
+Équilibre mesuré (20 graines, 7 400 DH, médianes) : seuil franchi vers le jour 5 ; semaine 1 à −300 / −430 / −339 DH ; personne ne rate le premier loyer ; gain semaine 8 équipé 3 167 / 3 739 / 4 949 contre 5 656 dans la rue.
+Juste : bilan au local (2 860 journées), seuil avant → après, aucun blocage, rechargements, écrans à 320 et 390, vieilles sauvegardes.
+
+### Décisions de conception (session principale)
+- **8. Le local doit dépasser la rue.** Cible : local équipé (tables et enseigne) ≥ 1,2 fois la rue à la semaine 8 pour les trois, sans équipement égal à la rue vers la semaine 10. La rue garde son plafond.
+- **9. Trois vrais choix.** Soumaya : loyer léger, démarre vite, plafond le plus bas (le sûr). Pelvoux : le quartier de départ, la moitié des habitués suit (jusqu'à 10), équilibre. Californie : seuil vers 44, démarrage lent (18 clients, montée plus longue), plafond le plus haut ; 10 à 30 % des joueurs simples y prennent un retard au premier loyer. Test : chacun est le meilleur dans une situation (peu d'argent, beaucoup d'habitués, beaucoup d'argent).
+- **10.** Frigo : ouvre les boissons fraîches (ventes de l'après-midi), remboursé en 30 à 45 jours. Fidélité : les habitués comptent au local. Prospectus : chaque répétition rapporte 30 % de moins, et l'écran le dit. Grande machine : proposée seulement quand la file fait partir du monde, remboursée en moins de 8 semaines dans ce cas.
+- **11.** Hajj Larbi ne bouge pas avant le jour 8 au local.
+- **12.** Barre visible pendant la journée ; le matin : « Hier : 23 clients sur 39 ».
