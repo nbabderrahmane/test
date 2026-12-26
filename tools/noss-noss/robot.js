@@ -100,7 +100,7 @@ function local(g, opts) {
   if (can(g, { type: 'fill' })) E.apply(g, { type: 'fill' });
   if (!opts.simple) for (const v of ['sign', 'tables', 'machine']) {
     const buy = { type: 'gear', v };
-    if (can(g, buy) && g.cash > { sign: 1500, tables: 900, machine: 6000 }[v] + 1000) E.apply(g, buy);
+    if (can(g, buy) && g.cash > E.SHOP.gear[v].price + 1000) E.apply(g, buy);
   }
 }
 // by the week (lot 2b): learns a recipe, takes the choice announced as the most profitable, launches the week.
@@ -111,14 +111,15 @@ function week(g, opts) {
       const learn = { type: 'learn', r, how };
       if (can(g, learn) && (how === 'try' || g.cash > 2500)) E.apply(g, learn);
     }
+    if (g.wear >= 70 && can(g, { type: 'service' })) E.apply(g, { type: 'service' });
     for (const v of ['sign', 'tables', 'fridge', 'machine']) {
       const buy = { type: 'gear', v };
-      if (can(g, buy) && g.cash > { sign: 1500, tables: 900, fridge: 5000, machine: 9000 }[v] + 1000) E.apply(g, buy);
+      if (can(g, buy) && g.cash > E.SHOP.gear[v].price + 1000) E.apply(g, buy);
     }
     let best = { v: null, dh: 0 };
     for (const v of E.wkChoices(g)) {
       if (!can(g, { type: 'pick', v }) || E.wkCost(v) > g.cash / 2) continue;
-      const dh = v === 'equip' || v === 'gear' || v === 'save' ? 0 : E.wkDelta(g, v, E.calm(g));
+      const dh = E.wkDelta(g, v, E.calm(g));
       if (dh > best.dh) best = { v, dh };
     }
     if (best.v) E.apply(g, { type: 'pick', v: best.v });

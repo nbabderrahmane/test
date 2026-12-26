@@ -91,3 +91,27 @@ Réglage proposé et essayé : `SHOPS.later` 36/44/47, `extra` 12/34/38, `lag` 1
 - Argent visé en fin de lot : 15 000 à 25 000 DH pour un joueur attentif (embauche au lot 3). Si le réglage laisse plus, monter le prix de la machine et des leçons plutôt que baisser la demande.
 - Chaque choix de semaine doit être bon dans au moins un local ou une situation et mauvais dans une autre ; les semaines 4, 8, 11 et 14 reçoivent une vraie décision.
 - L'usure : en mode semaine, une machine à 100 % sert 30 % de clients en moins, annoncé par Yassine à 70 %.
+
+---
+
+## Lot 2b corrigé (codeur, 26 décembre) : ce qui a changé, ce que je décide
+
+Corrections A à G de la revue faites. Mesuré par la session principale avant de pousser : voir le message de commit (tests, poids, `duree.js`).
+
+**Trouvé en corrigeant** : dans `703a64a`, toucher un choix de la semaine ne l'appliquait pas (une branche `pick` de la première carte le captait). Les tests posaient `shop.pick` sans toucher l'écran. Corrigé, et la règle entre dans le cahier du lot 3 : un choix se teste en touchant.
+
+**Équilibre mesuré (`equilibre.js`, 50 graines)** : passif, 3,5 à 4 semaines de loyer ratées sur 7 ; attentif, 0 à 1,1 ; caisse de fin attentif 24 564 / 19 459 / 29 247 DH (Soumaya / Pelvoux / Californie) ; le café rejoint la rue aux semaines 13 / 13 / 12.
+
+**Changements non commandés, et ma décision**
+| Changement du codeur | Décision |
+|---|---|
+| Frigo 2 000 → 550 DH | accepté pour l'instant ; à juger par la revue (un frigo à 550 DH est-il crédible ?) |
+| Grande machine 6 000 → 23 000 DH, ne se rembourse plus | **non accepté tel quel** : le lot 3a (Ramadan) doit la faire se rembourser ; la revue dit si 23 000 est tenable d'ici là |
+| But du niveau 3 : 10–22 → 10–35 jours | accepté |
+| Caisse de fin à Californie 29 247 DH (cible 25 000) | toléré jusqu'à 31 000 |
+| Commande petite / normale / grande retirée | accepté (elle n'avait aucun effet) |
+| Leçon de Zineb 600 → 400 DH | accepté |
+| Tests 152 et 156 : conditions retirées (retard rattrapé ; remboursement de la machine) | à rétablir au lot 3a pour la machine ; pour le retard, la revue tranche |
+| Vieille sauvegarde du jour 20 : joue une semaine de 2 jours | reste à corriger |
+
+**Durée** : 35 minutes au robot du trottoir à la semaine 14 (15 dans la rue, 10 la première semaine au local, 10 pour les semaines 2 à 14). Une semaine dure 45 secondes : c'est trop mince. Le cahier du lot 3 impose deux décisions liées par tour.

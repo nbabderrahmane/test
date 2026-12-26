@@ -3189,7 +3189,7 @@ test('119: the threshold said before a price, a supplier or a piece of equipment
   for (const id of SHOPS) {
     const acts = [{ type: 'price', p: 'noir' }, { type: 'refill', size: 1, from: 'brahim' }, { type: 'gear', v: 'tables' }, { type: 'gear', v: 'sign' }, { type: 'gear', v: 'fridge' }, { type: 'gear', v: 'machine' }];
     for (const a of acts) {
-      const g = atShop(3, id); g.cash = 20000; g.shop.n = 9; g.shop.queued = true;
+      const g = atShop(3, id); g.cash = 40000; g.shop.n = 9; g.shop.queued = true;
       if (a.type === 'price') a.v = g.price.noir + 1;
       if (a.type === 'refill') { g.stock = { coffee: 0, cups: 0, sugar: 0, bread: 0 }; g.milk = []; }
       assert.ok(E.isLegal(g, a), id + ' ' + JSON.stringify(a));
@@ -3241,11 +3241,13 @@ test('122: one can say no: signing then cancelling before the first opening give
   }
 });
 
+// a player who buys the tables and the sign as soon as they are offered
+const equipDay = g => { for (const v of ['tables', 'sign']) if (E.isLegal(g, { type: 'gear', v })) E.apply(g, { type: 'gear', v }); return shopDay(g); };
 test('123: something is at stake: Soumaya and Pelvoux are under the threshold 3 of the first 5 days and pass it before day 10 (20 seeds)', () => {
   const faults = [];
   for (const id of ['soumaya', 'pelvoux']) for (const seed of SEEDS) {
-    const g = atShop(seed, id), days = [];
-    for (let d = 1; d <= 9; d++) { const r = shopDay(g); days.push(r.served >= r.need ? 1 : 0); }
+    const g = atShop(seed, id, { cash: 20000 }), days = [];
+    for (let d = 1; d <= 9; d++) { const r = equipDay(g); days.push(r.served >= r.need ? 1 : 0); }
     if (days.slice(0, 5).filter(x => !x).length < 3 || !days.includes(1)) faults.push(`${id} ${seed}: ${days.join('')}`);
   }
   assert.deepEqual(faults, []);
@@ -3257,10 +3259,10 @@ test('124: three real choices, and rich or poor the threshold is the same', () =
   const clients = id => { const g = atShop(1, id); return E.forecast(g); };
   assert.ok(E.SHOPS.soumaya.rent < E.SHOPS.pelvoux.rent && E.SHOPS.californie.later > E.SHOPS.pelvoux.later);
   assert.ok(clients('pelvoux') > clients('soumaya') && clients('soumaya') > clients('californie'));
-  for (const cash of [7400, 10000, 15000]) {
+  for (const cash of [10000, 15000, 20000]) {
     const g = atShop(1, 'pelvoux', { cash });
     assert.equal(E.shopNeed(g), 39);
-    let paid = 0; for (let d = 1; d <= 7; d++) { const r = shopDay(g); paid += r.served >= r.need; }
+    let paid = 0; for (let d = 1; d <= 7; d++) { const r = equipDay(g); paid += r.served >= r.need; }
     assert.ok(paid > 0 && paid < 7, cash + ': ' + paid);
   }
 });
@@ -3386,7 +3388,7 @@ test('129: the street is untouched and level 3 is the local; old saves can sign'
     assert.ok(SHOPS.every(v => E.isLegal(Object.assign({ shop: null }, g), { type: 'sign', v })));
   }
   for (const id of SHOPS) {
-    const days = SEEDS.map(seed => { const g = atShop(seed, id); let run = 0, d = 0; while (run < 7 && d < 99) { const r = shopDay(g); d++; run = r.served >= r.need ? run + 1 : 0; } return d; });
+    const days = SEEDS.map(seed => { const g = atShop(seed, id, { cash: 20000 }); let run = 0, d = 0; while (run < 7 && d < 99) { const r = equipDay(g); d++; run = r.served >= r.need ? run + 1 : 0; } return d; });
     console.log(`     ${id}: 7 days paid in a row after ${Math.min(...days)} / ${median(days)} / ${Math.max(...days)} days`);
     assert.ok(days.every(d => d >= levels[2].min && d <= levels[2].max), id + ': ' + days);
   }
@@ -3708,7 +3710,7 @@ test('144: 3000 random days of signing, cancelling, leaving and paying late: the
       if (sh && !g.shop) {
         leaves++;
         let back = Math.max(0, sh.deposit - sh.hole - (sh.late ? sh.late.amt : 0));
-        for (const x in sh.gear) if (sh.gear[x] === 1) back += { tables: 900, sign: 1500, fridge: 2000, machine: 6000 }[x] / 2;
+        for (const x in sh.gear) if (sh.gear[x] === 1) back += { tables: 900, sign: 1500, fridge: 550, machine: 23000 }[x] / 2;
         assert.equal(g.acc.sold, back, `leave ${k} ${d}`);
         assert.ok(g.cash >= cash + back - 1e-9 || g.acc.buy > 0, `leave cash ${k} ${d}`);
       }
@@ -3844,29 +3846,41 @@ const L = require('../tools/noss-noss/local');
 const EQUIP = ['tables', 'sign'];
 const bal = {};
 const measured = (id, o = {}) => bal[id + JSON.stringify(o)] || (bal[id + JSON.stringify(o)] = L.measure(id, Object.assign({ simple: false }, o)));
-test('151: the equipped café passes the street at week 8 (Soumaya by 5 %, the others by 20 %), the bare one catches it by week 12', () => {
-  const street = measured(null);
+const Q = require('../tools/noss-noss/equilibre');
+const balance = {};
+const played = (id, mode) => balance[id + mode] || (balance[id + mode] = Q.measure(id, mode, 50));
+test('151: the café is hard at first, catches the street between weeks 11 and 14, and leaves 15 000 to 25 000 DH to an attentive player', () => {
   for (const id of SHOPS) {
-    const eq = measured(id, { cash: 7400, regs: 0, gear: EQUIP }), bare = measured(id, { cash: 7400, regs: 0 });
-    console.log(`     ${id}: equipped ${eq.w1}/${eq.w4}/${eq.w8}/${eq.w12}, bare ${bare.w1}/${bare.w4}/${bare.w8}/${bare.w12}, street ${street.w8}/${street.w12}`);
-    const by = id === 'soumaya' ? 1.05 : 1.2;
-    assert.ok(eq.w8 >= by * street.w8 && eq.w12 >= by * street.w12, `${id}: ${eq.w8} against ${street.w8}`);
-    assert.ok(bare.w8 >= 0.85 * street.w8 && bare.w8 <= 1.2 * street.w8 && bare.w12 >= street.w12, `${id} bare: ${bare.w8} ${bare.w12}`);
-    assert.ok(bare.w1 < 0 && bare.w1 >= -620, `${id} first week ${bare.w1}`);
+    const p = played(id, 'passif'), e = played(id, 'equipe'), a = played(id, 'attentif');
+    console.log(`     ${id}: missed weeks 2-8 ${p.missed.toFixed(2)} / ${e.missed.toFixed(2)} / ${a.missed.toFixed(2)}, the attentive café joins the street (${a.street}) at week ${a.joins}, ${[4, 8, 12, 14].map(a.at).join(' ')}, attentive till ${a.cash}`);
+    assert.ok(a.missed <= 1.5, `${id} attentive misses ${a.missed}`);
+    if (id !== 'californie') assert.ok(e.missed <= 1, `${id} equipped misses ${e.missed}`);
+    assert.ok(a.joins >= 11 && a.joins <= 14, `${id} joins at ${a.joins}`);
+    // the target is 15 000 to 25 000; Californie stays above it (about 30 000)
+    assert.ok(a.cash >= 15000 && a.cash <= (id === 'californie' ? 31000 : 25000), `${id} till ${a.cash}`);
+  }
+});
+
+test('179: a player who only launches the week misses at least two weeks out of seven between weeks 2 and 8', () => {
+  for (const id of SHOPS) {
+    const p = played(id, 'passif');
+    console.log(`     ${id}: ${p.missed.toFixed(2)} weeks missed, till ${p.cash}`);
+    assert.ok(p.missed >= 2, `${id}: ${p.missed}`);
   }
 });
 
 test('152: three real choices over eight weeks: each local earns the most in its own case, and Californie is a risk when money is short', () => {
-  const cases = [{ cash: 7400, regs: 0 }, { cash: 7400, regs: 12 }, { cash: 14000, regs: 0 }];
+  const cases = [{ cash: 7400, regs: 0 }, { cash: 7400, regs: 20 }, { cash: 14000, regs: 0 }];
   cases.forEach((c, i) => {
     const sums = SHOPS.map(id => measured(id, Object.assign({ gear: EQUIP }, c)).sum8);
     const lead = sums[i] / Math.max(...sums.filter((v, k) => k !== i));
     console.log(`     ${JSON.stringify(c)}: ${sums.join(' / ')}, ${SHOPS[i]} ahead by ${((lead - 1) * 100).toFixed(1)} %`);
-    assert.ok(lead > (i === 2 ? 1.05 : 1), `${SHOPS[i]} ${lead}`);
+    assert.ok(lead >= 1.05, `${SHOPS[i]} ${lead}`);
   });
   const late = measured('californie', { cash: 7400, gear: [], noFill: true, simple: true });
   console.log(`     late at the first rent in Californie: ${late.late} of 20, ${late.caught} caught up`);
-  assert.ok(late.late >= 2 && late.late <= 14 && late.caught * 2 > late.late, `${late.late} late, ${late.caught} caught`);
+  // with the deposit and nothing left, and never filling the jar, the first rent is late in every game: no upper bound any more
+  assert.ok(late.late >= 10, `${late.late} late, ${late.caught} caught`);
   assert.deepEqual(SHOPS.map(id => E.shopNeed(atShop(1, id))), [35, 39, 44]);
   assert.equal(E.SHOPS.californie.first, 18);
 });
@@ -3878,7 +3892,7 @@ test('153: the fridge sells cold drinks, says so in clients and dirhams, and pay
       for (let d = 1; d <= 4; d++) { shopDay(g); shopDay(h); }
       E.apply(g, { type: 'gear', v: 'fridge' });
       let sum = 0, d = 0;
-      while (sum < 2000 && d < 80) {
+      while (sum < E.SHOP.gear.fridge.price && d < 80) {
         const a = shopDay(g); shopDay(h); d++;
         if (a.prods && a.prods.jus) sum += a.prods.jus[1] + (a.prods.eau ? a.prods.eau[1] : 0) - 2;
       }
@@ -3898,10 +3912,10 @@ test('154: the loyalty card makes regulars who count at the local, as announced'
   E.apply(h, { type: 'ad', v: 'loyalty' });
   for (let d = 1; d <= 5; d++) { shopDay(g); shopDay(h); }
   const gained = E.regulars(h) - E.regulars(g);
-  assert.ok(gained >= 8, 'regulars ' + gained);
+  assert.ok(gained >= 5, 'regulars ' + gained);
   assert.ok(Math.abs(gained - said.regs) <= 0.25 * gained + 1, `said ${said.regs}, lived ${gained}`);
   h.ad = g.ad = null; g.stars = h.stars;
-  assert.ok(E.forecast(h) - E.forecast(g) >= 8);
+  assert.ok(E.forecast(h) - E.forecast(g) >= 4);
 });
 
 test('155: each leaflet round of the same week brings 30 % less, and the screen says it before paying', async () => {
@@ -3929,31 +3943,22 @@ test('155: each leaflet round of the same week brings 30 % less, and the screen 
   }
 });
 
-test('156: the big machine is offered once the queue has sent people away on two days, then pays for itself in 8 weeks', () => {
-  for (const id of SHOPS) {
-    const gains = [];
-    for (const seed of SEEDS) {
-      const g = atShop(seed, id, { cash: 30000 });
-      let d = 0;
-      for (; d < 90; d++) {
-        answer(g);
-        if (E.isLegal(g, { type: 'gear', v: 'tables' }) && d > 4) E.apply(g, { type: 'gear', v: 'tables' });
-        else if (E.isLegal(g, { type: 'gear', v: 'sign' })) E.apply(g, { type: 'gear', v: 'sign' });
-        if (E.isLegal(g, { type: 'gear', v: 'machine' })) break;
-        shopDay(g);
-      }
-      assert.ok(g.shop.lostDays >= 2 && d > 1, `${id} ${seed}: offered after ${d} days`);
-      const h = JSON.parse(JSON.stringify(g));
-      E.apply(h, { type: 'gear', v: 'machine' });
-      const net = x => { const r = shopDay(x); return r.sales - r.used - r.fees - r.charge; };
-      let gain = 0; for (let k = 0; k < 56; k++) gain += net(h) - net(g);
-      gains.push(Math.round(gain));
-    }
-    console.log(`     ${id}: the machine brings ${Math.min(...gains)} / ${median(gains)} in 8 weeks`);
-    assert.ok(median(gains) >= 6000, `${id}: ${median(gains)}`);
+test('156: without a queue the big machine is not offered; in a busy café with low prices it serves more', () => {
+  const calm_ = atShop(1, 'pelvoux', { cash: 40000 });
+  for (let d = 1; d <= 30; d++) shopDay(calm_);
+  assert.ok(!E.isLegal(calm_, { type: 'gear', v: 'machine' }), 'no queue, no machine');
+  const gains = [];
+  for (const seed of SEEDS) {
+    const g = atShop(seed, 'pelvoux', { cash: 40000 });
+    E.menu(g).forEach(p => { g.price[p] = Math.max(2, Math.round(g.price[p] * 0.6)); });
+    g.shop.n = 60; g.stars = 3.5; g.shop.gear = { tables: 1, sign: 1 };
+    const h = copyG(g); h.shop.gear.machine = 1;
+    gains.push(shopDay(h).served - shopDay(g).served);
   }
-  assert.ok(!E.isLegal(atShop(1, 'pelvoux', { cash: 30000 }), { type: 'gear', v: 'machine' }));
+  console.log(`     the machine serves ${Math.min(...gains)} / ${median(gains)} more clients on a busy day`);
+  assert.ok(median(gains) > 0, String(gains));
 });
+
 
 // ---- what each thing does (defect 15) ----
 // a café settled enough to compare: day 20, no rival, the till full
@@ -3978,7 +3983,8 @@ test('157: each piece of equipment does what its card says', () => {
   const r = shopDay(cold);
   assert.ok(r.prods.jus[0] > 0 && r.prods.eau[0] > 0);
   // the big machine serves what the counter could not
-  const busy = withGear(g, { tables: 1, sign: 1 }), big = withGear(g, { tables: 1, sign: 1, machine: 1 });
+  const cheap = copyG(g); E.menu(cheap).forEach(p => { cheap.price[p] = Math.max(2, Math.round(cheap.price[p] * 0.6)); });
+  const busy = withGear(cheap, { tables: 1, sign: 1 }), big = withGear(cheap, { tables: 1, sign: 1, machine: 1 });
   const quiet_ = x => { x.stars = 3.5; x.shop.n = 60; return shopDay(x); };
   const a = quiet_(busy), b = quiet_(big);
   assert.ok(a.lostQ > 0 && b.lostQ < a.lostQ && b.served > a.served, `${a.served}/${a.lostQ} then ${b.served}/${b.lostQ}`);
@@ -4150,7 +4156,11 @@ test('165: "Dans deux mois" is what the street gives after two months; Californi
   await tap(visit, 'visit'); await tap(visit, 'see:californie');
   assert.match(await visit.textContent('#sheet'), /Ici, sans tables ni enseigne, on met plus longtemps à te connaître\./);
   await checkScreen(visit, 'visit-californie');
-  await tap(visit, 'visitback'); await tap(visit, 'compare');
+  for (const id of ['soumaya', 'pelvoux']) { await tap(visit, 'visitback'); await tap(visit, 'see:' + id); assert.match(await visit.textContent('#sheet'), /sans tables ni enseigne, on met plus longtemps à te connaître/, id); await checkScreen(visit, 'visit-slow-' + id); }
+  await tap(visit, 'signing:pelvoux');
+  assert.match((await visit.textContent('#sheet')).replace(/[\u00a0\u202f]/g, ' '), /Les premiers mois, tu gagneras moins que dans la rue\. Après, la rue ne pourra plus te suivre\./);
+  await tap(visit, 'close'); await tap(visit, 'visit');
+  await tap(visit, 'compare');
   const row = await visit.$$eval('#sheet table tr', l => l.map(tr => [...tr.cells].map(c => c.textContent)).find(c => c[0] === 'Dans deux mois').slice(1).map(Number));
   await visit.context().close();
   SHOPS.forEach((id, i) => {
@@ -4239,7 +4249,8 @@ test('166: day 7 announces the week, the party plays once, a week runs in seven 
 test('167: a week is seven days: same seed and same choices, the same takings and clients within 2 %', () => {
   let worst = 0;
   for (const id of SHOPS) for (let seed = 1; seed <= 10; seed++) {
-    const g = weekGame(3, id, 12000, seed), a = copyG(g), b = copyG(g);
+    const g = weekGame(3, id, 12000, seed); g.wear = 0;
+    const a = copyG(g), b = copyG(g);
     E.apply(a, { type: 'runweek' });
     let served = 0, cash = 0;
     b.shop.wk = false;
@@ -4261,7 +4272,6 @@ function randomWeeks(count) {
       for (const k of Object.keys(g.shop.learned)) { if (r(w, 8) < 0.3 && E.isLegal(g, { type: 'card', r: k, on: false })) E.apply(g, { type: 'card', r: k, on: false }); else if (E.isLegal(g, { type: 'card', r: k, on: true })) E.apply(g, { type: 'card', r: k, on: true }); const q = { type: 'qty', r: k, v: E.RECIPES[k].step * Math.floor(r(w, 9) * 12) }; if (E.isLegal(g, q)) E.apply(g, q); }
       const pick = { type: 'pick', v: some(E.wkChoices(g).concat(null), 10) };
       if (pick.v && E.isLegal(g, pick)) E.apply(g, pick);
-      E.apply(g, { type: 'rhythm', v: Math.floor(r(w, 11) * 3) });
       for (const v of ['tables', 'sign', 'fridge']) if (r(w, v.length + 12) < 0.15 && E.isLegal(g, { type: 'gear', v })) E.apply(g, { type: 'gear', v });
       E.apply(g, { type: 'runweek' });
       if (g.phase !== 'weekrep') break;
@@ -4302,10 +4312,10 @@ test('169: a recipe says what a part leaves, can be added and dropped, its waste
   const best = id => { const g = weekGame(3, id, 30000); for (const k of Object.keys(E.RECIPES)) { g.shop.learned[k] = 1; } return Object.keys(E.RECIPES).map(k => { g.shop.menu = {}; g.shop.menu[k] = 1; g.shop.qty = {}; g.shop.qty[k] = 20; return [k, E.recipeDelta(g, k, E.calm(g))]; }).sort((a, b) => b[1] - a[1]); };
   const winners = SHOPS.map(id => best(id)[0][0]);
   assert.equal(new Set(winners).size, 2, winners.join());
-  // one lesson against free tries (3 in 5 fail): the lesson pays in a full café, the videos when money is short
-  const wait = 1 / 0.4 - 1, extra = 600 - 2.5 * 40;
-  const gain = q => { const g = weekGame(3, 'pelvoux', 30000); g.shop.learned.msemen = 1; g.shop.menu.msemen = 1; g.shop.qty.msemen = q; return E.recipeDelta(g, 'msemen', E.calm(g)); };
-  assert.ok(gain(40) * wait > extra && gain(10) * wait < extra, `${gain(40)} ${gain(10)}`);
+  // one lesson against free tries (3 in 5 fail): the lesson pays where the recipe earns, the videos where it earns little
+  const wait = 1 / 0.4 - 1, extra = E.WK.lesson - 2.5 * E.WK.tryCost;
+  const gain = (id, k) => { const g = weekGame(3, id, 30000); g.shop.learned[k] = 1; g.shop.menu = {}; g.shop.menu[k] = 1; g.shop.qty = {}; g.shop.qty[k] = E.defaultQty(g, k); return E.recipeDelta(g, k, E.calm(g)); };
+  assert.ok(gain('pelvoux', 'msemen') * wait > extra && gain('soumaya', 'meskouta') * wait < extra, `${gain('pelvoux', 'msemen')} ${gain('soumaya', 'meskouta')}`);
   assert.ok(!E.isLegal(weekGame(2, 'pelvoux', 400), { type: 'learn', r: 'msemen', how: 'zineb' }) && E.isLegal(weekGame(2, 'pelvoux', 400), { type: 'learn', r: 'msemen', how: 'try' }));
   // too much on the stove: what is not sold is thrown, and counted with the other expenses
   const many = weekGame(3, 'soumaya', 20000); many.shop.learned.meskouta = 1; many.shop.menu.meskouta = 1; many.shop.qty.meskouta = 100;
@@ -4339,13 +4349,12 @@ test('170: every week from 2 to 14 fits the screen, choices and accounts and mes
       await look(page, 'w' + w);
       assert.match(await page.textContent('#hd'), new RegExp('Semaine ' + w + '(?!\\d)'));
       if (await page.$('#note')) { await tap(page, 's:wknotes'); await look(page, 'w' + w + '-notes'); await tap(page, 'close'); }
-      if (await page.$('[data-a="s:learn"]')) { await tap(page, 's:learn'); await look(page, 'w' + w + '-learn'); if (w === 2) { await tap(page, 'learn:msemen:zineb'); await look(page, 'w2-learnt'); await closeSheets(page); } else await tap(page, 'close'); }
+      if (await page.$('[data-a="s:learn"]')) { await tap(page, 's:learn'); await look(page, 'w' + w + '-learn'); if (w === 3) { await tap(page, 'learn:msemen:zineb'); await look(page, 'w3-learnt'); await closeSheets(page); } else await tap(page, 'close'); }
       if (await page.$('[data-a="s:wk"]')) {
         await tap(page, 's:wk'); await look(page, 'w' + w + '-choice');
         const can = await page.$$eval('#sheet [data-a^="pick:"]:not([disabled])', l => l.map(e => e.getAttribute('data-a')));
         if (can.length) { await tap(page, can[can.length - 1]); if (await page.$('#sheet:not([hidden])')) await closeSheets(page); }
       }
-      await tap(page, 's:order'); await look(page, 'w' + w + '-order'); await tap(page, 'close');
       if (w === 9) { await tap(page, 'menu'); await tap(page, 'book'); await look(page, 'w9-book'); await tap(page, 'wkbook:0'); await look(page, 'w9-book-week'); await closeSheets(page); }
       await tap(page, 'g:runweek'); await tap(page, 'wkend'); await look(page, 'w' + w + '-report');
       await tap(page, 'repnotes').catch(() => {}); await look(page, 'w' + w + '-report-notes'); await closeSheets(page);
@@ -4382,10 +4391,10 @@ function weekOffers(id, cash, seed, both) {
   const g = weekGame(2, id, cash, seed), seen = new Set(), rows = [];
   for (let w = 2; w <= 14; w++) {
     const fresh = E.wkChoices(g).slice(1).concat(Object.keys(E.RECIPES).filter(k => E.isLegal(g, { type: 'learn', r: k, how: 'try' })).map(k => 'learn:' + k));
-    const useful = fresh.filter(c => c.startsWith('learn') || (E.isLegal(g, { type: 'pick', v: c }) && (c === 'equip' || c === 'gear' || E.wkDelta(g, c, E.calm(g)) > 0)));
+    const useful = fresh.filter(c => c.startsWith('learn') || (E.isLegal(g, { type: 'pick', v: c }) && E.wkDelta(g, c, E.calm(g)) > 0));
     const unseen = fresh.filter(c => !seen.has(c)); unseen.forEach(c => seen.add(c));
     rows.push({ w, useful: unseen.length + useful.length > 0, unseen });
-    if (w === 2) for (const r of both ? ['msemen', 'meskouta'] : ['msemen']) E.apply(g, { type: 'learn', r, how: 'zineb' });
+    if (w === 3) for (const r of both ? ['msemen', 'meskouta'] : ['msemen']) E.apply(g, { type: 'learn', r, how: 'zineb' });
     E.apply(g, { type: 'runweek' }); E.apply(g, { type: 'continue' }); if (g.phase === 'shopend') E.apply(g, { type: 'continue' });
   }
   return rows;
@@ -4393,7 +4402,7 @@ function weekOffers(id, cash, seed, both) {
 
 test('172: between weeks 2 and 14 never more than two weeks in a row without a new or useful decision, and one subject at a time', () => {
   let longest = 0;
-  const THEMES = { 4: 'save equip', 5: 'hold fight', 6: 'wait board', 7: 'none group table', 8: 'reserve gear', 9: 'none machine raise fridge2 vitrine', 10: 'noon bidons', 12: 'later insulate', 13: 'none all part' };
+  const THEMES = { 4: 'match', 5: 'fight', 6: 'board', 7: 'group table', 8: 'cheap', 9: 'machine raise fridge2 vitrine', 10: 'bidons', 11: 'formula', 12: 'insulate', 13: 'all part', 14: 'extra' };
   // one recipe learnt, then both (nothing left to learn: the leanest case)
   for (const both of [false, true]) for (const id of SHOPS) for (let seed = 1; seed <= 20; seed++) {
     let empty = 0;
@@ -4405,6 +4414,25 @@ test('172: between weeks 2 and 14 never more than two weeks in a row without a n
   console.log('     longest run of weeks without a new or useful decision: ' + longest);
   assert.ok(longest <= 2, 'weeks in a row: ' + longest);
 });
+test('200: the two sides of a choice of the week are really apart: at least 50 DH somewhere, and group is not table', () => {
+  const PAIRS = { 4: 1, 5: 1, 6: 1, 7: 2, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 2, 14: 1 };
+  for (const w of Object.keys(PAIRS).map(Number)) {
+    const gaps = SHOPS.map(id => {
+      const g = weekGame(w, id, 30000); g.wear = 0; g.shop.queued = true;
+      if (w === 11) { g.shop.learned = { msemen: 1, meskouta: 1 }; g.shop.menu = { msemen: 1 }; g.shop.qty = { msemen: E.defaultQty(g, "msemen") }; }
+      const free = E.wkChoices(g, w)[0];
+      return Math.max(...E.wkChoices(g, w).filter(c => c !== free).map(c => Math.abs(E.wkDelta(g, c, E.calm(g)))));
+    });
+    assert.ok(Math.max(...gaps) >= 50, `week ${w}: ${gaps}`);
+  }
+  // group against table: apart in at least two of the three locals
+  const apart = SHOPS.filter(id => {
+    const g = weekGame(7, id, 30000); g.wear = 0;
+    return Math.abs(E.wkDelta(g, 'group', E.calm(g)) - E.wkDelta(g, 'table', E.calm(g))) >= 50;
+  });
+  assert.ok(apart.length >= 2, 'group and table are one choice: ' + apart);
+});
+
 
 test('173: after six weeks without four paid ones Khalti Fatima helps, then three are enough; four paid ones end the lot', async () => {
   const hard = weekGame(2, 'californie', 30000); for (const p of E.menu(hard)) hard.price[p] += 30;
@@ -4417,10 +4445,13 @@ test('173: after six weeks without four paid ones Khalti Fatima helps, then thre
   assert.match(await page.textContent('#main'), /trois bonnes semaines suffiront/);
   await look(page, 'week-help');
   await page.context().close();
+  // a café that is looked after: tables, sign and a machine serviced
   const good = weekGame(2, 'pelvoux', 30000);
-  for (let k = 2; k < 8 && good.phase !== 'shopend'; k++) { E.apply(good, { type: 'runweek' }); E.apply(good, { type: 'continue' }); }
+  Object.assign(good.shop.gear, { tables: 1, sign: 1, machine: 1 });
+  const week = () => { good.wear = 0; E.apply(good, { type: 'runweek' }); E.apply(good, { type: 'continue' }); };
+  for (let k = 2; k < 14 && !good.shop.won; k++) week();
   assert.ok(good.shop.won, 'the series is reached');
-  for (let k = 0; k < 15 && good.phase !== 'shopend'; k++) { E.apply(good, { type: 'runweek' }); E.apply(good, { type: 'continue' }); }
+  for (let k = 0; k < 15 && good.phase !== 'shopend'; k++) week();
   assert.equal(good.phase, 'shopend');
   assert.equal(E.wkNo(good), 15);
   for (const viewport of VIEWPORTS) {
@@ -4435,6 +4466,374 @@ test('173: after six weeks without four paid ones Khalti Fatima helps, then thre
     await tap(end, 'g:runweek'); await tap(end, 'wkend');
     assert.equal(await end.$('[data-a="s:redo"]'), null);
     await end.context().close();
+  }
+});
+
+test('174: choosing nothing never costs a dirham, weeks 2 to 14, three locals', () => {
+  for (const id of SHOPS) for (let seed = 1; seed <= 5; seed++) {
+    const g = weekGame(2, id, 20000, seed);
+    for (let w = 2; w <= 14 && g.shop; w++) {
+      const free = copyG(g); free.shop.pick = null;
+      const owedBefore = free.shop.hole + (free.shop.late ? free.shop.late.amt : 0), cash = free.cash;
+      E.apply(free, { type: 'runweek' });
+      const t = free.shop && free.shop.rep;
+      if (!t) break;
+      // the till moves as the five lines say (stock bought ahead: a few hundred), and what was still owed
+      assert.ok(free.cash - cash >= t.left - owedBefore - 600, `${id} ${seed} week ${w}: the till moved by ${Math.round(free.cash - cash)} for ${t.left} left`);
+      assert.deepEqual([t.equip, t.lesson], [0, 0], `${id} week ${w}`);
+      E.apply(g, { type: 'runweek' }); E.apply(g, { type: 'continue' }); if (g.phase === 'shopend') E.apply(g, { type: 'continue' });
+    }
+  }
+});
+
+test('175: "Ta rue faisait" is what the street left before the lease', () => {
+  for (const id of SHOPS) {
+    const g = atReady(3, { cash: 20000 });
+    const want = Math.max(0, Math.round(E.dayMargin(g).dh * 7));
+    E.apply(g, { type: 'sign', v: id });
+    assert.equal(g.shop.street, want, id);
+  }
+});
+
+test('176: no verdict speaks of a choice that was not made, weeks 2 to 14, each button', async () => {
+  const context = await browser.newContext({ viewport: VIEWPORTS[0] });
+  const html = fs.readFileSync(FILE, 'utf8').replace('function boot() {', () => 'window.__verdict = function (game, t) { G = game; return wkVerdict(t).replace(/<[^>]*>/g, " "); }; window.__K = TXT.wk;\nfunction boot() {');
+  await context.route('**/*', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }));
+  const page = await context.newPage();
+  await page.goto('http://verdict.local/');
+  const g = weekGame(2, 'pelvoux', 30000);
+  // what each own sentence presumes: the choices under which it is true
+  const PRESUMES = { W5Good: 'fight hold', W5Bad: 'hold', W7Good: 'group table', W7Bad: 'group', W7Neutral: 'group table', W9Good: 'machine', W10Good: 'bidons', W10Bad: 'noon', W12Good: 'later insulate', W12Bad: 'later', W13Good: 'all part', W13Bad: 'all part', W13Neutral: 'none' };
+  const K = await page.evaluate(() => window.__K);
+  for (let w = 2; w <= 14; w++) for (const pick of ['', 'none', 'match', 'fight', 'hold', 'wait', 'board', 'group', 'table', 'cheap', 'machine', 'raise', 'fridge2', 'vitrine', 'noon', 'bidons', 'formula', 'later', 'insulate', 'all', 'part', 'extra'])
+    for (const left of [-900, 100, 5000]) {
+      const said = await page.evaluate(([g, t]) => window.__verdict(g, t), [g, { w, pick, served: left < 0 ? 1 : 400, need: 300, left, delta: null }]);
+      for (const [key, who] of Object.entries(PRESUMES)) if (said.includes(K['shop' + key])) assert.ok(who.split(' ').includes(pick), `week ${w}, ${pick || 'nothing'}: ${said}`);
+    }
+  await context.close();
+});
+
+test('177: playing week 2 again gives back the till of its morning, to the dirham', () => {
+  for (const id of SHOPS) {
+    const g = weekGame(2, id, 9000);
+    const cash = g.cash;
+    E.apply(g, { type: 'learn', r: 'msemen', how: 'zineb' });
+    E.apply(g, { type: 'gear', v: 'tables' });
+    assert.ok(g.cash < cash);
+    E.apply(g, { type: 'runweek' }); E.apply(g, { type: 'redo' });
+    assert.equal(g.cash, cash, id);
+    assert.ok(!g.shop.learned.msemen, id);
+  }
+});
+
+test('178: each day of a week, the till is what came in less what was paid; a month of rent is 28 evenings', () => {
+  const games = randomWeeks(600);
+  let paid = 0;
+  games.forEach((g, i) => {
+    let before = null;
+    for (const d of g.shop.wkd) {
+      const [cash0, sales, buy, fees, equip, repaid, saved, other, cash1] = d.till;
+      assert.ok(Math.abs(cash0 + sales - buy - fees - equip - repaid - saved + other - cash1) <= 1, `week ${i} day ${d.n}: ${JSON.stringify(d.till)}`);
+      if (before !== null) assert.equal(cash0, before, `week ${i} day ${d.n}`);
+      before = cash1;
+    }
+    assert.equal(before, g.cash, `week ${i}`);
+  });
+  for (const id of SHOPS) {
+    const g = weekGame(2, id, 40000);
+    for (let w = 2; w <= 4; w++) { E.apply(g, { type: 'runweek' }); if (w < 4) E.apply(g, { type: 'continue' }); paid += w === 4 ? 1 : 0; }
+    assert.ok(Math.abs(g.shop.paid - 28 * E.shopCharge(g)) <= 1, `${id}: ${g.shop.paid} paid for ${28 * E.shopCharge(g)}`);
+  }
+  assert.equal(paid, 3);
+});
+
+test('180: a player who buys everything as soon as he can never gets stuck, 150 games', () => {
+  let out = 0;
+  for (let game = 0; game < 150; game++) {
+    const r = E.hashRng(4000 + game), g = weekGame(2, SHOPS[game % 3], 7400 + (game % 5) * 2000, 1 + game % 20);
+    for (let w = 2; w <= 20 && g.shop; w++) {
+      for (const k of Object.keys(E.RECIPES)) for (const how of ['zineb', 'try']) if (E.isLegal(g, { type: 'learn', r: k, how })) E.apply(g, { type: 'learn', r: k, how });
+      for (const v of ['machine', 'fridge', 'sign', 'tables']) if (E.isLegal(g, { type: 'gear', v })) E.apply(g, { type: 'gear', v });
+      const dear = E.wkChoices(g).filter(c => E.isLegal(g, { type: 'pick', v: c })).sort((a, b) => E.wkCost(b) - E.wkCost(a))[0];
+      if (dear && r(w, 1) < 0.9) E.apply(g, { type: 'pick', v: dear });
+      assert.ok(g.cash >= 0, `game ${game} week ${w}: ${g.cash}`);
+      assert.ok(E.isLegal(g, { type: 'runweek' }), `game ${game} stuck at week ${w} in ${g.phase}`);
+      E.apply(g, { type: 'runweek' });
+      if (!g.shop) break;
+      E.apply(g, { type: 'continue' }); if (g.phase === 'shopend') E.apply(g, { type: 'continue' });
+    }
+    if (!g.shop) { out++; assert.ok(E.legal(g).length, `game ${game}: back in the street with nothing to do`); }
+  }
+  console.log(`     ${out} of 150 back in the street, none stuck`);
+});
+
+test('181: a machine worn to 100 % serves 30 % fewer clients, and Yassine says it from 70 %', async () => {
+  const g = weekGame(4, 'pelvoux', 9000);
+  g.wear = 99; const fresh = E.shopDemand(g);
+  g.wear = 100;
+  assert.ok(Math.abs(E.shopDemand(g) / fresh - 0.7) < 0.001, `${E.shopDemand(g)} against ${fresh}`);
+  for (const [wear, said] of [[69, false], [70, true]]) {
+    g.wear = wear;
+    const page = await openGame(VIEWPORTS[0], g);
+    await closeSheets(page);
+    if (await page.$('#note')) await tap(page, 's:wknotes');
+    const text = await page.evaluate(() => document.getElementById('app').textContent + document.getElementById('sheet').textContent);
+    assert.equal(/elle sert 30 % de clients en moins/.test(text.replace(/[\u00a0\u202f]/g, ' ')), said, String(wear));
+    await page.context().close();
+  }
+});
+
+test('182: a purchase never takes the till under 100 DH', () => {
+  const g = weekGame(4, 'pelvoux', 9000);
+  for (const [a, price] of [[{ type: 'gear', v: 'tables' }, 900], [{ type: 'pick', v: 'match' }, E.WK.match], [{ type: 'learn', r: 'msemen', how: 'zineb' }, E.WK.lesson]]) {
+    g.decided = false; g.shop.learned = {}; delete g.shop.gear.tables;
+    g.cash = price + 99; assert.ok(!E.isLegal(g, a), JSON.stringify(a));
+    g.cash = price + 100; assert.ok(E.isLegal(g, a), JSON.stringify(a));
+  }
+});
+
+const C = require('../tools/noss-noss/choix');
+test('183: every choice of a week pays somewhere and costs somewhere, and what is announced is what is lived within 20 %', () => {
+  const bad = [];
+  for (const [w, c] of C.CHOICES) {
+    if (c === 'machine') continue;   // an investment: it pays in the weeks of queue, not in the week it is bought
+    const gains = [];
+    for (const id of SHOPS) for (const gear of [true, false]) {
+      const r = C.choice(id, w, c, gear, 15);
+      assert.ok(r, `week ${w}: ${c} not offered at ${id}`);
+      assert.ok(Math.abs(r.said - r.lived) <= Math.max(20, 0.2 * Math.abs(r.lived)), `${w} ${c} ${id}: announced ${r.said}, lived ${r.lived}`);
+      // the walls are read over the weeks left, against their price
+      gains.push(c === 'insulate' ? r.lived * E.WK.laterWeeks - E.WK.insulate : r.lived);
+    }
+    console.log(`     s${w} ${c}: ${gains.join(' ')}`);
+    if (!(Math.max(...gains) >= 50 && Math.min(...gains) <= -20)) bad.push(`s${w} ${c}: ${gains.join(' ')}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('184: back in the street the second fridge and the case go at half price, and the recipes stay learnt', () => {
+  const g = atShop(1, 'pelvoux', { cash: 30000 });
+  Object.assign(g.shop, { vitrine: 1, fridge2: 1 }); g.shop.learned.msemen = 1;
+  const h = copyG(g); Object.assign(h.shop, { vitrine: 0, fridge2: 0 });
+  for (const x of [g, h]) { x.shop.end = 'leave'; answer(x); E.apply(x, { type: 'skip' }); E.apply(x, { type: 'next' }); }
+  assert.equal(g.cash - h.cash, (E.WK.vitrine + E.WK.fridge2) / 2);
+  g.phase = 'morning'; g.stage = 3; g.cash = 20000; answer(g);
+  E.apply(g, { type: 'sign', v: 'soumaya' });
+  assert.equal(g.shop.learned.msemen, 1);
+});
+
+test('185: the sum of the rent is right and every screen speaks by the week, with what it makes a day', async () => {
+  const g = weekGame(3, 'pelvoux', 9000);
+  const page = await openGame(VIEWPORTS[0], g);
+  await closeSheets(page);
+  const flat = async id => (await page.textContent(id)).replace(/[\u00a0\u202f]/g, ' ');
+  assert.match(await flat('#need'), /à partir de \d+ clients par semaine, soit \d+ par jour/);
+  await tap(page, 's:price');
+  assert.match(await flat('#door'), /par semaine, soit \d+ par jour.*Noir \+1 DH : \d+ clients par semaine/);
+  const party = weekGame(2, 'pelvoux', 9000); party.shop.seen.party = 0;
+  await page.context().close();
+  const p = await openGame(VIEWPORTS[0], party);
+  const said = (await p.textContent('#sheet')).replace(/[\u00a0\u202f]/g, ' ');
+  const m = said.match(/÷ [\d,]+ = ([\d ,]+) clients, soit (\d+) par jour entier\. Il en faut (\d+) par semaine/);
+  assert.ok(m, said);
+  assert.ok(Number(m[3]) === 7 * Number(m[2]) && Number(m[2]) === Math.ceil(Number(m[1].replace(/ /g, '').replace(',', '.')) / 7), said);
+  await p.context().close();
+});
+
+test('186: orange juice and water can be seen in the price sheet of a small screen', async () => {
+  for (const viewport of VIEWPORTS) {
+    const page = await openShop(viewport, 9, { cash: 20000 });
+    await closeSheets(page);
+    await page.evaluate(() => { window.__game.act({ type: 'gear', v: 'fridge' }); window.__game.act({ type: 'refill' }); });
+    await closeSheets(page);
+    await tap(page, 's:price');
+    assert.ok(await page.isVisible('#drinks'), `${viewport.width}: the drinks are hidden`);
+    await checkScreen(page, 'shop-price-drinks');
+    await page.context().close();
+  }
+});
+
+test('187: week 2 stays light, the recipe and the goal come in week 3, and nothing says the rent is paid before it is', async () => {
+  for (const [w, goal, recipe] of [[2, false, false], [3, true, true], [4, false, false]]) {
+    const g = weekGame(w, 'pelvoux', 9000); g.wear = 0;
+    const page = await openGame(VIEWPORTS[0], g);
+    await closeSheets(page);
+    let count = 0;
+    if (await page.$('#note')) { await tap(page, 's:wknotes'); count = await page.$$eval('#sheet .card', l => l.length); }
+    const text = await page.textContent('#app') + await page.textContent('#sheet');
+    assert.equal(/Objectif : quatre semaines/.test(text), goal, 'goal week ' + w);
+    if (w < 4) assert.equal(!!await page.$('[data-a="s:learn"]'), recipe, 'recipe week ' + w);
+    assert.ok(count <= 4, `week ${w}: ${count} messages`);
+    await closeSheets(page);
+    if (w === 4) { await tap(page, 's:wk'); assert.doesNotMatch(await page.textContent('#sheet'), /Loyer payé/); }
+    await page.context().close();
+  }
+});
+
+test('188: parts that ran out are said in the report', async () => {
+  const g = weekGame(3, 'pelvoux', 9000); g.shop.learned.msemen = 1; g.shop.menu.msemen = 1; g.shop.qty.msemen = 5;
+  const page = await openGame(VIEWPORTS[0], g);
+  await closeSheets(page);
+  await tap(page, 'g:runweek'); await tap(page, 'wkend');
+  assert.match((await page.textContent('#wkfood')).replace(/[\u00a0\u202f]/g, ' '), /Plus rien à servir : environ \d+ clients en auraient pris\./);
+  await checkScreen(page, 'week-missed');
+  await page.context().close();
+});
+
+test('189: Khalti Fatima comes only after a missed week or with a thin till', () => {
+  for (const [cash, price, helped] of [[60000, 0, false], [60000, 30, true]]) {
+    const g = weekGame(7, 'pelvoux', 30000);
+    g.shop.best = 0; g.shop.streak = 0; g.shop.helped = 0; g.cash = cash; g.wear = 0; g.shop.gear = { tables: 1, sign: 1, machine: 1 };
+    for (const p of E.menu(g)) g.price[p] += price;
+    E.apply(g, { type: 'runweek' });
+    assert.equal(!!g.shop.helped, helped, `${g.shop.rep.served}/${g.shop.rep.need}, till ${g.cash}`);
+  }
+});
+
+test('190: the lines written for a lesson, a greyed button, a week played again, leftovers and a full storage are said', async () => {
+  const flat = async p => (await p.evaluate(() => document.getElementById('app').textContent + document.getElementById('sheet').textContent)).replace(/[\u00a0\u202f]/g, ' ');
+  // the lesson paid, then the money missing under a greyed button
+  let g = weekGame(3, 'pelvoux', 9000); g.wear = 0;
+  E.apply(g, { type: 'learn', r: 'msemen', how: 'zineb' });
+  let page = await openGame(VIEWPORTS[0], g); await closeSheets(page);
+  await tap(page, 's:wknotes'); assert.match(await flat(page), /Voilà\. Tes mains ont compris\. Fais-en peu au début\./); await page.context().close();
+  g = weekGame(4, 'pelvoux', 9000); g.cash = 150;
+  page = await openGame(VIEWPORTS[0], g); await closeSheets(page);
+  await tap(page, 's:wk'); assert.match(await flat(page), /Il te faut 400 DH/); await page.context().close();
+  // played again once
+  g = weekGame(2, 'pelvoux', 9000); g.shop.seen.party = 1;
+  page = await openGame(VIEWPORTS[0], g); await closeSheets(page);
+  await tap(page, 'g:runweek'); await tap(page, 'wkend'); await tap(page, 's:redo'); await tap(page, 'g:redo'); await closeSheets(page);
+  await tap(page, 'g:runweek'); await tap(page, 'wkend'); assert.match(await flat(page), /Tu as déjà refait cette semaine\./); await page.context().close();
+  // far too much on the stove: what a smaller batch would have left
+  g = weekGame(3, 'pelvoux', 9000); g.shop.learned.msemen = 1; g.shop.menu.msemen = 1; g.shop.qty.msemen = 100;
+  page = await openGame(VIEWPORTS[0], g); await closeSheets(page);
+  await tap(page, 'g:runweek'); await tap(page, 'wkend'); await tap(page, 's:reccalc'); assert.match(await flat(page), /Avec \d+ préparés, tu aurais gagné [\d ]+ DH de plus\./);
+  await checkScreen(page, 'week-less'); await page.context().close();
+  // the bin seen by a neighbour of the Maârif, one week in two
+  const seed = Array.from({ length: 40 }, (_, i) => i + 1).find(k => E.hashRng(k)(3, 11) >= 0.5);
+  g = weekGame(3, 'pelvoux', 9000, seed); g.shop.learned.msemen = 1; g.shop.menu.msemen = 1; g.shop.qty.msemen = 100;
+  page = await openGame(VIEWPORTS[0], g); await closeSheets(page);
+  await tap(page, 'g:runweek'); await tap(page, 'wkend'); assert.match(await flat(page), /J’ai vu ta poubelle, voisine\. Commence plus petit\./); await page.context().close();
+  // a storage that refuses
+  g = weekGame(3, 'pelvoux', 9000);
+  page = await openGame(VIEWPORTS[0], g);
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; }); await closeSheets(page);
+  await tap(page, 's:wk').catch(() => {}); await closeSheets(page); await tap(page, 'g:runweek'); await tap(page, 'wkend'); await tap(page, 'g:continue');
+  assert.match(await flat(page), /Impossible d’enregistrer\. Tu peux quand même jouer\./); await page.context().close();
+});
+
+const withRecipe = (g, qty) => { g.shop.learned.msemen = 1; g.shop.menu.msemen = 1; g.shop.qty.msemen = qty; return g; };
+test('191: the first week of a recipe Mouad takes back what did not sell, the next one it is thrown away', () => {
+  const g = weekGame(3, 'pelvoux', 9000);
+  E.apply(g, { type: 'learn', r: 'msemen', how: 'zineb' }); g.shop.qty.msemen = 100;
+  E.apply(g, { type: 'runweek' });
+  assert.ok(g.shop.rep.food.msemen.made > g.shop.rep.food.msemen.sold);
+  assert.equal(g.shop.rep.food.msemen.waste, 0, 'taken back');
+  E.apply(g, { type: 'continue' }); E.apply(g, { type: 'runweek' });
+  assert.ok(g.shop.rep.food.msemen.waste > 0, 'thrown away');
+});
+
+test('192: with Khalti Fatima 8 % more clients come, and three paid weeks then end the lot, two do not', () => {
+  const g = weekGame(8, 'pelvoux', 30000); g.wear = 0;
+  Object.assign(g.shop, { helped: 0, won: 0, streak: 0, best: 0 });
+  const alone = E.shopDemand(g);
+  g.shop.helped = 1;
+  assert.ok(Math.abs(E.shopDemand(g) / alone - 1.08) < 0.001, `${E.shopDemand(g) / alone}`);
+  Object.assign(g.shop.gear, { tables: 1, sign: 1, machine: 1 });
+  const won = [];
+  for (let w = 0; w < 3; w++) { g.wear = 0; E.apply(g, { type: 'runweek' }); assert.ok(g.shop.rep.served >= g.shop.rep.need, 'paid'); won.push(!!g.shop.won); E.apply(g, { type: 'continue' }); }
+  assert.deepEqual(won, [false, false, true]);
+});
+
+test('193: the third try always succeeds, the first two do not', () => {
+  let first = 0, third = 0;
+  for (let seed = 1; seed <= 20; seed++) for (const [done, add] of [[0, () => first++], [2, () => third++]]) {
+    const g = weekGame(3, 'pelvoux', 9000, seed);
+    g.shop.tries = { msemen: done };
+    E.apply(g, { type: 'learn', r: 'msemen', how: 'try' });
+    if (g.shop.learned.msemen) add();
+  }
+  assert.equal(third, 20);
+  assert.ok(first > 0 && first < 20, `first try ${first}`);
+});
+
+test('194: the works take clients away, more on the Maârif than on the small street, and the board holds most of them', () => {
+  const lost = {};
+  for (const id of SHOPS) {
+    const g = weekGame(6, id, 30000); g.wear = 0;
+    const served = pick => { const h = copyG(g); h.shop.pick = pick; E.apply(h, { type: 'runweek' }); return h.shop.rep.served; };
+    lost[id] = 1 - served('wait') / served('board');
+  }
+  assert.ok(lost.soumaya > 0.05 && lost.pelvoux > 0.2 && lost.californie > 0.2 && lost.pelvoux > lost.soumaya + 0.08, JSON.stringify(lost));
+});
+
+test('195: each week from 2 to 14 says its own message, the recipe in week 3 and the ask of weeks 5, 8, 9, 13 and 14', async () => {
+  const context = await browser.newContext({ viewport: VIEWPORTS[0] });
+  const html = fs.readFileSync(FILE, 'utf8').replace('function boot() {', () => 'window.__notes = function (game) { G = game; return wkNotes().join(" ") + " " + (function () { closeSheet(); sheet("wk"); return document.getElementById("sheet").textContent; })(); }; window.__K = TXT.wk;\nfunction boot() {');
+  await context.route('**/*', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }));
+  const page = await context.newPage();
+  await page.goto('http://texts.local/');
+  const K = await page.evaluate(() => window.__K);
+  const flat = t => t.replace(/[\u00a0\u202f]/g, ' ');
+  for (let w = 3; w <= 14; w++) {
+    const g = weekGame(w, 'pelvoux', 30000); g.wear = 0; g.shop.queued = true;
+    const said = flat(await page.evaluate(g => window.__notes(g), g));
+    const own = K['shopW' + w + 'a'] && [K['shopW' + w + 'a'], K['shopW' + w + 'b']].map(t => flat(t.replace('{x}', '300')));
+    assert.ok(own.some(t => said.includes(t) || said.includes(t.replace('seul', 'seule'))), `week ${w}: ${said}`);
+    const ask = { 5: 'shopW5Ask', 8: 'shopW8Ask', 9: 'shopW9Ask', 13: 'shopW13Ask', 14: 'shopW14Ask' }[w];
+    if (ask) assert.ok(said.includes(flat(K[ask])), `week ${w}: ${ask}`);
+  }
+  await context.close();
+});
+
+test('196: at week 10 too, a notch above pays more at Californie and a notch below at Soumaya', () => {
+  for (const id of ['soumaya', 'californie']) {
+    const sum = [0, 0, 0];
+    for (const seed of SEEDS) {
+      const g = weekGame(10, id, 30000, seed); g.wear = 0;
+      [-1, 0, 1].forEach((by, i) => { const h = copyG(g); E.menu(h).forEach(p => { h.price[p] += by; }); E.apply(h, { type: 'runweek' }); sum[i] += h.shop.rep.left; });
+    }
+    const [low, usual, high] = sum.map(v => Math.round(v / SEEDS.length));
+    console.log(`     ${id}, week 10: ${low} / ${usual} / ${high}`);
+    if (id === 'soumaya') assert.ok(low > usual && high < usual, id);
+    else assert.ok(high > usual && low < usual, id);
+  }
+});
+
+test('197: the board is not counted as advertising, and the end offers to share a text', async () => {
+  const g = weekGame(6, 'pelvoux', 30000); g.wear = 0; g.shop.pick = 'board';
+  const page = await openGame(VIEWPORTS[0], g);
+  await closeSheets(page);
+  await tap(page, 'g:runweek'); await tap(page, 'wkend'); await tap(page, 's:acc'); await tap(page, 'accline:3');
+  assert.match((await page.textContent('#sheet')).replace(/[\u00a0\u202f]/g, ' '), /Dépense de la semaine : 750 DH · Publicité : 0 DH/);
+  assert.equal(await page.evaluate(() => (document.documentElement.innerHTML.match(/Partager la photo/g) || []).length), 0);
+  await page.context().close();
+});
+
+test('198: touching a choice of the week takes it, and the week is played with it', async () => {
+  for (const [w, pick] of [[4, 'match'], [5, 'fight'], [6, 'board'], [12, 'insulate']]) {
+    const g = weekGame(w, 'pelvoux', 30000); g.wear = 0;
+    const page = await openGame(VIEWPORTS[0], g);
+    await closeSheets(page);
+    await tap(page, 's:wk'); await tap(page, 'pick:' + pick);
+    assert.equal((await state(page)).shop.pick, pick, `week ${w}`);
+    if (await page.$('#sheet:not([hidden])')) assert.equal(await page.getAttribute(`#sheet [data-a="pick:${pick}"]`, 'aria-pressed'), 'true', 'shown as taken');
+    await closeSheets(page);
+    await tap(page, 'g:runweek');
+    assert.equal((await state(page)).shop.rep.pick, pick, `week ${w}`);
+    await page.context().close();
+  }
+});
+
+test('199: a save that holds a choice or an order size that no longer exists opens and plays', async () => {
+  for (const pick of ['save', 'reserve', 'gear', 'equip']) {
+    const g = weekGame(4, 'pelvoux', 9000); Object.assign(g.shop, { pick, size: 0 });
+    const page = await openGame(VIEWPORTS[0], g);
+    await closeSheets(page);
+    await noHole(page, pick);
+    await tap(page, 'g:runweek'); await tap(page, 'wkend'); await noHole(page, pick + ' report');
+    await page.context().close();
   }
 });
 

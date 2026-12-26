@@ -5,7 +5,7 @@
 const { E, start, play, act } = require('./robot');
 
 const SEEDS = 20, ALL = ['stock', 'thermos', 'repay', 'count', 'price', 'sign', 'place', 'rival', 'supplier', 'semi', 'gamme'];
-const COST = { tables: 900, sign: 1500, fridge: 2000, machine: 6000 };
+const COST = { tables: 900, sign: 1500, fridge: 550, machine: 23000 };
 const median = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
 const copy = o => JSON.parse(JSON.stringify(o));
 const cache = [];
