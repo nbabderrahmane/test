@@ -100,3 +100,80 @@ L'embauche, les cinq modèles de café, l'été, le calendrier réel daté.
 2. Soirées de cartes au café pendant le Ramadan : on les montre ?
 3. Les achats de l'Aïd qui remplissent Derb Ghallef et le Maârif le soir : juste ?
 4. Le jour de l'Aïd : café fermé toute la journée ?
+
+---
+
+# Séance 3b, détaillée (28 décembre) : « Imane »
+
+Le propriétaire a joué 35 minutes sans finir la version du lot 2b, et demande une heure de jeu en plus. Les lots 3a, 3b, puis 4a (« la chaîne en face ») et 4b (« ta part à toi ») visent cette heure, mesurée.
+
+## Ouverture du chapitre
+- Problème : « Tu sers, tu encaisses, tu nettoies. La file s'en va. »
+- But chiffré : **quatre semaines de suite où ce qui te reste, salaire payé, dépasse ce qui te restait seul** (la moyenne de tes quatre dernières semaines normales, affichée).
+- Le chapitre dure 10 semaines au plus ; après, on continue quand même, et Yassine dit ce qui a manqué.
+
+## A. Le calcul avant d'embaucher (une fois)
+Yassine, avec les chiffres du joueur :
+- « Seul, tu sers au plus *N* clients par jour. La semaine dernière, *P* sont repartis sans attendre. »
+- « Un salaire, c'est une charge fixe de plus : *S* DH par semaine, que tu vendes ou non. »
+- « Ton loyer était payé à partir de *A* clients par semaine. Avec un salaire : *B*. »
+- « Pour que ça vaille le coup, il faut servir *B − A* clients de plus. Tu en perds *P × 7*. »
+
+## B. Trois candidats, une vraie différence
+| Candidat | Salaire par semaine | Ce qu'il change | Son défaut, écrit sur sa fiche |
+|---|---|---|---|
+| **Imane** | 800 DH | sert 40 % de clients en plus ; +5 % chaque semaine pendant quatre semaines (elle apprend) | lente la première semaine |
+| **Hamza** | 650 DH | sert 60 % de clients en plus tout de suite | en retard un matin sur quatre : ce matin-là, tu es seul (annoncé, et visible sur le graphique) |
+| **Si Driss**, ancien serveur | 1 000 DH | sert 30 % de clients en plus ; ramène un habitué de plus par semaine | n'aime pas le comptoir : en salle seulement |
+
+- Chacun est le meilleur dans un local : Hamza là où la file est longue le matin (Californie), Si Driss là où les habitués comptent (Soumaya), Imane sur la durée (Pelvoux et partout après cinq semaines).
+- On peut ne prendre personne : on continue seul, la file reste, et le but du chapitre ne peut pas être atteint. Yassine le dit avant.
+- **Essai sans perte** : la première semaine est payée à moitié. À la fin de cette semaine : garder, ou se séparer sans frais. La séparation n'est jamais un gag (« Je comprends, chef. Bonne continuation. »). On peut en essayer un autre ensuite.
+
+## C. Chaque semaine, deux décisions liées
+1. **La place** : au comptoir (plus de clients servis) ou en salle (les clients restent, consomment plus, reviennent). Si Driss ne va qu'en salle.
+2. **Les heures** : ouvrir une heure plus tôt, fermer une heure plus tard, ou rien. Chaque heure en plus coûte de l'électricité et de la fatigue à l'employé.
+
+Chaque bouton montre le coût et l'effet prévu. Le bilan de la semaine ajoute une sixième ligne au compte : **« − Salaire »**, entre « loyer et électricité » et « autres dépenses ».
+
+| Semaine | Ce qui arrive (annoncé la semaine d'avant) | Décision en plus |
+|---|---|---|
+| E1 | semaine d'essai | garder ou non, à la fin |
+| E2 | une matinée très chargée (un car de supporters, une sortie d'école selon le local) | qui tient la caisse |
+| E3 | l'employé propose une idée (Imane : une ardoise des commandes ; Hamza : vendre dehors à la fenêtre ; Si Driss : réserver une table aux habitués) | l'essayer (petit coût) ou non |
+| E4 | tu es malade deux jours : l'employé tient seul, à sa vitesse | fermer ces deux jours ou lui confier la clé |
+| E5 | Hajj Larbi propose 100 DH de plus par semaine à ton employé | t'aligner, ou le laisser partir et reprendre un essai |
+| E6 à E10 | semaines calmes, une décision de place et d'heures chacune | le but se joue ici |
+
+- **Le moral** : une jauge simple, de 1 à 5, visible. Elle baisse avec trop d'heures en plus deux semaines de suite, monte quand une idée est essayée ou qu'une semaine se passe sans heure en plus. En dessous de 2, l'employé prévient qu'il cherche ailleurs (une semaine d'avance). Pas de droit du travail, pas de contrat à lire.
+- **Tu ne te paies toujours pas** : Yassine le fait remarquer en E6 (« Et toi, tu gagnes combien de l'heure ? »). Aucune décision : c'est l'annonce du chapitre suivant.
+
+## D. Fin du chapitre
+Deux colonnes : « seul » et « à deux », sur les six lignes. Une phrase : « Un salaire coûte toutes les semaines. Il rapporte seulement s'il fait entrer plus de clients qu'il ne coûte. » Puis « La suite arrive · Bientôt : la chaîne en face ».
+
+## Ce qu'on doit trouver au robot
+- Sans embaucher : but jamais atteint ; le café ne coule pas pour autant.
+- Avec le bon candidat pour le local et des choix attentifs : but atteint entre E5 et E8.
+- Avec le mauvais candidat et aucun réglage : ce qui reste est **inférieur** à « seul » (le salaire n'est pas remboursé).
+- Chaque candidat est le meilleur dans au moins un local et le moins bon dans au moins un autre, sur dix semaines.
+- Prévu et constaté à ±5 % pour chaque choix ; bilan exact au dirham ; aucune impasse ; caisse jamais négative (si la caisse ne paie pas le salaire, c'est annoncé une semaine avant, et l'employé part sans dette).
+- `duree.js` : le chapitre ajoute **au moins 12 minutes** au robot.
+
+## Tests exigés (écrits et vus rouges avant le code)
+1. Le calcul de Yassine est juste au client et au dirham près, dans les trois locaux.
+2. Le seuil affiché avant et après l'embauche correspond au seuil réel (semaine payée ou non, de part et d'autre, à un client près).
+3. La semaine d'essai est payée à moitié ; se séparer ne coûte rien.
+4. La ligne « Salaire » : le compte à six lignes tombe juste sur 2 000 semaines.
+5. Les cibles du robot ci-dessus.
+6. Le retard de Hamza est annoncé et visible ; le moral prévient une semaine avant un départ.
+7. Maladie, offre de Hajj Larbi : chaque branche est jouable en touchant l'écran et laisse le jeu sans impasse.
+8. Vieilles sauvegardes (fin du chapitre Ramadan) : reprennent à l'ouverture du chapitre.
+9. Écrans à 320 et 390 px, sans défilement, cibles ≥ 44 px.
+
+## Ce qu'on ne construit pas en 3b
+Deuxième employé, salaire du patron, planning par jour, formation payante.
+
+## Questions au propriétaire (valeurs par défaut prises)
+5. 800 DH par semaine pour une serveuse débutante à Casablanca : crédible ?
+6. Les prénoms Imane, Hamza, Si Driss : ça va ?
+7. Un concurrent qui débauche ton employé pour 100 DH de plus : crédible ?
