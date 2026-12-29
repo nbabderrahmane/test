@@ -177,3 +177,52 @@ Deuxième employé, salaire du patron, planning par jour, formation payante.
 5. 800 DH par semaine pour une serveuse débutante à Casablanca : crédible ?
 6. Les prénoms Imane, Hamza, Si Driss : ça va ?
 7. Un concurrent qui débauche ton employé pour 100 DH de plus : crédible ?
+
+## Séance 3c — « La chaîne en face » (cahier)
+
+**Notion** : on ne gagne pas contre un gros sur son terrain ; on choisit le sien (prix, qualité ou fidélité) et on s'y tient. **Une seule nouveauté** : un concurrent visible, avec sa part de clients.
+
+**Ouverture** (écran de chapitre) : titre, problème (« Moon Coffee ouvre en face dans trois semaines »), but chiffré : *garder au moins 80 % de tes clients d'avant pendant les quatre semaines de sa promotion, puis les dépasser*. Annonce trois semaines avant (affiche sur le rideau d'en face, visible sur la rue), puis deux, puis une : jamais de surprise.
+
+**Ce qu'on voit** : une ligne « Tes clients / Ses clients » sur le bilan de semaine, sur 100 passants du quartier. Yassine fait le calcul avant : ce que coûte une baisse de 2 DH sur le noss-noss, sur une semaine, avec et sans clients gagnés.
+
+**Essai sans perte** : la première semaine de Moon Coffee est jouée seule, comptée payée (Khalti Fatima couvre la différence une fois, annoncé).
+
+**Trois réponses, une par tour, à tenir** (changer coûte : on perd la moitié de l'acquis)
+- *Prix* : baisser. Garde les passants, mange la marge. Bon là où les clients comptent chaque dirham (Soumaya), mauvais ailleurs.
+- *Qualité* : meilleur grain, recette maison mise en avant. Coûte chaque semaine, monte lentement, tient après la promotion. Bon à Pelvoux.
+- *Fidélité* : carte à tampons (le 10ᵉ offert), prénom des habitués. Peu cher, ne joue que sur les habitués. Bon à Californie (bureaux).
+Chaque semaine, une seconde décision liée : *où mettre l'effort* (matin, midi, soir), Moon Coffee étant fort à midi et faible le matin tôt.
+
+**Semaines C1 à C8**
+- C1–C4 : promotion de Moon Coffee (−30 %). Événements annoncés : C2 un habitué part essayer et revient (ou non, selon la réponse choisie) ; C3 Moon Coffee débauche — refusé d'office si on travaille seule, lié au moral si Imane est là ; C4 fin de promotion annoncée.
+- C5–C8 : prix normaux en face. **Hausse du café** annoncée en C5 pour C6 (+15 % sur le grain) : répercuter, absorber, ou changer de fournisseur (qualité −).
+- Prévu en **fourchette** (« entre 38 et 46 clients »), jamais un chiffre seul.
+
+**Fin** : écran « avant / pendant / après » sur clients, ventes, reste. Phrase : « Tu n'as pas son argent. Tu as tes habitués. » Puis « Bientôt : ta part à toi ».
+
+**Cibles du robot** (50 graines, par local) : passif garde 55–75 % des clients et rate 1 à 3 semaines ; attentif garde ≥ 85 % et finit au-dessus d'avant ; chaque réponse est la meilleure dans un local au moins et la pire dans un autre ; changer de réponse deux fois fait moins bien que tenir ; le chapitre ajoute ≥ 12 min.
+
+**Tests exigés** (vus rouges d'abord) : annonces aux trois semaines ; première semaine sans perte ; ligne clients juste (somme = passants) ; chaque réponse appliquée par toucher ; coût du changement ; hausse annoncée une semaine avant ; fourchette contient le constaté ≥ 80 % des graines ; fin de promotion ; écran de fin ; 320 px sans débordement ; vieille sauvegarde de 3b reprise ; argent exact.
+
+## Séance 3d — « Ta part à toi » (cahier)
+
+**Notion** : le reste du café n'est pas ton salaire tant que tu ne te le verses pas ; un café qui ne paie pas sa patronne ne gagne pas d'argent. **Une seule nouveauté** : la ligne « − Ta part » dans le compte, et la tirelire personnelle.
+
+**Ouverture** : Khalti Fatima : « Et toi, tu vis de quoi ? ». But chiffré : *te verser 1 000 DH par semaine pendant six semaines sans que la caisse passe sous quatre semaines de charges*.
+
+**Calcul de Yassine** : reste moyen des huit dernières semaines − ta part = ce que le café garde pour grandir. Trois niveaux proposés : 500 / 1 000 / 1 500 DH par semaine, avec le prévu en fourchette.
+
+**Essai sans perte** : première semaine à blanc — on voit la ligne, rien n'est retiré.
+
+**Décisions par tour** : (1) ta part de la semaine ; (2) ce que tu fais de ton temps : *au comptoir* (ventes +), *former Imane* (elle apprend plus vite, ventes − cette semaine), *déléguer une demi-journée* (ventes −, mais repos : fatigue remise à zéro, sinon −10 % de service après trois semaines pleines).
+
+**Semaines P1 à P8** : P2 Imane demande une augmentation (annoncée en P1) : accepter, refuser, ou lier à la formation ; P4 semaine creuse annoncée (rentrée scolaire) ; P6 Khalti Fatima propose de reprendre son prêt en avance — sans frais, jamais d'intérêt — ou de le laisser ; P8 bilan.
+
+**Fin** : écran en deux tirelires, « le café » et « toi ». Phrase : « Maintenant, ton café te paie. » Puis « Bientôt : un deuxième café ».
+
+**Cibles du robot** : passif (se sert 1 500 sans regarder) passe sous le seuil de caisse dans ≥ 2 locaux ; attentif tient le but dans les trois ; former Imane rapporte plus que le comptoir sur huit semaines mais moins sur deux ; le chapitre ajoute ≥ 10 min.
+
+**Tests exigés** : ligne « Ta part » juste et somme du compte exacte ; semaine à blanc sans retrait ; chaque niveau appliqué par toucher ; seuil de caisse ; fatigue et repos ; augmentation annoncée ; prêt de la famille sans frais ; écran de fin ; 320 px ; vieille sauvegarde de 3c ; sans Imane (joueur resté seul) le chapitre reste jouable.
+
+**Questions au propriétaire** : 8. Une chaîne qui ouvre avec −30 % un mois, crédible à Casa ? 9. Carte à tampons dans un café de quartier : ça se fait ? 10. 1 000 DH par semaine pour la patronne, bon ordre de grandeur ?

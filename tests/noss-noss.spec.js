@@ -3710,7 +3710,7 @@ test('144: 3000 random days of signing, cancelling, leaving and paying late: the
       if (sh && !g.shop) {
         leaves++;
         let back = Math.max(0, sh.deposit - sh.hole - (sh.late ? sh.late.amt : 0));
-        for (const x in sh.gear) if (sh.gear[x] === 1) back += { tables: 900, sign: 1500, fridge: 550, machine: 23000 }[x] / 2;
+        for (const x in sh.gear) if (sh.gear[x] === 1) back += { tables: 900, sign: 1500, fridge: 1500, machine: 8000 }[x] / 2;
         assert.equal(g.acc.sold, back, `leave ${k} ${d}`);
         assert.ok(g.cash >= cash + back - 1e-9 || g.acc.buy > 0, `leave cash ${k} ${d}`);
       }
@@ -3849,15 +3849,15 @@ const measured = (id, o = {}) => bal[id + JSON.stringify(o)] || (bal[id + JSON.s
 const Q = require('../tools/noss-noss/equilibre');
 const balance = {};
 const played = (id, mode) => balance[id + mode] || (balance[id + mode] = Q.measure(id, mode, 50));
-test('151: the café is hard at first, catches the street between weeks 11 and 14, and leaves 15 000 to 25 000 DH to an attentive player', () => {
+test('151: the café is hard at first, catches the street between weeks 11 and 14, and leaves 30 000 to 45 000 DH to an attentive player', () => {
   for (const id of SHOPS) {
     const p = played(id, 'passif'), e = played(id, 'equipe'), a = played(id, 'attentif');
     console.log(`     ${id}: missed weeks 2-8 ${p.missed.toFixed(2)} / ${e.missed.toFixed(2)} / ${a.missed.toFixed(2)}, the attentive café joins the street (${a.street}) at week ${a.joins}, ${[4, 8, 12, 14].map(a.at).join(' ')}, attentive till ${a.cash}`);
     assert.ok(a.missed <= 1.5, `${id} attentive misses ${a.missed}`);
     if (id !== 'californie') assert.ok(e.missed <= 1, `${id} equipped misses ${e.missed}`);
     assert.ok(a.joins >= 11 && a.joins <= 14, `${id} joins at ${a.joins}`);
-    // the target is 15 000 to 25 000; Californie stays above it (about 30 000)
-    assert.ok(a.cash >= 15000 && a.cash <= (id === 'californie' ? 31000 : 25000), `${id} till ${a.cash}`);
+    // the target since the cheaper machine, fridges and window of lot 3a
+    assert.ok(a.cash >= 30000 && a.cash <= 45000, `${id} till ${a.cash}`);
   }
 });
 
@@ -3885,21 +3885,21 @@ test('152: three real choices over eight weeks: each local earns the most in its
   assert.equal(E.SHOPS.californie.first, 18);
 });
 
-test('153: the fridge sells cold drinks, says so in clients and dirhams, and pays for itself in 30 to 45 days', () => {
+test('153: the fridge sells cold drinks, says so in clients and dirhams, and pays for itself in 40 to 120 days', () => {
   for (const id of SHOPS) {
     const paid = SEEDS.map(seed => {
       const g = atShop(seed, id, { cash: 20000 }), h = atShop(seed, id, { cash: 20000 });
       for (let d = 1; d <= 4; d++) { shopDay(g); shopDay(h); }
       E.apply(g, { type: 'gear', v: 'fridge' });
       let sum = 0, d = 0;
-      while (sum < E.SHOP.gear.fridge.price && d < 80) {
+      while (sum < E.SHOP.gear.fridge.price && d < 300) {
         const a = shopDay(g); shopDay(h); d++;
         if (a.prods && a.prods.jus) sum += a.prods.jus[1] + (a.prods.eau ? a.prods.eau[1] : 0) - 2;
       }
       return d;
     });
     console.log(`     ${id}: fridge paid back after ${Math.min(...paid)} / ${median(paid)} / ${Math.max(...paid)} days`);
-    assert.ok(median(paid) >= 30 && median(paid) <= 45, `${id}: ${median(paid)}`);
+    assert.ok(median(paid) >= 40 && median(paid) <= 120, `${id}: ${median(paid)}`);
   }
 });
 
@@ -3957,6 +3957,27 @@ test('156: without a queue the big machine is not offered; in a busy café with 
   }
   console.log(`     the machine serves ${Math.min(...gains)} / ${median(gains)} more clients on a busy day`);
   assert.ok(median(gains) > 0, String(gains));
+  // and it pays for itself within ten weeks in at least one local: bought before the month of Ramadan,
+  // the four weeks of the month are enough; ten ordinary weeks alone are not (printed, not asserted)
+  const paid = SHOPS.map(id => median(SEEDS.map(seed => {
+    const g = atShop(seed, id, { cash: 30000 });
+    for (let d = 0; d < 90; d++) {
+      answer(g);
+      if (E.isLegal(g, { type: 'gear', v: 'tables' }) && d > 4) E.apply(g, { type: 'gear', v: 'tables' });
+      else if (E.isLegal(g, { type: 'gear', v: 'sign' })) E.apply(g, { type: 'gear', v: 'sign' });
+      if (E.isLegal(g, { type: 'gear', v: 'machine' })) break;
+      shopDay(g);
+    }
+    if (!E.isLegal(g, { type: 'gear', v: 'machine' })) return 0;
+    const h = copyG(g);
+    E.apply(h, { type: 'gear', v: 'machine' });
+    const net = x => { const r = shopDay(x); return r.sales - r.used - r.fees - r.charge; };
+    let gain = 0; for (let k = 0; k < 70; k++) gain += net(h) - net(g);
+    return Math.round(gain);
+  })));
+  const month = SHOPS.map(id => month_.machineGain(id, 20));
+  console.log(`     the machine brings ${paid.join(' / ')} in ten ordinary weeks and ${month.join(' / ')} in the four weeks of the month, for ${E.SHOP.gear.machine.price}`);
+  assert.ok(Math.max(...month) >= E.SHOP.gear.machine.price, String(month));
 });
 
 
@@ -4205,7 +4226,7 @@ async function openGame(viewport, game) {
   return open(viewport, { raw: rawSave(game), still: true });
 }
 const noHole = async (page, name) => assert.doesNotMatch(await page.evaluate(() => document.getElementById('app').textContent + (document.getElementById('sheet').hidden ? '' : document.getElementById('sheet').textContent)), /undefined|NaN|Infinity|\{[a-z]\}|\d\.\d{3}/, name);
-const look = async (page, name) => { await settled(page); await noHole(page, name); await checkScreen(page, name); };
+const look = async (page, name) => { await settled(page); if (process.env.DBG) { const t = await page.evaluate(() => document.getElementById('app').textContent + document.getElementById('sheet').textContent); const m = t.match(/.{40}(undefined|NaN|Infinity|\{[a-z]\}|\d\.\d{3}).{20}/); if (m) console.log('DBG', name, m[0]); } await noHole(page, name); await checkScreen(page, name); };
 const amount = t => Number(t.replace(/[\s\u00a0\u202f]|DH/g, '').replace('−', '-').replace(',', '.'));
 
 test('166: day 7 announces the week, the party plays once, a week runs in seven bars and week 2 can be played again once', async () => {
@@ -4237,7 +4258,7 @@ test('166: day 7 announces the week, the party plays once, a week runs in seven 
     await page.context().close();
   }
   // a game of lot 2a already past its first week goes on by the week
-  const old = weekGame(2); old.shop.n = 23;
+  const old = weekGame(2); old.shop.n = 22;
   for (const k of Object.keys(old.shop)) if (['wk', 'pick', 'size', 'menu', 'qty', 'learned', 'tries', 'tried', 'wkd', 'hist', 'streak', 'best', 'won', 'helped', 'ended', 'redo', 'redone', 'rep', 'cur', 'prev', 'seen', 'v2', 'food', 'fx'].includes(k)) delete old.shop[k];
   const page = await openGame(VIEWPORTS[0], old);
   await closeSheets(page);
@@ -4363,7 +4384,8 @@ test('170: every week from 2 to 14 fits the screen, choices and accounts and mes
       await tap(page, 'g:continue');
       if ((await state(page)).phase === 'shopend') { await look(page, 'week-end'); await tap(page, 'share:end'); await tap(page, 'g:continue'); }
     }
-    assert.match(await page.textContent('#hd'), /Semaine 15/);
+    // since lot 3a the month of Ramadan follows week 14
+    assert.match(await page.textContent('#hd'), /Le mois de Ramadan/);
     await look(page, 'w15');
     assert.ok((await page.evaluate(() => window.__msgs.map(m => m.event))).every(e => ALLOWED_MESSAGES.includes(e)));
     await page.context().close();
@@ -4456,14 +4478,15 @@ test('173: after six weeks without four paid ones Khalti Fatima helps, then thre
   assert.equal(E.wkNo(good), 15);
   for (const viewport of VIEWPORTS) {
     const end = await openGame(viewport, good);
-    assert.match(await end.textContent('#main'), /Ta porte est payée.*Bientôt : travailler à deux/s);
+    // since lot 3a the end of week 14 announces the month of Ramadan in place of « La suite arrive »
+    assert.match(await end.textContent('#main'), /Ta porte est payée.*On ouvre le soir, après le ftour/s);
     assert.match(await end.textContent('#beforeafter'), /Le premier jour : \d+ clients · Aujourd’hui : \d+ clients/);
     await look(end, 'week-end');
     await end.evaluate(() => { window.__shared = []; navigator.share = d => { window.__shared.push(d.text); return Promise.resolve(); }; });
     await tap(end, 'share:end');
     assert.match((await end.evaluate(() => window.__shared))[0], /14/);
     await tap(end, 'g:continue'); await closeSheets(end); await look(end, 'week-after-end');
-    await tap(end, 'g:runweek'); await tap(end, 'wkend');
+    assert.match(await end.textContent('#main'), /Le mois de Ramadan/);
     assert.equal(await end.$('[data-a="s:redo"]'), null);
     await end.context().close();
   }
@@ -4561,6 +4584,8 @@ test('180: a player who buys everything as soon as he can never gets stuck, 150 
       E.apply(g, { type: 'runweek' });
       if (!g.shop) break;
       E.apply(g, { type: 'continue' }); if (g.phase === 'shopend') E.apply(g, { type: 'continue' });
+      // the month of Ramadan is played through, then the weeks go on
+      for (let n = 0; n < 40 && g.phase === 'ram'; n++) { assert.ok(E.isLegal(g, { type: 'ramgo' }), `game ${game}: stuck in the month`); E.apply(g, { type: 'ramgo' }); assert.ok(g.cash >= 0, `game ${game}: ${g.cash}`); }
     }
     if (!g.shop) { out++; assert.ok(E.legal(g).length, `game ${game}: back in the street with nothing to do`); }
   }
@@ -4837,6 +4862,261 @@ test('199: a save that holds a choice or an order size that no longer exists ope
   }
 });
 
+// ---- lot 3a: the month of Ramadan -----------------------------------------------------------------
+const month_ = require('../tools/noss-noss/equilibre');
+const TXT_R = () => E.TXT.ram;
+// the café on the screen that ends week 14, a till of `cash`
+function shopEnd(id = 'pelvoux', cash = 20000, seed) {
+  const g = weekGame(14, id, 30000, seed);
+  g.shop.won = g.shop.won || 5;
+  E.apply(g, { type: 'runweek' }); E.apply(g, { type: 'continue' });
+  assert.equal(g.phase, 'shopend');
+  g.cash = cash; g.shop.seen.party = 1;
+  return g;
+}
+// the month at a given step: 'open', 'prep', 'trial', 'week' (with its turn)
+function ramAt(step = 'prep', turn, id, cash, seed) {
+  const g = shopEnd(id, cash, seed);
+  E.apply(g, { type: 'continue' });
+  for (let n = 0; n < 40 && !(g.shop.ram.step === step && (turn === undefined || g.shop.ram.turn === turn)); n++) E.apply(g, { type: 'ramgo' });
+  assert.equal(g.shop.ram.step, step);
+  return g;
+}
+const text_ = page => page.evaluate(() => document.getElementById('app').textContent + ' ' + (document.getElementById('sheet').hidden ? '' : document.getElementById('sheet').textContent));
+const has_ = async (page, key, name) => assert.ok((await text_(page)).replace(/\s+/g, ' ').includes(E.TXT.ram[key].split('{')[0].replace(/\s+/g, ' ')), `${name || ''} ${key}: ${E.TXT.ram[key]}`);
+const rs = async page => (await state(page)).shop.ram;
+
+test('201: the three announcements fall at weeks 12, 13 and 14', async () => {
+  assert.equal(E.TXT.ram.ramAnn12, 'Dans trois semaines, c’est le Ramadan. On a le temps de se préparer.');
+  for (const [w, key] of [[12, 'ramAnn12'], [13, 'ramAnn13']]) {
+    const page = await openGame(VIEWPORTS[0], weekGame(w, 'pelvoux', 30000));
+    await closeSheets(page);
+    await tap(page, 'g:runweek'); await tap(page, 'wkend');
+    await has_(page, key); await look(page, 'r-ann' + w);
+    await page.context().close();
+  }
+  const page = await openGame(VIEWPORTS[0], shopEnd());
+  await has_(page, 'ramAnn14'); await look(page, 'r-ann14');
+  assert.doesNotMatch(await text_(page), /La suite arrive/);
+  await tap(page, 'g:continue');
+  await has_(page, 'ramOpenTitle'); await has_(page, 'ramOpenProblem');
+  await page.context().close();
+});
+
+test('202: nothing is sold by day during the month and the café is shut on Aïd', () => {
+  for (const id of SHOPS) {
+    const g = ramAt('prep', undefined, id), turns = [];
+    month_.playMonth(g, 'passif', h => turns.push(h.shop.ram.rep));
+    const evenings = turns.filter(t => t.turn >= 0 && t.turn <= 4).flatMap(t => t.days);
+    assert.equal(evenings.length, 1 + 7 * 3 + 7, id);
+    for (const d of evenings) {
+      if (d.kind === 'aid') assert.deepEqual([d.served, d.sales, d.goods], [0, 0, 0], id + ' Aïd');
+      else assert.equal(d.phases.reduce((a, b) => a + b, 0), d.served, id + ': every client comes in one of the three times of the evening');
+    }
+    assert.equal(evenings.filter(d => d.kind === 'aid').length, 1);
+  }
+});
+
+test('203: the preparation screen shows the figures of the player, to the dirham', async () => {
+  for (const [id, cash] of [['soumaya', 17321], ['californie', 900]]) {
+    const g = ramAt('prep', undefined, id, cash);
+    const a = Math.round(7 * E.shopCharge(g)), c = E.ramCalc(g);
+    assert.deepEqual([c.a, c.x, c.cash], [a, 4 * a, Math.floor(g.cash)]);
+    const n = v => String(v).replace(/\B(?=(\d{3})+$)/, ' ');
+    const page = await openGame(VIEWPORTS[0], g);
+    const t = (await text_(page)).replace(/\s+/g, ' ');
+    assert.ok(t.includes(`4 × ${n(c.a)} = ${n(c.x)} DH`), t);
+    if (!c.y) assert.ok(t.includes(E.TXT.ram.ramPrepOk)); else {
+      assert.ok(t.includes(`environ ${n(c.y)} DH`), t);
+      assert.ok(t.includes(n(Math.abs(c.cash - c.y)) + ' DH'), t);
+    }
+    await look(page, 'r-prep-' + id);
+    await page.context().close();
+  }
+});
+
+test('204: the money put aside never disappears: the till, the jar and the reserve add up every day', () => {
+  for (const id of SHOPS) for (const weeks of [0, 1, 4]) for (const cash of [30000, 2500]) {
+    const g = ramAt('prep', undefined, id, cash);
+    const before = g.cash + g.shop.jar;
+    E.apply(g, { type: 'ramset', k: 'save', v: weeks });
+    assert.equal(Math.round(g.cash + g.shop.jar + g.shop.ram.reserve), Math.round(before), 'putting aside moves money, no more');
+    month_.playMonth(g, 'passif', h => {
+      for (const d of h.shop.ram.rep.days) {
+        assert.ok(Math.abs(d.end - (d.start + d.gift + d.sales - d.goods - d.other - d.power - d.paid)) < 0.01, `${id} ${weeks} ${cash}: ${JSON.stringify(d)}`);
+        assert.ok(d.cash >= 0, id + ' till ' + d.cash);
+      }
+    });
+    assert.equal(g.shop.ram.reserve, 0, 'what is left of the reserve is back in the till');
+  }
+});
+
+test('205: the first evening is counted as paid', () => {
+  for (const id of SHOPS) for (const cash of [200, 20000]) {
+    const g = ramAt('trial', undefined, id, cash), jar = g.shop.jar, hole = g.shop.hole;
+    E.apply(g, { type: 'ramgo' });
+    const d = g.shop.ram.rep.days[0];
+    assert.deepEqual([d.place, d.other, g.shop.hole, d.paid], [0, 0, hole, 0], id);
+    assert.ok(g.shop.jar > jar, 'the jar is filled for this evening');
+    assert.equal(Math.round(d.end - d.start - d.gift), Math.round(d.sales - d.goods), 'the jar is a gift: the till only loses the goods');
+  }
+});
+
+test('206: forecast and result agree within 5 % over 50 seeds, for every choice', () => {
+  const rows = month_.choices(50);
+  const off = rows.filter(r => Math.abs(r.lived - r.said) > Math.max(20, 0.05 * Math.abs(r.said)));
+  assert.deepEqual(off, []);
+});
+
+test('207: the robot: a player who prepares nothing earns 60 to 85 % of a normal month, an attentive one 105 to 135 %', () => {
+  const faults = [];
+  for (const id of SHOPS) {
+    const p = month_.monthMeasure(id, 'passif', 50, 15000), a = month_.monthMeasure(id, 'attentif', 50, 15000);
+    console.log(`     ${id}: passive ${p.pc} % (weeks of rent missed ${p.missed}), attentive ${a.pc} %`);
+    if (!(p.pc >= 60 && p.pc <= 85)) faults.push(`${id} passive ${p.pc}`);
+    if (p.missed > 1) faults.push(`${id} passive misses ${p.missed}`);
+    if (!(a.pc >= 105 && a.pc <= 135)) faults.push(`${id} attentive ${a.pc}`);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('208: the big machine pays for itself during the month in at least one local', () => {
+  const gains = SHOPS.map(id => [id, month_.machineGain(id, 50)]);
+  console.log('     machine over the month: ' + gains.map(x => x.join(' ')).join(', ') + ' for ' + E.SHOP.gear.machine.price);
+  assert.ok(gains.some(x => x[1] >= E.SHOP.gear.machine.price), String(gains));
+});
+
+test('209: the fatigue is announced, then applied from the third week until dawn', async () => {
+  const g = ramAt('week', 1, 'pelvoux', 30000);
+  E.apply(g, { type: 'ramset', k: 'hours', v: 'dawn' });
+  const seen = [];
+  for (let turn = 1; turn <= 3; turn++) { E.apply(g, { type: 'ramgo' }); seen.push(g.shop.ram.rep.tired); E.apply(g, { type: 'ramgo' }); }
+  assert.deepEqual(seen, [false, false, true]);
+  const h = ramAt('week', 1, 'pelvoux', 30000);
+  const page = await openGame(VIEWPORTS[0], h);
+  await tap(page, 'rsh:hours'); await has_(page, 'ramHourDawnNote'); assert.match(await text_(page), /2 semaines sans aide/);
+  await tap(page, 'rs:hours:dawn'); await tap(page, 'close');
+  await tap(page, 'rg'); await tap(page, 'rg');
+  await tap(page, 'rsh:all'); await tap(page, 'rsh:hours'); assert.match(await text_(page), /Encore 1 semaine/); await tap(page, 'close');
+  await tap(page, 'rg'); await has_(page, 'ramTiredWarn'); await look(page, 'r-tired-warn'); await tap(page, 'rg');
+  await has_(page, 'ramTiredNow');
+  await tap(page, 'rg'); await has_(page, (await rs(page)).rep.tiredLost ? 'ramTiredGot' : 'ramTiredNone');
+  await page.context().close();
+});
+
+test('210: an old save stopped at the end of week 14 comes back on the chapter, with the announcements', async () => {
+  const onScreen = shopEnd(); delete onScreen.shop.ann14;
+  const after = copyG(onScreen); E.apply(after, { type: 'continue' }); delete after.shop.ram; after.shop.ended = 1; after.phase = 'morning';
+  for (const [name, game] of [['on the end screen', onScreen], ['after it', after]]) {
+    const page = await openGame(VIEWPORTS[0], game);
+    await closeSheets(page);
+    for (const k of ['ramBackTitle', 'ramBackOne', 'ramBackTwo', 'ramBackThree']) await has_(page, k, name);
+    await look(page, 'r-back');
+    await tap(page, 'rg'); await has_(page, 'ramOpenTitle', name);
+    await page.context().close();
+  }
+});
+
+// the whole month by touch: every screen checked, every kind of choice applied by a finger
+async function touchMonth(viewport, id, look_ = true) {
+  const page = await openGame(viewport, ramAt('open', undefined, id, 30000));
+  const see = async n => { if (look_) { await look(page, 'r-' + n); await shot(page, `r-${n}-${viewport.width}`); } };
+  const pick = async (sheet_, k, v, field) => {
+    await tap(page, 'rsh:' + sheet_); await see('sheet-' + sheet_);
+    await tap(page, `rs:${k}:${v}`);
+    assert.equal(String((await rs(page))[field || k]), String(v), `${sheet_} ${k} ${v}`);
+    await tap(page, 'close');
+  };
+  await see('open'); await tap(page, 'rg'); await see('prep');
+  await tap(page, 'rsh:food'); await see('sheet-food');
+  await tap(page, 'rl:harira:zineb'); await tap(page, 'rl:chebakia:try');
+  await tap(page, 'rs:food:soup'); assert.equal((await rs(page)).food, 'soup'); await see('sheet-food-learnt');
+  await tap(page, 'close');
+  await pick('hours', 'hours', 'two');
+  await pick('save', 'save', 2); assert.ok((await rs(page)).reserve > 0);
+  await see('prep-chosen');
+  await tap(page, 'rg'); await see('trial');
+  await tap(page, 'rg'); await see('trial-report');
+  await tap(page, 'rg'); await see('w1');
+  await pick('qty', 'qty', 'high'); await pick('hours', 'hours', 'mid');
+  await tap(page, 'rg'); await see('w1-report'); await tap(page, 'rbar:5'); await see('w1-bar');
+  await tap(page, 's:ramacc'); await see('w1-account'); await tap(page, 'close');
+  await tap(page, 'rg'); await see('w2');
+  await pick('tables', 'tables', 'take'); await pick('tea', 'tea', 'pot');
+  await tap(page, 'rg'); await see('w2-report'); await tap(page, 'rg'); await see('w3');
+  await pick('later', 'later', 'later'); await pick('cake', 'cake', 'small');
+  await tap(page, 'rg'); await see('w3-report'); await tap(page, 'rg'); await see('w4');
+  await pick('hours', 'hours', 'two'); await pick('qty', 'qty', 'mid');
+  await tap(page, 'rg'); await see('eve'); await tap(page, 'rg'); await see('w4-report');
+  await tap(page, 'rg'); await see('aid'); await has_(page, 'ramEidClosed');
+  await tap(page, 'rg'); await see('after');
+  await tap(page, 'rs:after:am'); assert.equal((await rs(page)).after, 'am');
+  await tap(page, 'rg'); await see('after-report');
+  await tap(page, 'rg'); await see('end'); await has_(page, 'ramEndTitle'); await has_(page, 'ramAccNormal'); await has_(page, 'ramAccRamadan');
+  await tap(page, 'rg'); await see('soon'); assert.match(await text_(page), /La suite arrive.*travailler à deux/s);
+  await tap(page, 'rg');
+  const s = await state(page);
+  assert.equal(s.phase, 'morning'); assert.equal(s.shop.ram.step, 'done');
+  await noHole(page, 'after the month');
+  await tap(page, 'g:runweek'); await tap(page, 'wkend'); await see('after-month-week');
+  assert.ok((await page.evaluate(() => window.__msgs.map(m => m.event))).every(e => ALLOWED_MESSAGES.includes(e)));
+  await page.context().close();
+}
+
+test('211: the screens of the month fit at 320 and 390 px', async () => {
+  await touchMonth(VIEWPORTS[0], 'soumaya');
+  await touchMonth({ width: 390, height: 844 }, 'californie');
+});
+
+test('212: every choice of the month is applied by touching the screen', () => touchMonth(VIEWPORTS[1], 'pelvoux', false));
+
+test('213: every choice of the month is good in one local and bad in another', () => {
+  const rows = month_.choices(20), by = {};
+  for (const r of rows) if (r.delta !== undefined) (by[r.name] = by[r.name] || []).push(r.delta);
+  const faults = Object.entries(by).filter(([, d]) => !(Math.max(...d) > 0 && Math.min(...d) < 0)).map(([n, d]) => n + ' ' + d);
+  assert.deepEqual(faults, []);
+});
+
+test('214: harira and chebakia are learnt like msemen: by the third try at the latest, or at once with a lesson', () => {
+  for (const r of ['harira', 'chebakia']) {
+    for (let seed = 1; seed <= 20; seed++) {
+      const g = ramAt('prep', undefined, 'pelvoux', 20000, seed % 3);
+      g.seed = seed * 77;
+      assert.ok(!E.isLegal(g, { type: 'ramset', k: 'food', v: r === 'harira' ? 'soup' : 'sweet' }), 'not learnt, not on the card');
+      let tries = 0;
+      for (; tries < 3 && !g.shop.learned[r]; tries++) { g.shop.ram.tried = {}; const c = g.cash; E.apply(g, { type: 'ramlearn', r, how: 'try' }); assert.equal(c - g.cash, E.WK.tryCost); }
+      assert.ok(g.shop.learned[r], r + ' seed ' + seed);
+    }
+    const h = ramAt('prep', undefined, 'pelvoux', 20000), c = h.cash;
+    E.apply(h, { type: 'ramlearn', r, how: 'zineb' });
+    assert.ok(h.shop.learned[r]); assert.equal(c - h.cash, E.WK.lesson);
+  }
+});
+
+test('215: an old save that stood in the middle of a week goes by the day until the week ends, then by the week', async () => {
+  const old = weekGame(4, 'pelvoux', 20000);
+  old.shop.n = 27;   // day 27: two days before the end of its week
+  for (const k of ['v2', 'wk', 'wkd']) delete old.shop[k];
+  const page = await openGame(VIEWPORTS[0], old);
+  await closeSheets(page);
+  assert.equal((await state(page)).shop.wk, false);
+  const days = await page.evaluate(() => {
+    const G = () => window.__game.state();
+    const out = [];
+    for (let i = 0; i < 40 && !G().shop.wk; i++) {
+      const s = G();
+      if (s.phase === 'morning') { out.push(s.shop.n); if (s.ev) window.__game.act({ type: 'choose', i: 0 }); window.__game.act({ type: 'reply', v: 'none' }); window.__game.act({ type: 'refill' }); window.__game.act({ type: 'open' }); if (G().phase === 'morning') window.__game.act({ type: 'skip' }); }
+      else if (s.phase === 'run') window.__game.act({ type: 'finish' });
+      else window.__game.act({ type: 'next' });
+    }
+    return out;
+  });
+  const s = await state(page);
+  assert.deepEqual(days, [27, 28]);
+  assert.deepEqual([s.shop.wk, s.shop.n], [true, 29]);
+  await page.context().close();
+});
+
 (async () => {
   await startServer();
   browser = await chromium.launch();
@@ -4851,7 +5131,7 @@ test('199: a save that holds a choice or an order size that no longer exists ope
       console.log(`ok   ${t.name} (${Date.now() - t0} ms)`);
     } catch (e) {
       failed++;
-      console.log(`FAIL ${t.name}\n     ${String(e.stack || e).split('\n').slice(0, 12).join('\n     ')}`);
+      console.log(`FAIL ${t.name}\n     ${String(e.stack || e).split('\n').slice(0, 30).join('\n     ')}`);
     }
   }
   await browser.close();

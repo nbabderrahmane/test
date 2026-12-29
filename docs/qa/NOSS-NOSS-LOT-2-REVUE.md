@@ -144,3 +144,15 @@ Corrections A à G de la revue faites. Mesuré par la session principale avant d
 - Point 3 : la cible de caisse en fin de semaine 14 devient 30 000 à 45 000 DH ; le salaire (lot 3b) est la dépense qui la remet en jeu.
 - Point 4 : la prévision devient une fourchette à partir du lot 3a (« entre 150 et 300 DH de plus ») ; les choix des semaines 2 à 14 gardent leur chiffre pour l'instant.
 - `duree.js` sous-estime : ajouter un profil « débutant » qui regarde chaque journée.
+
+## Lot 3a « le mois de Ramadan » — recette et décisions (29 décembre)
+
+Recette de la session principale : `npm test` 215/215, 1/1 suite, sortie 0. Poids 416 854 octets. Planche regardée (`docs/jeux/noss-noss/captures/lot-3a.png`), aucun débordement vu.
+Mesure du codeur (non refaite ici) : phase Ramadan 11 min au robot, total robot 46 min.
+
+Points ouverts signalés par le codeur, et décisions :
+1. La grande machine (8 000 DH) ne se rembourse qu'achetée avant le mois, à Californie. Décision : l'écran Équiper affiche toujours le gain réel du local ; s'il est faible, il le dit (« ici, elle ne se rembourse pas »). C'est une leçon, pas un piège, tant que le chiffre est montré.
+2. Constantes du mois issues d'une recherche automatique, certaines peu crédibles (chebakia 45 % à Pelvoux, électricité de 2 h à 20 DH à Californie contre 130 à Soumaya, joueurs et théière à effet négatif). Décision : à recaler dans la passe de corrections sous contraintes de vraisemblance (électricité du même ordre dans les trois locaux, part d'un plat ≤ 30 %, aucun effet négatif pour une option payante sans raison dite à l'écran).
+3. Veille de l'Aïd : 46 clients repartis à minuit. Accepté si annoncé (Khalti Fatima le dit).
+4. Rouvrir matin ou soir au lendemain de l'Aïd est à perte partout. Décision : l'un des deux doit être gagnant selon le local.
+5. Tests 201-205, 210, 214 jamais vus rouges : à casser volontairement lors de la revue.

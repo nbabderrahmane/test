@@ -135,6 +135,7 @@ function act(g, opts) {
   if (g.phase === 'run') return E.apply(g, { type: 'finish' });
   if (g.phase === 'report') return E.apply(g, { type: 'next' });
   if (g.phase === 'seizure') return E.apply(g, { type: 'stay' });
+  if (g.phase === 'ram') return E.apply(g, { type: 'ramgo' });
   return E.apply(g, { type: 'continue' });
 }
 // a new game, at the better of the two places offered at the start (or in a given district)

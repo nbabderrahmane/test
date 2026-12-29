@@ -5,7 +5,8 @@
 // screen "Ta porte est payée" (stage 3).
 // Decision: a morning choice other than opening the day, once a day per target. Sheet: once a day per sheet.
 // The messages of a week and the notebook are opened like a first player does. Stage 3 is shown by phase: the
-// first week (by the day), then the weeks 2 to 14.
+// first week (by the day), then the weeks 2 to 14, then the month of Ramadan (lot 3a): the preparation, the two
+// evenings watched and six turns (the first evening, four weeks, the day after).
 // Hollow day: no new rule or explanation, no event, rival, round, notice or stage, and no decision never
 // taken before in that game (weekly and small goals are not counted as news).
 // Minutes: every report read (10 s), 6 s a sheet, half of the days watched (32 s), half skipped (4 s). A week is a turn: typical day (10 s), report (10 s) and its sheets.
@@ -20,7 +21,7 @@ const { FILE } = require('./engine');
 const SEEDS = 20, MAX_DAYS = 200;
 const SECONDS = { watched: 32, skipped: 4, sheet: 6, report: 10, visits: 240, week: 20 };   // visits and signature: lot-2.md (the scenes of the weeks are read on their screens)
 const WPM = 180, TAP = 4;   // reading speed; seconds to choose on a screen of the opening
-const PAGE = { stock: 'stock', price: 'price', place: 'place', gear: 'gear', pub: 'pub', repay: 'repay', ask: 'ask', rival: 'rival', week: 'week', fall: 'fall', jar: 'shopjar', wk: 'wk', wknotes: 'wknotes', book: 'wkbook', learn: 'learn', card: 'card', acc: 'acc' };
+const PAGE = { ramacc: 'ramacc', stock: 'stock', price: 'price', place: 'place', gear: 'gear', pub: 'pub', repay: 'repay', ask: 'ask', rival: 'rival', week: 'week', fall: 'fall', jar: 'shopjar', wk: 'wk', wknotes: 'wknotes', book: 'wkbook', learn: 'learn', card: 'card', acc: 'acc' };
 // for this tool only: draws any engine state in the real page and reads its texts
 const HOOK = `window.__peek = function (game, kind) {
   closeSheet(); G = game; screen = game.phase; render();
@@ -58,6 +59,30 @@ E.apply = (g, a, rng) => {
 const news = g => !!(g.ev || g.notice || g.stageUp || Object.values(g.open).includes(g.day) || Object.values(g.told).includes(g.day) ||
   (g.rival && g.rival.from >= g.day) || (g.round && g.round.from >= g.day));
 
+// the month of Ramadan, played by a player who learns both dishes, puts a week aside and follows the forecasts.
+// Each decision opens its sheet; every screen is kept to be read
+const RAM_ASK = { prep: ['food', 'hours', 'save'], 1: ['hours', 'qty'], 2: ['tables', 'tea'], 3: ['later', 'cake'], 4: ['hours', 'qty'], after: ['after'] };
+function ramadan(g) {
+  const s = { days: 8, weeks: 6, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 }, shots = [];
+  const see = kind => shots.push([JSON.stringify(g), kind || null]);
+  if (g.phase === 'shopend') { see(); E.apply(g, { type: 'continue' }); }
+  for (let n = 0; n < 60 && g.shop.ram && g.shop.ram.step !== 'done'; n++) {
+    const R = g.shop.ram, step = R.step, keys = RAM_ASK[step === 'week' ? R.turn : step] || [];
+    see();
+    for (const k of keys) {
+      s.decisions++;
+      if (k !== 'after') { see('r:' + k); s.sheets++; }
+      if (k === 'food') for (const [r, how] of [['harira', 'try'], ['chebakia', 'zineb']]) if (E.isLegal(g, { type: 'ramlearn', r, how })) { E.apply(g, { type: 'ramlearn', r, how }); see('r:food'); }
+      const legal = E.RAM_VALUES[k].filter(v => E.isLegal(g, { type: 'ramset', k, v }));
+      const worth = v => k === 'save' ? -Math.abs(v - 1) : E.ramTry(g, E.calm(g), k, v).worth;
+      if (legal.length) E.apply(g, { type: 'ramset', k, v: legal.reduce((a, b) => worth(b) > worth(a) ? b : a) });
+    }
+    if (step === 'rep') { see('ramacc'); s.sheets++; }
+    E.apply(g, { type: 'ramgo' });
+  }
+  return { s, shots };
+}
+
 // one game: the figures of each stage
 function run(seed, opts) {
   const g = start(seed, seed % 2 ? 'car' : 'cart');
@@ -84,7 +109,12 @@ function run(seed, opts) {
     if (day && (g.phase === 'report' || g.phase === 'weekrep')) close();
   }
   close();
-  return { stages, days, done: ended(g) };
+  const done = ended(g);
+  if (done && g.shop) {
+    const month = ramadan(g);
+    stages.push(month.s); days.push({ stage: 4, shots: month.shots, fresh: 1, ev: '' });
+  }
+  return { stages, days, done };
 }
 
 const count = text => (text.match(/[A-Za-zÀ-ÿ’'-]{2,}/g) || []).length;
@@ -146,7 +176,7 @@ const row = cells => cells.map((c, i) => String(c).padEnd([8, 9, 14, 16, 14, 14,
     const games = Array.from({ length: SEEDS }, (_, i) => run(i + 1, { ...opts, lease: 'pelvoux' })), done = games.filter(x => x.done);
     for (const game of done) await read(page, game);
     const sum = x => x.stages.reduce((t, s) => Object.fromEntries(Object.keys(s).map(k => [k, t[k] + s[k]])), { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 });
-    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['total', sum]]) {
+    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['total', sum]]) {
       const s = done.map(pick), visits = label === '3 s1' || label === 'total', first = label === '1' || label === 'total';
       console.log(row([name, label, spread(s.map(x => x.days)), spread(s.map(x => x.decisions)), spread(s.map(x => x.sheets)), spread(s.map(x => x.hollow)), spread(s.map(x => x.hollowNew)),
         spread(s.map(x => minutes(x, visits))), spread(s.map(x => minutes(x, visits) + x.words / WPM + (first ? start_ / 60 : 0)))]));
