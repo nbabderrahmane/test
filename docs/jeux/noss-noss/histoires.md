@@ -221,4 +221,11 @@ L'international reste la V2.
 
 **Tests exigés** : prix × nombre d'actions = valeur, recalculé ; argent levé = actions vendues × prix ; le prix bouge selon l'écart annoncé / réalisé, comme écrit avant ; tournée à blanc sans effet ; contrôle = compte des parts ; offre de Moon Coffee : issue selon tes parts, annoncée ; écran de fin complet ; 320 px ; vieille sauvegarde de fin d'histoire 14.
 
+**Précisions histoire 15 (après les textes)** :
+- Phrase de fin : « Tu as commencé avec 1 500 DH prêtés. Compte toujours. » (la bouilloire n'est que le repli du début). `ipoFinYas` masqué si la machine de Yassine a été vendue.
+- B1 : on ne tait rien, c'est interdit et c'est dit (`ipoB1Law`). Le choix devient : pour chacun des trois sujets, le dire en une ligne, l'expliquer avec un plan, ou le régler avant d'entrer (coûte du temps ou de l'argent, écrit).
+- Publications : B3 (premier jour et premiers chiffres), B6, B9, B12. Les événements du cahier se décalent d'autant ; une annonce est figée pour le trimestre.
+- Contrôle : plus de 50 parts sur 100 = intouchable. En dessous, l'offre de Moon Coffee réussit si le prix de l'action est sous le prix d'entrée ; annoncé dès que l'une des deux conditions approche.
+- Repli sans associé (histoire 13 refusée) : accepté tel qu'écrit.
+
 **Questions au propriétaire** : 25. « Bourse de Casablanca » cité tel quel : d'accord ? 26. La fin : racheter Moon Coffee, bonne chute, ou trop ?
