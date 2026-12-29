@@ -123,16 +123,16 @@ function playMonth(g, mode, seen) {
   }
   return g;
 }
-function monthOne(i, id, mode, cash, machine) {
-  const g = atRamadan(i, id, mode === 'attentif', cash);
+function monthOne(i, id, mode, cash, machine, gear = mode === 'attentif') {
+  const g = atRamadan(i, id, gear, cash);
   if (g.phase !== 'ram') E.apply(g, { type: 'continue' });
   let missed = 0, left = 0;
   if (machine) { E.apply(g, { type: 'ramgo' }); tryDo(g, { type: 'ramgear' }); }
-  playMonth(g, mode, h => { const t = h.shop.ram.rep; if (t.turn <= 4) left += t.left; if (t.turn >= 1 && t.turn <= 4 && (h.shop.hole > 0 || h.shop.late)) missed++; });
+  playMonth(g, mode, h => { const t = h.shop.ram.rep; if (t.turn >= 1 && t.turn <= 4) left += t.left; if (t.turn >= 1 && t.turn <= 4 && (h.shop.hole > 0 || h.shop.late)) missed++; });
   return { left, normal: g.shop.ram.normal.left, missed };
 }
-function monthMeasure(id, mode, games = 50, cash = 15000) {
-  const rs = Array.from({ length: games }, (_, i) => monthOne(i, id, mode, cash));
+function monthMeasure(id, mode, games = 50, cash = 15000, gear) {
+  const rs = Array.from({ length: games }, (_, i) => monthOne(i, id, mode, cash, false, gear === undefined ? mode === 'attentif' : gear));
   return { pc: Math.round(median(rs.map(r => 100 * r.left / r.normal))), missed: median(rs.map(r => r.missed)), left: Math.round(median(rs.map(r => r.left))), normal: Math.round(median(rs.map(r => r.normal))) };
 }
 // what the big machine adds to the month of an attentive player who buys it before the first evening
@@ -167,7 +167,61 @@ function choices(games = 50) {
   }
   return rows;
 }
-module.exports = { game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS };
+// ---- working as two (lot 3b) -----------------------------------------------------------------------
+const empCache = {};
+// the café on the screen that opens the chapter: the month played by somebody who touches nothing
+function atEmp(i, id, cash = 15000) {
+  const key = [i, id].join();
+  if (!empCache[key]) empCache[key] = JSON.stringify(playMonth(atRamadan(i, id, true, 30000), 'passif'));
+  const g = JSON.parse(empCache[key]);
+  g.cash = cash; g.acc.cash0 = cash;
+  return g;
+}
+// the choices of one week, one after the other, keeping what the forecast says is worth the most
+function empBest(g) {
+  const s = g.shop, M_ = s.emp;
+  for (const k of ['place', 'e2', 'e3', 'e4', 'e5', 'hours']) {
+    let top = null;
+    for (const v of E.EMP_VALUES[k]) {
+      if (!can(g, { type: 'empset', k, v })) continue;
+      const t = E.empTry(g, E.calm(g), k, v);
+      let w = t.left;
+      // an idea is paid once and serves every week after
+      if (k === 'e3' && v === 'try') w += t.bought * 0.9;
+      // a tired helper looks elsewhere: no second long week in a row below 3
+      if (k === 'hours' && v !== 'same') { if (M_.ran && M_.mood <= 3) continue; w -= 30; }
+      if (!top || w > top.w) top = { v, w };
+    }
+    if (top) E.apply(g, { type: 'empset', k, v: top.v });
+  }
+}
+// plays the chapter. who: a candidate or 'alone'. mode 'attentif' follows the forecasts, 'passif' touches nothing
+function playEmp(g, who, mode, seen, stop) {
+  for (let n = 0; n < 80 && g.shop && g.shop.emp && g.shop.emp.step !== 'done'; n++) {
+    const M_ = g.shop.emp, step = M_.step;
+    if (stop && stop()) break;
+    if (step === 'list') E.apply(g, { type: 'emptake', v: who });
+    else if (step === 'keep') E.apply(g, { type: 'emptake', v: 'keep' });
+    else if (step === 'gone') E.apply(g, { type: 'emptake', v: who === 'alone' ? 'alone' : 'list' });
+    else {
+      if (step === 'week' && mode === 'attentif' && M_.who) empBest(g);
+      E.apply(g, { type: 'empgo' });
+      if (seen && step === 'week') seen(g);
+    }
+  }
+  return g;
+}
+function empOne(i, id, who, mode) {
+  const g = atEmp(i, id), weeks = [];
+  playEmp(g, who, mode, h => weeks.push(h.shop.emp.rep));
+  const M_ = g.shop.emp;
+  return { weeks, won: M_.won, x: M_.base.x, mean: weeks.reduce((t, w) => t + w.left, 0) / weeks.length, two: M_.two.n ? M_.two.left / M_.two.n : 0, out: !g.shop };
+}
+function empMeasure(id, who, mode, games = 50) {
+  const rs = Array.from({ length: games }, (_, i) => empOne(i, id, who, mode));
+  return { won: rs.filter(r => r.won).length, at: median(rs.map(r => r.won || 99)), x: Math.round(median(rs.map(r => r.x))), mean: Math.round(median(rs.map(r => r.mean))), gain: Math.round(median(rs.map(r => r.mean - r.x))) };
+}
+module.exports = { game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
 
 if (require.main === module) {
   const games = +process.argv[2] || 50;
@@ -175,6 +229,12 @@ if (require.main === module) {
   for (const id of Object.keys(E.SHOPS)) for (const mode of ['passif', 'attentif']) { const m = monthMeasure(id, mode, games); console.log(`${id.padEnd(12)} ${mode.padEnd(9)} ${String(m.pc).padStart(4)} %  ${m.missed}  ${m.left} / ${m.normal}`); }
   console.log('grande machine sur le mois : ' + Object.keys(E.SHOPS).map(id => id + ' ' + machineGain(id, games)).join(', ') + ' (prix ' + E.SHOP.gear.machine.price + ')');
   if (process.argv[3] === 'mois') process.exit(0);
+  console.log('travailler à deux : local, embauche, joueur, parties au but, semaine du but (médiane), reste moyen - seul');
+  for (const id of Object.keys(E.SHOPS)) for (const who of ['alone', 'imane', 'hamza', 'driss']) for (const mode of who === 'alone' ? ['attentif'] : ['passif', 'attentif']) {
+    const m = empMeasure(id, who, mode, games);
+    console.log(`${id.padEnd(12)} ${who.padEnd(6)} ${mode.padEnd(9)} ${String(m.won).padStart(3)}/${games}  ${String(m.at).padStart(3)}  ${String(m.gain).padStart(6)}  (seul ${m.x})`);
+  }
+  if (process.argv[3] === 'deux') process.exit(0);
   console.log('local        joueur    ratées 2-8  caisse fin  gain semaines 4 / 8 / 12 / 14   rue   rejoint  sortis');
   for (const id of Object.keys(E.SHOPS)) for (const mode of ['passif', 'equipe', 'attentif']) {
     const m = measure(id, mode, games);

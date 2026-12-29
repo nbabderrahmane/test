@@ -9,6 +9,9 @@
 // evenings watched and six turns (the first evening, four weeks, the day after).
 // Hollow day: no new rule or explanation, no event, rival, round, notice or stage, and no decision never
 // taken before in that game (weekly and small goals are not counted as news).
+// The beginner profile (same games as the robot) watches every day to the end and reads everything, taking
+// 1.5 times as long over every text, report and sheet.
+// Working as two (lot 3b): Imane hired at rue Pelvoux, ten weeks played by the robot who follows the forecasts.
 // Minutes: every report read (10 s), 6 s a sheet, half of the days watched (32 s), half skipped (4 s). A week is a turn: typical day (10 s), report (10 s) and its sheets.
 // The newer scale adds the opening and the reading: every text never shown before in the game (figures aside)
 // at 180 words a minute, taken from the real screens. A newer hollow day has no rule, character message,
@@ -16,6 +19,7 @@
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { E, start, act } = require('./robot');
+const { playEmp } = require('./equilibre');
 const { FILE } = require('./engine');
 
 const SEEDS = 20, MAX_DAYS = 200;
@@ -83,6 +87,37 @@ function ramadan(g) {
   return { s, shots };
 }
 
+// working as two: every screen read, the sheets of the candidates, of each decision and of the account opened
+function together(g) {
+  const s = { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 }, shots = [];
+  const see = kind => shots.push([JSON.stringify(g), kind || null]);
+  for (let n = 0; n < 60 && g.shop && g.shop.emp && g.shop.emp.step !== 'done'; n++) {
+    const M = g.shop.emp, step = M.step;
+    see();
+    if (step === 'list') {
+      for (const w of ['imane', 'hamza', 'driss']) { see('e:who:' + w); s.sheets++; }
+      s.decisions++; E.apply(g, { type: 'emptake', v: 'imane' });
+    } else if (step === 'keep') { s.decisions++; E.apply(g, { type: 'emptake', v: 'keep' }); }
+    else if (step === 'gone') E.apply(g, { type: 'emptake', v: 'list' });
+    else {
+      if (step === 'week') {
+        s.days++; s.weeks++; see('r:notes');
+        for (const k of ['place', 'hours', 'e' + M.week]) if (E.EMP_VALUES[k] && (k[0] !== 'e' || (M.week >= 2 && M.week <= 5))) { see('e:d:' + k); s.sheets++; s.decisions++; }
+      }
+      if (step === 'rep') { see('e:acc'); see('r:notes'); s.sheets += 2; }
+      const before = M.step, week = M.week;
+      playOne(g);
+      if (g.shop && g.shop.emp.step === before && g.shop.emp.week === week) break;
+    }
+  }
+  return { s, shots };
+}
+// one week of the chapter as the robot plays it: its choices, then the button
+function playOne(g) {
+  let n = 0;
+  playEmp(g, 'imane', 'attentif', null, () => ++n > 1);
+}
+
 // one game: the figures of each stage
 function run(seed, opts) {
   const g = start(seed, seed % 2 ? 'car' : 'cart');
@@ -113,6 +148,8 @@ function run(seed, opts) {
   if (done && g.shop) {
     const month = ramadan(g);
     stages.push(month.s); days.push({ stage: 4, shots: month.shots, fresh: 1, ev: '' });
+    const two = together(g);
+    stages.push(two.s); days.push({ stage: 5, shots: two.shots, fresh: 1, ev: '' });
   }
   return { stages, days, done };
 }
@@ -156,6 +193,9 @@ async function opening(page) {
 
 const minutes = (s, visits) => ((s.days - s.weeks) * (SECONDS.report + (SECONDS.watched + SECONDS.skipped) / 2) + s.weeks * SECONDS.week + s.sheets * SECONDS.sheet +
   (visits ? SECONDS.visits : 0)) / 60;
+const SLOW = 1.5;   // the beginner
+const beginner = (s, visits) => ((s.days - s.weeks) * (SECONDS.report * SLOW + SECONDS.watched) + s.weeks * SECONDS.week * SLOW + s.sheets * SECONDS.sheet * SLOW +
+  (visits ? SECONDS.visits * SLOW : 0)) / 60 + s.words / WPM * SLOW;
 const spread = list => {
   const a = list.slice().sort((x, y) => x - y);
   return [a[0], a[a.length >> 1], a[a.length - 1]].map(v => Math.round(v)).join(' / ');
@@ -176,10 +216,11 @@ const row = cells => cells.map((c, i) => String(c).padEnd([8, 9, 14, 16, 14, 14,
     const games = Array.from({ length: SEEDS }, (_, i) => run(i + 1, { ...opts, lease: 'pelvoux' })), done = games.filter(x => x.done);
     for (const game of done) await read(page, game);
     const sum = x => x.stages.reduce((t, s) => Object.fromEntries(Object.keys(s).map(k => [k, t[k] + s[k]])), { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 });
-    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['total', sum]]) {
+    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['total', sum]]) {
       const s = done.map(pick), visits = label === '3 s1' || label === 'total', first = label === '1' || label === 'total';
       console.log(row([name, label, spread(s.map(x => x.days)), spread(s.map(x => x.decisions)), spread(s.map(x => x.sheets)), spread(s.map(x => x.hollow)), spread(s.map(x => x.hollowNew)),
         spread(s.map(x => minutes(x, visits))), spread(s.map(x => minutes(x, visits) + x.words / WPM + (first ? start_ / 60 : 0)))]));
+      if (name === 'robot') console.log(`        ${label} débutant : ${spread(s.map(x => beginner(x, visits) + (first ? start_ * SLOW / 60 : 0)))} min`);
     }
     console.log(`${name} : ${done.length}/${SEEDS} parties arrivées à la fin du lot (porte payée)`);
   }

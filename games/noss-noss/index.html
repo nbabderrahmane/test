@@ -151,14 +151,15 @@ label{font-size:14px;display:block}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;padding:6px}.week u{display:block;position:relative;height:70px;text-decoration:none;border-bottom:2px solid var(--nuit)}.week u i{position:absolute;bottom:0;left:15%;width:70%;border:2px solid var(--nuit)}.week .ok u i{background:var(--turq)}.week u s{position:absolute;left:0;width:100%;border-top:2px dashed var(--verm)}
 .acc{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin-top:4px;min-height:44px;font-weight:700}.acc span{min-width:0}.acc small{display:block;font-weight:400;font-size:12px;line-height:1.2}.acc b{white-space:nowrap;font-variant-numeric:tabular-nums}.acc.total{background:var(--nuit);color:var(--creme)}
 .anim .week>div{opacity:0;animation:pop .3s forwards;animation-delay:var(--d)}@keyframes pop{to{opacity:1}}
-.fold{display:flex;justify-content:center;gap:4px}.gs>[data-a^="pick"]{display:block;width:100%;margin-top:6px}
+.gs>[data-a=close]{margin-top:6px}.fold{display:flex;justify-content:center;gap:4px}.gs>[data-a^="pick"]{display:block;width:100%;margin-top:6px}
 button.card{box-shadow:none;text-align:left;font-weight:400;min-height:44px;width:100%}#wkmsg>b{float:right;text-decoration:underline}
-@media (max-height:620px){.week u{height:40px}.week.end u{height:28px}.gs .card,.gs>p{font-size:13px;line-height:1.15;margin:4px 0}#wkbar,#wkgot,#wkfood,#wkmsg,#forecast,#endmsg,#beforeafter{font-size:13px;line-height:1.15;padding-top:5px;padding-bottom:5px;margin:0}}
+@media (max-height:620px){.learn .row button{font-size:13px;line-height:1.15;padding:3px}.acc{margin-top:2px}.acc small.det{line-height:1.1}.week u{height:40px}.week.end u{height:28px}.gs .card,.gs>p{font-size:13px;line-height:1.15;margin:4px 0}#wkbar,#wkgot,#wkfood,#wkmsg,#forecast,#endmsg,#beforeafter{font-size:13px;line-height:1.15;padding-top:5px;padding-bottom:5px;margin:0}}
 .fold i{background:var(--creme);position:relative;font-style:normal;border:2px solid var(--nuit);width:32px;padding:8px 0;text-align:center;animation:fold 1.6s forwards;animation-delay:.4s}@keyframes fold{to{transform:translateX(calc((4 - var(--d)) * 36px))}}@media (prefers-reduced-motion:reduce){.anim .week>div{opacity:1;animation:none}.fold i{animation:none}}
 .cmp{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.cmp th,.cmp td{border-bottom:1px solid var(--turq);padding:2px 3px;text-align:center}.cmp td:first-child{text-align:left}
 @media (max-height:620px){.gs .line>span{font-size:14px;line-height:1.15}.gs h2{margin:0}.gs p{margin:2px 0}#need,#need .bar,#bar,#bar .bar{font-size:13px;line-height:1.15}#jar{font-size:13px}#sheet .rule{font-size:12px}#door{font-size:12px}.week u{height:44px}#sheet .line.debt button{font-size:13px}.sum.prod{font-size:13px}#margin small{margin-left:6px}#sheet .line .sub{font-size:12px;line-height:1.15;display:inline-block}.pubs{gap:4px}#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}.jars{padding:2px}.acts button{min-height:46px}.tight{display:none}#sheet .scene.map{height:72px}#spotcard{font-size:13px;line-height:1.15}#goal small{display:none}#decision{min-height:0;margin:-3px 0}#movecost{font-size:13px;line-height:1.2}#away{margin:-5px 0}#note,#away,#goal,#start,#loss{font-size:13px;line-height:1.2}.money{font-size:13px}.money .coffees{font-size:12px}.money .detail{display:none}.money{line-height:1.15;padding:2px 9px}.money .total{font-size:15px}.flow{padding:1px 4px}.flow b{font-size:17px}.scene.eve+h2{display:none}.next>button{font-size:13px}#effect,#ad,#share{font-size:13px;line-height:1.2}.cup{font-size:12px}.gaugebar{height:6px;margin-top:2px}.msg b{display:inline;margin-right:4px}}
 .gs.ram>button,.ram>.gs{display:block;width:100%;margin-top:6px}.ram>.rpick,.ram>.ropt{margin-top:5px}.ram p{margin:4px 0}
 .rpick small,.ropt small{display:block;line-height:1.2}button.rpick{min-height:48px;line-height:1.15;padding:3px 10px}button.ropt{line-height:1.15;padding:3px 8px}
+.week .lt{display:block;font-size:12px;line-height:1.1}.why{display:block;font-weight:700}.ram>.acc{cursor:default}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}.rgrid button{font-size:13px;padding:3px 6px}.rgrid small{font-size:12px}
 #ramnote>b{float:right;text-decoration:underline}
 .rphases{display:flex;flex-direction:column;gap:6px}.rph{opacity:0;animation:pop .4s forwards;animation-delay:var(--d);line-height:1.2}@media (prefers-reduced-motion:reduce){.rph{opacity:1;animation:none}}
@@ -167,7 +168,8 @@ i.p0,i.p1,i.p2{display:block;border:1px solid var(--nuit)}i.p0{background:var(--
 .rchart{display:flex;margin:0 -8px;padding:4px 0;background:var(--creme);color:var(--nuit);flex:none}.rchart button{flex:1;min-width:44px;border:0;box-shadow:none;background:none;padding:2px 4px;font-size:12px}.rchart button.sel{outline:2px solid var(--nuit);outline-offset:-2px}
 .rchart u{display:flex;flex-direction:column;justify-content:flex-end;height:78px;text-decoration:none;border-bottom:2px solid var(--nuit)}.rchart u i{width:100%;flex:none}.rchart em{font-style:normal;font-size:11px;margin-bottom:4px}.rchart small{display:block}
 .rkey{display:flex;gap:10px;flex-wrap:wrap}
-@media (max-height:620px){.rchart u{height:44px}#main .rpick,#main .ropt{font-size:14px}#main .rpick small,#main .ropt small{font-size:12px}button.rpick{min-height:44px}#ramnote,#ramcalc,#ramann,.rph{font-size:13px;line-height:1.15;padding-top:4px;padding-bottom:4px}.gs.ram p{font-size:13px;line-height:1.15}.gs.ram>button{margin-top:4px}.gs.ram button.ropt small{font-size:12px}.rdish{margin:2px 0}.cmp{font-size:12px}}
+@media (max-height:620px){#wkbar.goal,#wkbar.goal~*{line-height:1.15;padding-top:2px;padding-bottom:2px}}
+@media (max-height:620px){#mood,#empcalc,#need{font-size:13px;line-height:1.15;padding-top:4px;padding-bottom:4px;margin:0}#empcalc{line-height:1.2}.week .lt{font-size:11px}.rchart u{height:44px}#main .rpick,#main .ropt{font-size:14px}#main .rpick small,#main .ropt small{font-size:12px}button.rpick{min-height:44px}#ramnote,#ramcalc,#ramann,.rph{font-size:13px;line-height:1.15;padding-top:4px;padding-bottom:4px}.gs.ram p{font-size:13px;line-height:1.15}.gs.ram>button{margin-top:4px}.gs.ram button.ropt small{font-size:12px}.rdish{margin:2px 0}.cmp{font-size:12px}}
 </style>
 </head>
 <body>
@@ -293,6 +295,7 @@ var TXT = {
   shopRecBefore: 'Avant : {x} clients pour payer',
   shopRecAfter: 'Après : {x} clients pour payer',
   shopRecPlan: 'Prévu : environ {x} DH de plus par semaine.',
+  shopNeverPays: 'Ici, elle ne se rembourse pas.',
   shopRecGot: 'Constaté : {x} DH de plus cette semaine.',
   shopRecLost: 'Constaté : {x} DH perdus cette semaine.',
   shopRecZero: 'Constaté : ni gagné ni perdu cette semaine.',
@@ -456,6 +459,16 @@ var TXT = {
   shopGoalCount: 'Semaines payées de suite : {x} sur {y}',
   shopGoalOne: 'Encore une. Ne change pas tout d’un coup.',
   shopGoalReset: 'La série repart de zéro, pas ton café. On recommence.',
+  shopWonTitle: '{x} semaines de suite !',
+  shopWonYas: 'Ta porte se paie, semaine après semaine. C’est gagné.',
+  shopWonStreet: 'Nouveau but d’ici la semaine {y} : ce que te rapportait la rue, {x} DH par semaine.',
+  shopWonBtn: 'Continuer',
+  shopStreetGoal: 'But : {x} DH par semaine, comme dans la rue.',
+  shopStreetDone: '✓ Tu gagnes autant que dans la rue.',
+  shopStreetNow: 'La rue te rapportait {x} DH par semaine.',
+  shopWkTitleOf: 'Semaine {x} sur {y}',
+  shopHelpRich: 'Ta caisse va bien, mais ta salle est vide. Je viens t’aider.',
+  shopHelpThree: 'Et trois bonnes semaines suffiront.',
   shopHelpOffer: 'Je vois que c’est dur. Je viens t’aider en salle, et trois bonnes semaines suffiront.',
   shopHelpYas: 'On regarde les comptes ensemble. Commence par la ligne la plus lourde.',
   shopEndTitle: 'Ta porte est payée',
@@ -507,6 +520,8 @@ var TXT = {
   ramOpenBtn: 'Préparer le mois',
   ramEndTitle: 'Ton mois de Ramadan',
   ramEndPlan: 'Prévu : environ {x} DH pour toi.',
+  ramEndPlanShort: 'Prévu : il te manquerait environ {x} DH.',
+  ramEveHourNote: 'L’heure choisie ici ne vaut que pour la veille de l’Aïd.',
   ramEndGot: 'Constaté : {x} DH pour toi.',
   ramEndGotShort: 'Constaté : il t’a manqué {x} DH.',
   ramEndLearned: 'Le loyer ne bouge pas. On le prévoit avant que les ventes changent.',
@@ -550,6 +565,7 @@ var TXT = {
   ramMenuBoth: 'Les deux',
   ramMenuBothCost: 'Préparation : {a} DH par soir',
   ramMenuBothPlan: 'Prévu : {x} DH de plus par semaine',
+  ramMenuPlanLess: 'Prévu : {x} DH de moins par semaine',
   ramMenuNone: 'Pas de plat du soir',
   ramMenuNoneCost: 'Rien à payer, rien à jeter',
   ramMenuNonePlan: 'Prévu : ta carte reste la même',
@@ -661,13 +677,14 @@ var TXT = {
   ramCakeNote: 'Payés maintenant, vendus la semaine prochaine. Les restes sont perdus.',
   ramCakeBig: 'Grosse commande',
   ramCakeBigCost: 'À payer maintenant : {x} DH',
-  ramCakeBigPlan: 'Prévu : {y} DH gagnés en R4',
+  ramCakeBigPlan: 'Prévu : {y} DH gagnés en semaine 4',
   ramCakeSmall: 'Petite commande',
   ramCakeSmallCost: 'À payer maintenant : {x} DH',
-  ramCakeSmallPlan: 'Prévu : {y} DH gagnés en R4',
+  ramCakeSmallPlan: 'Prévu : {y} DH gagnés en semaine 4',
+  ramCakeLossPlan: 'Prévu : {y} DH perdus en semaine 4',
   ramCakeNone: 'Pas de gâteaux',
   ramCakeNoneCost: 'Rien à payer',
-  ramCakeNonePlan: 'Prévu : rien de plus en R4',
+  ramCakeNonePlan: 'Prévu : rien de plus en semaine 4',
   ramCakePaid: 'Gâteaux payés : {x} DH. Tu les vendras la semaine prochaine.',
   ramCakeSkip: 'Pas de gâteaux commandés. Rien à payer.',
   ramR4Ann: 'La veille de l’Aïd sera ton plus gros soir. Le jour de l’Aïd, on ferme.',
@@ -710,6 +727,14 @@ var TXT = {
   ramTiredWarn: 'Deux semaines jusqu’à l’aube. Si tu continues, tu serviras 15 % moins vite.',
   ramTiredNow: 'La fatigue est là. Cette semaine, tu sers 15 % moins vite.',
   ramTiredGot: 'Fatigue : service 15 % plus lent. {x} clients sont repartis.',
+  ramWhyHours: 'Peu de monde à ces heures, ici : l’électricité coûte plus.',
+  ramWhyFood: 'Ici, peu de gens en prennent : le reste est jeté.',
+  ramWhyQty: 'Trop pour ta salle : le reste est jeté.',
+  ramWhyTake: 'Ici, peu de gens emportent : les gobelets coûtent.',
+  ramWhyPot: 'Ici on boit un verre et on part : la théière rend moins.',
+  ramWhyLater: 'Ici, les gens ne sortent pas plus tard.',
+  ramWhyCake: 'Ici, peu de gâteaux de l’Aïd partent : le reste est perdu.',
+  ramWhyAfter: 'Ce moment-là, peu de monde sort : ouvrir coûte plus.',
   ramTiredNone: 'Fatigue : service 15 % plus lent. Personne n’est reparti.',
   ramEveTitle: 'La veille de l’Aïd',
   ramEveForecast: 'Prévu : environ {x} clients ce soir.',
@@ -766,6 +791,321 @@ var TXT = {
   ramBackTwo: 'Le loyer reste le même pendant le mois.',
   ramBackThree: 'Rien n’est vendu de jour. On ouvre après le ftour.',
   ramBackBtn: 'Voir le chapitre'
+ },
+ // lot 3b "working as two": textes-lot-3b.md, word for word
+ emp: {
+  // missing from textes-lot-3b: headings of three decisions
+  empHeadE3: 'Son idée', empHeadE4: 'Tes deux jours', empHeadE5: 'L’offre de Hajj Larbi',
+  empOpenTitle: 'Travailler à deux',
+  empOpenProblem: 'Tu sers, tu encaisses, tu nettoies. La file s’en va.',
+  empOpenGoal: 'But : 4 semaines de suite à plus de {x} DH pour toi, salaire payé.',
+  empOpenBaseH: '{x} DH, c’est ce qui te restait seul, en moyenne sur tes 4 dernières semaines normales.',
+  empOpenBaseF: '{x} DH, c’est ce qui te restait seule, en moyenne sur tes 4 dernières semaines normales.',
+  empOpenTime: 'On se donne 10 semaines. Ensuite ton café continue, et on regarde ce qui a manqué.',
+  empOpenBtn: 'Faire le calcul',
+  empGoalCount: 'Semaines réussies de suite : {x} sur 4',
+  empGoalUp: 'Au-dessus de {x} DH : la semaine compte.',
+  empGoalDown: 'Pas au-dessus de {x} DH : retour à zéro.',
+  empGoalDone: 'Quatre semaines de suite. À deux, ton café gagne plus qu’avant.',
+  empEndTitle: 'Seul et à deux',
+  empEndTitleF: 'Seule et à deux',
+  empEndColAloneH: 'Seul',
+  empEndColAloneF: 'Seule',
+  empEndColTwo: 'À deux',
+  empEndColNote: 'Une semaine en moyenne, ligne par ligne.',
+  empEndLesson: 'Un salaire coûte toutes les semaines. Il rapporte seulement s’il fait entrer plus de clients qu’il ne coûte.',
+  empEndWon: 'But atteint. Les clients servis en plus ont payé le salaire, et il te reste davantage.',
+  empEndLost: 'But pas encore atteint. Ton café tient, et tu sais quelle ligne regarder.',
+  empEndWhyQueue: 'Ce qui a manqué : la file. Trop de gens repartaient encore.',
+  empEndWhyPay: 'Ce qui a manqué : des clients. Ceux en plus ne payaient pas le salaire.',
+  empEndWhyRow: 'Ce qui a manqué : la régularité. Il fallait 4 bonnes semaines de suite.',
+  empEndNoneH: 'Tu as continué seul. Pas de salaire à payer, mais la file est restée.',
+  empEndNoneF: 'Tu as continué seule. Pas de salaire à payer, mais la file est restée.',
+  empEndNoneGoal: 'Sans aide, le but n’était pas possible. Ton café reste ouvert.',
+  empEndBtn: 'Voir la suite',
+  empNextTitle: 'La suite arrive',
+  empNextText: 'Bientôt : la chaîne en face',
+  empNextBtn: 'Continuer à jouer',
+  empCalcTitle: 'Avant d’embaucher',
+  empCalcMaxH: 'Seul, tu sers au plus {a} clients par jour.',
+  empCalcMaxF: 'Seule, tu sers au plus {a} clients par jour.',
+  empCalcLost: 'La semaine dernière, environ {b} clients par jour sont repartis sans attendre.',
+  empCalcCost: 'Un salaire, c’est une charge fixe de plus : {c} DH par semaine, que tu vendes ou non.',
+  empCalcBefore: 'Sans salaire, ton loyer était payé à partir de {d} clients par semaine.',
+  empCalcAfter: 'Avec ce salaire, il en faut {e}.',
+  empCalcNeed: 'Pour que ça vaille le coup, il faut servir au moins {a} clients de plus par semaine.',
+  empCalcHave: 'Tu en perds environ {x} par semaine. Ces clients-là, quelqu’un peut les servir.',
+  empCalcHaveLow: 'Tu en perds environ {x} par semaine. C’est juste. Choisis bien, et regarde chaque bilan.',
+  empCalcHalf: 'La première semaine est un essai : le salaire est à moitié.',
+  empCalcFree: 'Après l’essai, tu gardes ou tu arrêtes. Arrêter ne coûte rien.',
+  empCalcBtn: 'Voir les candidats',
+  empListTitle: 'Qui prendre à l’essai ?',
+  empListNote: 'Chacun a une force et un défaut. Lis les deux avant de choisir.',
+  empImaneName: 'Imane',
+  empImaneSay: 'Je suis lente au début, chef. Je préfère te le dire. Après, j’apprends vite.',
+  empImanePay: '{s} DH par semaine',
+  empImaneGain: 'Sert 40 % de clients en plus',
+  empImaneGrow: 'Puis +5 % par semaine, 4 semaines',
+  empImaneFlaw: 'Lente la première semaine',
+  empHamzaName: 'Hamza',
+  empHamzaSay: 'Je vais vite, chef. Le matin, des fois j’arrive en retard. Je le dis avant.',
+  empHamzaPay: '{s} DH par semaine',
+  empHamzaGain: 'Sert 60 % de clients en plus',
+  empHamzaNow: 'Dès la première semaine',
+  empHamzaFlaw: 'En retard 1 matin sur 4 : sans lui',
+  empDrissName: 'Si Driss',
+  empDrissSay: 'J’ai longtemps servi en salle, chef. Les gens reviennent. Le comptoir, ce n’est pas pour moi.',
+  empDrissPay: '{s} DH par semaine',
+  empDrissGain: 'Sert 30 % de clients en plus',
+  empDrissRegular: 'Ramène 1 habitué de plus par semaine',
+  empDrissFlaw: 'En salle seulement',
+  empBtnTry: 'Prendre à l’essai',
+  empTryCost: '1re semaine : {x} DH',
+  empTryPlan: 'Prévu : {y} clients servis',
+  empBtnAloneH: 'Continuer seul',
+  empBtnAloneF: 'Continuer seule',
+  empAloneCost: 'Aucun salaire à payer',
+  empAlonePlan: 'Prévu : la file reste',
+  empAloneWarn: 'Sans aide, la file reste, et le but du chapitre n’est pas possible. C’est toi qui décides.',
+  empAloneOkH: 'Rester seul',
+  empAloneOkF: 'Rester seule',
+  empAloneBack: 'Revoir les candidats',
+  empAloneWeek: '{x} clients sont repartis : la file était longue.',
+  empAloneLater: 'Tu peux revoir les candidats après n’importe quel bilan.',
+  empStartImane: 'Bonjour chef. Montre-moi la machine, je note tout.',
+  empStartHamza: 'Salut chef. Je commence par où ? Le comptoir ? J’y suis.',
+  empStartDriss: 'Bonjour chef. Je regarde d’abord la salle. Ensuite, on sert.',
+  empTrialWeek: 'Semaine d’essai : salaire à moitié.',
+  empKeepTitle: 'Fin de l’essai',
+  empKeepSum: 'Avec {nom}, tu as servi {x} clients de plus. Le salaire entier sera de {s} DH par semaine.',
+  empKeepSlowImane: 'C’était sa première semaine. Imane sera plus rapide les quatre prochaines.',
+  empKeepLateHamza: 'Les matins en retard sont marqués sur les barres. Regarde-les avant de choisir.',
+  empKeepRegDriss: 'Si Driss a déjà un habitué avec lui. Il en viendra un autre chaque semaine.',
+  empKeepAskImane: 'Chef, j’ai été lente. Je sais où. Tu me gardes ?',
+  empKeepAskHamza: 'Alors chef, on continue ensemble ? Dis-moi franchement.',
+  empKeepAskDriss: 'C’est à toi de voir, chef. Compte d’abord, réponds après.',
+  empBtnKeep: 'Garder {nom}',
+  empKeepCost: 'Salaire : {s} DH par semaine',
+  empKeepPlan: 'Prévu : {x} DH pour toi',
+  empBtnPart: 'Se séparer',
+  empPartCost: 'Rien à payer',
+  empPartPlan: 'Prévu : tu peux en essayer un autre',
+  empKeptImane: 'Merci chef. Demain je viens tôt, je veux revoir la machine.',
+  empKeptHamza: 'Merci chef. On va la faire avancer, cette file.',
+  empKeptDriss: 'Avec plaisir, chef. Je connais déjà deux ou trois visages.',
+  empPartImane: 'Je comprends, chef. Bonne continuation.',
+  empPartHamza: 'D’accord chef. Merci pour l’essai. Bonne continuation.',
+  empPartDriss: 'Je comprends, chef. Je vous souhaite une bonne continuation.',
+  empPartAfter: 'Essayer puis arrêter, c’est permis. Tu veux voir les autres ?',
+  empPartOther: 'Voir les candidats',
+  empPlaceTitle: 'Où travaille {nom} ?',
+  empCounter: 'Au comptoir',
+  empCounterCost: 'Rien à payer en plus',
+  empCounterPlan: 'Prévu : {x} clients servis',
+  empRoom: 'En salle',
+  empRoomCost: 'Rien à payer en plus',
+  empRoomPlan: 'Prévu : {x} DH, les gens reviennent',
+  empCounterNoDriss: 'Si Driss : en salle seulement',
+  empHoursTitle: 'Quelles heures ?',
+  empEarly: 'Ouvrir 1 h plus tôt',
+  empEarlyCost: 'Électricité : +{x} DH, fatigue',
+  empEarlyPlan: 'Prévu : {y} clients de plus',
+  empLate: 'Fermer 1 h plus tard',
+  empLateCost: 'Électricité : +{x} DH, fatigue',
+  empLatePlan: 'Prévu : {y} clients de plus',
+  empSame: 'Mêmes heures',
+  empSameCost: 'Rien à payer en plus',
+  empSamePlan: 'Prévu : {nom} souffle',
+  empSumTitle: 'Ta semaine à deux',
+  empCounterGood: 'Au comptoir, la file a avancé. Tu as servi plus de monde.',
+  empCounterBad: 'Au comptoir, il n’y avait pas de file. En salle, l’aide aurait mieux servi.',
+  empRoomGood: 'En salle, les gens sont restés et ont repris quelque chose.',
+  empRoomBad: 'En salle, les tables allaient bien, mais la file est repartie.',
+  empEarlyGood: 'L’heure du matin a rapporté plus que l’électricité.',
+  empEarlyBad: 'Tôt le matin, peu de monde. L’heure a coûté plus qu’elle n’a rapporté.',
+  empLateGood: 'L’heure du soir a rapporté plus que l’électricité.',
+  empLateBad: 'Tard le soir, la salle était presque vide. L’heure a coûté trop.',
+  empSameGood: 'Mêmes heures : rien à payer en plus, et peu de clients manqués.',
+  empSameBad: 'Mêmes heures, mais des gens ont trouvé la porte fermée.',
+  empE2AnnSoumaya: 'La semaine prochaine, gros arrivage à la joutia. Un matin, ta rue sera pleine.',
+  empE2AnnPelvoux: 'La semaine prochaine, fête à l’école d’à côté. Un matin, parents et profs passeront.',
+  empE2AnnCalif: 'La semaine prochaine, un car de supporters s’arrête sur le boulevard un matin.',
+  empE2SouA: 'Je viens de la joutia. Un café vite, mon frère garde mes affaires.',
+  empE2SouB: 'On est cinq. Tu peux nous faire ça ensemble ?',
+  empE2PelA: 'La sortie est dans dix minutes. Un café avant les enfants, s’il te plaît.',
+  empE2PelB: 'Deux noss-noss et une eau. Les petits attendent dehors.',
+  empE2CalA: 'Le car repart dans un quart d’heure. On est toute une rangée.',
+  empE2CalB: 'Des cafés à emporter, c’est possible ? On paie un par un.',
+  empE2Ask: 'Ce matin-là, une personne tient la caisse, l’autre prépare. Qui fait quoi ?',
+  empE2SayImane: 'Chef, je sais rendre la monnaie vite. La machine, je la connais moins.',
+  empE2SayHamza: 'Je peux faire les deux, chef. Mais choisis maintenant, pas ce matin-là.',
+  empE2SayDriss: 'La caisse pour un matin, d’accord. Le comptoir toute la semaine, non.',
+  empE2Me: 'Je tiens la caisse',
+  empE2MeCost: '{nom} prépare les boissons',
+  empE2MePlan: 'Prévu : {x} clients servis',
+  empE2Them: '{nom} à la caisse',
+  empE2ThemCost: 'Tu prépares les boissons',
+  empE2ThemPlan: 'Prévu : {y} clients servis',
+  empE2MeGood: 'Tu as tenu la caisse et {nom} a préparé. La file a bien avancé.',
+  empE2MeBad: 'Tu as tenu la caisse, et les boissons ont pris du retard. Des gens sont partis.',
+  empE2ThemGood: '{nom} à la caisse, toi à la machine : les boissons sont sorties vite.',
+  empE2ThemBad: '{nom} à la caisse : la monnaie a pris du temps, et la file a attendu.',
+  empE3Ann: '{nom} a une idée. Vous en parlez la semaine prochaine.',
+  empE3Imane1: 'Chef, on oublie des commandes quand il y a du monde. Je l’ai compté.',
+  empE3Imane2: 'Une ardoise près de la machine. On écrit, on sert, on efface.',
+  empE3Hamza1: 'Chef, des gens passent pressés. Ils voient la file et continuent.',
+  empE3Hamza2: 'Je vends à la fenêtre. Café à la main, ils ne rentrent même pas.',
+  empE3Driss1: 'Chef, certains viennent chaque matin. Ils trouvent leur table prise.',
+  empE3Driss2: 'Gardons-leur une table le matin. Un habitué content en amène un autre.',
+  empE3Try: 'Essayer l’idée',
+  empE3BoardCost: 'L’ardoise : {x} DH, une fois',
+  empE3BoardPlan: 'Prévu : moins d’oublis, {y} DH',
+  empE3WindowCost: 'Gobelets en plus : {x} DH',
+  empE3WindowPlan: 'Prévu : {y} clients de plus',
+  empE3TableCost: 'Une table gardée le matin',
+  empE3TablePlan: 'Prévu : {y} habitués de plus',
+  empE3Skip: 'Pas maintenant',
+  empE3SkipCost: 'Rien à payer',
+  empE3SkipPlan: 'Prévu : comme la semaine d’avant',
+  empE3YesImane: 'Merci chef. Je l’installe ce soir.',
+  empE3YesHamza: 'Super. J’ouvre la fenêtre dès demain.',
+  empE3YesDriss: 'Bien. Je sais déjà pour qui est la table.',
+  empE3NoImane: 'D’accord chef. Je garde les commandes en tête.',
+  empE3NoHamza: 'Pas de souci, chef. L’idée reste là.',
+  empE3NoDriss: 'Comme vous voulez, chef. On en reparlera.',
+  empE3BoardGood: 'L’ardoise marche : moins d’oublis, et moins de boissons refaites.',
+  empE3BoardBad: 'L’ardoise a peu servi cette semaine : il n’y avait pas assez de commandes à la fois.',
+  empE3WindowGood: 'La fenêtre marche : des passants ont acheté sans entrer.',
+  empE3WindowBad: 'La fenêtre a peu vendu. Les gobelets ont coûté plus que les ventes en plus.',
+  empE3TableGood: 'La table gardée plaît. Tes habitués sont revenus, et pas seuls.',
+  empE3TableBad: 'La table est restée vide des heures, et des clients cherchaient une place.',
+  empE3SkipGood: 'Tu as attendu. Cette semaine, l’idée n’aurait pas payé son coût.',
+  empE3SkipBad: 'Tu as attendu, et cette idée aurait aidé cette semaine.',
+  empE4Ann: 'Tu as mauvaise mine. La semaine prochaine, repose-toi deux jours, je te le dis.',
+  empE4Ann2: 'Prépare ces deux jours : café fermé, ou {nom} avec la clé.',
+  empE4Scene1: 'Reste au lit. Je t’apporte de la soupe.',
+  empE4KeyImane: 'Chef, je peux tenir. J’irai moins vite sans toi. Je préfère te le dire.',
+  empE4KeyHamza: 'Repose-toi, chef. Je viens pour l’ouverture. Si j’ai du retard, je préviens.',
+  empE4KeyDriss: 'Soignez-vous, chef. La salle, je la connais. La file ira doucement.',
+  empE4Close: 'Fermer 2 jours',
+  empE4CloseCost: 'Aucune vente, loyer à payer',
+  empE4ClosePlan: 'Prévu : {x} DH cette semaine',
+  empE4Key: 'Confier la clé',
+  empE4KeyCost: '{nom} tient sans toi',
+  empE4KeyPlan: 'Prévu : {y} DH cette semaine',
+  empE4CloseGood: 'Fermer était sage : ces deux jours n’auraient pas rapporté assez.',
+  empE4CloseBad: 'Fermé, tu as payé le loyer sans rien vendre. Avec la clé, il te restait plus.',
+  empE4KeyGood: '{nom} a tenu le café. Les ventes de ces deux jours sont là.',
+  empE4KeyBad: '{nom} a tenu, mais à sa vitesse il y a eu trop peu de ventes pour ce que ça a coûté.',
+  empE4BackImane: 'Tout est noté, chef : les ventes, et le lait qui reste.',
+  empE4BackHamza: 'Ça a tourné, chef. Je suis content que tu sois debout.',
+  empE4BackDriss: 'Vos habitués ont demandé de vos nouvelles, chef.',
+  empE4Alone: 'Malade : le café ferme 2 jours.',
+  empE4AnnAlone: 'Tu as mauvaise mine. La semaine prochaine, ferme deux jours et repose-toi.',
+  empE5Ann: 'Hajj Larbi cherche quelqu’un. Il a regardé travailler {nom}.',
+  empE5Larbi1: 'Je ne fais rien en cachette. Je propose {x} DH de plus par semaine à {nom}.',
+  empE5Larbi2: 'C’est {nom} qui décide avec toi. Tu as la semaine pour répondre.',
+  empE5Imane: 'Chef, je préfère rester. Mais {x} DH, pour moi, ça compte.',
+  empE5Hamza: 'Je te le dis direct, chef : je reste si tu peux suivre.',
+  empE5Driss: 'Je ne veux pas vous presser, chef. Faites vos comptes.',
+  empE5Match: 'Payer {x} DH de plus',
+  empE5MatchCost: 'Salaire : {s} DH par semaine',
+  empE5MatchPlan: 'Prévu : {y} DH pour toi',
+  empE5Let: 'Laisser partir',
+  empE5LetCost: 'Puis un nouvel essai, à moitié prix',
+  empE5LetPlan: 'Prévu : une semaine d’adaptation',
+  empE5Stay: '{nom} reste. Ton seuil monte un peu : regarde-le sur la barre.',
+  empE5MatchGood: 'Garder {nom} valait ces {x} DH : les clients en plus les paient.',
+  empE5MatchBad: '{nom} reste, mais ce nouveau salaire mange ce que l’aide te rapporte.',
+  empE5LetGood: 'Laisser partir a protégé ton compte. Le nouvel essai coûte moins.',
+  empE5LetBad: 'Sans {nom}, la file est revenue. Le temps de reprendre quelqu’un, tu as perdu.',
+  empE5ByeImane: 'Je comprends, chef. J’ai appris ici. Bonne continuation.',
+  empE5ByeHamza: 'Pas de souci, chef. Merci pour tout. Bonne continuation.',
+  empE5ByeDriss: 'Je comprends, chef. Ce fut un plaisir. Bonne continuation.',
+  empMoodTitle: '{nom}, moral : {x} sur 5',
+  empMood5: 'En pleine forme',
+  empMood4: 'Ça va bien',
+  empMood3: 'Ça va',
+  empMood2: 'La fatigue monte',
+  empMood1: 'Pense à partir',
+  empMoodRule: 'Des heures en plus deux semaines de suite, et le moral baisse. Une semaine normale l’aide.',
+  empMoodIdea: 'Essayer son idée, ça fait aussi monter le moral.',
+  empMoodWarnBtn: 'Attention : le moral va baisser',
+  empMoodDownImane: 'Chef, deux semaines longues. Je commence à fatiguer.',
+  empMoodDownHamza: 'Chef, je tiens, mais les longues journées pèsent.',
+  empMoodDownDriss: 'Chef, mes jambes sentent les longues journées.',
+  empLeaveImane: 'Chef, je préfère te le dire : je cherche ailleurs. Il me reste une semaine à décider.',
+  empLeaveHamza: 'Chef, je suis à bout. Je cherche ailleurs. Cette semaine, ça peut encore changer.',
+  empLeaveDriss: 'Chef, je cherche ailleurs. Je vous préviens une semaine avant.',
+  empLeaveHow: 'Une semaine sans heure en plus, et {nom} peut rester.',
+  empUpImane: 'Ça va mieux, chef. Je reste.',
+  empUpHamza: 'J’ai dormi, chef. Je reste, on continue.',
+  empUpDriss: 'Cette semaine était juste, chef. Je reste.',
+  empUpSmall: '{nom} : le moral remonte.',
+  empQuitImane: 'Chef, je m’arrête là, comme je te l’avais dit. Bonne continuation.',
+  empQuitHamza: 'Je m’arrête, chef. Merci pour le travail. Bonne continuation.',
+  empQuitDriss: 'Je m’arrête ici, chef. Je vous souhaite une bonne continuation.',
+  empQuitAfter: 'Tu peux prendre quelqu’un à l’essai, ou souffler une semaine.',
+  empLateAnnOne: 'Chef, la semaine prochaine, un matin, j’aurai du retard.',
+  empLateAnnTwo: 'Chef, la semaine prochaine, deux matins, j’aurai du retard.',
+  empLateNoteH: 'Ces matins-là, tu sers seul.',
+  empLateNoteF: 'Ces matins-là, tu sers seule.',
+  empLateBar: 'Retard',
+  empLateGot: 'Retard de Hamza : {x} clients sont repartis.',
+  empLateGotNone: 'Retard de Hamza : personne n’est reparti.',
+  empLateSorry: 'Désolé pour le retard, chef. Je prends la file.',
+  empRegNew: 'Je vous présente un ancien client à moi. Il veut son café ici.',
+  empRegWeek: 'Un habitué de plus grâce à Si Driss.',
+  empRegCount: 'Habitués venus avec Si Driss : {x}',
+  empRegClient: 'Si Driss m’a dit qu’il travaillait ici. Alors me voilà.',
+  empRegLeft: 'Si Driss est parti : ses habitués viendront moins.',
+  empLearn1: 'Chef, j’ai compris la machine. Je vais déjà un peu plus vite.',
+  empLearn2: 'Je connais les prix par cœur. La monnaie va plus vite.',
+  empLearn3: 'Je prépare les verres avant le monde. Ça change tout.',
+  empLearn4: 'Maintenant je sais qui prend quoi, chef. Je commence avant qu’on parle.',
+  empLearnRow: 'Imane apprend : +5 % de clients servis',
+  empAccPay: '− Salaire',
+  empAccPayHelp: 'Ce que tu paies à {nom}. Il tombe chaque semaine, même calme.',
+  empAccPayHalf: 'Essai : salaire à moitié, {x} DH',
+  empAccPayNone: 'Aucun salaire cette semaine',
+  empAccLeftHelp: 'Les ventes, moins les quatre lignes de dépenses.',
+  empBarNeed: 'Loyer et salaire payés à partir de {x} clients par semaine.',
+  empBarPaid: 'Loyer et salaire payés. {x} DH pour toi.',
+  empCashWarn: 'Ta caisse risque de ne pas payer {nom} la semaine prochaine. Il manquerait {x} DH.',
+  empCashWarn2: 'Cette semaine compte : si la caisse remonte, {nom} reste.',
+  empCashSafe: 'C’est bon, la caisse peut payer le salaire.',
+  empCashStop: 'La caisse ne peut pas payer une semaine de plus. {nom} s’arrête là. Tu ne dois rien.',
+  empCashByeImane: 'Je comprends, chef. Tu as fait ce que tu pouvais. Bonne continuation.',
+  empCashByeHamza: 'Ça arrive, chef. Merci pour ces semaines. Bonne continuation.',
+  empCashByeDriss: 'Je comprends, chef. Merci pour ces semaines. Bonne continuation.',
+  empCalmAnn: 'Maintenant, cinq semaines calmes. C’est là que le but se joue.',
+  empCalmWeek: 'Semaine calme : la place et les heures.',
+  empE6Hour: 'Et toi, tu gagnes combien de l’heure ?',
+  empE6Note: 'Pas la peine de répondre aujourd’hui. On en reparle bientôt.',
+  empE6Btn: 'J’y penserai',
+  empTalkImane1: 'Chef, la machine fait un bruit. Je préfère te le dire.',
+  empTalkImane2: 'La file grossit tôt le matin. Après, ça se calme.',
+  empTalkImane3: 'La table près de la porte reste vide. Il y a de la place pour plus de monde.',
+  empTalkImane4: 'Trois clients viennent chaque jour à la même heure. Je prépare avant.',
+  empTalkImane5: 'Quand le lait est prêt avant le monde, personne n’attend.',
+  empTalkImane6: 'Des gens restent longtemps avec un seul verre. La salle est vite pleine.',
+  empTalkHamza1: 'Ça attendait jusqu’à la porte, chef. Un deuxième bras au comptoir aide.',
+  empTalkHamza2: 'Deux tables libres tout l’après-midi, chef. On a de la place.',
+  empTalkHamza3: 'Le monsieur au noir sans sucre est revenu. Je ne demande plus.',
+  empTalkHamza4: 'La machine chauffe lentement, chef. Un entretien lui ferait du bien.',
+  empTalkHamza5: 'Beaucoup prennent et partent. Les gobelets descendent vite.',
+  empTalkHamza6: 'Tard, c’est calme. L’heure en plus, regarde si elle paie.',
+  empTalkDriss1: 'Un client qu’on salue par son nom revient, chef.',
+  empTalkDriss2: 'La table du fond est la préférée. On se la dispute le matin.',
+  empTalkDriss3: 'Certains repartent quand aucune chaise n’est libre.',
+  empTalkDriss4: 'La machine a un son différent, chef. Faites-la regarder avant la panne.',
+  empTalkDriss5: 'La file fait hésiter les passants. Ceux qui sont pressés ne restent pas.',
+  empTalkDriss6: 'Une salle propre et calme, les gens y reprennent un verre.',
+  empBackTitle: 'Avant de reprendre',
+  empBackOne: 'Le mois est passé. Ton café a repris ses heures de jour.',
+  empBackTwo: 'La file revient, et deux mains ne suffisent plus.',
+  empBackKeep: 'Ta caisse et ta carte sont là.',
+  empBackBtn: 'Voir le chapitre'
  },
  shop: {
   fridge2: 'Deuxième frigo', vitrine: 'Vitrine à gâteaux', card: 'Carte', sheet_: 'Voir', choose: 'Choisir', bookWeeks: 'Le café, semaine après semaine', planLess: 'Prévu : environ {x} DH de moins par semaine.',
@@ -1380,7 +1720,7 @@ var SHOPS = {
   californie: { district: 'californie', m2: 35, rent: 7100, power: 2140, first: 18, later: 47, tau: 18, extra: 38, spread: 24, lag: 1, cap: 5, elast: 0.8, price: { noir: 9, noss: 10, the: 9, louiza: 9, creme: 12, cappu: 12, sandwich: 14 } }
 };
 var SHOP = { month: 28, word: 14, lagMax: 999, slots: [0.34, 0.26, 0.2, 0.2], evening: [1.15, 1.15, 1.2, 1.35], tables: 1.2,
-  lendDays: [4, 7], quiet: 8, warnDay: 21, grace: 7, weekEnd: 7, storage: 400, rate: 32, machine: 60, lost: 3, float: 100, flyerFade: 0.7, loyal: 0.002, card: 0.04, regs: 30,
+  lendDays: [4, 7], quiet: 8, warnDay: 21, grace: 7, weekEnd: 7, storage: 400, rate: 32, machine: 60, lost: 3, float: 100, payback: 20, flyerFade: 0.7, loyal: 0.002, card: 0.04, regs: 30,
   // the fridge sells two cold drinks, mostly in the afternoon: price, cost, share of the clients of each time of day
   drinks: { jus: { price: 12, cost: 6, share: [0.02, 0.06, 0.16, 0.05] }, eau: { price: 5, cost: 2, share: [0.02, 0.08, 0.12, 0.04] } }, fridgeDays: 4,
   // equipment: price, first day it can be bought (the machine: once the queue has lost somebody)
@@ -1402,7 +1742,7 @@ function shopNeedFor(charge, margin) { return margin > 0 ? Math.ceil(charge / ma
 function morningFactor(g, slot) {
   var s = g.shop;
   if (slot) return 1;
-  if (s.fx && s.fx.shut > (s.n - 1) % 7) return 0;
+  if (s.fx && s.fx.shut > wkDay(s)) return 0;
   return s.lateTo >= wkNo(g) ? WK.laterDemand : 1;
 }
 function shopWeek(g) { return Math.round(7 * forecast(g) * shopMargin(g)); }
@@ -1472,7 +1812,7 @@ function spare(g) { return Math.max(0, money(g.cash - SHOP.float)); }
 // the jar takes one day of rent and power; what the till cannot give stays as a hole
 // during the month of Ramadan, what the till cannot give comes from what was put aside
 function shopSave(g, v) {
-  var R = g.shop.ram, put = Math.min(spare(g), v);
+  var R = g.shop.ram, put = Math.min(Math.floor(spare(g)), v);
   pay(g, put, 'saved');
   if (R && R.reserve) { var more = Math.min(R.reserve, v - put); R.reserve = money(R.reserve - more); put += more; }
   if (put < v) g.shop.floored = true;
@@ -1587,13 +1927,16 @@ var WK = { tryCost: 40, tryOdds: 0.4, lesson: 400, streak: 4, helpedStreak: 3, h
   fridge2: 1500, fridge2Drinks: 2.2, vitrine: 800, vitrineShare: 1.25, bidons: 200, shutMornings: 2,
   formulaOff: 0.5, formulaDemand: { soumaya: 1.20, pelvoux: 1.10, californie: 1.02 },
   insulate: 1800, laterDemand: 0.55, laterWeeks: 4,
-  allCups: 300, allCap: 0.75, allDemand: { soumaya: 1, pelvoux: 0.85, californie: 0.58 }, partCups: 100, partCap: 0.9, partDemand: { soumaya: 1, pelvoux: 0.95, californie: 0.80 }, cupGain: 4,
+  allCups: 300, allCap: 0.75, allDemand: { soumaya: 1, pelvoux: 0.68, californie: 0.58 }, partCups: 100, partCap: 0.9, partDemand: { soumaya: 1, pelvoux: 0.95, californie: 0.95 }, cupGain: 4,
   extra: 350, extraCap: 1.35, extraDemand: { soumaya: 1, pelvoux: 1.05, californie: 1.15 },
-  wornWarn: 70, wornDemand: 0.7 };
+  wornWarn: 70, wornDemand: 0.7, richDays: 28 };
 var R_LEARN = 8, R_FOOD = 9;
 // an ordinary luck, the same for every forecast of a game: what the screens announce
 function calm(g) { return hashRng(g.seed ^ 0x5A5A5A); }
-function wkNo(g) { return Math.floor((g.shop.n - 1) / 7) + 1; }
+// the day of the week of the café, from 0; `shift` moves the weeks, never the rent
+function wkDay(s) { return (s.n - 1 - (s.shift || 0)) % 7; }
+function wkNo(g) { return Math.floor((g.shop.n - 1 - (g.shop.shift || 0)) / 7) + 1; }
+function weekStart(s) { var k = s.shift || 0; return Math.ceil((s.n - 1 - k) / 7) * 7 + 1 + k; }
 function onMenu(s) { return Object.keys(RECIPES).filter(function (k) { return s.menu && s.menu[k]; }); }
 function recipeShare(s, k) { return RECIPES[k].share[s.id] * (s.vitrine ? WK.vitrineShare : 1); }
 // what one client leaves on average through the recipes of the card
@@ -1626,7 +1969,7 @@ function sellRecipes(g, rng) {
 function sellExtra(g) {
   var s = g.shop, fx = s.fx, r = g.run;
   if (!fx || r.closed) return;
-  var day = (s.n - 1) % 7, n = Math.floor(fx.cups * (day + 1) / 7) - Math.floor(fx.cups * day / 7), per = Math.round(r.served * fx.per);
+  var day = wkDay(s), n = Math.floor(fx.cups * (day + 1) / 7) - Math.floor(fx.cups * day / 7), per = Math.round(r.served * fx.per);
   if (n) {
     var c = cupCost(g, 'noir'), cost = Math.round(n * c), sales = Math.round(n * (fx.gain ? c + fx.gain : g.price.noir - fx.off));
     sold(g, 'noir', n, sales, cost);
@@ -1701,7 +2044,7 @@ function applyPick(g) {
 function dayLine(g, report) {
   var s = g.shop, a = g.acc, spoiled = report.spoiledDh;
   var line = [Math.round(a.sales), Math.round(a.used) - spoiled, Math.round(report.charge), Math.round(a.fees) + spoiled];
-  if ((s.n - 1) % 7 === 0 || !s.wkd) s.wkd = [];
+  if (wkDay(s) === 0 || !s.wkd) s.wkd = [];
   if (s.n === 1) s.day1 = report.served;
   var waste = spoiled;
   for (var k in s.food) waste += s.food[k].waste;
@@ -1726,8 +2069,10 @@ function countWeek(g, t, W) {
     var paid = t.served >= t.need;
     s.streak = paid ? s.streak + 1 : 0; s.best = Math.max(s.best, s.streak);
     // only to somebody who needs it: the last week missed, or less than two weeks of charges in the till
-    if (!s.helped && W >= WK.helpWeek && s.best < WK.streak && (!paid || g.cash < 14 * shopCharge(g))) { s.helped = 1; s.helpNews = W; }
+    if (!s.helped && W >= WK.helpWeek && s.best < WK.streak && (!paid || g.cash < 14 * shopCharge(g))) { s.helped = 1; s.helpNews = W; s.helpRich = g.cash > WK.richDays * shopCharge(g) ? 1 : 0; }
     if (!s.won && s.streak >= (s.helped ? WK.helpedStreak : WK.streak)) s.won = W;
+    // once the door is paid for good, the second goal: a week worth what the street brought
+    if (s.won && !s.joined && s.street && t.left >= s.street && W <= WK.last) s.joined = W;
   }
 }
 // plays the seven days (or the rest of the week for an older save), choices paid on the first
@@ -1748,7 +2093,7 @@ function runWeek(g, rng) {
     days = s.wkd;
     var p = g.report;   // the till of the day, kept so that the week can be checked to the dirham
     if (days.length) days[days.length - 1].till = [p.cash0, p.sales, p.buy, p.fees, p.equip, p.repaid, p.saved, p.lent + (p.backDh || 0) + p.sold, p.cash1];
-    if (s.n % 7 === 0 || s.end || g.report.stageUp === 3) break;
+    if (wkDay(s) === 6 || s.end || g.report.stageUp === 3) break;
     startDay(g, rng);
     if (!g.shop) break;
     g.rival = null; g.ev = null;
@@ -1790,38 +2135,38 @@ function wkStart(g) {
 
 // what a lease carries for the weeks (also given to a lease signed by an older version)
 function shopWeeks() {
-  return { wk: false, pick: null, size: 1, menu: {}, qty: {}, learned: {}, tries: {}, tried: 0, triedOk: false, triedWhat: '', trialFood: 0, food: {}, wkd: [], hist: [], streak: 0, best: 0, won: 0, helped: 0, helpNews: 0, ended: 0, redo: '', redone: false, fx: null, rep: null, vitrine: 0, fridge2: 0, insulated: 0, lateTo: 0, cur: null, prev: null, street: 0, seen: {}, v2: 1 };
+  return { wk: false, pick: null, size: 1, menu: {}, qty: {}, learned: {}, tries: {}, tried: 0, triedOk: false, triedWhat: '', trialFood: 0, food: {}, wkd: [], hist: [], streak: 0, best: 0, won: 0, joined: 0, helped: 0, helpNews: 0, helpRich: 0, ended: 0, redo: '', redone: false, fx: null, rep: null, vitrine: 0, fridge2: 0, insulated: 0, lateTo: 0, cur: null, prev: null, street: 0, seen: {}, v2: 1 };
 }
 
 // ---- the month of Ramadan (lot 3a): one service a day, in the evening, in three times ----------
 // the two dishes of the evening, learnt like msemen and meskouta; `share`: clients who take one, by local
 var FOOD = {
-  harira: { cost: 3, price: 7, share: { soumaya: 0.15, pelvoux: 0.34, californie: 0.02 } },
-  chebakia: { cost: 1.5, price: 6, share: { soumaya: 0.03, pelvoux: 0.45, californie: 0.33 } }
+  harira: { cost: 3, price: 7, share: { soumaya: 0.09, pelvoux: 0.3, californie: 0.02 } },
+  chebakia: { cost: 1.5, price: 6, share: { soumaya: 0.03, pelvoux: 0.3, californie: 0.3 } }
 };
 var MENUS = { none: [], soup: ['harira'], sweet: ['chebakia'], both: ['harira', 'chebakia'] };
 // every figure of the month. Demand is a share of the clients of an ordinary day (`base`), by local
 var RAM = {
-  split: [0.62, 0.38], phaseCap: 0.8, noise: 0.08,
-  qty: { low: 9, mid: 14, high: 24 },
+  split: [0.62, 0.38], phaseCap: 0.9, noise: 0.08,
+  qty: { low: 5, mid: 11, high: 15 },
   // until midnight, weeks 1 to 4; the night on top of it when open until 2 h, then until dawn
-  mult: { soumaya: [0.869, 0.912, 1.018, 0.996], pelvoux: [0.918, 0.941, 1.064, 1.03], californie: [1.162, 1.176, 1.036, 1.26] },
-  night: { soumaya: [0.352, 0.416, 0.64, 0.576], pelvoux: [0.081, 0.099, 0.162, 0.135], californie: [0.056, 0.07, 0.042, 0.112] },
-  dawn: { soumaya: [0.021, 0.042, 0.168, 0.168], pelvoux: [0.021, 0.053, 0.21, 0.21], californie: [0.016, 0.016, 0.016, 0.024] },
+  mult: { soumaya: [0.869,0.779,0.997,1.017], pelvoux: [0.938,0.782,1.14,0.967], californie: [0.976,1.401,1.021,1.22] },
+  night: { soumaya: [0.204,0.315,0.313,0.501], pelvoux: [0.022,0.047,0.028,0.037], californie: [0.07,0.194,0.041,0.226] },
+  dawn: { soumaya: [0.1,0.015,0.153,0.191], pelvoux: [0.037,0.134,0.791,0.682], californie: [0.023,0.047,0.017,0.079] },
   shape: [[0.65, 0.7, 0.85, 1.05, 1.15, 1.25, 1.35], [0.95, 0.95, 1, 1, 1, 1.05, 1.05], [0.9, 0.95, 1, 1, 1.05, 1.05, 1.05], [0.95, 1, 1, 1, 1.05]],
   eve: 1.5,                                   // the evening before Aïd, on top of week 4
-  spend: { soumaya: 1, pelvoux: 1, californie: 1.09 },
-  power: { two: { soumaya: 130, pelvoux: 115, californie: 20 }, dawn: { soumaya: 350, pelvoux: 205, californie: 270 }, later: { soumaya: 130, pelvoux: 115, californie: 20 } },
-  later: { soumaya: 0.23, pelvoux: 0.27, californie: 0.015 },
+  spend: { soumaya: 1, pelvoux: 1, californie: 1.08 },
+  power: { two: { soumaya: 70, pelvoux: 85, californie: 70 }, dawn: { soumaya: 170, pelvoux: 220, californie: 205 }, later: { soumaya: 55, pelvoux: 75, californie: 55 } },
+  later: { soumaya: 0.328, pelvoux: 0.303, californie: 0.046 },
   tired: 0.85, tiredAfter: 2,                 // weeks until dawn alone before the service slows down
   // week 2: keep the card players (tables stay taken) or sell to take away (cups cost)
-  players: { cap: 0.82, extra: { soumaya: -1, pelvoux: 1.6, californie: -0.7 } },
-  take: { cap: 1.24, cup: 1, demand: { soumaya: 0.17, pelvoux: 0, californie: 0.3 } },
-  pot: { cost: 6, price: 20, cap: 1.05, extra: { soumaya: -0.6, pelvoux: 0.7, californie: 2 } },
+  players: { cap: 0.82, extra: { soumaya: -0.4, pelvoux: 1.3, californie: -1 } },
+  take: { cap: 1.24, cup: 1, demand: { soumaya: 0, pelvoux: 0, californie: 0.4 } },
+  pot: { cost: 6, price: 20, cap: 1.05, extra: { soumaya: -0.6, pelvoux: 2.5, californie: 2 } },
   // cakes of Aïd: paid in week 3, sold in week 4, what is left is lost
-  cake: { cost: 4, price: 10, small: 50, big: 120, want: { soumaya: 210, pelvoux: 30, californie: 5 }, eveShare: 0.6 },
+  cake: { cost: 4, price: 10, small: 50, big: 120, want: { soumaya: 134, pelvoux: 36, californie: 5 }, eveShare: 0.6 },
   // the day after Aïd: opening cost and clients
-  after: { am: { fee: 150, share: { soumaya: 0.2, pelvoux: 0.2, californie: 0.25 } }, pm: { fee: 220, share: { soumaya: 0.4, pelvoux: 0.95, californie: 0.1 } } },
+  after: { am: { fee: 40, share: { soumaya: 0.328, pelvoux: 0.132, californie: 1.0 } }, pm: { fee: 40, share: { soumaya: 1.3, pelvoux: 1.15, californie: 0.279 } } },
   save: [0, 1, 2, 4]
 };
 var R_RAM = 10;
@@ -1836,19 +2181,19 @@ function ramCalc(g) {
 function ramStart(g, step) {
   var s = g.shop;
   s.ended = 1; s.wk = true; s.ram = null;
-  var c = copy(g); c.phase = 'morning'; c.shop.pick = null; c.shop.n = Math.ceil((c.shop.n - 1) / 7) * 7 + 1; c.cash += 10000;
+  var c = copy(g); c.phase = 'morning'; c.shop.pick = null; c.shop.n = weekStart(c.shop); c.cash += 10000;
   var t = runWeek(c, calm(g)), week = t.days.length;
   var month = function (v) { return Math.round(v * 28 / week); };
   var normal = { sales: month(t.sales), goods: month(t.goods), place: 4 * ramWeekCharge(g), other: month(t.other) };
   normal.left = normal.sales - normal.goods - normal.place - normal.other;
   s.ram = { step: step, turn: 0, hours: 'mid', food: 'none', qty: 'mid', tables: 'players', tea: 'glass', later: 'keep', cake: 'none', cakes: 0, save: 0, reserve: 0, after: 'pm', dawns: 0, tried: {}, usual: null,
-    base: { b: t.served / week, p: t.sales / t.served, k: t.goods / t.served }, normal: normal, month: { sales: 0, goods: 0, place: 0, other: 0 }, plan: 0, rep: null };
+    base: { b: t.served / week, p: t.sales / t.served, k: t.goods / t.served }, normal: normal, month: { sales: 0, goods: 0, place: 0, other: 0, machine: 0 }, plan: 0, rep: null };
   g.phase = 'ram';
 }
 // one evening. o: { kind, mult, night, hours, turn, charge, cakeWant }
 function ramDay(g, rng, o) {
   var s = g.shop, R = s.ram, id = s.id, T = o.turn, total = function () { return money(g.cash + s.jar + R.reserve); };
-  var rec = { kind: o.kind, start: total(), end: 0, cash: 0, gift: 0, phases: [0, 0, 0], served: 0, lost: 0, tiredLost: 0, sales: 0, goods: 0, other: 0, power: 0, place: 0, paid: 0, food: {}, cakes: 0 };
+  var rec = { kind: o.kind, tired: !!o.tired, start: total(), end: 0, cash: 0, gift: 0, phases: [0, 0, 0], served: 0, lost: 0, tiredLost: 0, sales: 0, goods: 0, other: 0, power: 0, place: 0, paid: 0, food: {}, cakes: 0 };
   if (o.kind !== 'aid') {
     var luck = 1 + RAM.noise * (2 * rng(g.day, R_RAM, 0) - 1), players = T === 2 && R.tables === 'players', take = T === 2 && R.tables === 'take', pot = T === 2 && R.tea === 'pot';
     var full = capacity(g) * RAM.phaseCap * (take ? RAM.take.cap : 1) * (pot ? RAM.pot.cap : 1), cap = full * (o.tired ? RAM.tired : 1);
@@ -1865,11 +2210,12 @@ function ramDay(g, rng, o) {
     g.cash = money(g.cash + rec.sales - rec.goods);
     MENUS[R.food].forEach(function (k, i) {
       var x = FOOD[k], wanted = Math.round(rec.served * x.share[id] * (0.85 + 0.3 * rng(g.day, R_RAM, i + 1)));
-      var made = Math.min(RAM.qty[R.qty], Math.max(0, Math.floor(g.cash / x.cost))), sold_ = Math.min(made, wanted);
-      var waste = o.kind === 'trial' ? 0 : (made - sold_) * x.cost;   // the trial evening costs nothing
+      var made = Math.min(RAM.qty[R.qty], Math.max(0, Math.floor(Math.floor(g.cash) / x.cost))), sold_ = Math.min(made, wanted);
+      var spent = Math.round(sold_ * x.cost);   // whole dirhams only
+      var waste = o.kind === 'trial' ? 0 : Math.round(made * x.cost) - spent;   // the trial evening costs nothing
       rec.food[k] = { made: made, sold: sold_, waste: waste, missed: wanted - sold_ };
-      rec.sales += sold_ * x.price; rec.goods += sold_ * x.cost; rec.other += waste;
-      g.cash = money(g.cash + sold_ * (x.price - x.cost) - waste);
+      rec.sales += sold_ * x.price; rec.goods += spent; rec.other += waste;
+      g.cash = money(g.cash + sold_ * x.price - spent - waste);
     });
     if (o.cakeWant) {
       rec.cakes = Math.min(R.cakes, o.cakeWant); R.cakes -= rec.cakes;
@@ -1898,7 +2244,8 @@ function ramDay(g, rng, o) {
 function ramTurn(g, rng) {
   var s = g.shop, R = s.ram, id = s.id, T = R.turn, days = [], w = T - 1, usual = R.usual || R;
   var charge = ramWeekCharge(g), chargeOf = function (i) { return Math.round(charge * (i + 1) / 7) - Math.round(charge * i / 7); };
-  var tired = T >= 1 && T <= 4 && R.hours === 'dawn' && R.dawns >= RAM.tiredAfter, ordered = 0;
+  var worn = function (hours) { return T >= 1 && T <= 4 && hours === 'dawn' && R.dawns >= RAM.tiredAfter; };
+  var tired = false, ordered = 0;
   if (T === 3 && R.cake !== 'none') {
     ordered = RAM.cake[R.cake] * RAM.cake.cost;
     if (g.cash - ordered >= SHOP.float) { g.cash = money(g.cash - ordered); R.cakes = RAM.cake[R.cake]; } else ordered = 0;
@@ -1907,17 +2254,18 @@ function ramTurn(g, rng) {
   if (T === 0) days.push(ramDay(g, rng, { kind: 'trial', turn: 0, mult: RAM.mult[id][0], night: night(R.hours, 0), hours: R.hours, charge: 0 }));
   else if (T === 5) {
     var a = RAM.after[R.after], fee = Math.min(a.fee, Math.max(0, Math.floor(g.cash)));
+    g.cash = money(g.cash - fee);   // before the rent of the day, which only takes what is there
     var d = ramDay(g, rng, { kind: 'after', turn: 5, mult: a.share[id], night: 0, hours: 'mid', charge: chargeOf(0) });
-    g.cash = money(g.cash - fee); d.other += fee; d.end = money(d.end - fee); d.cash = g.cash;
+    d.other += fee; d.start = money(d.start + fee);
     days.push(d);
   } else {
     var n = T === 4 ? 6 : 7, wanted = RAM.cake.want[id], left = T === 4 ? R.cakes : 0;
     for (var i = 0; i < n && !s.end; i++) {
       var eve = T === 4 && i === 5, set = T === 4 && !eve ? usual : R;
       var later = T === 3 && R.later === 'later' ? RAM.later[id] : 0;
-      var keep = { qty: R.qty }; R.qty = set.qty;
+      var keep = { qty: R.qty }; R.qty = set.qty; tired = tired || worn(set.hours);
       var shape = eve ? RAM.eve : RAM.shape[w][i];
-      days.push(ramDay(g, rng, { kind: eve ? 'eve' : 'week', turn: T, mult: RAM.mult[id][w] * shape, night: (night(set.hours, w) + later) * shape, hours: set.hours, charge: chargeOf(i), tired: tired,
+      days.push(ramDay(g, rng, { kind: eve ? 'eve' : 'week', turn: T, mult: RAM.mult[id][w] * shape, night: (night(set.hours, w) + later) * shape, hours: set.hours, charge: chargeOf(i), tired: worn(set.hours),
         cakeWant: left ? Math.round(wanted * (eve ? RAM.cake.eveShare : (1 - RAM.cake.eveShare) / 5)) : 0 }));
       R.qty = keep.qty;
     }
@@ -1933,10 +2281,12 @@ function ramTurn(g, rng) {
   });
   t.left = t.sales - t.goods - t.place - t.other;
   if (T === 4) { t.cakeLeft = R.cakes; R.cakes = 0; }
-  if (T < 5) for (var k in R.month) R.month[k] += t[k];
+  if (T >= 1 && T < 5) for (var k in R.month) if (k !== 'machine') R.month[k] += t[k];
   R.rep = t;
   return t;
 }
+// the eve of Aid; a lease that ends during week 4 never reaches it
+function eveOf(t) { return t.days[5] || { served: 0, lost: 0, phases: [0, 0, 0], food: {} }; }
 // what may be chosen at this step, and at what condition
 var RAM_VALUES = { hours: ['mid', 'two', 'dawn'], food: ['none', 'soup', 'sweet', 'both'], qty: ['low', 'mid', 'high'], tables: ['players', 'take'], tea: ['glass', 'pot'], later: ['keep', 'later'], cake: ['none', 'small', 'big'], save: RAM.save, after: ['pm', 'am'] };
 var RAM_WHEN = { hours: '', food: '', save: '', qty: 'week', tables: 2, tea: 2, later: 3, cake: 3, after: 'after' };
@@ -1971,7 +2321,7 @@ function ramTry(g, rng, k, v) {
 // the whole month with the choices of the preparation: what is announced, and compared at the end
 function ramPlan(g) {
   var c = copy(g), R = c.shop.ram, total = 0;
-  for (var T = 0; T <= 4 && !c.shop.end; T++) { R.turn = T; total += ramTurn(c, calm(g)).left; R.usual = { hours: R.hours, qty: R.qty }; }
+  for (var T = 0; T <= 4 && !c.shop.end; T++) { R.turn = T; var left = ramTurn(c, calm(g)).left; if (T) total += left; R.usual = { hours: R.hours, qty: R.qty }; }
   return total;
 }
 function ramGo(g, rng) {
@@ -1994,7 +2344,7 @@ function ramGo(g, rng) {
       verdict[k] = RAM_VALUES[k].every(function (v) { return v === R[k] || ramTry(g, rng, k, v).worth <= mine + 20; });
     });
     var t = ramTurn(g, rng);
-    t.verdict = verdict; R.step = R.turn === 4 ? 'eve' : 'rep';
+    t.verdict = verdict; R.step = R.turn === 4 && t.days.length > 5 ? 'eve' : 'rep';
   }
   else if (step === 'eve') R.step = 'rep';
   else if (step === 'rep') {
@@ -2009,10 +2359,9 @@ function ramGo(g, rng) {
     ramTurn(g, rng).verdict = { after: good_ }; R.step = 'afterrep';
   }
   else if (step === 'afterrep') { R.saved = R.reserve; g.cash = money(g.cash + R.reserve); R.reserve = 0; R.step = 'end'; }
-  else if (step === 'end') R.step = 'soon';
-  else if (step === 'soon') {
-    R.step = 'done'; g.phase = 'morning'; g.acc = newBooks(g.cash);
-    if (s.end) shopLeave(g);
+  else if (step === 'end' || step === 'soon') {
+    R.step = 'done'; g.phase = 'morning'; g.acc = newBooks(g.cash); s.shift = (s.n - 1) % 7;
+    if (s.end) shopLeave(g); else empStart(g, step === 'end' ? 'open' : 'back');
   }
 }
 function ramCanLearn(g, r, how) {
@@ -2023,6 +2372,7 @@ function ramCanLearn(g, r, how) {
 // the lesson or the try: the same prices and odds as msemen; the third try always succeeds
 function ramLearn(g, r, how) {
   var s = g.shop, R = s.ram;
+  R.month.other += how === 'zineb' ? WK.lesson : WK.tryCost;
   if (how === 'zineb') { pay(g, WK.lesson, 'fees'); s.learned[r] = 1; (R.lesson || (R.lesson = {}))[r] = R.turn + 1; return; }
   pay(g, WK.tryCost, 'fees');
   s.tries[r] = (s.tries[r] || 0) + 1; R.tried[r] = R.turn + 1;
@@ -2037,6 +2387,249 @@ var RAM_ACTS = {
   ramset: function (g, a) { return ramCanSet(g, a.k, a.v); },
   ramlearn: function (g, a) { return ramCanLearn(g, a.r, a.how); },
   ramgear: ramCanGear
+};
+
+// ---- lot 3b: working as two ---------------------------------------------------------------------
+// One week is one turn. The solo week is rebuilt from the player's last four normal weeks: `n` clients a day
+// (all he can serve), `m` DH left on each by the goods, `p` paid by each. Everything else is a share of `n`.
+var EMP = { weeks: 10, goal: 4, noise: 0.02, moodStart: 4, raise: 100, offer: 100,
+  pay: { imane: 800, hamza: 650, driss: 1000 },
+  // clients served in addition; Imane is slow the first week, then learns for four weeks
+  gain: { imane: 0.4, hamza: 0.6, driss: 0.3 }, slow: 0.17, learn: 0.05, learnWeeks: 4,
+  room: { imane: 0.9, hamza: 0.8, driss: 1 },   // share of the gain kept when the help is in the room
+  roomAt: { soumaya: 1, pelvoux: 1, californie: 0.61 },   // where people take away, the room serves less
+  queue: { soumaya: 0.3, pelvoux: 0.3, californie: 0.61 },   // clients lost when alone, as a share of n
+  morning: { soumaya: 0.25, pelvoux: 0.7, californie: 0.25 },
+  spend: { soumaya: 1.43, pelvoux: 1.21, californie: 0.31 },   // DH more a client served in the room
+  back: 0.02, backWeeks: 5,                                 // in the room they come back, week after week
+  hab: { soumaya: 3.55, pelvoux: 1.96, californie: 0.41 },       // cups a day each regular of Si Driss brings
+  early: { soumaya: 0.03, pelvoux: 0.04, californie: 0.07 }, late: { soumaya: 0.01, pelvoux: 0.03, californie: 0.08 },
+  power: { soumaya: 130, pelvoux: 200, californie: 180 },   // one more hour a day, for the week
+  e2: { imane: { me: 0.2, them: 0.29 }, hamza: { me: 0.2, them: 0.51 }, driss: { me: 0.5, them: 0.32 } }, crowd: 0.8,
+  // the idea of each: a slate (cups not remade, DH a client), a window (cups to pay, passers-by), a kept table
+  board: { cost: 100, save: { soumaya: 0.02, pelvoux: 0.8, californie: 0.69 } },
+  window: { cost: 110, more: { soumaya: 0.01, pelvoux: 0.03, californie: 0.04 } },
+  table: { regulars: 1, lost: { soumaya: 0.01, pelvoux: 0.01, californie: 0.01 } },
+  // two days sick: close, or hand over the key
+  speed: { imane: 0.92, hamza: 0.88, driss: 0.95 }, turnout: { soumaya: 0.28, pelvoux: 0.21, californie: 0.78 }, keyFee: { soumaya: 20, pelvoux: 50, californie: 50 } };
+var R_EMP = 12, EMP_WHO = ['imane', 'hamza', 'driss'], EMP_NAME = { imane: 'Imane', hamza: 'Hamza', driss: 'Si Driss' };
+// clients a week needed for `due` DH of rent, power and salary
+function empNeed(B, due) { var k = Math.max(1, Math.floor(due / B.m) - 1); while (Math.round(k * B.m) < due) k++; return k; }
+// the last four normal weeks of this café, and one more played on an ordinary luck for the price of a client
+function empBase(g) {
+  var c = copy(g); c.phase = 'morning'; c.shop.pick = null; c.shop.n = weekStart(c.shop); c.cash += 10000;
+  var t = runWeek(c, calm(g)), h = g.shop.hist.slice(-4), charge = ramWeekCharge(g);
+  var served = h.reduce(function (s, d) { return s + d[0]; }, 0) / Math.max(1, h.length) || t.served;
+  var left = h.length ? h.reduce(function (s, d) { return s + d[2]; }, 0) / h.length : t.left;
+  var n = Math.max(1, Math.round(served / 7)), m = (left + charge) / (7 * n), p = t.sales / Math.max(1, t.served);
+  if (!(m > 1)) m = Math.max(1, (t.sales - t.goods) / Math.max(1, t.served));
+  m = money(m * 100) / 100;
+  return { n: n, m: m, p: Math.max(p, m + 0.5), charge: charge, x: Math.max(0, Math.round(7 * n * m) - charge) };
+}
+function empStart(g, step) {
+  var s = g.shop, base = empBase(g);
+  s.ended = 1; s.wk = true;
+  s.emp = { step: step, week: 1, who: '', tenure: 0, raise: 0, mood: EMP.moodStart, ran: false, warned: false, short: false, room: 0, idea: '', seen: {},
+    place: 'counter', hours: 'same', e2: 'me', e3: 'skip', e4: 'close', e5: 'match', base: base, rep: null, streak: 0, won: 0, gone: '', hired: 0,
+    two: { n: 0, sales: 0, goods: 0, place: 0, pay: 0, other: 0, left: 0, lost: 0 }, solo: { n: 0, sales: 0, goods: 0, place: 0, pay: 0, other: 0, left: 0, lost: 0 } };
+  g.phase = 'emp';
+}
+// the mornings Hamza is late in week W: one in four, known a week ahead
+function empLates(g, W) {
+  var r = hashRng(g.seed ^ 0x3C3C), count = r(W, R_EMP, 1) < 0.75 ? 2 : 1, out = [], i;
+  for (i = 0; out.length < count; i++) { var d = Math.floor(r(W, R_EMP, 2 + i) * 7); if (out.indexOf(d) < 0) out.push(d); }
+  return out;
+}
+// what the week gives with the choices `o`; nothing is changed
+function empCalc(g, rng, o) {
+  var E_ = g.shop.emp, B = E_.base, id = g.shop.id, W = E_.week, c = o || E_, n = B.n;
+  var who = o && o.who !== undefined ? o.who : E_.who;
+  if (W === 5 && who && c.e5 === 'let' && !E_.seen.offer) who = '';
+  var tenure = who ? E_.tenure : 0, room = who && (c.place === 'room' || who === 'driss');
+  var gain = 0;
+  if (who) gain = (who === 'imane' ? (tenure === 1 ? EMP.slow : EMP.gain.imane * (1 + EMP.learn * Math.min(EMP.learnWeeks, tenure - 1))) : EMP.gain[who]) * (room ? EMP.room[who] * EMP.roomAt[id] : 1);
+  var luck = 1 + EMP.noise * (2 * rng(W, R_EMP, 0) - 1), back = who ? 1 + EMP.back * Math.min(EMP.backWeeks, E_.room + (room ? 1 : 0)) : 1;
+  var ms = EMP.morning[id], late = who === 'hamza' ? empLates(g, W) : [], regs = who === 'driss' ? tenure : 0;
+  var idea = who && (E_.idea === who || (W === 3 && c.e3 === 'try')) ? who : '';
+  if (idea === 'driss') regs += EMP.table.regulars;
+  var out = { days: [], served: 0, lost: 0, lateLost: 0, extra: 0, crowd: 0, who: who };
+  for (var d = 0; d < 7; d++) {
+    var sick = W === 4 && (d === 2 || d === 3), demand = n * (1 + EMP.queue[id]) * luck * back, served = 0, lost = 0;
+    var morning = demand * ms, rest = demand - morning, isLate = late.indexOf(d) >= 0;
+    if (sick) {
+      if (who && c.e4 === 'key') served = Math.min(demand * EMP.turnout[id], n * EMP.speed[who]);
+    } else {
+      var am = Math.min(morning, n * ms * (1 + (isLate ? 0 : gain))), pm = Math.min(rest, n * (1 - ms) * (1 + gain));
+      served = am + pm; lost = demand - served;
+      if (isLate) out.lateLost += Math.round(Math.min(morning, n * ms * (1 + gain)) - am);
+      served += regs * EMP.hab[id];
+      var more = who && c.hours === 'early' ? n * EMP.early[id] * luck : who && c.hours === 'late' ? n * EMP.late[id] * luck : 0;
+      served += more; out.extra += more;
+      if (idea === 'hamza') served += n * EMP.window.more[id];
+      if (idea === 'driss') served -= n * EMP.table.lost[id];
+      if (W === 2 && d === 1 && who) { out.crowd = Math.round(n * EMP.crowd * EMP.e2[who][c.e2]); served += out.crowd; }
+    }
+    served = Math.round(served); lost = Math.max(0, Math.round(lost));
+    out.days.push({ served: served, late: isLate && !sick, sick: sick });
+    out.served += served; out.lost += lost;
+  }
+  out.extra = Math.round(out.extra);
+  var fee = W === 4 && who && c.e4 === 'key' ? 2 * EMP.keyFee[id] : 0;
+  var bought = idea === 'imane' && W === 3 && E_.idea !== 'imane' ? EMP.board.cost : 0;
+  var cups = idea === 'hamza' ? EMP.window.cost : 0;
+  var gross = Math.round(out.served * B.m), spend = room ? Math.round(out.served * EMP.spend[id]) : 0;
+  var saved = idea === 'imane' ? Math.round(out.served * EMP.board.save[id]) : 0;
+  out.sales = Math.round(out.served * B.p) + spend;
+  out.goods = Math.round(out.served * B.p) - gross - saved;
+  out.power = who && c.hours !== 'same' ? EMP.power[id] : 0;
+  out.place = B.charge + out.power;
+  var raise = who && W === 5 && c.e5 === 'match' && !E_.seen.offer ? EMP.offer : who ? E_.raise : 0;
+  out.pay = who ? (tenure === 1 ? Math.round(EMP.pay[who] / 2) : EMP.pay[who]) + raise : 0;
+  out.raise = raise; out.fee = fee; out.bought = bought;
+  out.other = fee + bought + cups;
+  out.left = out.sales - out.goods - out.place - out.pay - out.other;
+  return out;
+}
+// the same week with one choice changed, on a given luck
+function empTry(g, rng, k, v) {
+  var E_ = g.shop.emp, o = { place: E_.place, hours: E_.hours, e2: E_.e2, e3: E_.e3, e4: E_.e4, e5: E_.e5 };
+  if (k) o[k] = v;
+  return empCalc(g, rng, o);
+}
+// what next week's salary would be short of, on the ordinary luck
+function empShort(g) {
+  var E_ = g.shop.emp, c = copy(g); c.shop.emp.week++; c.shop.emp.tenure++; c.shop.emp.hours = 'same';
+  var t = empCalc(c, calm(c), null);
+  return Math.max(0, -Math.round(spare(g) + t.left - 0.05 * (t.sales - t.goods)));   // a margin: the week may be poorer
+}
+function empMood(g, t, rep) {
+  var E_ = g.shop.emp, extra = E_.hours !== 'same', was = E_.mood;
+  if (extra && E_.ran) E_.mood = Math.max(1, E_.mood - 1);
+  else if (!extra) E_.mood = Math.min(5, E_.mood + 1);
+  if (E_.week === 3 && E_.e3 === 'try') E_.mood = Math.min(5, E_.mood + 1);
+  E_.ran = extra;
+  if (E_.mood < 2) { if (E_.warned) rep.gone = 'mood'; else { E_.warned = true; rep.mood = 'leave'; } }
+  else if (E_.warned) { E_.warned = false; rep.mood = 'up'; }
+  else rep.mood = E_.mood < was ? 'down' : E_.mood > was ? 'small' : '';
+}
+// plays the week: the money moves, the rent keeps the rules of lot 2, the salary is paid from the till
+function empWeek(g, rng) {
+  var s = g.shop, E_ = s.emp, W = E_.week, t = empCalc(g, rng, null);
+  var compare = function (k, values) { var mine = empTry(g, rng, k, E_[k]).left; return values.every(function (v) { return v === E_[k] || empTry(g, rng, k, v).left - (k === 'e3' ? 0 : 0) <= mine; }); };
+  var verdict = {};
+  if (t.who) {
+    if (t.who !== 'driss') verdict.place = compare('place', ['counter', 'room']);
+    verdict.hours = compare('hours', ['early', 'late', 'same']);
+  }
+  if (W === 2 && t.who) verdict.e2 = compare('e2', ['me', 'them']);
+  if (W === 3 && t.who) { var a = empTry(g, rng, 'e3', 'try'), b = empTry(g, rng, 'e3', 'skip'), tried = a.left + a.bought, skipped = b.left; verdict.e3 = E_.e3 === 'try' ? tried >= skipped : skipped >= tried; }
+  if (W === 4 && t.who) verdict.e4 = compare('e4', ['close', 'key']);
+  if (W === 5 && E_.who && !E_.seen.offer) verdict.e5 = compare('e5', ['match', 'let']);
+  var rep = { week: W, who: t.who, place: E_.place, hours: E_.hours, e2: E_.e2, e3: E_.e3, e4: E_.e4, e5: E_.e5, verdict: verdict, days: t.days, served: t.served, lost: t.lost, lateLost: t.lateLost, extra: t.extra,
+    sales: t.sales, goods: t.goods, place_: 0, pay: 0, other: 0, left: 0, placeDh: t.place, trial: !!t.who && E_.tenure === 1, gone: '', mood: '', cash: '', news: '', owed: 0, tenure: E_.tenure };
+  var total = function () { return money(g.cash + s.jar); };
+  rep.start = total();
+  g.cash = money(g.cash + t.sales - t.goods);
+  var extra = Math.min(Math.round(t.power + t.other), Math.max(0, Math.floor(g.cash))), power = Math.min(t.power, extra);
+  g.cash = money(g.cash - extra); rep.other = extra - power; rep.placeDh = ramWeekCharge(g) + power;
+  var paid = 0;
+  for (var d = 0; d < 7 && !s.end; d++) {
+    var dom = (s.n - 1) % SHOP.month + 1, report = {};
+    g.acc = newBooks(g.cash); s.paid = 0;
+    shopRent(g, report);
+    paid += (dom === SHOP.month ? s.paid : 0) + (report.lateIn || 0) + (report.taken ? 0 : 0);
+    if (report.rentNews) { rep.news = report.rentNews; rep.owed = report.owed || 0; }
+    g.day++; s.n++;
+  }
+  rep.paidRent = money(paid);
+  rep.due = t.pay;
+  rep.pay = Math.min(t.pay, Math.max(0, Math.floor(spare(g))));
+  g.cash = money(g.cash - rep.pay);
+  rep.end = total(); rep.till = g.cash;
+  rep.left = rep.sales - rep.goods - rep.placeDh - rep.pay - rep.other;
+  rep.win = !rep.gone && !rep.trial && rep.left > E_.base.x;   // the half-price week does not count
+  E_.streak = rep.win ? E_.streak + 1 : 0;
+  if (E_.streak === EMP.goal && !E_.won) { E_.won = W; rep.done = true; }
+  var sum = E_[t.who ? 'two' : 'solo'];
+  sum.n++; sum.sales += rep.sales; sum.goods += rep.goods; sum.place += rep.placeDh; sum.pay += rep.pay; sum.other += rep.other; sum.left += rep.left; sum.lost += rep.lost;
+  if (E_.idea !== t.who && W === 3 && E_.e3 === 'try') E_.idea = t.who;
+  if (t.who && E_.place === 'room' || t.who === 'driss') E_.room = Math.min(EMP.backWeeks, E_.room + 1);
+  if (W === 5 && E_.who && !E_.seen.offer) { E_.seen.offer = 1; if (E_.e5 === 'match') E_.raise = EMP.offer; else rep.gone = 'offer'; }
+  E_.rep = rep;
+  if (t.who && !rep.gone) {
+    empMood(g, t, rep);
+    if (rep.pay < rep.due) rep.gone = 'cash';
+    else if (!rep.gone) {
+      E_.tenure++;
+      var short = W < EMP.weeks ? empShort(g) : 0;
+      E_.tenure--;
+      if (short && E_.short) rep.gone = 'cash';
+      else if (short) { E_.short = true; rep.cash = 'warn'; rep.missing = short; }
+      else if (E_.short) { E_.short = false; rep.cash = 'safe'; }
+    }
+  }
+  g.phase = 'emp';
+  return rep;
+}
+function empQuit(E_) { E_.who = ''; E_.tenure = 0; E_.raise = 0; E_.mood = EMP.moodStart; E_.ran = false; E_.warned = false; E_.short = false; E_.idea = ''; }
+// the next week: the choices of the week start again, the place stays
+function empNext(E_) {
+  E_.week++; E_.hours = 'same'; E_.e2 = 'me'; E_.e3 = 'skip'; E_.e4 = 'close'; E_.e5 = 'match';
+  if (E_.who) E_.tenure++;
+  E_.step = E_.week > EMP.weeks ? 'end' : 'week';
+}
+function empGo(g, rng) {
+  var s = g.shop, E_ = s.emp, step = E_.step, rep = E_.rep;
+  if (step === 'back') E_.step = 'open';
+  else if (step === 'open') E_.step = 'calc';
+  else if (step === 'calc') E_.step = 'list';
+  else if (step === 'week') { empWeek(g, rng); E_.step = 'rep'; }
+  else if (step === 'rep') {
+    if (s.end) { shopLeave(g); g.phase = 'morning'; return; }
+    if (rep.gone) { E_.gone = rep.gone; empQuit(E_); E_.step = E_.week >= EMP.weeks ? 'end' : 'gone'; }
+    else if (rep.trial && E_.week < EMP.weeks) E_.step = 'keep';
+    else empNext(E_);
+  }
+  else if (step === 'end') E_.step = 'soon';
+  else if (step === 'soon') {
+    E_.step = 'done'; g.phase = 'morning'; g.acc = newBooks(g.cash);
+    if (s.end) shopLeave(g);
+  }
+}
+var EMP_VALUES = { place: ['counter', 'room'], hours: ['early', 'late', 'same'], e2: ['me', 'them'], e3: ['try', 'skip'], e4: ['close', 'key'], e5: ['match', 'let'] };
+var EMP_WHEN = { e2: 2, e3: 3, e4: 4, e5: 5 };
+function empCanSet(g, k, v) {
+  var E_ = g.shop.emp;
+  if (E_.step !== 'week' || !E_.who || !EMP_VALUES[k] || EMP_VALUES[k].indexOf(v) < 0) return false;
+  if (EMP_WHEN[k] && E_.week !== EMP_WHEN[k]) return false;
+  if (k === 'e5' && E_.seen.offer) return false;
+  return !(k === 'place' && v === 'counter' && E_.who === 'driss');
+}
+// hiring, keeping, parting
+function empCanTake(g, v) {
+  var E_ = g.shop.emp, step = E_.step;
+  if (step === 'list') return v === 'alone' || EMP_WHO.indexOf(v) >= 0;
+  if (step === 'keep') return v === 'keep' || v === 'part';
+  if (step === 'gone') return v === 'list' || v === 'alone';
+  if (step === 'week' || step === 'rep') return v === 'list' && !E_.who && !(E_.rep && E_.rep.gone) && E_.week + (step === 'rep' ? 1 : 0) <= EMP.weeks;
+  return false;
+}
+function empTake(g, v) {
+  var E_ = g.shop.emp, step = E_.step;
+  if (step === 'list') {
+    if (v === 'alone') { if (E_.rep) { E_.step = 'week'; } else E_.step = 'week'; return; }
+    empQuit(E_); E_.who = v; E_.tenure = 1; E_.hired++; E_.place = v === 'driss' ? 'room' : 'counter'; E_.step = 'week';
+  } else if (step === 'keep') {
+    if (v === 'keep') empNext(E_);
+    else { E_.gone = 'part'; empQuit(E_); E_.step = 'gone'; }
+  } else if (step === 'gone') { empNext(E_); if (v === 'list' && E_.step === 'week') E_.step = 'list'; }
+  else if (step === 'rep') { empNext(E_); if (E_.step === 'week') E_.step = 'list'; }
+  else E_.step = 'list';
+}
+var EMP_ACTS = {
+  empgo: function (g) { return ['back', 'open', 'calc', 'week', 'rep', 'end', 'soon'].indexOf(g.shop.emp.step) >= 0; },
+  empset: function (g, a) { return empCanSet(g, a.k, a.v); },
+  emptake: function (g, a) { return empCanTake(g, a.v); }
 };
 
 // ---- days --------------------------------------------------------------------------------------
@@ -2709,6 +3302,7 @@ function legal(g) {
   }
   if (g.phase === 'report') return [{ type: 'next' }];
   if (g.phase === 'ram') return [{ type: 'ramgo' }];
+  if (g.phase === 'emp') return EMP_ACTS.empgo(g) ? [{ type: 'empgo' }] : [];
   if (g.phase === 'seizure') return [{ type: 'stay' }];
   if (g.phase === 'lotend' || g.phase === 'shopweek' || g.phase === 'shopend') return [{ type: 'continue' }];
   if (g.phase === 'weekrep') return isLegal(g, { type: 'redo' }) ? [{ type: 'continue' }, { type: 'redo' }] : [{ type: 'continue' }];
@@ -2784,6 +3378,7 @@ function isLegal(g, a, list) {
   if (a.type === 'redo') return g.phase === 'weekrep' && !!g.shop && g.shop.rep.w === 2 && !!g.shop.redo && !g.shop.redone;
   if (a.type === 'keepweek') return false;
   if (RAM_ACTS[a.type]) return g.phase === 'ram' && !!g.shop && !!g.shop.ram && RAM_ACTS[a.type](g, a);
+  if (EMP_ACTS[a.type]) return g.phase === 'emp' && !!g.shop && !!g.shop.emp && EMP_ACTS[a.type](g, a);
   if (WEEK_ACTS[a.type]) return g.phase === 'morning' && !!g.shop && g.shop.n >= 8 && WEEK_ACTS[a.type](g, a);
   if (a.type === 'ask') return canAsk(g) && a.v > 0 && isFinite(a.v) && askAnswer(g, a.v).give > 0;
   if (a.type === 'repay') return g.phase === 'morning' && !g.ev && !rivalDue(g) && has(g, 'repay') && a.v > 0 && a.v === Math.floor(a.v) && a.v <= g.cash && a.v <= (a.who ? owed(g, a.who) : g.debt);
@@ -2827,9 +3422,12 @@ function apply(g, a, rng) {
       var t_ = runWeek(g, rng); t_.delta = won_; t_.gain = food; break;
     case 'pick': g.shop.pick = a.v; break;
     case 'ramgo': ramGo(g, rng); break;
+    case 'empgo': empGo(g, rng); break;
+    case 'empset': g.shop.emp[a.k] = a.v; break;
+    case 'emptake': empTake(g, a.v); break;
     case 'ramset': ramSet(g, a.k, a.v); break;
     case 'ramlearn': ramLearn(g, a.r, a.how); break;
-    case 'ramgear': pay(g, SHOP.gear.machine.price, 'equip'); g.shop.gear.machine = 1; break;
+    case 'ramgear': pay(g, SHOP.gear.machine.price, 'equip'); g.shop.gear.machine = 1; g.shop.ram.month.machine = SHOP.gear.machine.price; break;
     case 'learn': learn(g, a.r, a.how); break;
     case 'card': g.shop.menu[a.r] = a.on ? 1 : 0; if (a.on && !g.shop.qty[a.r]) g.shop.qty[a.r] = defaultQty(g, a.r); break;
     case 'qty': g.shop.qty[a.r] = a.v; break;
@@ -2953,7 +3551,12 @@ function apply(g, a, rng) {
         var last = g.phase === 'weekrep' ? g.shop.rep.w : 0;
         if (g.phase === 'shopweek') { var w1 = account(g.shop.wkd || []); g.shop.hist = [[w1.served, w1.need, w1.left]]; g.shop.cur = w1.left; }
         g.shop.wk = true; startDay(g, rng);
-        if (g.shop) { wkStart(g); if (last >= WK.last && g.shop.won && !g.shop.ended) { g.phase = 'shopend'; g.shop.ann14 = 1; } }
+        if (g.shop) {
+          wkStart(g);
+          if (last >= WK.last && g.shop.won && !g.shop.ended) { g.phase = 'shopend'; g.shop.ann14 = 1; }
+          // a lease of lot 2b that went past the end of its story
+          else if (last >= WK.last && g.shop.ended && !g.shop.ram && !g.shop.ann14) ramStart(g, 'back');
+        }
         break;
       }
       if (g.run) startDay(g, rng); else { g.phase = 'morning'; checkWeek(g); }
@@ -3149,7 +3752,7 @@ function mendGame(g) {
  }
  if (g.shop) g.shop.week = Array.isArray(g.shop.week) ? g.shop.week.filter(function (d) { return Array.isArray(d) && d[1] > 0; }) : [];
  if (g.before && !(district(g.before.district) && district(g.before.district).spots[g.before.spot])) g.before = null;
- if (['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrep', 'shopend', 'ram'].indexOf(g.phase) < 0 || (g.phase === 'ram' && !(g.shop && g.shop.ram)) || (g.phase === 'weekrep' && !(g.shop && g.shop.rep)) || (g.phase === 'shopend' && !g.shop) || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
+ if (['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrep', 'shopend', 'ram', 'emp'].indexOf(g.phase) < 0 || (g.phase === 'ram' && !(g.shop && g.shop.ram)) || (g.phase === 'emp' && !(g.shop && g.shop.emp)) || (g.phase === 'weekrep' && !(g.shop && g.shop.rep)) || (g.phase === 'shopend' && !g.shop) || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
  if (g.week && !(U.goals[g.week.kind] && g.week.target > 0 && typeof g.week.now === 'number')) g.week = null;
  if (g.report && g.report.flow && !g.report.flow.lost) g.report.flow = null;
  if (g.report && g.report.tip && !U.tips[g.report.tip.k]) g.report.tip = null;
@@ -3159,6 +3762,8 @@ function mendGame(g) {
   setMini(g);
  // a save stopped on the old end of week 14 (or played on after it) comes back on the chapter
  if (g.shop && !g.shop.ram && !g.shop.ann14 && (g.phase === 'shopend' || (g.shop.ended && g.phase === 'morning'))) ramStart(g, 'back');
+ // a save stopped on the old "soon" screen of the month, or played on after it, opens the next chapter
+ if (g.shop && g.shop.ram && !g.shop.emp && !g.shop.end && (g.shop.ram.step === 'done' && g.phase === 'morning' || g.shop.ram.step === 'soon')) { g.shop.ram.step = 'done'; g.shop.shift = (g.shop.n - 1) % 7; empStart(g, 'back'); }
  return g;
 }
 // a clean save, or null when the string is not a usable save
@@ -3970,8 +4575,8 @@ function header() {
  var h = $('hd');
  h.hidden = screen === 'intro';
  if (h.hidden) h.innerHTML = '';
- else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrun', 'weekrep', 'shopend', 'ram'].indexOf(screen) >= 0) {
-  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (screen === 'ram' ? ramHead() : G.shop && G.shop.wk ? tx(K.shopWkTitle, screen === 'morning' || !G.shop.rep ? wkNo(G) : G.shop.rep.w) : G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
+ else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrun', 'weekrep', 'shopend', 'ram', 'emp'].indexOf(screen) >= 0) {
+  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (screen === 'ram' ? ramHead() : screen === 'emp' ? empHead() : G.shop && G.shop.wk ? tx(K.shopWkTitle, screen === 'morning' || !G.shop.rep ? wkNo(G) : G.shop.rep.w) : G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
   setBrush($('cash'), dh(G.cash), 21);
  } else h.innerHTML = '<h2>' + ART.brush(setupTitle(), 18, 290) + '</h2>';
 }
@@ -4034,7 +4639,7 @@ var SCREENS = {
    '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' +
    msgBox('Si Abdellah', TXT.shop.intro) + (G.kettle ? '' : btn('visit', TXT.shop.visit, 'main')) + btn('g:continue', TXT.shop.later);
  },
- shopweek: weekHtml, weekrun: wkRunHtml, weekrep: wkRepHtml, shopend: shopEndHtml, ram: ramHtml
+ shopweek: weekHtml, weekrun: wkRunHtml, weekrep: wkRepHtml, shopend: shopEndHtml, ram: ramHtml, emp: empHtml
 };
 function gauge(label, n, word) {
  var h = '<div class="gauge' + (word.length > 24 ? ' long' : '') + '"><span>' + label + '</span>';
@@ -4302,6 +4907,7 @@ function sheet(kind) {
  if (/^(visits|see|compare|signing|signed|shopcancel|unsigned|guess|calc|shopjar|shopgear|tables|givekeys)\b/.test(kind)) { shopSheet(kind); return; }
  if (/^(party|wknotes|wk|learn|card|fiche|order|acc|redo|reccalc|wkbook)\b/.test(kind)) { wkSheet(kind); return; }
  if (/^r:/.test(kind)) { ramSheet(kind); return; }
+ if (/^e:/.test(kind)) { empSheet(kind); return; }
  if (kind === 'ramacc') { openSheet('<div class="gs ram">' + title(M.ramChartTitle) + ramAccTable(G.shop.ram.rep) + close() + '</div>', kind); return; }
  if (kind === 'stock') {
   var cost = orderCost(G, basket, false, from), h = title(U.stock), two = has(G, 'supplier');
@@ -4448,6 +5054,7 @@ function barWords(n, need, mine) {
  return S.paid + (mine >= 1 ? ' ' + tx(S.forYou, dh(mine)) : '');
 }
 // a figure the till can show for one client: with its comma
+function machineWords(gain) { return wkFill(K.shopRecPlan, { x: num(gain) }) + (gain * SHOP.payback < SHOP.gear.machine.price ? ' ' + K.shopNeverPays : ''); }
 function cents(v) { return Math.round(v * 10) % 10 ? (Math.round(v * 10) / 10).toFixed(2).replace('.', ',') : dec(v); }
 function per(v) { return cents(v) + '\u00a0DH'; }
 function shopNotes() {
@@ -4574,8 +5181,10 @@ function shopSheet(kind) {
    if (!own && open_) { var n = needAfter(withChange(G, { cash: 1e6, decided: false }), { type: 'gear', v: x }); if (n !== shopNeed(G)) note += ' ' + (s.wk ? wkFill(K.shopNeedMoveWk, { a: shopNeed(G) * 7, b: n * 7, y: n }) : S.needMove.replace('{a}', shopNeed(G)).replace('{b}', n));
     var more = Math.round(forecast(withChange(G, { shop: withChange(s, { gear: withChange(s.gear, one(x)) }) })) - forecast(G));
     if (more > 0) note += ' ' + tx(S.plus, more);
-    if (x === 'machine') note += ' ' + wkFill(K.shopRecPlan, { x: num(machineGainWeek(G)) }); }
+    }
    else if (!own) note = x === 'machine' ? S.noQueue : tx(S.fromDay, item.from);
+   // the big machine always says what it would really bring here, and when it never pays back
+   if (x === 'machine' && !own) note += ' ' + machineWords(machineGainWeek(G));
    h += line(S.items[x][0], note, own ? btn('owned', own === 'lent' ? S.lent : S.bought, '', ' disabled') : priceButton('gr:' + x, item.price, dh(item.price), open_ && !G.decided && G.cash - item.price >= SHOP.float, !open_ || G.decided));
   });
   var placed = s.deposit;
@@ -4623,7 +5232,7 @@ function wkWho(w) { return WK_WHO[w] || (w === 7 || w === 13 ? S.man : S.woman);
 function wkMessage(w) { var t = w === 11 && !toLearn(G.shop).length ? K.shopW11Other : K['shopW' + w + wkVariant(w)]; return t ? said(wkWho(w), wkFill(w === 3 ? she(t) : t, { x: WK.allCups })) : ''; }
 function wkNotes() {
  var s = G.shop, w = wkNo(G), out = [];
- if (s.helpNews && w <= s.helpNews + 1) out.push(said('Khalti Fatima', K.shopHelpOffer), said('Yassine', K.shopHelpYas));
+ if (s.helpNews && w <= s.helpNews + 1) out.push(said('Khalti Fatima', s.helpRich ? K.shopHelpRich + ' ' + K.shopHelpThree : K.shopHelpOffer), said('Yassine', K.shopHelpYas));
  if (G.wear >= WK.wornWarn) out.push(said('Yassine', tx(K.shopWornWarn, G.wear)));
  if (w === 2 && s.redone) out.push(said('Yassine', K.shopRedoDone));
  if (s.triedWhat) out.push(said('Yassine', s.triedOk ? K.shopTryWin : s.triedWhat === 'msemen' && s.tries.msemen === 1 ? K.shopTryFail : K.shopTryFail2));
@@ -4644,11 +5253,19 @@ function wkNotes() {
  return out;
 }
 function wkPredict() { var c = copy(G); return runWeek(c, calm(G)); }
+// after the first goal and until the end of the weeks, the street is the measure
+function streetGoal() { var s = G.shop; return !!s.won && !s.ended && s.street > 0; }
+function wkTitle(w) { return G.shop.won && w <= WK.last ? wkFill(K.shopWkTitleOf, { x: w, y: WK.last }) : tx(K.shopWkTitle, w); }
+function wkWonSheet() {
+ var s = G.shop, n = s.helped ? WK.helpedStreak : WK.streak;
+ openSheet(title(tx(K.shopWonTitle, n)) + '<div class="fold">' + [1, 2, 3, 4].slice(0, n).map(function (d) { return '<i style="--d:' + d + '">✓</i>'; }).join('') + '</div>' + msgBox('Yassine', K.shopWonYas) +
+  (streetGoal() && s.rep.w < WK.last ? '<div class="card" id="streetgoal"><b>' + wkFill(K.shopWonStreet, { x: num(s.street), y: WK.last }) + '</b></div>' : '') + btn('wonok', K.shopWonBtn, 'main'), 'won');
+}
 function wkHtml() {
  var s = G.shop, w = wkNo(G), notes = wkNotes(), target = s.helped ? WK.helpedStreak : WK.streak;
- var h = title(tx(K.shopWkTitle, w)) + '<p class="sub tight">' + K.shopWkChoose + '</p>';
+ var h = title(wkTitle(w)) + '<p class="sub tight">' + K.shopWkChoose + '</p>';
  if (notes.length) h += '<button type="button" class="card warn" id="note" data-a="s:wknotes">' + notes[0] + (notes.length > 1 ? '<b>+ ' + (notes.length - 1) + ' ' + (notes.length > 2 ? U.messages : U.message) + '</b>' : '') + '</button>';
- h += '<div id="need" class="sub"><b>' + wkFill(K.shopWkNeed, { x: shopNeed(G) * 7, y: shopNeed(G) }) + '</b>' + (w > 2 && !s.won ? '<br>' + wkFill(K.shopGoalCount, { x: s.streak, y: target }) : '') + '</div>';
+ h += '<div id="need" class="sub"><b>' + wkFill(K.shopWkNeed, { x: shopNeed(G) * 7, y: shopNeed(G) }) + '</b>' + (w > 2 && !s.won ? '<br>' + wkFill(K.shopGoalCount, { x: s.streak, y: target }) : '') + (streetGoal() ? '<br>' + (s.joined ? K.shopStreetDone : tx(K.shopStreetGoal, num(s.street))) : '') + '</div>';
  if (w === 2) {
   var p = wkPredict();
   h += '<div class="card sub" id="forecast">' + tx(K.shopWeekForecast, p.served) + '<br>' + tx(K.shopWeekForecastMoney, num(p.left)) + '<br><i>' + K.shopWeekForecastNote + '</i></div>';
@@ -4686,7 +5303,7 @@ function gainText(d) { return d > 0 ? tx(K.shopRecGot, num(d)) : d < 0 ? tx(K.sh
 function wkRepHtml() {
  var s = G.shop, t = s.rep, best = Math.max.apply(null, t.days.map(function (d) { return d[0]; })), paidDays = t.days.filter(function (d) { return d[0] >= d[1]; }).length, more = t.served - t.need;
  var h = title(tx(K.shopSumTitle, t.w)) + weekBars(t.days) + '<p class="sub tight">' + tx(K.shopSumBest, best) + ' ' + tx(K.shopSumDaysPaid, paidDays) + '</p>';
- h += '<div class="card sub" id="wkbar"><b>' + wkFill(K.shopWkBar, { x: t.served, y: t.need }) + '</b><br>' + (more >= 0 ? tx(K.shopWkPaid, num(t.left)) : more === -1 ? K.shopWkShortOne : tx(K.shopWkShort, -more)) + '</div>';
+ h += '<div class="card sub' + (streetGoal() && t.w <= WK.last ? ' goal' : '') + '" id="wkbar"><b>' + wkFill(K.shopWkBar, { x: t.served, y: t.need }) + '</b><br>' + (more >= 0 ? tx(K.shopWkPaid, num(t.left)) : more === -1 ? K.shopWkShortOne : tx(K.shopWkShort, -more)) + (streetGoal() && t.w <= WK.last ? '<br><span id="street">' + (t.left >= s.street ? K.shopStreetDone : tx(K.shopStreetNow, num(s.street))) + '</span>' : '') + '</div>';
  if (t.delta !== null && t.delta !== undefined) h += '<p class="sub" id="wkgot"><b>' + wkLabel(t.pick, t.w) + '</b> · ' + gainText(t.delta) + '</p>';
  var foods = Object.keys(t.food);
  if (foods.length) h += '<button type="button" class="card sub" id="wkfood" data-a="s:reccalc">' + foods.map(function (k) { var f = t.food[k]; return '<b>' + TXT.products[k] + '</b> : ' + wkFill(K.shopRecSold, { a: f.made, b: f.sold }) + (f.missed > 5 ? '<br>' + tx(K.shopRecMissed, f.missed) : '') + (t.gain && t.gain[k] !== undefined ? '<br>' + gainText(t.gain[k]) : ''); }).join('<br>') + '</button>';
@@ -4728,7 +5345,7 @@ function ramNote(k, v) {
  var t_ = function (value, key) { return ramTry(G, c, key || k, value); };
  var signed = function (d) { return (d < 0 ? '−' : '') + num(Math.abs(d)); };
  if (k === 'hours') {
-  t = t_(v); var people = eve ? t.days[5].served : t.served, x = v === 'mid' ? 0 : RAM.power[v][id] * n;
+  t = t_(v); var people = eve ? eveOf(t).served : t.served, x = v === 'mid' ? 0 : RAM.power[v][id] * n;
   if (v === 'mid') return [M.ramHourMidCost, mf('ramHourMidPlan', { x: people })];
   if (v === 'two') return [mf('ramHourTwoCost', { x: num(x) }), mf('ramHourTwoPlan', { y: people })];
   return [mf(R.dawns >= RAM.tiredAfter ? 'ramDawnTired' : R.dawns === 1 ? 'ramDawnOneLeft' : 'ramHourDawnCost', { x: num(x) }), mf('ramHourDawnPlan', { y: people })];
@@ -4736,12 +5353,12 @@ function ramNote(k, v) {
  if (k === 'food') {
   var q = RAM.qty[R.qty], a = FOOD.harira, b = FOOD.chebakia;
   if (v === 'none') return [M.ramMenuNoneCost, M.ramMenuNonePlan];
-  var gain = t_(v).left - t_('none').left, cost = v === 'soup' ? mf('ramMenuSoupCost', { a: a.cost, b: a.price }) : v === 'sweet' ? mf('ramMenuSweetCost', { a: b.cost, b: b.price }) : mf('ramMenuBothCost', { a: num(q * (a.cost + b.cost)) });
-  return [cost, mf('ram' + (v === 'soup' ? 'MenuSoup' : v === 'sweet' ? 'MenuSweet' : 'MenuBoth') + 'Plan', { x: signed(gain) })];
+  var gain = t_(v).left - t_('none').left, cost = v === 'soup' ? mf('ramMenuSoupCost', { a: dec(a.cost), b: a.price }) : v === 'sweet' ? mf('ramMenuSweetCost', { a: dec(b.cost), b: b.price }) : mf('ramMenuBothCost', { a: num(q * (a.cost + b.cost)) });
+  return [cost, gain < 0 ? mf('ramMenuPlanLess', { x: num(-gain) }) : mf('ram' + (v === 'soup' ? 'MenuSoup' : v === 'sweet' ? 'MenuSweet' : 'MenuBoth') + 'Plan', { x: num(gain) })];
  }
  if (k === 'qty') {
   var per = MENUS[R.food].reduce(function (s, f) { return s + FOOD[f].cost * RAM.qty[v]; }, 0); t = t_(v);
-  var rest = (eve ? [t.days[5]] : t.days).reduce(function (s, d) { for (var f in d.food) s += d.food[f].made - d.food[f].sold; return s; }, 0);
+  var rest = (eve ? [eveOf(t)] : t.days).reduce(function (s, d) { for (var f in d.food) s += d.food[f].made - d.food[f].sold; return s; }, 0);
   var name = 'ramQty' + cap1(v);
   return [mf(name + 'Cost', { x: num(per) }), mf(name + 'Plan', { y: Math.round(rest / n) })];
  }
@@ -4761,7 +5378,8 @@ function ramNote(k, v) {
  if (k === 'cake') {
   if (v === 'none') return [M.ramCakeNoneCost, M.ramCakeNonePlan];
   var name_ = v === 'big' ? 'ramCakeBig' : 'ramCakeSmall';
-  return [mf(name_ + 'Cost', { x: num(RAM.cake[v] * RAM.cake.cost) }), mf(name_ + 'Plan', { y: signed(t_(v).cakeGain) })];
+  var won = t_(v).cakeGain;
+  return [mf(name_ + 'Cost', { x: num(RAM.cake[v] * RAM.cake.cost) }), won < 0 ? mf('ramCakeLossPlan', { y: num(-won) }) : mf(name_ + 'Plan', { y: num(won) })];
  }
  if (k === 'save') {
   var sum = v * ramWeekCharge(G), free = Math.floor(G.cash - (sum - R.reserve));
@@ -4773,10 +5391,20 @@ function ramNote(k, v) {
  var am = v === 'am';
  return [mf(am ? 'ramAfterMorningCost' : 'ramAfterEveningCost', { x: RAM.after[v].fee }), mf(am ? 'ramAfterMorningPlan' : 'ramAfterEveningPlan', { y: t.served })];
 }
+// a paid option that would leave less than the free one says why, on its button
+var RAM_FREE = { hours: 'mid', food: 'none', qty: 'low', tables: 'players', tea: 'glass', later: 'keep', cake: 'none' };
+var RAM_WHY = { hours: 'ramWhyHours', food: 'ramWhyFood', qty: 'ramWhyQty', tables: 'ramWhyTake', tea: 'ramWhyPot', later: 'ramWhyLater', cake: 'ramWhyCake', after: 'ramWhyAfter' };
+function ramWhy(k, v) {
+ var c = calm(G), t = ramTry(G, c, k, v);
+ if (k === 'after') return t.worth < 0 ? M[RAM_WHY[k]] : '';
+ if (v === RAM_FREE[k]) return '';
+ if (k === 'cake') return t.cakeGain < 0 ? M[RAM_WHY[k]] : '';
+ return t.worth < ramTry(G, c, k, RAM_FREE[k]).worth ? M[RAM_WHY[k]] : '';
+}
 function ramOption(k, v, noPlan) {
  var R = G.shop.ram, on = String(R[k]) === String(v), ok = isLegal(G, { type: 'ramset', k: k, v: v }), note = ramNote(k, v);
  var why = !ok && (k === 'cake' || k === 'save') ? '<br>' + tx(K.shopNeedMoney, num((k === 'cake' ? RAM.cake[v] * RAM.cake.cost : v * ramWeekCharge(G) - R.reserve) + SHOP.float)) : '';
- return btn('rs:' + k + ':' + v, '<b>' + (on ? '✓ ' : '') + ramTurnName(k, v) + '</b><small>' + note[0] + (noPlan ? '' : '<br>' + note[1]) + why + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"' + (ok ? '' : ' disabled'));
+ return btn('rs:' + k + ':' + v, '<b>' + (on ? '✓ ' : '') + ramTurnName(k, v) + '</b><small>' + note[0] + (noPlan ? '' : '<br>' + note[1] + (k !== 'save' && ramWhy(k, v) ? '<br><span class="why">' + ramWhy(k, v) + '</span>' : '')) + why + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"' + (ok ? '' : ' disabled'));
 }
 // the card of the evening: the dishes still to learn, then what is put on it
 function ramFoodSheet() {
@@ -4807,6 +5435,7 @@ function ramSheet(kind) {
   if (k === 'save') h += mpara(said('Yassine', M.ramSaveNote), 'sub');
   if (k === 'cake') h += mpara(M.ramCakeNote, 'sub');
   if (k === 'qty') h += mpara(M.ramMenuWaste, 'sub');
+  if (k === 'hours' && R.step === 'week' && R.turn === 4) h += mpara(M.ramEveHourNote, 'sub');
   h += RAM_VALUES[k].map(function (v) { return ramOption(k, v); }).join('');
  }
  openSheet('<div class="gs ram">' + h + close() + '</div>', kind);
@@ -4849,7 +5478,7 @@ function ramVerdicts(t) {
  if (T === 2) { line('ramR2' + (R.tables === 'take' ? 'Take' : 'Players') + good('tables')); line('ramR2' + cap1(R.tea) + good('tea')); }
  if (T === 3) line('ramR3' + cap1(R.later) + good('later'));
  if (T === 4) {
-  var e = t.days[5], missed = 0, waste = 0;
+  var e = eveOf(t), missed = 0, waste = 0;
   for (var f in e.food) { missed += e.food[f].missed; waste += e.food[f].waste; }
   line(missed > 3 ? 'ramEveBadOut' : R.hours === 'mid' && e.lost === 0 && !v.hours ? 'ramEveBadShut' : waste > 30 ? 'ramEveBadWaste' : 'ramEveGood');
   var got = t.cakes * RAM.cake.price - (R.cake === 'none' ? 0 : RAM.cake[R.cake] * RAM.cake.cost), thrown = t.cakeLeft * RAM.cake.cost;
@@ -4871,8 +5500,9 @@ function ramRepLines(t) {
 }
 function ramAccTable(a, b) {
  var names = [[K.shopAccSales, 'sales'], [K.shopAccGoods, 'goods'], [K.shopAccPlace, 'place'], [K.shopAccOther, 'other'], [null, 'left']];
+ if (b && b.machine) names.splice(4, 0, [S.items.machine[0], 'machine']);
  return '<table class="cmp">' + (b ? '<tr><th></th><th>' + M.ramAccNormal + '</th><th>' + M.ramAccRamadan + '</th></tr>' : '') + names.map(function (n) {
-  var label = n[0] || (b ? K.shopAccLeft : a.left < 0 ? K.shopAccShort : K.shopAccLeft), cell = function (x) { return '<td>' + (n[1] === 'left' && x.left < 0 ? '−' : '') + num(Math.abs(x[n[1]])) + '</td>'; };
+  var label = n[0] || (b ? K.shopAccLeft : a.left < 0 ? K.shopAccShort : K.shopAccLeft), cell = function (x) { return '<td>' + (n[1] === 'left' && x.left < 0 ? '−' : '') + num(Math.abs(x[n[1]] || 0)) + '</td>'; };
   return '<tr><td>' + label + '</td>' + cell(a) + (b ? cell(b) : '') + '</tr>';
  }).join('') + '</table>';
 }
@@ -4890,7 +5520,7 @@ var RAM_SCREENS = {
   var notes = [said('Yassine', M.ramPrepRush), said('Yassine', M[{ soumaya: 'ramPlaceSoumaya', pelvoux: 'ramPlacePelvoux', californie: 'ramPlaceCalif' }[id]]), said('Lalla Zineb', M.ramZinebOffer), said('Yassine', M.ramZinebChoice)];
   if (!s.gear.machine) notes.splice(1, 0, said('Yassine', mf('ramPrepMachine', { x: num(SHOP.gear.machine.price) })));
   return title(M.ramPrepTitle) + '<div class="card sub" id="ramcalc">' + calc + '</div>' + ramNotes(notes) + ramPick('hours') + ramPick('food') + ramPick('save') +
-   (s.gear.machine ? '' : btn('rm', '<span>' + S.items.machine[0] + '</span><small>' + tx(S.price, dh(SHOP.gear.machine.price)) + ' · ' + wkFill(K.shopRecPlan, { x: num(ramMachineWeek(G)) }) + '</small>', 'rpick', ramCanGear(G) ? '' : ' disabled')) +
+   (s.gear.machine ? '' : btn('rm', '<span>' + S.items.machine[0] + '</span><small>' + tx(S.price, dh(SHOP.gear.machine.price)) + ' · ' + wkFill(K.shopRecPlan, { x: num(ramMachineWeek(G)) }) + (Math.max(ramMachineWeek(G), machineGainWeek(G)) * SHOP.payback < SHOP.gear.machine.price ? ' ' + K.shopNeverPays : '') + '</small>', 'rpick', ramCanGear(G) ? '' : ' disabled')) +
    mpara(M.ramPrepChange, 'sub tight') + '<div class="grow"></div>' + btn('rg', M.ramPrepGo, 'main');
  },
  trial: function () {
@@ -4905,7 +5535,7 @@ var RAM_SCREENS = {
  week: function () {
   var s = G.shop, R = s.ram, T = R.turn, id = s.id, lines = [], h;
   var busy = id !== 'californie';
-  var tired = R.hours === 'dawn' && R.dawns >= RAM.tiredAfter ? said('Yassine', M.ramTiredNow) : '';
+  var tired = (T === 4 && R.usual ? R.usual : R).hours === 'dawn' && R.dawns >= RAM.tiredAfter ? said('Yassine', M.ramTiredNow) : '';
   if (T === 1) lines = ['« ' + M.ramR1Scene1 + ' »', said('Yassine', M.ramR1Scene2)];
   if (T === 2) lines = ['« ' + M.ramR2Scene1 + ' »', said('Yassine', M.ramR2Scene2)];
   if (T === 3) lines = ['« ' + M[busy ? 'ramR3SceneBusy' : 'ramR3SceneCalm'] + ' »', said('Yassine', M.ramR3Scene2)];
@@ -4915,11 +5545,11 @@ var RAM_SCREENS = {
   if (T === 1) h += ramPick('hours') + (R.food === 'none' ? mpara(M.ramR1NoFood) + btn('rsh:food', M.ramR1AddFood, 'rpick') : ramPick('qty'));
   if (T === 2) h += ramPick('tables') + ramPick('tea');
   if (T === 3) h += ramPick('later') + ramPick('cake');
-  if (T === 4) h += ramPick('hours') + (R.food === 'none' ? mpara(M.ramR1NoFood) + btn('rsh:food', M.ramR1AddFood, 'rpick') : ramPick('qty')) + mpara(mf('ramEveForecast', { x: ramTry(G, calm(G), null).days[5].served }));
+  if (T === 4) h += ramPick('hours') + (R.food === 'none' ? mpara(M.ramR1NoFood) + btn('rsh:food', M.ramR1AddFood, 'rpick') : ramPick('qty')) + mpara(M.ramEveHourNote, 'sub') + mpara(mf('ramEveForecast', { x: eveOf(ramTry(G, calm(G), null)).served }));
   return h + btn('rsh:all', M.ramPrepTitle, 'small') + '<div class="grow"></div>' + btn('rg', T === 4 ? M.ramEveGo : K.shopBtnRunWeek, 'main');
  },
  eve: function () {
-  var R = G.shop.ram, d = R.rep.days[5], texts = [M.ramEveOne, M.ramEveTwo, R.hours === 'mid' ? M.ramPhaseClosed : M.ramEveThree];
+  var R = G.shop.ram, d = eveOf(R.rep), texts = [M.ramEveOne, M.ramEveTwo, R.hours === 'mid' ? M.ramPhaseClosed : M.ramEveThree];
   return title(M.ramEveTitle) + ramPhases(texts.map(function (x, i) { return ['<b class="rn_">' + d.phases[i] + '</b> clients', x]; })) + (d.lost ? mpara(mf('ramTrialQueue', { x: d.lost })) : '') + '<div class="grow"></div>' + btn('rg', K.shopBtnEndWeek, 'main');
  },
  rep: function () {
@@ -4939,11 +5569,11 @@ var RAM_SCREENS = {
   return title(ramTurnName('after', R.after)) + '<div class="card"><b>' + d.served + ' clients</b></div>' + ramAccTable(t) + msgBox('Yassine', M[(am ? 'ramAfterMorning' : 'ramAfterEvening') + (t.verdict.after ? 'Good' : 'Bad')]) + '<div class="grow"></div>' + btn('rg', M.ramEidBtn, 'main');
  },
  end: function () {
-  var R = G.shop.ram, m = R.month, got = { sales: m.sales, goods: m.goods, place: m.place, other: m.other };
-  got.left = got.sales - got.goods - got.place - got.other;
+  var R = G.shop.ram, m = R.month, got = { sales: m.sales, goods: m.goods, place: m.place, other: m.other, machine: m.machine || 0 };
+  got.left = got.sales - got.goods - got.place - got.other - got.machine;
   var diff = got.left - R.normal.left, ratio = got.left / Math.max(1, R.normal.left);
   return title(M.ramEndTitle) + '<p class="sub tight">' + M.ramAccTitle + '</p>' + ramAccTable(R.normal, got) + mpara('<b>' + (Math.abs(diff) < 100 ? M.ramAccDiffSame : mf(diff > 0 ? 'ramAccDiffUp' : 'ramAccDiffDown', { x: num(Math.abs(diff)) })) + '</b>' +
-   (R.saved ? '<br>' + mf('ramAccSaved', { x: num(R.saved) }) : '') + '<br>' + mf('ramEndPlan', { x: num(R.plan) }) + '<br>' + (got.left >= 0 ? mf('ramEndGot', { x: num(got.left) }) : mf('ramEndGotShort', { x: num(-got.left) }))) +
+   (R.saved ? '<br>' + mf('ramAccSaved', { x: num(R.saved) }) : '') + '<br>' + (R.plan < 0 ? mf('ramEndPlanShort', { x: num(-R.plan) }) : mf('ramEndPlan', { x: num(R.plan) })) + '<br>' + (got.left >= 0 ? mf('ramEndGot', { x: num(got.left) }) : mf('ramEndGotShort', { x: num(-got.left) }))) +
    msgBox('Yassine', M[ratio > 1.05 ? 'ramEndBetter' : ratio >= 0.95 ? 'ramEndSame' : 'ramEndLess']) + mpara(M.ramEndLearned) + '<div class="grow"></div>' + btn('rg', M.ramEndBtn, 'main');
  },
  soon: function () {
@@ -4952,6 +5582,232 @@ var RAM_SCREENS = {
 };
 function ramHtml() { return (RAM_SCREENS[G.shop.ram.step] || RAM_SCREENS.open)(); }
 function ramHead() { var R = G.shop.ram; return (R.step === 'week' || R.step === 'rep') && R.turn >= 1 ? M.ramOpenTitle + ' · ' + R.turn + '/4' : M.ramOpenTitle; }
+
+// ---- working as two (lot 3b) ----
+var T2 = TXT.emp;
+function ef(k, map) { return T2[k].replace(/\{(\w+)\}/g, function (m, x) { return map && map[x] !== undefined ? map[x] : m; }); }
+function egender(k) { return k + (draft.g === 'f' ? 'F' : 'H'); }
+function ecap(w) { return cap1(w === 'driss' ? 'driss' : w); }
+function esay(who, k, map) { return said(who, ef(k, map)); }
+function eyas(k, map) { return esay('Yassine', k, map); }
+// a forecast is a range, never one figure
+function erange(v) {
+ var lo = Math.floor(v - Math.abs(v) * 0.04), hi = Math.ceil(v + Math.abs(v) * 0.04), f = function (x) { return (x < 0 ? '−' : '') + num(Math.abs(x)); };
+ return lo === hi ? f(lo) : f(lo) + ' à ' + f(hi);
+}
+function empHead() { var E_ = G.shop.emp; return T2.empOpenTitle + (E_.step === 'week' ? ' · ' + E_.week + '/' + EMP.weeks : E_.step === 'rep' || E_.step === 'keep' ? ' · ' + E_.rep.week + '/' + EMP.weeks : ''); }
+function emoodBar() {
+ var E_ = G.shop.emp, m = E_.mood;
+ return '<div class="card sub" id="mood"><b>' + ef('empMoodTitle', { nom: EMP_NAME[E_.who], x: m }) + '</b> <span aria-hidden="true">' + '●●●●●'.slice(0, m) + '○○○○○'.slice(0, 5 - m) + '</span> ' + T2['empMood' + m] + '</div>';
+}
+var E_PICK = { place: ['empPlaceTitle', { counter: 'empCounter', room: 'empRoom' }], hours: ['empHoursTitle', { early: 'empEarly', late: 'empLate', same: 'empSame' }], e2: ['empE2Ask', { me: 'empE2Me', them: 'empE2Them' }],
+ e3: ['empHeadE3', { try: 'empE3Try', skip: 'empE3Skip' }], e4: ['empHeadE4', { close: 'empE4Close', key: 'empE4Key' }], e5: ['empHeadE5', { match: 'empE5Match', let: 'empE5Let' }] };
+function empPickName(k, v) { return ef(E_PICK[k][1][v], { nom: EMP_NAME[G.shop.emp.who], x: EMP.offer }); }
+function empPick(k) { var E_ = G.shop.emp; return btn('esh:d:' + k, '<span>' + ef(E_PICK[k][0], { nom: EMP_NAME[E_.who] }) + '</span><small>' + empPickName(k, E_[k]) + '</small>', 'rpick'); }
+// cost and forecast of one option, on an ordinary luck
+function empNote(k, v) {
+ var E_ = G.shop.emp, who = E_.who, nom = EMP_NAME[who], c = calm(G), t = empTry(G, c, k, v), W = E_.week;
+ var m = function (key, map) { return ef(key, Object.assign({ nom: nom }, map || {})); };
+ if (k === 'place') return v === 'counter' ? [who === 'driss' ? T2.empCounterNoDriss : T2.empCounterCost, m('empCounterPlan', { x: erange(t.served) })] : [T2.empRoomCost, m('empRoomPlan', { x: erange(t.left) })];
+ if (k === 'hours') {
+  var warn = v !== 'same' && E_.ran ? ' · <span class="why">' + T2.empMoodWarnBtn + '</span>' : '';
+  if (v === 'same') return [T2.empSameCost, m('empSamePlan')];
+  var more = Math.max(0, t.served - empTry(G, c, 'hours', 'same').served), K_ = v === 'early' ? 'empEarly' : 'empLate';
+  return [m(K_ + 'Cost', { x: num(t.power) }) + warn, m(K_ + 'Plan', { y: erange(more) })];
+ }
+ if (k === 'e2') return v === 'me' ? [m('empE2MeCost'), m('empE2MePlan', { x: erange(t.served) })] : [T2.empE2ThemCost, m('empE2ThemPlan', { y: erange(t.served) })];
+ if (k === 'e3') {
+  if (v === 'skip') return [T2.empE3SkipCost, T2.empE3SkipPlan];
+  var skip = empTry(G, c, 'e3', 'skip'), diff = t.served - skip.served;
+  if (who === 'imane') return [m('empE3BoardCost', { x: num(EMP.board.cost) }), m('empE3BoardPlan', { y: erange(t.left + t.bought - skip.left) })];
+  if (who === 'hamza') return [m('empE3WindowCost', { x: num(EMP.window.cost) }), m('empE3WindowPlan', { y: erange(Math.max(0, diff)) })];
+  return [T2.empE3TableCost, m('empE3TablePlan', { y: EMP.table.regulars })];
+ }
+ if (k === 'e4') return v === 'close' ? [T2.empE4CloseCost, m('empE4ClosePlan', { x: erange(t.left) })] : [m('empE4KeyCost'), m('empE4KeyPlan', { y: erange(t.left) })];
+ return v === 'match' ? [m('empE5MatchCost', { s: num(t.pay) }), m('empE5MatchPlan', { y: erange(t.left) })] : [T2.empE5LetCost, T2.empE5LetPlan];
+}
+function empOption(k, v) {
+ var on = G.shop.emp[k] === v, ok = isLegal(G, { type: 'empset', k: k, v: v }), note = empNote(k, v);
+ return btn('es:' + k + ':' + v, '<b>' + (on ? '✓ ' : '') + empPickName(k, v) + '</b><small>' + note[0] + '<br>' + note[1] + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"' + (ok ? '' : ' disabled'));
+}
+function ecard(w) {
+ var s = num(EMP.pay[w]), W = cap1(w), lines = [T2['emp' + W + 'Name'], ef('emp' + W + 'Pay', { s: s }), T2['emp' + W + 'Gain']];
+ return btn('esh:who:' + w, '<span><b>' + lines[0] + '</b> · ' + lines[1] + '</span><small>' + lines[2] + '</small>', 'rpick');
+}
+// the trial week of a candidate, as the calculation would play it now
+function etryFigures(w) {
+ var c = copy(G), E_ = c.shop.emp; empQuit(E_); E_.who = w; E_.tenure = 1; E_.hours = 'same'; E_.place = w === 'driss' ? 'room' : 'counter';
+ return empCalc(c, calm(c), null);
+}
+function empSheet(kind) {
+ var p = kind.split(':'), k = p[1], id = p[2], E_ = G.shop.emp, h;
+ if (k === 'who') {
+  var W = cap1(id), t = etryFigures(id), extra = { imane: ['empImaneGrow'], hamza: ['empHamzaNow'], driss: ['empDrissRegular'] }[id];
+  h = title(T2['emp' + W + 'Name']) + msgBox(EMP_NAME[id], T2['emp' + W + 'Say']) + '<div class="card sub"><b>' + ef('emp' + W + 'Pay', { s: num(EMP.pay[id]) }) + '</b><br>+ ' + T2['emp' + W + 'Gain'] + '<br>+ ' + T2[extra[0]] + '<br>− ' + T2['emp' + W + 'Flaw'] + '</div>' +
+   btn('et:' + id, T2.empBtnTry + '<small>' + ef('empTryCost', { x: num(t.pay) }) + '<br>' + ef('empTryPlan', { y: erange(t.served) }) + '</small>', 'main');
+ } else if (k === 'alone') {
+  h = msgBox('Yassine', T2.empAloneWarn) + btn('et:alone', T2[egender('empAloneOk')], 'main') + btn('close', T2.empAloneBack);
+ } else if (k === 'd') {
+  h = title(ef(E_PICK[id][0], { nom: EMP_NAME[E_.who] })) + EMP_VALUES[id].map(function (v) { return empOption(id, v); }).join('');
+ } else {   // the account of the week, in six lines
+  var t_ = E_.rep, nom = EMP_NAME[t_.who] || '';
+  var rows = [[K.shopAccSales, t_.sales], [K.shopAccGoods, t_.goods], [K.shopAccPlace, t_.placeDh], [T2.empAccPay.replace('− ', ''), t_.pay], [K.shopAccOther, t_.other], [t_.left < 0 ? K.shopAccShort : K.shopAccLeft, Math.abs(t_.left)]];
+  h = title(K.shopAccTitle) + rows.map(function (r, i) { return '<div class="acc' + (i === 5 ? ' total' : '') + '" data-l="' + i + '"><span>' + (i && i < 5 ? '− ' : i === 5 ? '= ' : '') + r[0] +
+   (i === 3 ? '<small>' + (!t_.who ? T2.empAccPayNone : t_.trial ? ef('empAccPayHalf', { x: num(t_.pay) }) : ef('empAccPayHelp', { nom: nom })) + '</small>' : '') + '</span><b>' + num(r[1]) + ' DH</b></div>'; }).join('') + '<p class="sub">' + T2.empAccLeftHelp + '</p>';
+ }
+ openSheet('<div class="gs ram">' + h + (k === 'alone' ? '' : close()) + '</div>', kind);
+}
+// an ambient line a week, among those that are true in this game
+function etalk() {
+ var E_ = G.shop.emp, who = E_.who, id = G.shop.id, last = E_.rep || { lost: 0 }, room = E_.place === 'room', regs = Math.round(regulars(G)) > 0, worn = G.wear >= WK.wornWarn;
+ var truth = {
+  imane: [worn, EMP.morning[id] * (1 + EMP.queue[id]) > 0.55, !room, regs, last.lost < 5, room],
+  hamza: [room && last.lost > 10, !room, regs, worn, !room, EMP.late[id] < 0.05],
+  driss: [regs, room, last.lost > 5, worn, last.lost > 10, room]
+ }[who];
+ var order = [], i;
+ for (i = 0; i < 6; i++) if (truth[i]) order.push(i);
+ if (!order.length) return '';
+ var n = order[(E_.week - 6 + Math.floor(hashRng(G.seed)(1, 12) * 6)) % order.length];
+ return esay(EMP_NAME[who], 'empTalk' + cap1(who) + (n + 1));
+}
+function elateLines(W) { var n = empLates(G, W).length; return [esay('Hamza', n > 1 ? 'empLateAnnTwo' : 'empLateAnnOne'), T2[egender('empLateNote')]]; }
+function empWeekLines() {
+ var E_ = G.shop.emp, who = E_.who, W = E_.week, id = G.shop.id, N = cap1(who), place = { soumaya: 'Sou', pelvoux: 'Pel', californie: 'Cal' }[id], nom = EMP_NAME[who], out = [];
+ if (!who) {
+  if (W === 4) out.push(T2.empE4Alone, esay('Khalti Fatima', 'empE4Scene1'));
+  out.push(eyas('empAloneLater'));
+  return out;
+ }
+ if (E_.tenure === 1) out.push(esay(nom, 'empStart' + N), '<b>' + T2.empTrialWeek + '</b>', eyas('empMoodRule'), eyas('empMoodIdea'));
+ if (E_.tenure === 2) out.push(esay(nom, 'empKept' + N));
+ if (W === 2) out.push('« ' + T2['empE2' + place + 'A'] + ' »', '« ' + T2['empE2' + place + 'B'] + ' »', esay(nom, 'empE2Say' + N));
+ if (W === 3) out.push(esay(nom, 'empE3' + N + '1'), esay(nom, 'empE3' + N + '2'));
+ if (W === 4) out.push(esay('Khalti Fatima', 'empE4Scene1'), esay(nom, 'empE4Key' + N));
+ if (W === 5 && !E_.seen.offer) out.push(esay('Hajj Larbi', 'empE5Larbi1', { x: EMP.offer, nom: nom }), esay('Hajj Larbi', 'empE5Larbi2', { nom: nom }), esay(nom, 'empE5' + N, { x: EMP.offer }));
+ if (W >= 6) out.push(T2.empCalmWeek, etalk());
+ if (who === 'hamza') out = out.concat(elateLines(W));
+ return out;
+}
+var E_HOURS = { early: 'empEarly', late: 'empLate', same: 'empSame' };
+function empRepLines(t) {
+ var E_ = G.shop.emp, who = t.who, nom = EMP_NAME[who], N = cap1(who), v = t.verdict, W = t.week, out = [], m = { nom: nom, x: EMP.offer };
+ var good = function (k) { return v[k] ? 'Good' : 'Bad'; };
+ var yas = function (k, map) { out.push(eyas(k, Object.assign({}, m, map || {}))); };
+ if (t.done) yas('empGoalDone');
+ if (W === 6) out.push(eyas('empE6Hour'), eyas('empE6Note'));
+ if (t.gone === 'mood') out.push(esay(nom, 'empQuit' + N));
+ if (t.cash === 'warn') { yas('empCashWarn', { x: num(t.missing) }); yas('empCashWarn2'); }
+ if (t.cash === 'safe') yas('empCashSafe');
+ if (t.mood === 'leave') { out.push(esay(nom, 'empLeave' + N)); yas('empLeaveHow'); }
+ if (t.mood === 'up') out.push(esay(nom, 'empUp' + N));
+ if (t.mood === 'down') out.push(esay(nom, 'empMoodDown' + N));
+ if (t.mood === 'small') out.push(ef('empUpSmall', m));
+ if (t.news) out.push(said(S.rent[t.news][0], tx(S.rent[t.news][1], dh(t.owed || 0)).replace('{y}', dh(0))));
+ if (who) {
+  if ('place' in v) yas('emp' + (t.place === 'counter' ? 'Counter' : 'Room') + good('place'));
+  if ('e2' in v) yas('empE2' + (t.e2 === 'me' ? 'Me' : 'Them') + good('e2'));
+  if ('e3' in v) { out.push(esay(nom, 'empE3' + (t.e3 === 'try' ? 'Yes' : 'No') + N)); yas(t.e3 === 'skip' ? 'empE3Skip' + good('e3') : 'empE3' + { imane: 'Board', hamza: 'Window', driss: 'Table' }[who] + good('e3')); }
+  if ('e4' in v) { if (t.e4 === 'key') out.push(esay(nom, 'empE4Back' + N)); yas('empE4' + (t.e4 === 'key' ? 'Key' : 'Close') + good('e4')); }
+  if ('e5' in v) { if (t.e5 === 'match') { yas('empE5Stay'); yas('empE5Match' + good('e5')); } else { out.push(esay(nom, 'empE5Bye' + N)); yas('empE5Let' + good('e5')); } }
+  yas('emp' + E_HOURS[t.hours].slice(3) + good('hours'));
+  if (who === 'hamza') out.push(t.lateLost ? ef('empLateGot', { x: t.lateLost }) : T2.empLateGotNone);
+  if (who === 'hamza' && t.days.some(function (d) { return d.late; })) out.push(esay('Hamza', 'empLateSorry'));
+  if (who === 'driss') { if (t.tenure === 1) out.push(esay('Si Driss', 'empRegNew')); else out.push(T2.empRegWeek); out.push(ef('empRegCount', { x: t.tenure }), t.tenure % 3 ? '' : '« ' + T2.empRegClient + ' »'); }
+  if (who === 'imane' && t.tenure >= 2 && t.tenure <= 5) out.push(esay('Imane', 'empLearn' + (t.tenure - 1)), T2.empLearnRow);
+  if (t.gone === 'cash') { yas('empCashStop'); }
+ } else {
+  out.push(ef('empAloneWeek', { x: t.lost }), eyas('empAloneLater'));
+  if (E_.gone === 'part' && W === E_.rep.week) out.push(T2.empRegLeft);
+ }
+ var next = W + 1, on = who && !t.gone;
+ if (next <= EMP.weeks) {
+  if (next === 2 && on) out.push(eyas({ soumaya: 'empE2AnnSoumaya', pelvoux: 'empE2AnnPelvoux', californie: 'empE2AnnCalif' }[G.shop.id]));
+  if (next === 3 && on) yas('empE3Ann');
+  if (next === 4) { if (on) { out.push(esay('Khalti Fatima', 'empE4Ann')); yas('empE4Ann2'); } else out.push(esay('Khalti Fatima', 'empE4AnnAlone')); }
+  if (next === 5 && on) out.push(esay('Mouad', 'empE5Ann', m));
+  if (next === 6) yas('empCalmAnn');
+  if (on && who === 'hamza') out = out.concat(elateLines(next));
+ }
+ return out;
+}
+function eweek(t) {
+ var top = Math.max.apply(null, t.days.map(function (d) { return d.served; }).concat(1));
+ return '<div class="card week">' + t.days.map(function (d, i) {
+  return '<div class="ok"><b>' + d.served + '</b><u><i style="height:' + Math.round(100 * d.served / top) + '%"></i></u><small>' + M[RAM_DAYS[i]] + (d.late ? '<span class="lt">▲ ' + T2.empLateBar + '</span>' : '') + '</small></div>';
+ }).join('') + '</div>';
+}
+function eacc(a, b) {
+ var names = [[K.shopAccSales, 'sales'], [K.shopAccGoods, 'goods'], [K.shopAccPlace, 'place'], [T2.empAccPay.replace('− ', ''), 'pay'], [K.shopAccOther, 'other'], [K.shopAccLeft, 'left']];
+ return '<table class="cmp"><tr><th></th><th>' + T2[draft.g === 'f' ? 'empEndColAloneF' : 'empEndColAloneH'] + '</th><th>' + T2.empEndColTwo + '</th></tr>' + names.map(function (n) {
+  var cell = function (x) { return '<td>' + (x[n[1]] < 0 ? '−' : '') + num(Math.abs(x[n[1]])) + '</td>'; };
+  return '<tr><td>' + n[0] + '</td>' + cell(a) + cell(b) + '</tr>';
+ }).join('') + '</table>';
+}
+function eave(sum) { var o = {}; ['sales', 'goods', 'place', 'pay', 'other', 'left', 'lost'].forEach(function (k) { o[k] = Math.round(sum[k] / Math.max(1, sum.n)); }); return o; }
+function esolo(B) { var sales = Math.round(7 * B.n * B.p), gross = Math.round(7 * B.n * B.m); return { sales: sales, goods: sales - gross, place: B.charge, pay: 0, other: 0, left: B.x }; }
+var EMP_SCREENS = {
+ back: function () { return title(T2.empBackTitle) + msgBox('Yassine', T2.empBackOne) + msgBox('Yassine', T2.empBackTwo) + mpara(T2.empBackKeep) + '<div class="grow"></div>' + btn('eg', T2.empBackBtn, 'main'); },
+ open: function () {
+  var x = num(G.shop.emp.base.x);
+  return title(T2.empOpenTitle) + mpara(T2.empOpenProblem) + '<div class="card"><b>' + ef('empOpenGoal', { x: x }) + '</b></div>' + msgBox('Yassine', ef(egender('empOpenBase'), { x: x })) + msgBox('Yassine', T2.empOpenTime) +
+   '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' + btn('eg', T2.empOpenBtn, 'main');
+ },
+ calc: function () {
+  var B = G.shop.emp.base, id = G.shop.id, lost = Math.round(B.n * EMP.queue[id]), d = empNeed(B, B.charge), e = empNeed(B, B.charge + EMP.pay.imane), more = e - d, week = lost * 7;
+  var lines = [ef(egender('empCalcMax'), { a: num(B.n) }), ef('empCalcLost', { b: lost }), ef('empCalcCost', { c: num(EMP.pay.imane) }), ef('empCalcBefore', { d: num(d) }), ef('empCalcAfter', { e: num(e) }), ef('empCalcNeed', { a: num(more) }),
+   ef(week >= more ? 'empCalcHave' : 'empCalcHaveLow', { x: num(week) })];
+  return title(T2.empCalcTitle) + '<div class="card sub" id="empcalc">' + lines.join('<br>') + '</div>' + mpara(eyas('empCalcHalf') + '<br>' + eyas('empCalcFree'), 'sub') + '<div class="grow"></div>' + btn('eg', T2.empCalcBtn, 'main');
+ },
+ list: function () {
+  return title(T2.empListTitle) + msgBox('Yassine', T2.empListNote) + EMP_WHO.map(ecard).join('') + '<div class="grow"></div>' +
+   btn('esh:alone', T2[egender('empBtnAlone')] + '<small>' + T2.empAloneCost + ' · ' + T2.empAlonePlan + '</small>', 'small');
+ },
+ week: function () {
+  var E_ = G.shop.emp, who = E_.who, W = E_.week;
+  var h = title(tx(K.shopWkTitle, W)) + ramNotes(empWeekLines());
+  h += '<div class="sub" id="need"><b>' + ef('empGoalCount', { x: E_.streak }) + '</b></div>';
+  if (who) {
+   h += emoodBar() + empPick('place') + empPick('hours');
+   if (W === 2 || W === 3 || W === 4 || (W === 5 && !E_.seen.offer)) h += empPick('e' + W);
+  }
+  return h + '<div class="grow"></div>' + (!who ? btn('et:list', T2.empPartOther, 'small') : '') + btn('eg', K.shopBtnRunWeek, 'main');
+ },
+ rep: function () {
+  var E_ = G.shop.emp, t = E_.rep, B = E_.base, due = t.placeDh + t.pay + t.other;
+  var bar = !t.who ? (t.left >= 0 ? K.shopAccLeft : K.shopAccShort) + ' : ' + num(Math.abs(t.left)) + ' DH' : t.left >= 0 ? ef('empBarPaid', { x: num(t.left) }) : ef('empBarNeed', { x: num(empNeed(B, due)) });
+  var goal = t.trial ? T2.empTrialWeek : ef(t.win ? 'empGoalUp' : 'empGoalDown', { x: num(B.x) });
+  var lines = empRepLines(t);
+  return title(T2.empSumTitle) + eweek(t) + '<div class="card sub" id="wkbar"><b>' + bar + '</b><br>' + goal + '<br>' + ef('empGoalCount', { x: E_.streak }) + '</div>' + ramNotes(lines) + '<div class="grow"></div>' +
+   btn('esh:acc', K.shopBtnSeeAccount) + (isLegal(G, { type: 'emptake', v: 'list' }) ? btn('et:list', T2.empPartOther, 'small') : '') + btn('eg', t.week === 6 ? T2.empE6Btn : K.shopBtnNextWeek, 'main');
+ },
+ keep: function () {
+  var E_ = G.shop.emp, t = E_.rep, who = E_.who, N = cap1(who), nom = EMP_NAME[who], c = copy(G);
+  c.shop.emp.week++; c.shop.emp.tenure++; c.shop.emp.hours = 'same';
+  var next = empCalc(c, calm(c), null), extra = Math.max(0, t.served - 7 * E_.base.n);
+  return title(T2.empKeepTitle) + msgBox('Yassine', ef('empKeepSum', { nom: nom, x: num(extra), s: num(next.pay) }) + ' ' + T2[{ imane: 'empKeepSlowImane', hamza: 'empKeepLateHamza', driss: 'empKeepRegDriss' }[who]]) + msgBox(nom, T2['empKeepAsk' + N]) +
+   '<div class="grow"></div>' + btn('et:keep', ef('empBtnKeep', { nom: nom }) + '<small>' + ef('empKeepCost', { s: num(next.pay) }) + '<br>' + ef('empKeepPlan', { x: erange(next.left) }) + '</small>', 'main') +
+   btn('et:part', T2.empBtnPart + '<small>' + T2.empPartCost + '<br>' + T2.empPartPlan + '</small>');
+ },
+ gone: function () {
+  var E_ = G.shop.emp, t = E_.rep, who = t.who, N = cap1(who), nom = EMP_NAME[who], why = E_.gone, h = '';
+  if (why === 'part') h = msgBox(nom, T2['empPart' + N]) + msgBox('Yassine', T2.empPartAfter);
+  else if (why === 'mood') h = msgBox(nom, T2['empQuit' + N]) + msgBox('Yassine', T2.empQuitAfter);
+  else if (why === 'cash') h = msgBox('Yassine', ef('empCashStop', { nom: nom })) + msgBox(nom, T2['empCashBye' + N]);
+  else h = msgBox(nom, T2['empE5Bye' + N]) + msgBox('Yassine', T2.empQuitAfter);
+  return title(nom) + h + '<div class="grow"></div>' + btn('et:list', T2.empPartOther, 'main') + btn('et:alone', T2[egender('empBtnAlone')]);
+ },
+ end: function () {
+  var E_ = G.shop.emp, B = E_.base, solo = esolo(B), sum = E_.two.n ? eave(E_.two) : eave(E_.solo), won = !!E_.won, lines;
+  if (!E_.two.n) lines = [eyas(egender('empEndNone')), eyas('empEndNoneGoal')];
+  else if (won) lines = [eyas('empEndWon')];
+  else lines = [eyas('empEndLost'), eyas(sum.lost > 7 * B.n * EMP.queue[G.shop.id] * 0.4 ? 'empEndWhyQueue' : sum.left <= B.x ? 'empEndWhyPay' : 'empEndWhyRow')];
+  return title(T2[draft.g === 'f' ? 'empEndTitleF' : 'empEndTitle']) + eacc(solo, sum) + mpara(T2.empEndColNote) + msgBox('Yassine', lines.map(function (l) { return l.replace(/^<strong>Yassine<\/strong> : /, ''); }).join(' ')) +
+   mpara('<b>' + T2.empEndLesson + '</b>') + '<div class="grow"></div>' + btn('eg', T2.empEndBtn, 'main');
+ },
+ soon: function () { return title(T2.empNextTitle) + mpara('<b>' + T2.empNextText + '</b>') + '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' + btn('eg', T2.empNextBtn, 'main'); }
+};
+function empHtml() { return (EMP_SCREENS[G.shop.emp.step] || EMP_SCREENS.open)(); }
 
 function shopEndHtml() {
  var s = G.shop;
@@ -5008,7 +5864,7 @@ function wkSheet(kind) {
   });
   if (G.cash - WK.lesson < SHOP.float) h += '<p class="sub">' + tx(K.shopNeedMoney, num(WK.lesson + SHOP.float)) + '.</p>';   // why the lesson is greyed
   h += '<p class="sub">' + wkFill(K.shopLearnOnlineText, { x: WK.tryCost }) + ' ' + wkFill(K.shopLearnOnlineSum, { x: 3, y: 3 * WK.tryCost }) + '</p><p class="sub">' + tx(K.shopLearnZinebText, WK.lesson) + ' ' + K.shopLearnReal + '</p>' + (s.tried === w ? '<p class="sub">' + K.shopTriedThisWeek + '</p>' : '');
-  openSheet(h + btn('close', K.shopBtnLearnLater), kind);
+  openSheet('<div class="gs learn">' + h + btn('close', K.shopBtnLearnLater) + '</div>', kind);
  } else if (k === 'card') {
   h = title(K.shopMenuTitle) + '<p class="sub tight">' + (onMenu(s).length ? K.shopMenuMax : K.shopMenuEmpty) + '</p>';
   Object.keys(RECIPES).forEach(function (r) {
@@ -5348,7 +6204,7 @@ var AFTER = {
  },
  // the café name and the age are asked once, on the first report
  report: function () { fitReport(); paintEvening(); if (G.day === 1 && !draft.asked) sheet('profile'); },
- vehicle: paintArt, seizure: paintArt, lotend: paintArt, shopweek: paintArt, shopend: paintArt, ram: paintArt, weekrep: function () {},
+ vehicle: paintArt, seizure: paintArt, lotend: paintArt, shopweek: paintArt, shopend: paintArt, ram: paintArt, emp: paintArt, weekrep: function () {},
  weekrun: function () { drawScene(); clearTimeout(wkTimer); if (!still) wkTimer = setTimeout(function () { if (screen === 'weekrun') { show('weekrep'); store(); } }, 10000); },
  spot: paintArt,
  morning: function () {
@@ -5381,9 +6237,10 @@ function act(a) {
   apply(G, a); dayOver(); return true;
  }
  if (!isLegal(G, a)) return false;
- var was = G.phase, stage = G.stage, seized = G.seized, kind = sheetKind, ramWas = G.shop && G.shop.ram && G.shop.ram.step;
+ var was = G.phase, stage = G.stage, seized = G.seized, kind = sheetKind, ramWas = G.shop && G.shop.ram && G.shop.ram.step, empWas = G.shop && G.shop.emp && G.shop.emp.step;
  apply(G, a);
  if (a.type === 'ramgo') { ramBar = -1; if (ramWas === 'trial' || ramWas === 'week' || ramWas === 'after') emit({ event: 'day_done', day: G.day, stage: G.stage }); }
+ if (a.type === 'empgo' && empWas === 'week') emit({ event: 'day_done', day: G.day, stage: G.stage });
  if (a.type === 'runweek') { show('weekrun'); store(); emit({ event: 'day_done', day: G.day, stage: G.stage }); return true; }
  if (G.phase === 'run') {
   if (was !== 'run') show('run'); else updateRun();
@@ -5416,6 +6273,10 @@ function click(code, share_) {
   else if (act({ type: 'pick', v: v })) sheet('wk');
  }
  else if (k === 'rg') { if (act({ type: 'ramgo' })) lock(); }
+ else if (k === 'eg') { if (act({ type: 'empgo' })) lock(); }
+ else if (k === 'esh') sheet('e:' + p.slice(1).join(':'));
+ else if (k === 'es') { var eopen = sheetKind; if (act({ type: 'empset', k: v, v: p[2] }) && eopen) sheet(eopen); }
+ else if (k === 'et') { if (act({ type: 'emptake', v: v })) lock(); }
  else if (k === 'rsh') sheet('r:' + v);
  else if (k === 'rs') { var open_ = sheetKind; if (act({ type: 'ramset', k: v, v: v === 'save' ? +p[2] : p[2] }) && open_) sheet(open_); }
  else if (k === 'rl') { if (act({ type: 'ramlearn', r: v, how: p[2] })) sheet('r:food'); }
@@ -5448,6 +6309,8 @@ function click(code, share_) {
  else if (k === 'profile') { draft.asked = true; closeSheet(); render(); store(); }
  else if (k === 'gm') { act({ type: 'gamme', v: v }); sheet('price'); }
  else if (k === 'g' && v === 'open' && openWarn(G)) sheet('empty');
+ else if (k === 'wonok') { G.shop.seen.won = 1; closeSheet(); act({ type: 'continue' }); }
+ else if (code === 'g:continue' && G.phase === 'weekrep' && G.shop.won === G.shop.rep.w && !G.shop.seen.won) wkWonSheet();
  else if (k === 'g') { if (act({ type: v }) && v === 'yassine') sheet('calm'); }
  else if (k === 'open!') act({ type: 'open' });
  else if (k === 'fix') act({ type: 'next', fix: true });

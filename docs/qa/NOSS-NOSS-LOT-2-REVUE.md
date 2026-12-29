@@ -180,3 +180,17 @@ Durée d'un débutant sur le chapitre : 12 à 16 min s'il lit tout, 7 à 9 sinon
 Décisions de la session principale : tout accepté.
 - Avant le lot 3b : 1, 2, 3, 4, 5, 11, 12, 13 et les tests du 10.
 - Passe suivante (après 3b) : 6 (une semaine creuse annoncée entame la réserve ; ligne « But atteint / manqué »), 7 (mesurer nu et équipé), 8 (fourchettes, heures en DH, aube gagnante en S3-S4 dans un local, une interaction par semaine), 9 (la machine sort de l'écran de préparation : trois nouveautés ; théière et gâteaux annoncés la semaine d'avant ; premier soir de gâteaux sans perte).
+
+## Corrections 2b/3a et lot 3b « Travailler à deux » — recette et décisions (29 décembre)
+
+Recette de la session principale : `npm test` 244/244, sortie 0. Poids 480 414 octets. Planche regardée (`docs/jeux/noss-noss/captures/lot-3b.png`).
+Fait : points 1, 5, 6, 7, 10, 11 de la revue 2b ; points 1-5 et 10-13 de la revue 3a ; lot 3b entier.
+Durées mesurées par `duree.js` (robot / profil débutant, min) : rue 5/8 et 10/16 ; local semaine 1 10/15 ; semaines 2-14 11/17 ; Ramadan 11/16 ; à deux 14/21 ; **total 60 / 93**.
+
+À reprendre à la passe suivante :
+- Test 183 affaibli : « une partie » du mariage rapporte désormais partout. Elle doit perdre dans un local.
+- Constantes `EMP` issues d'une recherche automatique, certaines peu crédibles (clé confiée .28 / .78, ardoise inutile à Soumaya) : recaler sous contraintes de vraisemblance.
+- Tests du 3b écrits après le code (rouges par sabotage seulement).
+- Textes écrits par le codeur, à relire : `empHeadE3/E4/E5`, `shopWon*`, `shopStreet*`, `ramWhy*`, etc.
+- Sur le choix de place, deux unités dans les prévus (clients servis / DH) : n'en garder qu'une.
+- Revue 3a, points 6, 7, 8, 9 (intérêt du mois de Ramadan).
