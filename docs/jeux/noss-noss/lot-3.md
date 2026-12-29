@@ -278,3 +278,13 @@ Chaque semaine, une seconde décision liée : *où mettre l'effort* (matin, midi
 **Ce qu'on ne construit pas** : pas de troisième café, pas de franchise, pas de stock détaillé par produit dans le second café.
 
 **Questions au propriétaire** : 13. Un kiosque à Casa-Port, crédible ? Autre idée de petit emplacement à fort passage ? 14. « Gérant » : le mot juste, ou « responsable » ?
+
+**Précisions 4b (après les textes)** :
+- Manières : l'employé formé gère comme sa fiche du 3b (Imane vendeuse, Hamza économe, Si Driss prudent) ; la recrue de métier est prudente. La manière est écrite sur la fiche avant de choisir.
+- Gérant : l'employé devenu gérant quitte le comptoir du café 1 pour le café 2 ; sa paie de gérant remplace son salaire (un seul montant, affiché). Le café 1 se tient alors seul ou avec toi.
+- D3 : une seule règle parmi trois.
+- « Ta part » : sur la ligne du total, sous les deux colonnes. L'ouverture (pas-de-porte, matériel, avance) est une ligne à part, payée une fois, montrée avant de signer ; le test « colonnes = total = caisse » porte sur les semaines.
+- But : les quatre dernières semaines (D7 à D10) positives dans les deux colonnes.
+- D9 : l'offre de Mouad n'a lieu que si un café a perdu sur les trois dernières semaines. Seul le café 2 peut être vendu ou fermé. Vendre ou fermer termine le chapitre par un bilan « but manqué, argent sauvé », dit avant de choisir.
+- Renoncer après la semaine à blanc, ou caisse insuffisante : Yassine donne le montant à atteindre ; le joueur rejoue des semaines ordinaires (comme « Attendre » au 4a, six semaines au plus), puis l'offre revient une fois.
+- Ajouts du rédacteur acceptés : échec de paie, plafond du prêt de famille, départ du gérant, sauvegarde non enregistrée.
