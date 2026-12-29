@@ -304,3 +304,29 @@ Juste : argent sur 850 000 semaines, semaine à blanc, prêt sans frais, copier/
 3. Seul au 3d, « se reposer toujours » ne doit pas être le meilleur plan.
 4. La part continue d'être versée après le 3d (ligne « − Ta part », niveau choisi, modifiable).
 5. Crédit trop court (5 min) : à étoffer avec les décisions du cahier, pas de remplissage.
+
+## Revue Opus du lot 4a (cb9f3c4) — 30 décembre
+
+Verdict : **livrable après corrections 1 à 6** (1 à 3 bloquants).
+
+1. **Bloquant** : après le chapitre, l'échéance est retirée sans être écrite (compte faux sur 853 semaines sur 853) ; frais de retard (33 à 126 DH) et prêt de Khalti lus par aucun écran.
+2. **Bloquant** : en S7, rallonge + « Payer en avance » annoncent un chiffre faux.
+3. **Bloquant pour l'intérêt** : l'offre décide de tout ; petit crédit toujours au but, gros crédit jamais (Soumaya, Pelvoux) ; les semaines ne changent rien.
+4. Payer en avance fait perdre le but, verdict faux.
+5. « Échéances payées : 0 sur 8 » sous « ✓ Échéance payée » : le compteur compte autre chose.
+6. Tests 340–346 : 14 casses sur 15 inaperçues ; 4 anciennes casses 3d encore inaperçues.
+7. Gros crédit à Soumaya : piège annoncé à moitié ; le retard coûte moins que la prudence.
+8. Places : une seule règle partout (soleil = terrasse), « à emporter » presque jamais utile.
+9. Machine « Attendre » : ralentit sans le dire, se répare seule.
+10. « A coûté / a rapporté » compare un coût à des ventes ; il faut la marge.
+11. Mineurs : verdict manquant, phrase en avance, texte de 10,8 px, codes modifiés à la main (NaN, erreur, gel).
+Fiction : Californie qui double ses clients, travaux à 4 %, « 40 000 DH reçus » et caisse qui tombe, terrasse sous la pluie.
+
+Juste : argent du chapitre (50 400 semaines), total payé = total affiché (48/48), collage sûr (≈ 40 charges, 375 sauvegardes abîmées), reprises sans « undefined », annonces, écrans au toucher. Le 3d a maintenant un enjeu, mais un plan fixe (« milieu, deux semaines au comptoir puis repos ») vaut l'attentif. Durée : **64 min en lecture rapide, 72 en lisant tout**.
+
+### Décisions
+- Tout accepté, envoyé au codeur avant le 4b.
+- But du 4a réécrit : *payer toutes les échéances à l'heure sur les dix semaines, sans l'aide de la famille*. Crédit soldé sans retard = but atteint. Le seuil de caisse n'est qu'une alerte. Compteur : « Échéances payées à l'heure ».
+- Aucun frais de retard : une échéance manquée est reportée à la fin, au coût déjà affiché de la rallonge, et c'est écrit.
+- Apport : la salle coûte apport + prêt. « Attendre » six semaines = apport plus gros, prêt plus petit (chiffré), jamais « la salle n'ouvre pas ».
+- 3d : aucun plan fixe ne doit valoir l'attentif.
