@@ -152,7 +152,8 @@ Conséquences :
 **Décision du propriétaire (zones des villes, 30 décembre)** : une ville se joue par zones.
 - Rabat : Rabat, Salé, Témara, Dar Essalam, Harhoura, Sala El Jadida, et Bouznika.
 - Agadir : Agadir et **Taghazout** (important : surf, touristes, saison propre), puis Inezgane.
-- Les autres villes : zones à valider par le propriétaire avant écriture (propositions dans `textes-villes.md`).
+- Marrakech : Guéliz, Médina, Hivernage, Targa, Tamansourt.
+- Les autres villes (Tanger, Fès, Oujda, Settat, Laâyoune, Dakhla) : le propriétaire ne les connaît pas assez ; zones à rechercher puis à lui soumettre (propositions dans `textes-villes.md`).
 Dans le mode « Le Maroc », chaque zone est un emplacement avec sa clientèle et sa saison ; la ville est « ouverte » quand trois zones gagnent leur vie.
 
 **Questions au propriétaire** : 19. Mohammedia, Bouskoura, Dar Bouazza : les bonnes villes pour un premier franchisé ? 20. « Franchisé », « redevance », « droit d'entrée » : mots compris, ou à expliquer davantage ?
