@@ -115,3 +115,32 @@ Corrections A à G de la revue faites. Mesuré par la session principale avant d
 | Vieille sauvegarde du jour 20 : joue une semaine de 2 jours | reste à corriger |
 
 **Durée** : 35 minutes au robot du trottoir à la semaine 14 (15 dans la rue, 10 la première semaine au local, 10 pour les semaines 2 à 14). Une semaine dure 45 secondes : c'est trop mince. Le cahier du lot 3 impose deux décisions liées par tour.
+
+---
+
+## Deuxième revue Opus du lot 2b (commit fa5a6af, 29 décembre)
+
+**Verdict : livrable après les points 1 et 2.** Les 5 bloquants de la première revue sont fermés. Argent : 61 656 jours, écart 0 DH ; « Refaire la semaine » 415 essais, 0 erreur ; toucher 75 sur 75. Scripts : scratchpad `revue-2b-2/`.
+
+| # | Gravité | Défaut | Correction proposée |
+|---|---|---|---|
+| 1 | bloquant | le but « quatre semaines payées de suite » est atteint en silence vers la semaine 5, puis 9 semaines sans but | fêter la 4e semaine ; ensuite « Semaine N sur 14 » et un second but chiffré : rejoindre la rue |
+| 2 | bloquant | grande machine à 23 000 DH : 18 à 28 semaines pour la rembourser, aucun gain affiché | 8 000 DH, gain prévu affiché |
+| 3 | important | la cible de caisse 15 000 à 25 000 ne tient que par cet achat (sans machine : 34 000 à 43 000) | mesurer aussi sans machine ; prévoir la dépense au lot 3 |
+| 4 | important | l'enjeu tient à un seul achat (tables et enseigne) ; le pire choix chaque semaine ne coûte que 1 300 à 4 900 DH ; la prévision donne la réponse | prévision en fourchette, deux décisions liées (lot 3) |
+| 5 | important | mariage « une partie » jamais le meilleur | `partDemand.californie` 0,95 ; `allDemand.pelvoux` 0,68 ; test « chaque choix est le meilleur quelque part » |
+| 6 | important | vieilles sauvegardes du lot 2a : semaine de 1, 2 ou 6 jours | rester au jour le jour jusqu'à `(n − 1) % 7 === 0` |
+| 7 | important | Khalti Fatima aide avec « c'est dur » même caisse pleine | garder l'aide, autre phrase si la caisse dépasse 28 jours de charges |
+| 8 | important | frigo à 550 DH trop bas | 1 500 DH pour les deux |
+| 9 | mineur | vitrine à 3 000 DH jamais remboursée | 800 DH |
+| 10 | mineur | 320×568 : feuille « Comment l'apprendre ? » défile de 15 px ; détail « Autres dépenses » 8 px | raccourcir |
+| 11 | tests | 7 casses sur 12 passent inaperçues ; le test 198 ne touche que 4 choix | 198 sur tous les choix des trois locaux ; prix et effet de chaque équipement ; aide selon la caisse ; but fêté |
+
+**Durée estimée pour un débutant : 47 à 56 minutes** (rue 20 à 24, semaine 1 au local 13 à 15, semaines 2 à 14 : 14 à 17). Le robot saute la moitié des journées. Le propriétaire a joué 35 minutes sans finir : cohérent.
+
+### Décisions de la session principale
+- Tout est accepté. Points 2, 8, 9 (prix) transmis tout de suite au codeur du lot 3a, qui règle l'équilibre du mois avec ces prix.
+- Points 1, 5, 6, 7, 10, 11 : passe de corrections après le lot 3a, même codeur.
+- Point 3 : la cible de caisse en fin de semaine 14 devient 30 000 à 45 000 DH ; le salaire (lot 3b) est la dépense qui la remet en jeu.
+- Point 4 : la prévision devient une fourchette à partir du lot 3a (« entre 150 et 300 DH de plus ») ; les choix des semaines 2 à 14 gardent leur chiffre pour l'instant.
+- `duree.js` sous-estime : ajouter un profil « débutant » qui regarde chaque journée.
