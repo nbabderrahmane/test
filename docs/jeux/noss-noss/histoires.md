@@ -197,6 +197,14 @@ L'international reste la V2.
 
 **Tests exigés** : chaque chiffre du tableau = somme recalculée des cafés ; un objectif change le résultat du directeur comme écrit ; ce qui n'est pas mesuré baisse du montant annoncé ; semaine d'observation sans effet ; prime versée = formule affichée ; semaines sans toi : aucune décision possible et résultat dépendant des objectifs ; fin ; 320 px (tableau lisible) ; vieille sauvegarde de fin d'histoire 13.
 
+**Précisions histoire 14 (après les textes)** :
+- Directeurs : Meryem (précise), Reda (fonceur), Samira (proche des équipes). « Tout au siège » : pas de directeur, Yassine suit les chiffres et tu donnes l'objectif à chaque responsable de café ; P7 vise alors ton meilleur responsable.
+- Seuils : vert = dans la fourchette prévue ou au-dessus ; orange = jusqu'à un dixième en dessous ; rouge = plus bas. Toujours écrit en dirhams ou en étoiles.
+- « Sans qu'ils baissent » : les trois chiffres restent verts pendant P6 et P9. Ces deux semaines comptent dans les huit.
+- Les dix cafés sont ceux tenus en propre ; les franchisés apparaissent sur une ligne à part (« Revenus de la marque »).
+- « Siège » : ici le bureau du groupe. À l'histoire 13, on dit « une voix au vote » à la place.
+- Options et primes proposées par le rédacteur : acceptées.
+
 **Questions au propriétaire** : 23. « Directeur de zone » : le mot juste dans une petite chaîne marocaine ? 24. Prime sur objectif : pratique courante ou choquante ?
 
 ## Histoire 15 — « La Bourse de Casablanca » (cahier)
