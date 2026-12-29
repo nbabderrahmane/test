@@ -121,4 +121,14 @@ L'international reste la V2.
 
 **Tests exigés** : redevance = règle du contrat × ventes du franchisé, au dirham ; « Revenus de la marque » dans le compte ; mois pilote sans effet en caisse ; la note d'un franchisé pèse sur la tienne comme écrit ; retard de redevance sans pénalité cachée ; reprise d'enseigne au coût affiché ; fin ; 320 px ; vieille sauvegarde de fin d'histoire 11.
 
+**Précisions histoire 12 (après les textes)** :
+- Candidats et villes : Anas, le cousin sérieux sans argent, à Mohammedia ; Si Kamal, le commerçant riche et pressé, à Bouskoura ; Nadia, l'ancienne employée formée, à Dar Bouazza. Ordre d'arrivée fixe : Anas, Si Kamal, Nadia.
+- Un contrat par franchisé, choisi à sa signature. Le contrat à redevance fixe n'a pas de droit d'entrée.
+- Mois pilote : avant les douze semaines, une fois, chez Anas seulement.
+- Le second point de F9 ne compte pas dans les trois franchisés.
+- « Aucun sous 3,5 étoiles » : jugé à la fin, sur la moyenne des quatre dernières semaines.
+- Grains de la centrale (F5) : si tu vends plus cher que le marché, la colère arrive en F6, annoncée en F5 par Yassine ; effet écrit : un franchisé achète ailleurs, ta marge sur lui tombe à zéro.
+- Fautif en F2, F4, F9 : le candidat le moins suivi (le moins de temps reçu) ; à égalité, la graine. C'est donc lisible et évitable.
+- Semaines de liaison et réponses proposées par le rédacteur : acceptées. « Prêter son nom » remplacé par « Donner son enseigne ».
+
 **Questions au propriétaire** : 19. Mohammedia, Bouskoura, Dar Bouazza : les bonnes villes pour un premier franchisé ? 20. « Franchisé », « redevance », « droit d'entrée » : mots compris, ou à expliquer davantage ?
