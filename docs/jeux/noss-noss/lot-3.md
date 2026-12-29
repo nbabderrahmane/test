@@ -250,3 +250,5 @@ Chaque semaine, une seconde décision liée : *où mettre l'effort* (matin, midi
 **Tests exigés** : coût total affiché = somme réellement payée ; échéance retirée chaque semaine au dirham ; renoncer sans frais ; caisse prévue contenant le constaté ≥ 90 % ; travaux, panne, creux annoncés ; rallonge au coût affiché ; échéance ratée : annonce, puis Khalti Fatima, jamais de saisie surprise ; écran de fin ; 320 px ; vieille sauvegarde de 3d ; avec et sans employé.
 
 **Questions au propriétaire** : 11. Un petit café obtient-il un crédit bancaire de 40 000 DH, ou passe-t-on plutôt par le microcrédit ou une daret ? 12. « M. Bennis » pour le banquier, ça va ?
+
+**Précisions 4a (après les textes)** : l'échéance est à la semaine, comme le loyer. « Attendre » dure six semaines, pas douze : la salle ouvre en B7. Échéance ratée : Khalti Fatima aide selon l'échelle de confiance déjà en place (jamais au-delà) ; au-delà, M. Bennis rallonge le crédit au coût affiché. Aucune pénalité cachée.
