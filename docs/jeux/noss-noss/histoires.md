@@ -164,6 +164,15 @@ L'international reste la V2.
 
 **Tests exigés** : parts toujours = 100 au total ; valeur affichée = gain annuel × multiple, recalculé ; argent levé = parts vendues × valeur d'une part ; lettre d'intention sans effet ; vote = compte des parts ; aucun droit de l'associé non écrit avant la signature ; fin ; 320 px ; vieille sauvegarde de fin d'histoire 12.
 
+**Précisions histoire 13 (après les textes)** :
+- Un seul associé signé. Les parts de A7 et celles offertes à Khalti Fatima sortent des tiennes.
+- Cible du robot passif corrigée : « accepte tout » perd le contrôle avec le fonds (40 + 10 en A7 + parts de Khalti) ; avec le commerçant ou les franchisés, il garde 51 parts mais n'ouvre pas les cinq cafés (argent insuffisant, dit avant de signer) ou laisse la confiance tomber à « Abîmée ». Dans les trois cas le but est manqué.
+- 15 parts ne lèvent pas `{besoin}` : l'avertissement est affiché, il faut compléter (crédit ou réserve), chiffré.
+- Valeur après la levée = valeur d'avant + argent levé. « Ta part vaut plus qu'au début » : tes parts × valeur d'une part, comparé aux 100 parts d'avant.
+- A9 (rachat par Moon Coffee) : la vente demande plus de 50 parts ; si l'associé et d'autres les ont sans toi, c'est annoncé dès que tu passes sous 51, pas en A9.
+- Vote à égalité : rien ne change.
+- « Que Dieu te garde » remplacé par la formule neutre proposée ; « Ammi Brahim » gardé, à valider par le propriétaire.
+
 **Questions au propriétaire** : 21. « Casa Finance City » cité tel quel, ou un nom inventé ? 22. Offrir des parts à Khalti Fatima : juste, ou gênant ?
 
 ## Histoire 14 — « Le patron » (cahier)
