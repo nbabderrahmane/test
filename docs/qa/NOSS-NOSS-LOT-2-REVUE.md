@@ -230,3 +230,25 @@ Durées `duree.js` (profils refaits ; robot / débutant / en diagonale, min) : r
 - Revue 3b points 6, 7, 8 ; un candidat sans réglage ne fait jamais moins que seule à Californie.
 - `duree.js` signale 40 écrans non lus (cause à trouver).
 - Textes écrits par le codeur à relire (`ramSlow*`, `ramLink*`, `empKeyFee`, etc.).
+
+## Revue Opus du lot 3c (1f580d4) — verdict : livrable après corrections 1 à 6
+
+Sans défaut : argent de la chaîne sur 24 000 semaines, 2 736 choix touchés, 6 720 écrans sans débordement, départ de l'employé sans « undefined », demi-prix unique, fourchettes à 100 %, réserve du Ramadan, aube gagnante à Pelvoux.
+
+Défauts :
+1. Compte de la semaine ordinaire faux à l'écran quand on garde l'employé (lignes sans son apport ni son salaire ; écart 511 à 1 196 DH ; la caisse est juste). « +1 825 DH de ventes » est un net.
+2. Sauvegarde 3b arrêtée sur un bilan après le chapitre à deux : la chaîne ne s'ouvre pas.
+3. À 320×568, `.tight{display:none}` cache des textes de décision (prévu/constaté, indice du local).
+4. Prix affiché faux si le joueur a changé son prix (utiliser `G.price.noss`).
+5. Tests 261–284 : 14 casses sur 16 inaperçues (le test 274 compare le bilan à lui-même).
+6. Calcul de Yassine : deux unités mélangées (clients sur 100 passants / clients par semaine).
+7. À Soumaya, changer de réponse bat tenir.
+8. « Ton effort » : même moment gagnant chaque semaine.
+9. La bonne réponse est soufflée dès C1 (`chnPlace…`).
+10. Débauchage presque jamais déclenché ; moral figé pendant la chaîne.
+11. Verdict de fin contradictoire (70 parties sur 540).
+12. Annonces absentes pour les reprises.
+13. Mineurs : « 1 clients », C6 sans message (cause des 40 écrans non lus), affiche non visible sur la rue.
+Durée (estimation Opus) : ≈ 69 min tout lu, ≈ 44 min en diagonale ; chaîne 7 / 4. Pour 10 min en diagonale : deux journées jouées dans la rue (C1, C4), un coup de Moon Coffee par semaine qui déplace le bon moment, un réglage dans la réponse tenue, trois réponses à l'offre faite à l'employé, C7 et C8 pleines.
+
+Décisions : tout accepté. Envoyé au codeur en cours (points 1–6, 7, 9, 11, 12, 13 ; les propositions de durée complètent sa partie A1). Cible de la chaîne : 10 min en diagonale. On ne cite plus la mesure « robot ».
