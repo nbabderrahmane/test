@@ -216,3 +216,17 @@ Tests : 8 casses sur 20 inaperçues.
 **Durée** : le profil débutant de `duree.js` (93 min) est un plafond, pas une mesure honnête (120 mots/min, toutes les feuilles rouvertes, lecture comptée en plus). Estimation Opus : ≈ 63 min en lisant tout, ≈ 44 min en diagonale. 3a + 3b ajoutent 13 à 20 min : l'heure en plus n'est pas atteinte.
 
 Décisions : tout accepté. Tout de suite (codeur en cours) : 1, 2, 4, 10, 11, 12 ; 3, 5 et 9 avec le recalage `EMP` déjà demandé ; profil débutant de `duree.js` refait (200 mots/min, feuilles évidentes non rouvertes, lecture non comptée deux fois). Passe suivante : 6, 7, 8 et les tests manquants. On n'annonce plus que la durée « lit en diagonale ».
+
+## Passe intérêt + lot 3c « La chaîne en face » — recette et décisions (29 décembre)
+
+Recette de la session principale : `npm test` 272/272, sortie 0. Poids 526 998 octets ; plafond du test 10 porté de 500 à 600 Kio (dérogation du propriétaire : 1 Mo), accepté.
+Fait : revue 3a points 6, 7, 8, 9 ; revue 3b points 1, 2, 3 (à moitié), 4, 5, 9, 10, 11, 12 ; lot 3c entier.
+Durées `duree.js` (profils refaits ; robot / débutant / en diagonale, min) : rue 5/6/6 et 10/11/10 ; local s1 10/10/10 ; s2-14 11/8/7 ; Ramadan 12/9/8 ; à deux 14/8/6 ; chaîne 10/6/4 ; **total 72 / 57 / 51**.
+
+À reprendre :
+- **Le chapitre de la chaîne n'ajoute que 4 à 6 min** (cahier : ≥ 12). C7 et C8 sont vides ; à étoffer.
+- Chaîne fragile : prix et carte presque à égalité à Pelvoux ; passif à la limite.
+- Carte d'Imane « +4 % » : afficher aussi l'effet une fois formée.
+- Revue 3b points 6, 7, 8 ; un candidat sans réglage ne fait jamais moins que seule à Californie.
+- `duree.js` signale 40 écrans non lus (cause à trouver).
+- Textes écrits par le codeur à relire (`ramSlow*`, `ramLink*`, `empKeyFee`, etc.).

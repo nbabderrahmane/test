@@ -67,7 +67,7 @@ function game(i, id, mode, opts = {}) {
     E.apply(g, { type: 'continue' }); if (g.phase === 'shopend') E.apply(g, { type: 'continue' });
   }
   const missed = weeks.slice(1, 8).filter(w => w[0] < w[1]).length + Math.max(0, 8 - Math.max(1, weeks.length));
-  return { weeks, missed, street, cash: g.cash, out: !g.shop };
+  return { weeks, missed, street, cash: g.cash, out: !g.shop, g };
 }
 
 function measure(id, mode, games = 50, opts) {
@@ -170,12 +170,17 @@ function choices(games = 50) {
 // ---- working as two (lot 3b) -----------------------------------------------------------------------
 const empCache = {};
 // the café on the screen that opens the chapter: the month played by somebody who touches nothing
-function atEmp(i, id, cash = 15000) {
-  const key = [i, id].join();
-  if (!empCache[key]) empCache[key] = JSON.stringify(playMonth(atRamadan(i, id, true, 30000), 'passif'));
-  const g = JSON.parse(empCache[key]);
-  g.cash = cash; g.acc.cash0 = cash;
-  return g;
+// the café the screen of "working as two" opens on, reached by playing: fourteen weeks then the month of Ramadan,
+// as a player who equips and leaves the month alone ('equipe') or one who follows the forecasts ('attentif')
+function atEmp(i, id, mode = 'equipe') {
+  const key = [i, id, mode].join();
+  if (!empCache[key]) {
+    const { g } = game(i, id, mode);
+    g.shop.won = g.shop.won || 1; g.shop.seen.party = 1;
+    for (let n = 0; n < 6 && g.phase !== 'ram' && g.shop; n++) E.apply(g, { type: g.phase === 'morning' ? 'runweek' : 'continue' });
+    empCache[key] = JSON.stringify(playMonth(g, mode === 'attentif' ? 'attentif' : 'passif'));
+  }
+  return JSON.parse(empCache[key]);
 }
 // the choices of one week, one after the other, keeping what the forecast says is worth the most
 function empBest(g) {
@@ -211,17 +216,73 @@ function playEmp(g, who, mode, seen, stop) {
   }
   return g;
 }
-function empOne(i, id, who, mode) {
-  const g = atEmp(i, id), weeks = [];
+function empOne(i, id, who, mode, path) {
+  const g = atEmp(i, id, path), weeks = [];
   playEmp(g, who, mode, h => weeks.push(h.shop.emp.rep));
   const M_ = g.shop.emp;
   return { weeks, won: M_.won, x: M_.base.x, mean: weeks.reduce((t, w) => t + w.left, 0) / weeks.length, two: M_.two.n ? M_.two.left / M_.two.n : 0, out: !g.shop };
 }
-function empMeasure(id, who, mode, games = 50) {
-  const rs = Array.from({ length: games }, (_, i) => empOne(i, id, who, mode));
+function empMeasure(id, who, mode, games = 50, path = 'equipe') {
+  const rs = Array.from({ length: games }, (_, i) => empOne(i, id, who, mode, path));
   return { won: rs.filter(r => r.won).length, at: median(rs.map(r => r.won || 99)), x: Math.round(median(rs.map(r => r.x))), mean: Math.round(median(rs.map(r => r.mean))), gain: Math.round(median(rs.map(r => r.mean - r.x))) };
 }
-module.exports = { game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
+// ---- the chain across the street (lot 3c) ----------------------------------------------------------
+const chnCache = {};
+// the café on the screen that opens the chapter, after ten weeks as two (or alone)
+function atChn(i, id, who, cash = 15000) {
+  const key = [i, id, who].join();
+  if (!chnCache[key]) {
+    const g = atEmp(i, id);
+    playEmp(g, who, 'attentif', null, () => g.shop.emp.step === 'soon');
+    E.apply(g, { type: 'empgo' });
+    chnCache[key] = JSON.stringify(g);
+  }
+  const g = JSON.parse(chnCache[key]);
+  g.cash = cash; g.acc.cash0 = cash;
+  return g;
+}
+// the answer worth the most over the eight weeks, on the ordinary luck
+function chnBestAnswer(g) {
+  const worth = v => {
+    const h = copy(g);
+    for (let n = 0; n < 40 && h.shop.chn.step !== 'end'; n++) { if (h.shop.chn.step === 'week') chnBestEffort(h, v); E.apply(h, { type: 'chngo' }, E.calm(g)); }
+    return h.shop.chn.weeks.slice(1).reduce((t, w) => t + w.left + 40 * w.n, 0);
+  };
+  return E.CHN_VALUES.answer.reduce((a, b) => worth(b) > worth(a) ? b : a);
+}
+function chnBestEffort(g, answer) {
+  E.apply(g, { type: 'chnset', k: 'answer', v: answer });
+  for (const k of ['effort', 'hike']) {
+    if (!E.isLegal(g, { type: 'chnset', k, v: E.CHN_VALUES[k][0] })) continue;
+    const w = v => { const t = E.chnSaid(g, k, v); return t.left + 40 * t.n; };
+    E.apply(g, { type: 'chnset', k, v: E.CHN_VALUES[k].reduce((a, b) => w(b) > w(a) ? b : a) });
+  }
+}
+// mode: 'passif' touches nothing; 'attentif' follows the forecasts; an answer holds it; 'twice' changes it twice
+function playChn(g, mode) {
+  for (let n = 0; n < 40 && g.shop && g.shop.chn && g.shop.chn.step === 'open'; n++) E.apply(g, { type: 'chngo' });
+  let held = E.CHN_VALUES.answer.includes(mode) ? mode : '';
+  for (let n = 0; n < 40 && g.shop && g.shop.chn && g.shop.chn.step !== 'end'; n++) {
+    const C = g.shop.chn;
+    if (C.step === 'week' && mode !== 'passif') {
+      if (!held) held = chnBestAnswer(g);
+      const other = E.CHN_VALUES.answer.filter(v => v !== held)[0];
+      chnBestEffort(g, mode === 'twice' && (C.week === 3 || C.week === 4) ? other : held);
+    }
+    E.apply(g, { type: 'chngo' });
+  }
+  return g;
+}
+function chnOne(i, id, who, mode) {
+  const g = playChn(atChn(i, id, who), mode), C = g.shop.chn, s = E.chnSums(C), a = C.base.a;
+  return { kept: 100 * C.weeks.reduce((t, w) => t + w.n, 0) / C.weeks.length / a, during: 100 * s.during.n / a, missed: s.missed, end: C.weeks[C.weeks.length - 1].n, a,
+    left: C.weeks.slice(1).reduce((t, w) => t + w.left, 0) };
+}
+function chnMeasure(id, who, mode, games = 50) {
+  const rs = Array.from({ length: games }, (_, i) => chnOne(i, id, who, mode)), m = k => Math.round(median(rs.map(r => r[k])));
+  return { kept: m('kept'), during: m('during'), missed: m('missed'), end: m('end'), a: rs[0].a, left: m('left') };
+}
+module.exports = { atChn, playChn, chnMeasure, game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
 
 if (require.main === module) {
   const games = +process.argv[2] || 50;
@@ -235,6 +296,13 @@ if (require.main === module) {
     console.log(`${id.padEnd(12)} ${who.padEnd(6)} ${mode.padEnd(9)} ${String(m.won).padStart(3)}/${games}  ${String(m.at).padStart(3)}  ${String(m.gain).padStart(6)}  (seul ${m.x})`);
   }
   if (process.argv[3] === 'deux') process.exit(0);
+  console.log('la chaîne en face : local, à deux ou seul, joueur, clients gardés % (promo), semaines ratées, dernière / avant, reste C2-C8');
+  for (const id of Object.keys(E.SHOPS)) for (const who of ['imane', 'alone']) for (const mode of ['passif', 'attentif']) {
+    const m = chnMeasure(id, who, mode, games);
+    console.log(`${id.padEnd(12)} ${who.padEnd(6)} ${mode.padEnd(9)} ${String(m.kept).padStart(4)} % (${m.during})  ${m.missed}  ${m.end} / ${m.a}  ${m.left}`);
+  }
+  for (const id of Object.keys(E.SHOPS)) console.log(`${id.padEnd(12)} ` + ['price', 'quality', 'loyal', 'twice'].map(v => { const m = chnMeasure(id, 'imane', v, games); return `${v} ${m.left} (${m.kept} %)`; }).join('  '));
+  if (process.argv[3] === 'chaine') process.exit(0);
   console.log('local        joueur    ratées 2-8  caisse fin  gain semaines 4 / 8 / 12 / 14   rue   rejoint  sortis');
   for (const id of Object.keys(E.SHOPS)) for (const mode of ['passif', 'equipe', 'attentif']) {
     const m = measure(id, mode, games);

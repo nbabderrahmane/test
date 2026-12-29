@@ -12,32 +12,36 @@
 // The beginner profile (same games as the robot) watches every day to the end and reads everything, taking
 // 1.5 times as long over every text, report and sheet.
 // Working as two (lot 3b): Imane hired at rue Pelvoux, ten weeks played by the robot who follows the forecasts.
-// Minutes: every report read (10 s), 6 s a sheet, half of the days watched (32 s), half skipped (4 s). A week is a turn: typical day (10 s), report (10 s) and its sheets.
-// The newer scale adds the opening and the reading: every text never shown before in the game (figures aside)
-// at 180 words a minute, taken from the real screens. A newer hollow day has no rule, character message,
-// event or decision never seen before in that game.
+// Minutes (robot): every report read (10 s), 6 s a sheet, half of the days watched (32 s), half skipped (4 s).
+// A week is a turn: typical day (10 s), report (10 s) and its sheets.
+// The beginner reads at 200 words a minute everything never shown before (figures aside), taken from the real
+// screens: the reading is the time of a screen or a sheet, never counted a second time on top of it. A sheet with
+// nothing new is not opened again. On top: the days watched whole (32 s), 4 s a decision, 2 s to open and close
+// a sheet, 3 s a day or a week to press the button, the visits of the lease.
+// "En diagonale": the same, without the messages folded under "+ N messages" (neither read nor opened).
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { E, start, act } = require('./robot');
-const { playEmp } = require('./equilibre');
+const { playEmp, playChn } = require('./equilibre');
 const { FILE } = require('./engine');
 
 const SEEDS = 20, MAX_DAYS = 200;
 const SECONDS = { watched: 32, skipped: 4, sheet: 6, report: 10, visits: 240, week: 20 };   // visits and signature: lot-2.md (the scenes of the weeks are read on their screens)
-const WPM = 180, TAP = 4;   // reading speed; seconds to choose on a screen of the opening
+const WPM = 180, TAP = 4, FAST = 200, OPEN = 2, PRESS = 3;   // reading speed; seconds to choose on a screen of the opening
 const PAGE = { ramacc: 'ramacc', stock: 'stock', price: 'price', place: 'place', gear: 'gear', pub: 'pub', repay: 'repay', ask: 'ask', rival: 'rival', week: 'week', fall: 'fall', jar: 'shopjar', wk: 'wk', wknotes: 'wknotes', book: 'wkbook', learn: 'learn', card: 'card', acc: 'acc' };
 // for this tool only: draws any engine state in the real page and reads its texts
 const HOOK = `window.__peek = function (game, kind) {
   closeSheet(); G = game; screen = game.phase; render();
   if (kind) { closeSheet(); moveTo = null; detail = false; from = 'mouad'; if (kind === 'stock') pickSize(1); if (kind === 'gear' && G.shop) kind = 'shopgear'; sheet(kind); }
-  var box = document.getElementById(kind ? 'sheet' : 'app'), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), all = [], news = [], n;
+  var box = document.getElementById(kind ? 'sheet' : 'app'), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), all = [], news = [], seen = [], n;
   while ((n = walk.nextNode())) {
     var t = n.textContent.trim(), el = n.parentElement;
     if (!t || el.closest('.sr, script, style' + (kind ? '' : ', #sheet'))) continue;
     all.push(t);
+    if (!el.closest('[hidden]:not(#sheet)')) seen.push(t);
     if (el.closest('#note, #loss, .msg, .rule, #away, #start, .card.warn')) news.push(t);
   }
-  return { all: all, news: news };
+  return { all: all, news: news, seen: seen };
 };
 `;
 const SHEET = { buy: 'stock', refill: 'stock', price: 'price', gamme: 'price', move: 'place', service: 'gear', ad: 'pub', repay: 'repay', ask: 'ask', choose: 'event', reply: 'rival', week: 'week', yassine: 'fall', sellsemi: 'fall', remount: 'morning', sign: 'visit', guess: 'guess', gear: 'gear', tables: 'gear', fill: 'jar', pick: 'wk', qty: 'card', card: 'card' };
@@ -118,6 +122,41 @@ function playOne(g) {
   playEmp(g, 'imane', 'attentif', null, () => ++n > 1);
 }
 
+// the chain across the street: every screen read, the sheet of each decision and of the account opened
+function chain(g) {
+  const s = { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 }, shots = [];
+  const see = kind => shots.push([JSON.stringify(g), kind || null]);
+  for (let n = 0; n < 60 && g.shop && g.shop.chn && g.shop.chn.step !== 'done'; n++) {
+    const C = g.shop.chn, step = C.step;
+    see();
+    if (step === 'week') {
+      s.days++; s.weeks++; see('r:notes');
+      for (const k of C.week >= 6 ? ['answer', 'effort', 'hike'] : ['answer', 'effort']) { see('c:d:' + k); s.sheets++; s.decisions++; }
+    }
+    if (step === 'rep') { see('c:acc'); see('r:notes'); s.sheets += 2; }
+    const week = C.week;
+    if (step === 'week' || step === 'rep') playChnOne(g); else E.apply(g, { type: 'chngo' });
+    if (g.shop && g.shop.chn && g.shop.chn.step === step && g.shop.chn.week === week) break;
+  }
+  return { s, shots };
+}
+// the robot picks what the forecasts say, then presses the button
+function playChnOne(g) {
+  const C = g.shop.chn;
+  if (C.step === 'week') {
+    for (const k of ['answer', 'effort', 'hike']) {
+      let top = null;
+      for (const v of E.CHN_VALUES[k]) {
+        if (!E.isLegal(g, { type: 'chnset', k, v }) || (k === 'answer' && C.held && v !== C.held)) continue;
+        const t = E.chnSaid(g, k, v), w = t.left + 40 * t.n;
+        if (!top || w > top.w) top = { v, w };
+      }
+      if (top) E.apply(g, { type: 'chnset', k, v: top.v });
+    }
+  }
+  E.apply(g, { type: 'chngo' });
+}
+
 // one game: the figures of each stage
 function run(seed, opts) {
   const g = start(seed, seed % 2 ? 'car' : 'cart');
@@ -150,6 +189,8 @@ function run(seed, opts) {
     stages.push(month.s); days.push({ stage: 4, shots: month.shots, fresh: 1, ev: '' });
     const two = together(g);
     stages.push(two.s); days.push({ stage: 5, shots: two.shots, fresh: 1, ev: '' });
+    const chn = chain(g);
+    stages.push(chn.s); days.push({ stage: 6, shots: chn.shots, fresh: 1, ev: '' });
   }
   return { stages, days, done };
 }
@@ -159,7 +200,8 @@ const shape = text => text.replace(/\d+([ ,\u00a0]\d+)*/g, '#');
 let failed = 0;
 // reads every screen of a game in order: new words, and the days that bring nothing never seen
 async function read(page, game) {
-  const seen = new Set(), heard = new Set(), events = new Set();
+  const seen = new Set(), heard = new Set(), events = new Set(), glanced = new Set();
+  for (const s of game.stages) Object.assign(s, { words: 0, skim: 0, opened: 0, glanced: 0 });
   for (const day of game.days) {
     const s = game.stages[day.stage];
     let fresh = day.fresh > 0;
@@ -167,7 +209,11 @@ async function read(page, game) {
     for (const [state, kind] of day.shots) {
       const texts = await page.evaluate(([g, k]) => { try { return window.__peek(JSON.parse(g), k); } catch (e) { return null; } }, [state, kind]);
       if (!texts) { failed++; continue; }
-      for (const t of texts.all) if (!seen.has(shape(t))) { seen.add(shape(t)); s.words += count(t); }
+      let new_ = false, glance = false;
+      for (const t of texts.all) if (!seen.has(shape(t))) { seen.add(shape(t)); s.words += count(t); new_ = true; }
+      if (kind !== 'r:notes' && kind !== 'wknotes') for (const t of texts.seen) if (!glanced.has(shape(t))) { glanced.add(shape(t)); s.skim += count(t); glance = true; }
+      if (kind && new_) s.opened++;
+      if (kind && glance) s.glanced++;
       for (const t of texts.news) if (!heard.has(shape(t))) { heard.add(shape(t)); fresh = true; }
     }
     if (!fresh) s.hollowNew++;
@@ -193,9 +239,8 @@ async function opening(page) {
 
 const minutes = (s, visits) => ((s.days - s.weeks) * (SECONDS.report + (SECONDS.watched + SECONDS.skipped) / 2) + s.weeks * SECONDS.week + s.sheets * SECONDS.sheet +
   (visits ? SECONDS.visits : 0)) / 60;
-const SLOW = 1.5;   // the beginner
-const beginner = (s, visits) => ((s.days - s.weeks) * (SECONDS.report * SLOW + SECONDS.watched) + s.weeks * SECONDS.week * SLOW + s.sheets * SECONDS.sheet * SLOW +
-  (visits ? SECONDS.visits * SLOW : 0)) / 60 + s.words / WPM * SLOW;
+// reading (`words`) and the sheets opened for it, by profile
+const beginner = (s, visits, words, opened) => ((s.days - s.weeks) * SECONDS.watched + s.days * PRESS + s.decisions * TAP + opened * OPEN + (visits ? SECONDS.visits : 0)) / 60 + words / FAST;
 const spread = list => {
   const a = list.slice().sort((x, y) => x - y);
   return [a[0], a[a.length >> 1], a[a.length - 1]].map(v => Math.round(v)).join(' / ');
@@ -215,12 +260,12 @@ const row = cells => cells.map((c, i) => String(c).padEnd([8, 9, 14, 16, 14, 14,
   for (const [name, opts] of [['robot', {}], ['simple', { simple: true }]]) {
     const games = Array.from({ length: SEEDS }, (_, i) => run(i + 1, { ...opts, lease: 'pelvoux' })), done = games.filter(x => x.done);
     for (const game of done) await read(page, game);
-    const sum = x => x.stages.reduce((t, s) => Object.fromEntries(Object.keys(s).map(k => [k, t[k] + s[k]])), { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 });
-    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['total', sum]]) {
+    const sum = x => x.stages.reduce((t, s) => Object.fromEntries(Object.keys(s).map(k => [k, (t[k] || 0) + s[k]])), {});
+    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['la chaîne', x => x.stages[6]], ['total', sum]]) {
       const s = done.map(pick), visits = label === '3 s1' || label === 'total', first = label === '1' || label === 'total';
       console.log(row([name, label, spread(s.map(x => x.days)), spread(s.map(x => x.decisions)), spread(s.map(x => x.sheets)), spread(s.map(x => x.hollow)), spread(s.map(x => x.hollowNew)),
         spread(s.map(x => minutes(x, visits))), spread(s.map(x => minutes(x, visits) + x.words / WPM + (first ? start_ / 60 : 0)))]));
-      if (name === 'robot') console.log(`        ${label} débutant : ${spread(s.map(x => beginner(x, visits) + (first ? start_ * SLOW / 60 : 0)))} min`);
+      if (name === 'robot') console.log(`        ${label} débutant : ${spread(s.map(x => beginner(x, visits, x.words, x.opened) + (first ? start_ / 60 : 0)))} min, en diagonale : ${spread(s.map(x => beginner(x, visits, x.skim, x.glanced) + (first ? start_ / 60 : 0)))} min`);
     }
     console.log(`${name} : ${done.length}/${SEEDS} parties arrivées à la fin du lot (porte payée)`);
   }
