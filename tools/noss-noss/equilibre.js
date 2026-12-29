@@ -299,20 +299,29 @@ function atPrt(i, id, who = 'imane', cash) {
   if (cash !== undefined) { g.cash = cash; g.acc.cash0 = cash; }
   return g;
 }
-// mode 'passif' takes 1 500 and looks at nothing; 'attentif' takes what keeps the till above the floor, rests in time
-// and accepts the raise; 'train' and 'counter' hold one use of the time
+// one week of somebody who follows the forecasts: rest before fatigue shows, train early, and take the share that
+// the café can bear that week (the high one only if even a poor week keeps the café's part)
+function prtBest(g) {
+  const P = g.shop.prt, set = (k, v) => can(g, { type: 'prtset', k, v }) && !!E.apply(g, { type: 'prtset', k, v });
+  const range = (time, part) => { const t = E.prtRange(g, 'time', time); return [t.keep[0] + P.part - part, t.keep[1] + P.part - part]; };
+  const mid = (time, part) => { const r = range(time, part); return (r[0] + r[1]) / 2; };
+  set('raise', 'yes'); set('loan', 'keep');
+  const rest = P.full >= 2 || P.week === 4 && P.full >= 1;
+  const time = rest ? 'rest' : P.who && P.week <= 3 && mid('train', P.parts[1]) >= P.cafe * 1.2 ? 'train' : 'counter';
+  set('time', time);
+  set('part', range(time, P.parts[2])[0] >= P.cafe ? P.parts[2] : mid(time, P.parts[1]) >= P.cafe ? P.parts[1] : P.parts[0]);
+}
+// mode 'passif' takes the high share and looks at nothing, 'milieu' the middle one; 'attentif' follows the
+// forecasts; 'train' and 'counter' hold one use of the time, with the middle share
 function playPrt(g, mode, stop) {
   for (let n = 0; n < 60 && g.shop && g.shop.prt && g.shop.prt.step !== 'end'; n++) {
     const P = g.shop.prt, set = (k, v) => can(g, { type: 'prtset', k, v }) && E.apply(g, { type: 'prtset', k, v });
     if (stop && stop()) break;
     if (P.step === 'week') {
-      if (mode === 'passif') set('part', 1500);
-      else {
-        const safe = g.cash + E.prtRange(g, 'part', 1000).keep[0] >= E.prtFloor(g);
-        set('part', safe ? 1000 : 500);
-        set('time', mode === 'counter' ? 'counter' : mode === 'train' ? (P.trained < 3 ? 'train' : 'counter') : P.full >= 2 ? 'rest' : P.who && P.week <= 3 ? 'train' : 'counter');
-        set('raise', 'yes'); set('loan', 'keep');
-      }
+      if (mode === 'passif') set('part', P.parts[2]);
+      else if (mode === 'milieu') set('part', P.parts[1]);
+      else if (mode === 'attentif') prtBest(g);
+      else { set('part', P.parts[1]); set('time', mode === 'train' && P.who && P.trained < 3 ? 'train' : 'counter'); set('raise', 'yes'); set('loan', 'keep'); }
     }
     E.apply(g, { type: 'prtgo' });
   }
@@ -329,7 +338,71 @@ function prtMeasure(id, who, mode, games = 20, cash) {
   return { paid: m('paid'), under: m('under'), total: m('total'), till: m('till'), floor: m('floor'), rest: m('rest'),
     two: Math.round(median(rs.map(r => r.margin[0] + r.margin[1]))), eight: Math.round(median(rs.map(r => r.margin.reduce((a, b) => a + b, 0)))) };
 }
-module.exports = { atPrt, playPrt, prtMeasure, atChn, playChn, chnMeasure, game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
+// ---- the bank loan (lot 4a) ------------------------------------------------------------------------
+const bnkCache = {};
+// the café on the screen that opens the chapter, after "your share" followed by the forecasts
+function atBnk(i, id, who = 'imane', cash) {
+  const key = [i, id, who].join();
+  if (!bnkCache[key]) {
+    const g = playPrt(atPrt(i, id, who), 'attentif');
+    for (let n = 0; n < 5 && g.phase === 'prt'; n++) E.apply(g, { type: 'prtgo' });
+    bnkCache[key] = JSON.stringify(g);
+  }
+  const g = JSON.parse(bnkCache[key]);
+  if (cash !== undefined) { g.cash = cash; g.acc.cash0 = cash; }
+  return g;
+}
+// signs the offer from the opening screen
+function signBnk(g, offer) {
+  for (let n = 0; n < 5 && g.shop.bnk.step !== 'offers'; n++) E.apply(g, { type: 'bnkgo' });
+  E.apply(g, { type: 'bnkset', k: 'offer', v: offer }); E.apply(g, { type: 'bnkgo' }); E.apply(g, { type: 'bnksign' });
+  return g;
+}
+const margin = t => t.sales - t.goods;
+// one week of somebody who follows the forecasts: the best seats, money only where the till stays safe
+function bnkBest(g) {
+  const P = g.shop.bnk, set = (k, v) => can(g, { type: 'bnkset', k, v }) && !!E.apply(g, { type: 'bnkset', k, v }), worst = () => 0, mid = () => 0.5;
+  const at = (k, v, rng = mid) => E.bnkCalc(g, rng, Object.assign({ seat: P.seat, cash: P.cash, fix: P.fix, ext: P.ext }, k ? { [k]: v } : {}));
+  if (P.open) set('seat', E.BNK_VALUES.seat.reduce((a, b) => margin(at('seat', b)) > margin(at('seat', a)) ? b : a));
+  if (P.week === 5) {
+    // what each answer to the machine costs, over the weeks left
+    const F = E.BNK.fix, m = margin(at('fix', 'new')), id = g.shop.id, left = E.BNK.weeks - 5;
+    const cost = { repair: F.repair + 0.03 * m + F.relapse * (1 - F.weak) * m * left, new: F.fresh - (F.boost[id] - 1) * m * left, later: (1 - F.broken + 1 - F.idle) * m };
+    set('fix', Object.keys(cost).filter(v => can(g, { type: 'bnkset', k: 'fix', v })).sort((a, b) => cost[a] - cost[b])[0]);
+  }
+  if (P.week === 7 && can(g, { type: 'bnkset', k: 'ext', v: 'no' })) set('ext', g.cash + E.bnkRange(g, 'ext', 'no').till[0] * 0 >= 0 && E.bnkRange(g, 'ext', 'no').till[0] >= E.bnkFloor(g) ? 'no' : 'yes');
+  set('cash', 'keep');
+  const safe = E.bnkRange(g).till[0], floor = E.bnkFloor(g);
+  const gain = margin(at('cash', 'spend')) - margin(at('cash', 'keep'));
+  if (gain > E.BNK.spend.dh * 1.15 && E.bnkRange(g, 'cash', 'spend').till[0] >= floor) set('cash', 'spend');
+  // ahead: only with a till that stands well above the floor afterwards
+  else if (P.offer !== 'wait' && safe - P.e >= floor + 3 * P.e) set('cash', 'ahead');
+}
+// mode 'passif' touches nothing (the seats by default, the machine left alone, the calendar unchanged)
+function playBnk(g, mode, seen) {
+  for (let n = 0; n < 80 && g.shop && g.shop.bnk && g.shop.bnk.step !== 'end'; n++) {
+    const P = g.shop.bnk;
+    if (P.step === 'week') {
+      if (mode === 'attentif') bnkBest(g);
+      else { if (P.week === 5) E.apply(g, { type: 'bnkset', k: 'fix', v: 'later' }); if (P.week === 7) E.apply(g, { type: 'bnkset', k: 'ext', v: 'no' }); }
+    }
+    E.apply(g, { type: 'bnkgo' });
+    if (seen && g.shop.bnk.step === 'rep') seen(g);
+  }
+  return g;
+}
+function bnkOne(i, id, who, offer, mode, cash) {
+  const g = signBnk(atBnk(i, id, who, cash), offer);
+  playBnk(g, mode);
+  const P = g.shop.bnk;
+  // what the player is worth at the end: the money, less what is still owed to the bank and to the family
+  return { net: g.cash + g.shop.jar - P.left - E.owed(g, 'khalti'), misses: P.misses, under: P.under, best: P.best, open: P.open ? 1 : 0, paid: P.paidTotal, left: P.left, till: g.cash, total: P.total };
+}
+function bnkMeasure(id, who, offer, mode, games = 20, cash) {
+  const rs = Array.from({ length: games }, (_, i) => bnkOne(i, id, who, offer, mode, cash)), m = k => Math.round(median(rs.map(r => r[k])));
+  return { net: m('net'), misses: m('misses'), under: m('under'), best: m('best'), open: m('open'), paid: m('paid'), till: m('till'), anyMiss: rs.filter(r => r.misses).length, anyUnder: rs.filter(r => r.under).length };
+}
+module.exports = { prtBest, atBnk, signBnk, playBnk, bnkBest, bnkMeasure, atPrt, playPrt, prtMeasure, atChn, playChn, chnMeasure, game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
 
 if (require.main === module) {
   const games = +process.argv[2] || 50;
@@ -356,6 +429,12 @@ if (require.main === module) {
     console.log(`${id.padEnd(12)} ${who.padEnd(6)} ${mode.padEnd(9)} ${m.paid}  ${m.under}  ${m.total}  ${m.till} / ${m.floor}  ${m.rest}  ${m.two} / ${m.eight}`);
   }
   if (process.argv[3] === 'part') process.exit(0);
+  console.log('le crédit : local, à deux ou seul, offre, joueur, avoir net, échéances manquées, semaines sous le seuil, meilleure série, salle ouverte, caisse');
+  for (const id of Object.keys(E.SHOPS)) for (const who of ['imane', 'alone']) for (const offer of E.BNK_VALUES.offer) for (const mode of ['passif', 'attentif']) {
+    const m = bnkMeasure(id, who, offer, mode, Math.min(games, 20));
+    console.log(`${id.padEnd(12)} ${who.padEnd(6)} ${offer.padEnd(6)} ${mode.padEnd(9)} ${m.net}  ${m.misses} (${m.anyMiss})  ${m.under} (${m.anyUnder})  ${m.best}  ${m.open}  ${m.till}`);
+  }
+  if (process.argv[3] === 'credit') process.exit(0);
   console.log('local        joueur    ratées 2-8  caisse fin  gain semaines 4 / 8 / 12 / 14   rue   rejoint  sortis');
   for (const id of Object.keys(E.SHOPS)) for (const mode of ['passif', 'equipe', 'attentif']) {
     const m = measure(id, mode, games);

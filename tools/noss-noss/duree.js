@@ -22,7 +22,7 @@
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { E, start, act } = require('./robot');
-const { playEmp, playChn, playPrt } = require('./equilibre');
+const { playEmp, playChn, playPrt, bnkBest } = require('./equilibre');
 const { FILE } = require('./engine');
 
 const SEEDS = 20, MAX_DAYS = 200;
@@ -162,6 +162,24 @@ function ownShare(g) {
   }
   return { s, shots };
 }
+// the loan of the bank, with the small weekly sum: every screen read, the three offers, the sheet of each decision and of the account
+function bank(g) {
+  const s = { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 }, shots = [];
+  const see = kind => shots.push([JSON.stringify(g), kind || null]);
+  for (let n = 0; n < 80 && g.phase === 'bnk' && g.shop.bnk.step !== 'done'; n++) {
+    const P = g.shop.bnk, step = P.step, week = P.week;
+    see();
+    if (step === 'offers') { s.decisions++; E.apply(g, { type: 'bnkset', k: 'offer', v: 'small' }); see(); }
+    if (step === 'week') {
+      s.days++; s.weeks++; see('r:notes');
+      for (const k of (week === 5 ? ['fix'] : []).concat(week === 7 && E.isLegal(g, { type: 'bnkset', k: 'ext', v: 'no' }) ? ['ext'] : [], P.open ? ['seat'] : [], ['cash'])) { see('b:d:' + k); s.sheets++; s.decisions++; }
+      bnkBest(g);
+    }
+    if (step === 'rep') { see('b:acc'); see('r:notes'); s.sheets += 2; }
+    E.apply(g, { type: step === 'dry' ? 'bnksign' : 'bnkgo' });
+  }
+  return { s, shots };
+}
 // the robot picks what the forecasts say, then presses the button
 function playChnOne(g) {
   const C = g.shop.chn;
@@ -216,6 +234,8 @@ function run(seed, opts) {
     stages.push(chn.s); days.push({ stage: 6, shots: chn.shots, fresh: 1, ev: '' });
     const own = ownShare(g);
     stages.push(own.s); days.push({ stage: 7, shots: own.shots, fresh: 1, ev: '' });
+    const loan = bank(g);
+    stages.push(loan.s); days.push({ stage: 8, shots: loan.shots, fresh: 1, ev: '' });
   }
   return { stages, days, done };
 }
@@ -286,7 +306,7 @@ const row = cells => cells.map((c, i) => String(c).padEnd([8, 10, 14, 16, 14, 14
     const games = Array.from({ length: SEEDS }, (_, i) => run(i + 1, { ...opts, lease: 'pelvoux' })), done = games.filter(x => x.done);
     for (const game of done) await read(page, game);
     const sum = x => x.stages.reduce((t, s) => Object.fromEntries(Object.keys(s).map(k => [k, (t[k] || 0) + s[k]])), {});
-    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['la chaîne', x => x.stages[6]], ['ta part', x => x.stages[7]], ['total', sum]]) {
+    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['la chaîne', x => x.stages[6]], ['ta part', x => x.stages[7]], ['le crédit', x => x.stages[8]], ['total', sum]]) {
       const s = done.map(pick), visits = label === '3 s1' || label === 'total', first = label === '1' || label === 'total';
       console.log(row([name, label, spread(s.map(x => x.days)), spread(s.map(x => x.decisions)), spread(s.map(x => x.sheets)), spread(s.map(x => x.hollow)), spread(s.map(x => x.hollowNew)),
         spread(s.map(x => minutes(x, visits))), spread(s.map(x => minutes(x, visits) + x.words / WPM + (first ? start_ / 60 : 0)))]));

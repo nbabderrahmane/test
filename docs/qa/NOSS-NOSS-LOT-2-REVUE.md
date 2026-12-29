@@ -290,3 +290,17 @@ Juste : argent sur 850 000 semaines, semaine à blanc, prêt sans frais, copier/
 - Tout est accepté et envoyé au codeur, 1 et 2 d'abord.
 - Point 3, nouvelle règle du but : une semaine est « payée » si tu te verses au moins le niveau du milieu **et** si le café garde cette semaine-là sa part (20 % du reste moyen, affichée en dirhams). On juge le flux de la semaine, plus le stock de caisse. Niveaux 40 / 65 / 90 % du reste moyen : le niveau haut ne passe que les bonnes semaines, ce que la fourchette permet de lire. But : 6 semaines payées sur 8.
 - Point 10 : si la caisse ne couvre pas le salaire, il passe avant ta part, avec un message.
+
+## Corrections de la revue 3d + lot 4a « Le crédit de la banque » — recette (30 décembre)
+
+- `npm test` session principale : **333/333, EXIT 0**. Poids 657 959 octets (plafond 800 Kio). Capture : `captures/lot-4a.png`.
+- Revue 3d : points 1 à 8 et 10 dits faits (tests 328–338) ; 9 partiel (la part n'est plus versée après le 3d ; dépassement de 12 px non reproduit) ; 7 non revu pour « à deux » et le Ramadan.
+- Durées du codeur, lecture en diagonale : crédit 5 min (cible 12 non atteinte), total 64 min. Non revérifiées.
+- Non vus rouges : 298, 299, 306, 325, 337, extension de 312.
+
+### Décisions
+1. **Incohérence à corriger** : l'argent « mis à l'abri » à la signature fait qu'on emprunte à Khalti Fatima avec 36 000 DH de côté. Nouvelle fiction : la salle coûte *ton apport + 40 000 DH* ; l'apport (tout ce qui dépasse la caisse gardée) part dans les travaux, rien n'est mis de côté ni rendu à la fin.
+2. `bnkMissHelp` : dire le montant réellement prêté et ce qui reste dû.
+3. Seul au 3d, « se reposer toujours » ne doit pas être le meilleur plan.
+4. La part continue d'être versée après le 3d (ligne « − Ta part », niveau choisi, modifiable).
+5. Crédit trop court (5 min) : à étoffer avec les décisions du cahier, pas de remplissage.

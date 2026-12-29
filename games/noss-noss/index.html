@@ -171,6 +171,10 @@ i.p0,i.p1,i.p2{display:block;border:1px solid var(--nuit)}i.p0{background:var(--
 .rkey{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-height:620px){#wkbar.goal,#wkbar.goal~*{line-height:1.15;padding-top:2px;padding-bottom:2px}}
 @media (max-height:620px){#ramend .sub{font-size:13px;line-height:1.15;margin:2px 0}#ramend .msg{margin:2px 0;padding:4px 8px;font-size:13px;line-height:1.15}#mood,#empcalc,#need{font-size:13px;line-height:1.15;padding-top:4px;padding-bottom:4px;margin:0}#empcalc{line-height:1.2}.week .lt{font-size:11px}.rchart u{height:44px}#main .rpick,#main .ropt{font-size:14px}#main .rpick small,#main .ropt small{font-size:12px}button.rpick{min-height:44px}#ramnote,#ramcalc,#ramann,.rph{font-size:13px;line-height:1.15;padding-top:4px;padding-bottom:4px}.gs.ram p{font-size:13px;line-height:1.15}.gs.ram>button{margin-top:4px}.gs.ram button.ropt small{font-size:12px}.rdish{margin:2px 0}.cmp{font-size:12px}}
+.bchart{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:none}.bchart button{min-height:56px;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px}.bchart button.on{outline:3px solid var(--turq)}.bchart u{display:flex;align-items:flex-end;width:70%;height:38px;text-decoration:none}.bchart i{display:block;width:100%;background:var(--turq)}.bchart i.low{background:repeating-linear-gradient(45deg,var(--verm),var(--verm) 3px,var(--creme) 3px,var(--creme) 5px)}.bchart small{font-size:12px;line-height:1.1}.bacc{display:flex;justify-content:space-between;gap:8px;padding:2px 4px;font-weight:700;font-size:14px;line-height:1.3}.bacc b{white-space:nowrap;font-variant-numeric:tabular-nums}.bacc.total{background:var(--nuit);color:var(--creme)}
+@media (max-height:620px){.bchart button{min-height:48px}.bchart u{height:26px}.bacc{font-size:13px;line-height:1.2;padding:1px 4px}#prttired{margin:0;padding:2px 8px;font-size:13px;line-height:1.2}.gs #jars .card{padding:2px 6px}.gs h1,.gs h2{margin-bottom:2px}
+#wkfood{font-size:13px;line-height:1.15;padding:3px 8px;margin:2px 0}#wkgot{margin:0}#wkbar,#wkmsg{padding-top:3px;padding-bottom:3px}
+#bnkcalc,#bnkban,#bnkrange,.annc,.gs #mood{font-size:13px;line-height:1.15;padding-top:4px;padding-bottom:4px;margin:0}}
 </style>
 </head>
 <body>
@@ -842,6 +846,7 @@ var TXT = {
   chnSlateBad: 'Une phrase qui ne se voit pas chez toi fait partir du monde.',
   chnHourNowEarly: 'Cette semaine, en face ferme à 19 h. La soirée est à toi.',
   chnHourAnnEarly: 'La semaine prochaine, en face ferme à 19 h.',
+  chnEffortTired: 'Heure en plus : {nom} se fatigue. Moral bas, service −{p} %',
   chnEarlyPlan: 'Prévu : {a} à {b}, en face est fermé',
   chnDepthWhy: 'Même réponse, réglée plus ou moins fort. Changer le réglage ne te fait rien perdre.',
   chnDepthBad: 'Ton réglage était le moins bon des trois cette semaine.',
@@ -1639,13 +1644,267 @@ var TXT = {
    habit: 'Tu as des habitués ({}). Ils reviennent si tu restes et si rien ne manque.', fine: 'Belle journée. Garde le cap.', steady: 'Regarde chaque soir où tu perds du monde.'
   }
  },
+ bnk: {
+  bnkAnn2: 'Ton café est plein. La semaine prochaine, on parle de la salle d’à côté.',
+  bnkAnn1: 'La semaine prochaine, je te présente M. Bennis. Il travaille à la banque.',
+  bnkAnnWhy: 'Il peut te prêter de l’argent. La banque, ça se paie.',
+  bnkFullSoumaya: 'Plus une chaise ! Je repasserai.',
+  bnkFullPelvoux: 'La queue est trop longue ce matin, je file au bureau.',
+  bnkFullCalif: 'Pas une table libre ? Dommage, j’avais du temps.',
+  bnkFullNom: 'Chef, on a encore refusé du monde ce matin.',
+  bnkFullAlone: 'Des gens sont repartis. Tu ne peux pas tout faire sans place.',
+  bnkOpenTitle: 'La salle d’à côté',
+  bnkOpenProblem: 'Ton café est plein. Tu refuses du monde.',
+  bnkOpenGoal: 'But : ouvrir la salle et payer 8 échéances de suite.',
+  bnkOpenFloor: 'Garde toujours {s} DH en caisse.',
+  bnkOpenPrice: 'La salle coûte 40 000 DH.',
+  bnkOpenBennis: 'Bonjour. Bennis, de la banque. Regardons vos chiffres ensemble.',
+  bnkOpenBennis2: 'Une échéance, c’est la somme à rendre chaque semaine, à date fixe.',
+  bnkOpenNotGain: 'Attention : l’argent prêté n’est pas gagné. Il faudra le rendre.',
+  bnkOpenHard: 'Bonne ou mauvaise semaine, l’échéance part quand même.',
+  bnkOpenFloorWhy: '{s} DH, c’est deux semaines de charges. C’est ton filet.',
+  bnkOpenBtn: 'Faire le calcul',
+  bnkCalcTitle: 'La salle paie-t-elle ?',
+  bnkCalcGain: 'La salle peut rapporter entre {a} et {b} DH par semaine.',
+  bnkCalcGainSoumaya: 'Rue Soumaya, les gens comptent. Une place en plus rapporte peu à peu.',
+  bnkCalcGainPelvoux: 'Rue Pelvoux, tout se joue le matin. Il faut servir vite.',
+  bnkCalcGainCalif: 'En Californie, les gens restent assis. La place compte.',
+  bnkCalcDue: 'En face, l’échéance : {e} DH chaque semaine, sans exception.',
+  bnkCalcOk: 'Même une petite semaine couvre l’échéance. Ça peut tenir.',
+  bnkCalcMaybe: 'Certaines semaines, la salle ne paiera pas tout. La caisse complétera.',
+  bnkCalcNo: 'La salle rapporte moins que l’échéance. Là, on n’emprunte pas.',
+  bnkCalcRule: 'On emprunte seulement pour ce qui rapporte plus que l’échéance.',
+  bnkCalcBtn: 'Voir les offres',
+  bnkOffTitle: 'Trois chemins',
+  bnkOffSay: 'Voici deux crédits. Vous pouvez aussi attendre, c’est votre droit.',
+  bnkOffSmallOpt: 'Petites échéances',
+  bnkOffSmallSub: '{e} DH par semaine, {n} semaines',
+  bnkOffSmallCost: 'Tu rends {t} DH pour {m}',
+  bnkOffBigOpt: 'Grosses échéances',
+  bnkOffBigSub: '{e} DH par semaine, {n} semaines',
+  bnkOffBigCost: 'Tu rends {t} DH pour {m}',
+  bnkOffWaitOpt: 'Attendre',
+  bnkOffWaitSub: '12 semaines de plus à refuser du monde',
+  bnkOffWaitCost: 'Aucun coût. Tu mets de côté.',
+  bnkOffExtra: 'La banque garde {c} DH pour le prêt',
+  bnkOffCompare: 'Petites échéances : tu respires, mais tu paies plus au total.',
+  bnkOffCompare2: 'Grosses échéances : tu paies moins au total, mais chaque semaine serre.',
+  bnkOffBtn: 'Essayer à blanc',
+  bnkDryBanner: 'Essai à blanc',
+  bnkDryExplain: 'Regarde la première échéance. Rien n’est signé, rien ne sort.',
+  bnkDryChart: 'Caisse prévue, 8 semaines',
+  bnkDryLegend: 'Barre hachurée : sous {s} DH',
+  bnkDryRange: 'Prévu : entre {a} et {b} DH',
+  bnkDryGood: 'Aucune barre hachurée. Le plan a l’air solide, sans promesse.',
+  bnkDryWarn: '{x} semaines peuvent passer sous le seuil. Réfléchis avant de signer.',
+  bnkDryWarnOne: 'Une semaine peut passer sous le seuil. Réfléchis avant de signer.',
+  bnkDryFree: 'Vous pouvez renoncer maintenant. Cela ne coûte rien.',
+  bnkDrySignOpt: 'Signer',
+  bnkDryBackOpt: 'Changer d’offre',
+  bnkDryQuitOpt: 'Renoncer',
+  bnkDryQuit: 'Très bien. Aucun frais. Ma porte reste ouverte.',
+  bnkSigned: 'C’est signé. Vous rendrez {t} DH pour {m} DH reçus.',
+  bnkSignedDue: 'Première échéance : {e} DH, à la fin de la première semaine.',
+  bnkWaitChosen: 'On attend, alors. Chaque dirham mis de côté est à toi.',
+  bnkAccDue: '− Échéance banque',
+  bnkAccSave: '− Mis de côté',
+  bnkAccHelp: 'La somme rendue à la banque cette semaine.',
+  bnkAccPaid: 'Échéances payées : {x} sur 8',
+  bnkAccLeft: 'Reste à rendre : {x} DH',
+  bnkTillLabel: 'Le café',
+  bnkNowSun: 'Cette semaine, beau temps.',
+  bnkNowRain: 'Cette semaine, pluie. La terrasse sera calme.',
+  bnkNowCold: 'Cette semaine, il fait frais. On cherchera l’intérieur.',
+  bnkLeftLabel: 'Reste à rendre',
+  bnkRangeShort: 'Prévu : pas assez en caisse. Constaté : {x} DH.',
+  bnkAccSaved: 'De côté : {x} DH sur 40 000',
+  bnkCashTitle: 'Ton argent',
+  bnkCashFirst: 'Payer en avance allège la suite. Garder protège. Dépenser attire du monde.',
+  bnkAheadOpt: 'Payer en avance',
+  bnkAheadCost: 'La caisse donne {x} DH de plus',
+  bnkAheadPlan: 'Prévu : reste à rendre {y} DH',
+  bnkKeepOpt: 'Garder',
+  bnkKeepCost: 'Aucun dirham en plus',
+  bnkKeepPlan: 'Prévu : caisse {a} à {b} DH',
+  bnkSpendOpt: 'Dépenser',
+  bnkSpendCost: '{x} DH pour animer le café',
+  bnkSpendPlan: 'Prévu : ventes {a} à {b} DH',
+  bnkSaveMoreOpt: 'Mettre plus',
+  bnkSaveMoreCost: '{x} DH de côté en plus',
+  bnkSaveMorePlan: 'Prévu : de côté {y} DH',
+  bnkCashNoAhead: 'La caisse ne peut pas avancer {x} DH.',
+  bnkSeatTitle: 'Les nouvelles places',
+  bnkSeatFirst: 'Salle, terrasse ou comptoir : regarde ton quartier et le temps annoncé.',
+  bnkRoomOpt: 'En salle',
+  bnkRoomCost: 'Clients assis, service plus long',
+  bnkTerrOpt: 'En terrasse',
+  bnkTerrCost: 'Vide s’il pleut, pleine au soleil',
+  bnkTakeOpt: 'À emporter',
+  bnkTakeCost: 'Service rapide, petites commandes',
+  bnkSeatPlan: 'Prévu : ventes {a} à {b} DH',
+  bnkSeatHintSoumaya: 'Ici, beaucoup prennent leur café en passant.',
+  bnkSeatHintPelvoux: 'Le matin, ça court au bureau. L’après-midi, ça s’assoit.',
+  bnkSeatHintCalif: 'Par ici, on aime bien s’installer et prendre son temps.',
+  bnkSkySun: 'La semaine prochaine, beau temps.',
+  bnkSkyRain: 'La semaine prochaine, pluie. La terrasse sera calme.',
+  bnkSkyCold: 'La semaine prochaine, il fait frais. On cherchera l’intérieur.',
+  bnkSeatNom: 'Dites-moi où me placer, chef. Je suis.',
+  bnkSeatAlone: 'Tu es sans aide : plus de tables, plus de pas pour toi.',
+  bnkB1Scene: 'Première semaine de crédit. On garde la tête froide.',
+  bnkB1SceneWait: 'Première semaine sans crédit. On met de côté, tranquillement.',
+  bnkB1Ann: 'La semaine prochaine, les travaux. La moitié de la salle sera fermée.',
+  bnkB1AnnWait: 'La semaine prochaine, travaux dans la rue. La moitié de la salle sera fermée.',
+  bnkB2Scene: 'Travaux : la salle est à moitié fermée.',
+  bnkB2Nom: 'On se serre un peu, chef. Je m’occupe des clients debout.',
+  bnkB2Alone: 'Ça tape à côté ! Je prends mon café debout.',
+  bnkB2Ann: 'La semaine prochaine, les travaux finissent.',
+  bnkB3Scene: 'La salle est belle. Ta mère voudrait la voir, je parie.',
+  bnkB3SceneWait: 'Je suis passée. Toujours autant de monde à ta porte.',
+  bnkB3Ann: 'La semaine prochaine, grosse semaine. Prévois du stock.',
+  bnkB4Scene: 'Grosse semaine : beaucoup de monde.',
+  bnkB4Noise: 'La machine fait un drôle de bruit : clac, clac.',
+  bnkB4Ann: 'Tu entends ce bruit ? La semaine prochaine, la machine peut lâcher.',
+  bnkB4NomNoise: 'Chef, la machine tousse. Il faudra regarder ça.',
+  bnkB5Scene: 'La machine a lâché. Trois solutions, à toi de voir.',
+  bnkFixTitle: 'La machine',
+  bnkFixOpt: 'Réparer',
+  bnkFixCost: 'La caisse donne {x} DH',
+  bnkFixPlan: 'Prévu : elle repart, sans garantie',
+  bnkNewOpt: 'Remplacer',
+  bnkNewCost: 'La caisse donne {y} DH',
+  bnkNewPlan: 'Prévu : machine neuve, service normal',
+  bnkLaterOpt: 'Attendre',
+  bnkLaterCost: 'Rien à payer cette semaine',
+  bnkLaterPlan: 'Prévu : ventes {a} à {b} DH',
+  bnkB5Ann: 'La semaine prochaine, rien de spécial. Souffle un peu.',
+  bnkB6Scene: 'Tu manges au moins ? Passe à la maison ce soir.',
+  bnkB6Ann: 'La semaine prochaine, M. Bennis passe. Il a une proposition.',
+  bnkB6AnnWait: 'La semaine prochaine, M. Bennis repasse prendre un café.',
+  bnkB7Say: 'Je peux rallonger : {e} DH par semaine au lieu de {y}.',
+  bnkB7Cost: 'Mais au total, vous rendrez {t} DH au lieu de {x} DH.',
+  bnkB7Yassine: 'Tu respires chaque semaine. Et tu paies {c} DH de plus.',
+  bnkExtTitle: 'La rallonge',
+  bnkExtYesOpt: 'Rallonger',
+  bnkExtYesCost: 'Tu rends {c} DH de plus',
+  bnkExtYesPlan: 'Prévu : {e} DH par semaine',
+  bnkExtNoOpt: 'Ne rien changer',
+  bnkExtNoCost: 'Aucun coût en plus',
+  bnkExtNoPlan: 'Prévu : {y} DH par semaine',
+  bnkExtYesSay: 'C’est noté. Le nouveau total est de {t} DH.',
+  bnkExtNoSay: 'Entendu. On garde le même calendrier.',
+  bnkB7Wait: 'Vous attendez encore ? C’est prudent. Je reste disponible.',
+  bnkB7Ann: 'La semaine prochaine, rien de neuf. Tiens ton rythme.',
+  bnkB8Scene: 'La nouvelle salle, on s’y sent bien.',
+  bnkB8SceneWait: 'Toujours plein chez toi ! Bon signe.',
+  bnkB8AnnSoumaya: 'La semaine prochaine, c’est creux. Fin de mois, les gens comptent.',
+  bnkB8AnnPelvoux: 'La semaine prochaine, c’est creux. Des bureaux seront en congé.',
+  bnkB8AnnCalif: 'La semaine prochaine, c’est creux. Beaucoup de familles partent.',
+  bnkB8Calc: 'Entre {a} et {b} clients. L’échéance, elle, ne baisse pas.',
+  bnkB9Scene: 'Semaine creuse.',
+  bnkB9Nom: 'C’est calme, chef. J’en profite pour tout nettoyer.',
+  bnkB9Alone: 'C’est calme. Profites-en pour regarder tes chiffres.',
+  bnkB9Ann: 'La semaine prochaine, on fait le bilan du crédit.',
+  bnkB9AnnWait: 'La semaine prochaine, on compte ce que tu as mis de côté.',
+  bnkB10Scene: 'Faisons le point. Voici vos huit semaines.',
+  bnkB10SceneWait: 'Voici tes semaines. Regardons ta cagnotte.',
+  bnkRiskWarn: 'La caisse sera juste pour l’échéance. Garde au moins {e} DH.',
+  bnkRiskChoice: 'Risque : échéance non payée',
+  bnkMissAnn: 'Il manque {x} DH pour l’échéance. Elle est due à la fin de la semaine.',
+  bnkMissNoSeize: 'Rien ne sera saisi aujourd’hui. Trouvez la somme cette semaine.',
+  bnkMissYassine: 'Ne reste pas seul avec ça. Va voir Khalti Fatima.',
+  bnkMissYassineF: 'Ne reste pas seule avec ça. Va voir Khalti Fatima.',
+  bnkMissBtn: 'Voir Khalti',
+  bnkMissHelp: 'Assieds-toi. Je te prête les {x} DH qui manquent.',
+  bnkMissFree: 'Sans frais, sans intérêt. Tu me rends quand tu peux.',
+  bnkMissOwed: 'Tu me dois encore un peu. Je t’aide quand même, on reste ensemble.',
+  bnkMissPaid: 'Échéance payée avec l’aide de Khalti.',
+  bnkMissAcc: 'Prêt de Khalti : {x} DH, sans frais',
+  bnkMissBennis: 'C’est reçu. La prochaine échéance ne change pas.',
+  bnkMissLesson: 'On a tenu. Garde un peu plus d’avance les prochaines semaines.',
+  bnkSumTitle: 'Ta semaine',
+  bnkSumRange: 'Prévu : caisse {a} à {b} DH. Constaté : {x} DH.',
+  bnkFloorOk: 'Caisse au-dessus de {s} DH.',
+  bnkFloorUnder: 'Caisse sous {s} DH.',
+  bnkDueOk: 'Échéance payée.',
+  bnkDueGood: 'Échéance payée, et ton filet est toujours là.',
+  bnkDueMid: 'Échéance payée, mais la caisse est passée sous le filet.',
+  bnkDueBad: 'L’échéance n’a pas pu partir seule de ta caisse.',
+  bnkAheadGood: 'L’avance réduit ce qui reste, et la caisse tient.',
+  bnkAheadMid: 'Tu dois moins, mais ta caisse est devenue juste.',
+  bnkAheadBad: 'Trop donné d’avance : il a manqué de l’argent après.',
+  bnkKeepGood: 'Tu as gardé ton filet. Il a servi à rester tranquille.',
+  bnkKeepMid: 'La caisse tient, mais le café n’a pas bougé.',
+  bnkKeepBad: 'Même en gardant, la caisse a baissé. L’échéance pèse.',
+  bnkSpendGood: 'La dépense a ramené du monde. Elle a valu le coup.',
+  bnkSpendMid: 'Un peu plus de monde, à peine de quoi couvrir la dépense.',
+  bnkSpendBad: 'La dépense est sortie, les clients ne sont pas venus.',
+  bnkSeatGood: 'Bonne place au bon moment. Les tables se sont remplies.',
+  bnkSeatMid: 'Les places ont servi un peu. Une autre idée ferait mieux.',
+  bnkSeatBad: 'Des places vides : ce n’était pas la semaine pour ce choix.',
+  bnkFixGood: 'La machine tourne et la caisse a tenu.',
+  bnkFixMid: 'La machine tourne à peu près. Il y a eu du temps perdu.',
+  bnkFixBad: 'Sans machine au point, des clients sont repartis.',
+  bnkExtGood: 'La rallonge t’a évité un trou. Elle a un prix : {c} DH.',
+  bnkExtBad: 'Ta caisse tenait déjà. La rallonge ajoute {c} DH au coût.',
+  bnkExtKept: 'Tu as gardé le calendrier, et aucun dirham de coût en plus.',
+  bnkExtTight: 'Le calendrier reste le même. Les échéances serrent fort.',
+  bnkEndTitle: 'Le bilan du crédit',
+  bnkEndColCost: 'Le crédit a coûté',
+  bnkEndColRoom: 'La salle a rapporté',
+  bnkEndCost: '{c} DH en plus du prêt',
+  bnkEndTotal: 'Tu rends {t} DH pour {m}',
+  bnkEndPaidSoFar: 'Déjà payé : {x} DH',
+  bnkEndRoom: '{y} DH de ventes en plus',
+  bnkEndLesson: 'La banque ne regarde pas tes bonnes semaines. Elle regarde tes mauvaises.',
+  bnkEndGood: 'But atteint : la salle est là, et les huit échéances sont passées.',
+  bnkEndMid: 'La salle est là, mais certaines semaines ont été trop justes.',
+  bnkEndBad: 'Le crédit a pesé lourd. Khalti Fatima a aidé, et tu es toujours là.',
+  bnkEndWaitTitle: 'Tu as attendu',
+  bnkEndWaitSaved: 'De côté : {x} DH',
+  bnkEndWaitCost: 'Coût du crédit : 0 DH',
+  bnkEndWait: 'Aucun coût. La salle viendra plus tard, et des gens attendent dehors.',
+  bnkEndBennis: 'Merci pour votre sérieux. Au plaisir.',
+  bnkEndFatima: 'Une salle de plus ! Garde-moi une chaise.',
+  bnkEndFatimaNot: 'Ça viendra. Une chose après l’autre.',
+  bnkEndBtn: 'Voir la suite',
+  bnkNextTitle: 'La suite arrive',
+  bnkNextText: 'Bientôt : un deuxième café',
+  bnkNextBtn: 'Continuer à jouer',
+  bnkTalkSou1: 'La nouvelle salle ? Je viens voir avec mon voisin.',
+  bnkTalkSou2: 'Au moins ici, je trouve une chaise maintenant.',
+  bnkTalkPel1: 'À emporter, c’est parfait. J’arrive à l’heure.',
+  bnkTalkPel2: 'Je garde la table du fond pour mes dossiers.',
+  bnkTalkCal1: 'La terrasse, quel plaisir ! On reste un peu.',
+  bnkTalkCal2: 'Il y a de la place, je ramène la famille.',
+  bnkTalkWorks: 'Il y a du bruit, mais le café reste bon.',
+  bnkTalkMachine: 'La machine est revenue ! Mon noss-noss, s’il te plaît.',
+  bnkTalkRain: 'Il pleut, je reste un moment à l’intérieur.',
+  bnkTalkNom: 'La salle a de l’allure, chef. Les clients le disent.',
+  bnkTalkAlone: 'Une salle en plus, et tu fais tout. Pense à souffler.',
+  bnkAside: 'Le café garde {x} DH en caisse. Le reste, {y} DH, va à l’abri : il est à toi.',
+  bnkAsideBack: 'Ton argent à l’abri revient en caisse : {x} DH.',
+  bnkAheadSaved: 'Payé plus tôt, le crédit te coûte {c} DH de moins.',
+  bnkWaitNext: 'La semaine prochaine, la salle ouvre, payée sans crédit.',
+  bnkWaitOpen: 'Tu as la somme. La salle ouvre, payée de ta poche.',
+  bnkWaitShort: 'Il manque encore {x} DH pour la salle. On attend.',
+  bnkMissExtend: 'Les {x} DH qui restent passent à la fin. Cela ajoute {c} DH.',
+  bnkMissNoMore: 'Cette fois, je ne peux plus prêter. Rends-moi quand tu peux.',
+  bnkPayShort: 'La caisse n’a pas payé tout le salaire : {x} DH la semaine prochaine.',
+  bnkFullPast: 'Ton café est plein, tu refuses du monde.',
+  bnkAccLent: '+ Prêt de Khalti',
+  bnkAccBefore: 'Caisse avant',
+  bnkAccAfter: 'Caisse après',
+  bnkRepayOpt: 'Rendre {x} DH à Khalti',
+  bnkResume: 'La salle d’à côté',
+  bnkOwed: 'Encore à rendre à la banque : {x} DH'
+ },
  prt: {
   prtOpenFatima: 'Et toi, tu vis de quoi ?',
   prtOpenTitle: 'Ta part à toi',
   prtOpenProblem: 'Ton café gagne de l’argent. Toi, tu ne touches rien.',
-  prtOpenGoal: 'But : te verser 1 000 DH par semaine, pendant 6 semaines.',
-  prtOpenFloor: 'Et garder au moins {s} DH en caisse.',
-  prtOpenFloorWhy: '{s} DH, c’est quatre semaines de charges. C’est le matelas du café.',
+  prtOpenGoal: 'But : te verser {p} DH par semaine, pendant 6 semaines.',
+  prtOpenFloor: 'La semaine est payée si le café garde aussi {s} DH.',
+  prtOpenFloorWhy: '{s} DH, c’est la part du café pour grandir. On la regarde chaque semaine.',
   prtOpenLesson: 'Un café qui ne paie pas son patron ne gagne pas vraiment d’argent.',
   prtOpenLessonF: 'Un café qui ne paie pas sa patronne ne gagne pas vraiment d’argent.',
   prtOpenNew: 'Une seule chose change : une ligne « Ta part » dans ton compte.',
@@ -1670,22 +1929,31 @@ var TXT = {
   prtJarAdd: '+{p} DH chez toi',
   prtJarFirst: 'Ça, c’est à toi. Tu l’as gagné.',
   prtJarCount: 'Semaines payées : {x} sur 6',
-  prtFloorOk: 'Caisse au-dessus de {s} DH.',
-  prtFloorUnder: 'Caisse sous {s} DH : la semaine ne compte pas.',
+  prtFloorOk: 'Le café garde {x} DH : sa part est là.',
+  prtFloorUnder: 'Le café garde {x} DH, moins de {s} DH : la semaine ne compte pas.',
+  prtTillLow: 'Attention : la caisse est sous {s} DH, quatre semaines de charges.',
+  prtCalcCafe: 'Pour compter, le café doit aussi garder {s} DH cette semaine-là.',
+  prtPayShort: 'La caisse ne couvre pas tout le salaire. Il passe avant ta part : on doit {x} DH à {nom}, payés la semaine prochaine.',
+  prtPartLean: 'Semaine maigre : avec une part plus basse, le café a été protégé.',
+  prtLoanWeek: 'La semaine compte quand même : ce prêt sort de la caisse, pas de la part du café.',
+  prtP8Tired: 'Je suis passée devant. Tu avais l’air fatigué.',
+  prtP8TiredF: 'Je suis passée devant. Tu avais l’air fatiguée.',
+  prtEndNone: 'Aucune semaine payée. Le café a tourné, mais il ne t’a pas payé.',
+  prtEndNoneF: 'Aucune semaine payée. Le café a tourné, mais il ne t’a pas payée.',
   prtFloorWarn: 'Avec {p} DH, la caisse peut passer sous {s} DH. Tu peux prendre moins.',
   prtFloorTip: 'Baisser ta part une semaine, ce n’est pas un échec. Le café souffle.',
   prtFloorEmpty: 'La caisse ne peut pas verser {p} DH. Choisis moins.',
   prtPartTitle: 'Ta part',
-  prtPartLowOpt: '500 DH',
-  prtPartLowCost: 'La caisse donne 500 DH',
+  prtPartLowOpt: '{p} DH',
+  prtPartLowCost: 'La caisse donne {p} DH',
   prtPartLowPlan: 'Prévu : café {a} à {b} DH',
-  prtPartMidOpt: '1 000 DH',
-  prtPartMidCost: 'La caisse donne 1 000 DH',
+  prtPartMidOpt: '{p} DH',
+  prtPartMidCost: 'La caisse donne {p} DH',
   prtPartMidPlan: 'Prévu : café {a} à {b} DH',
-  prtPartHighOpt: '1 500 DH',
-  prtPartHighCost: 'La caisse donne 1 500 DH',
+  prtPartHighOpt: '{p} DH',
+  prtPartHighCost: 'La caisse donne {p} DH',
   prtPartHighPlan: 'Prévu : café {a} à {b} DH',
-  prtPartGoalNote: 'Le but compte à partir de 1 000 DH.',
+  prtPartGoalNote: 'Le but compte à partir de {p} DH, si le café garde {s} DH.',
   prtTimeTitle: 'Ton temps',
   prtCounterOpt: 'Au comptoir',
   prtCounterCost: 'Pas de repos cette semaine',
@@ -1711,8 +1979,8 @@ var TXT = {
   prtDrissRest: 'Allez vous reposer, chef. Je m’occupe de la salle et du reste.',
   prtRestHome: 'Te voilà ! Assieds-toi. Le thé est prêt.',
   prtTiredSoon: 'Deux semaines pleines. Encore une, et tu serviras moins vite. Pense à souffler.',
-  prtTiredNow: 'Trois semaines sans pause : tu sers 10 % moins vite.',
-  prtTiredBadge: 'Fatigue : service −10 %',
+  prtTiredNow: 'Trois semaines sans pause : tu sers 15 % moins vite.',
+  prtTiredBadge: 'Fatigue : service −15 %',
   prtRested: 'Repos pris. Tu repars en forme.',
   prtAnnImane: 'Chef, la semaine prochaine, je voudrais te parler de mon salaire.',
   prtAnnHamza: 'Chef, la semaine prochaine, on parle un peu de ma paie ?',
@@ -1724,10 +1992,10 @@ var TXT = {
   prtRaiseTitle: 'L’augmentation',
   prtYesOpt: 'Accepter',
   prtYesCost: '{x} DH de plus par semaine',
-  prtYesPlan: 'Prévu : {nom} reste, moral +1',
+  prtYesPlan: 'Prévu : {nom} reste, le moral remonte',
   prtNoOpt: 'Refuser',
-  prtNoCost: 'Rien à payer en plus',
-  prtNoPlan: 'Prévu : le moral baisse',
+  prtNoCost: 'Rien à payer, mais le moral chute',
+  prtNoPlan: 'Prévu : {nom} moins vite, service −{p} %',
   prtLinkOpt: 'Après formation',
   prtLinkCost: '{x} DH de plus, une fois formé',
   prtLinkCostF: '{x} DH de plus, une fois formée',
@@ -1776,7 +2044,7 @@ var TXT = {
   prtPartGoodF: 'Tu es payée, et le café garde de quoi grandir.',
   prtPartMid: 'Tu es payé, mais le café garde très peu cette semaine.',
   prtPartMidF: 'Tu es payée, mais le café garde très peu cette semaine.',
-  prtPartBad: 'La part était trop grande : la caisse est descendue trop bas.',
+  prtPartBad: 'Cette semaine, le café n’a pas gardé sa part. Une part plus basse la lui laissait.',
   prtPartSmall: 'Le café grossit, mais toi tu touches peu. Regarde si tu peux prendre plus.',
   prtCounterGood: 'Au comptoir, les ventes ont monté.',
   prtCounterMid: 'Au comptoir, un peu plus de ventes. La fatigue monte aussi.',
@@ -1793,10 +2061,10 @@ var TXT = {
   prtEndShop: 'En caisse : {x} DH',
   prtEndYou: 'Versé en tout : {x} DH',
   prtEndLesson: 'Maintenant, ton café te paie.',
-  prtEndGood: 'But atteint : six semaines payées, et le matelas est toujours là.',
+  prtEndGood: 'But atteint : six semaines payées, et le café a gardé sa part.',
   prtEndMid: 'Tu t’es payé plusieurs semaines. Il en manque encore pour le but.',
   prtEndMidF: 'Tu t’es payée plusieurs semaines. Il en manque encore pour le but.',
-  prtEndBad: 'La caisse a trop baissé. Une part plus petite l’aurait protégée.',
+  prtEndBad: 'Plusieurs semaines, ta part était trop haute : le café n’a pas gardé la sienne.',
   prtEndLow: 'La caisse va bien. Mais ta part est restée petite pour le but.',
   prtEndFatima: 'Voilà. Maintenant je sais de quoi tu vis.',
   prtEndFatimaNot: 'Ça vient. Pense à toi aussi.',
@@ -2611,6 +2879,15 @@ function runWeek(g, rng) {
     g.cash = money(g.cash + help.extra - help.pay); t.left = money(t.left + help.extra - help.pay); t.help = help;
     t.sales = money(t.sales + help.sales); t.goods = money(t.goods + help.goods); t.pay = help.pay; t.served += help.served;
   }
+  var bank = bnkOrdinary(g);
+  if (bank) {
+    var P = s.bnk, due = bank.due, paid = Math.min(due, Math.max(0, Math.floor(g.cash + bank.sales - bank.goods)));
+    g.cash = money(g.cash + bank.sales - bank.goods - paid); P.paidTotal += paid; P.left -= paid;
+    var late = due > paid ? bnkSettle(g, P, due - paid) : null;
+    t.sales = money(t.sales + bank.sales); t.goods = money(t.goods + bank.goods); t.served += bank.served;
+    t.bank = paid + (late ? late.give : 0); t.lent = late ? late.give : 0; t.late = late; t.owedBank = P.left;
+    t.left = money(t.left + bank.sales - bank.goods - t.bank + t.lent);
+  }
   t.w = W; t.pick = pick; t.cash = g.cash; t.picked = fx.paid || 0;
   countWeek(g, t, W);
   s.rep = t; s.hist = (s.hist || []).concat([[t.served, t.need, t.left]]).slice(-WK.last);
@@ -2986,13 +3263,16 @@ function empBase(g) {
   m = money(m * 100) / 100;
   return { n: n, m: m, p: Math.max(p, m + 0.5), charge: charge, x: Math.max(0, Math.round(7 * n * m) - charge) };
 }
+function empFresh(step, base) {
+  return { step: step || 'open', week: 1, who: '', tenure: 0, raise: 0, mood: EMP.moodStart, ran: false, warned: false, short: false, room: 0, idea: '', seen: {},
+    place: 'counter', hours: 'same', e2: 'me', e3: 'skip', e4: 'close', e5: 'match', base: base || null, rep: null, streak: 0, won: 0, gone: '', hired: 0,
+    left: {}, alone: { up: 0, down: 0 },
+    two: { n: 0, sales: 0, goods: 0, place: 0, pay: 0, other: 0, left: 0, lost: 0 }, solo: { n: 0, sales: 0, goods: 0, place: 0, pay: 0, other: 0, left: 0, lost: 0 } };
+}
 function empStart(g, step) {
   var s = g.shop, base = empBase(g);
   s.ended = 1; s.wk = true;
-  s.emp = { step: step, week: 1, who: '', tenure: 0, raise: 0, mood: EMP.moodStart, ran: false, warned: false, short: false, room: 0, idea: '', seen: {},
-    place: 'counter', hours: 'same', e2: 'me', e3: 'skip', e4: 'close', e5: 'match', base: base, rep: null, streak: 0, won: 0, gone: '', hired: 0,
-    left: {}, alone: { up: 0, down: 0 },
-    two: { n: 0, sales: 0, goods: 0, place: 0, pay: 0, other: 0, left: 0, lost: 0 }, solo: { n: 0, sales: 0, goods: 0, place: 0, pay: 0, other: 0, left: 0, lost: 0 } };
+  s.emp = empFresh(step, base);
   g.phase = 'emp';
 }
 // the mornings Hamza is late in week W: one in four, known a week ahead
@@ -3232,17 +3512,18 @@ var EMP_ACTS = {
 // ---- lot 3c: the chain across the street --------------------------------------------------------
 // One week is one turn. Out of 100 passers-by, `a` came to the café before Moon Coffee opened. The café as it
 // stood then (`base`) gives what `a` of them bought: every week is that café with `n` clients instead of `a`.
-var CHN = { weeks: 8, promo: 4, goal: 0.8, noise: 0.045, range: 0.05,
+var CHN = { weeks: 8, promo: 4, goal: 0.8, noise: 0.045, range: 0.05, unknown: 0.14,   // nothing held yet: an answer's first week is a wide guess
+ 
   before: { soumaya: 40, pelvoux: 45, californie: 42 },
   keep: [0.74, 0.66, 0.65, 0.67, 0.74, 0.75, 0.76, 0.77],   // share of `a` who stay when nothing is done
   moon: [30, 34, 35, 33, 26, 25, 25, 24],
   // the three answers: what each adds once built, how fast it is built, what it is still worth after the promotion
-  gain: { price: { soumaya: 0.44, pelvoux: 0.31, californie: 0.2 }, quality: { soumaya: 0.22, pelvoux: 0.36, californie: 0.24 }, loyal: { soumaya: 0.2, pelvoux: 0.06, californie: 0.36 } },
+  gain: { price: { soumaya: 0.32, pelvoux: 0.31, californie: 0.2 }, quality: { soumaya: 0.16, pelvoux: 0.36, californie: 0.24 }, loyal: { soumaya: 0.13, pelvoux: 0.06, californie: 0.36 } },
   speed: { price: 0.6, quality: 0.35, loyal: 0.45 }, after: { price: 0.85, quality: 1.1, loyal: 1 },
   cut: 2, noss: 0.5,                               // DH off each noss-noss, share of the clients who take one
   quality: { soumaya: 340, pelvoux: 260, californie: 300 },   // bean and house recipe, a week
   stamps: { soumaya: 0.45, pelvoux: 0.45, californie: 0.6 },   // share of the clients who fill a card
-  effort: { morning: { soumaya: 0.04, pelvoux: 0.07, californie: 0.07 }, noon: { soumaya: 0.04, pelvoux: 0.06, californie: 0.04 }, evening: { soumaya: 0.07, pelvoux: 0.04, californie: 0.05 } },
+  effort: { morning: { soumaya: 0.07, pelvoux: 0.07, californie: 0.07 }, noon: { soumaya: 0.04, pelvoux: 0.06, californie: 0.04 }, evening: { soumaya: 0.055, pelvoux: 0.04, californie: 0.05 } },
   effortCost: { morning: 120, noon: 100, evening: 110 },
   back: 0.3, regular: 0.02,                        // the regular comes back to an answer worth this; if not, he is missed
   // the hour Moon Coffee is strongest, week by week: an effort made then keeps `hard` of its worth
@@ -3269,7 +3550,7 @@ var CHN_MOMENTS = ['morning', 'noon', 'evening'], CHN_GUESTS = { hurry: 'quick',
 function chnDayGuests(g) { var rng = hashRng(g.seed), w = g.shop.chn.week; return CHN_MOMENTS.map(function (m, i) { return Object.keys(CHN_GUESTS)[Math.floor(rng(w, R_CHN, 2 + i) * 3)]; }); }
 function chnGoal(a) { return Math.ceil(a * CHN.goal - 1e-9); }
 // a forecast of clients is never one figure
-function chnRange(n) { return [Math.floor(n * (1 - CHN.range)), Math.ceil(n * (1 + CHN.range))]; }
+function chnRange(n, spread) { var r = spread || CHN.range; return [Math.floor(n * (1 - r)), Math.ceil(n * (1 + r))]; }
 // the café as it stands on an ordinary week, with whoever works there
 function chnBase(g) {
   var E_ = g.shop.emp, c = copy(g); c.shop.emp.week = EMP.weeks + 1; c.shop.emp.tenure = E_.who ? Math.max(2, E_.tenure) : 0;
@@ -3277,9 +3558,13 @@ function chnBase(g) {
   var served = Math.max(1, t.served);
   return { s: served, p: t.sales / served, k: t.goods / served, charge: E_.base.charge, pay: t.pay, who: E_.who, x: t.left, sales: t.sales, a: CHN.before[g.shop.id] };
 }
+function chnFresh(step, who, base) {
+  return { step: step || 'open', week: 1, answer: '', held: '', acq: 0, built: 0, changes: 0, effort: '', hike: 'absorb', copy: '', slate: '', depth: 2, offer: '', day: { i: 0, right: 0, last: '' }, got: {}, late: 0,
+    who: who || '', lostRegular: false, base: base || null, rep: null, weeks: [], said: [] };
+}
 function chnStart(g, step) {
   var s = g.shop;
-  s.chn = { step: step, week: 1, answer: '', held: '', acq: 0, built: 0, changes: 0, effort: '', hike: 'absorb', copy: '', slate: '', depth: 2, offer: '', day: { i: 0, right: 0, last: '' }, got: {}, late: 0, who: s.emp.who, lostRegular: false, base: chnBase(g), rep: null, weeks: [], said: [] };
+  s.chn = chnFresh(step, s.emp.who, chnBase(g));
   g.phase = 'chn';
 }
 // what the week gives with the choices `o`; nothing is changed
@@ -3436,16 +3721,38 @@ var CHN_ACTS = {
 // ---- lot 3d: your own share -------------------------------------------------------------------
 // The café as it stands after the chain (`base`, one ordinary week of it). A week is one turn: the share, then
 // what you do with your time. The share leaves the till for your own jar; the first week is only shown.
-var PRT = { weeks: 8, need: 6, goal: 1000, floorWeeks: 4, noise: 0.03, parts: [500, 1000, 1500],
-  slow: { soumaya: 0.85, pelvoux: 0.88, californie: 0.83 },                  // week 4, the schools are back
-  counter: 0.04, train: -0.05, trained: 0.04, trainMax: 4, rest: -0.07, restAlone: -0.1,   // shares of the clients served
-  full: 3, tired: 0.1,                                    // full weeks without rest before the service slows
+var PRT = { weeks: 8, need: 6, floorWeeks: 4, noise: 0.03,
+  // the three shares: part of what the café kept on an average week of the chapter before, never under `least`;
+  // the middle one is the goal
+  share: [0.4, 0.65, 0.9], least: [500, 1000, 1500], round: 100,
+  cafe: 0.2,                                     // what the café must keep of that average, the week itself, for it to be paid
+  slow: { soumaya: 0.86, pelvoux: 0.87, californie: 0.85 },                  // week 4, the schools are back
+  counter: 0.04, train: -0.05, trained: 0.04, trainMax: 4,      // shares of the clients served
+  rest: { soumaya: -0.03, pelvoux: -0.07, californie: -0.03 },   // an afternoon off costs most where mornings are the day
+  restAlone: { soumaya: -0.04, pelvoux: -0.08, californie: -0.04 },
+  full: 3, tired: 0.15,                                   // full weeks without rest before the service slows
   raise: 100, linkWeeks: 2 };
-var R_PRT = 14, PRT_VALUES = { part: PRT.parts, time: ['counter', 'train', 'rest'], raise: ['yes', 'no', 'link'], loan: ['pay', 'keep'] };
+var R_PRT = 14, PRT_VALUES = { time: ['counter', 'train', 'rest'], raise: ['yes', 'no', 'link'], loan: ['pay', 'keep'] };
+function prtParts(past) {
+  var r = past.reduce(function (t, v) { return t + v; }, 0) / past.length;
+  return PRT.share.map(function (x, i) { return Math.max(PRT.least[i], Math.round(x * r / PRT.round) * PRT.round); });
+}
+function prtGoal(P) { return P.parts[1]; }
+function prtCafe(past) { var r = past.reduce(function (t, v) { return t + v; }, 0) / past.length; return Math.max(0, Math.round(PRT.cafe * r / PRT.round) * PRT.round); }
+function prtValues(g, k) { return k === 'part' ? g.shop.prt.parts : PRT_VALUES[k]; }
+function prtFresh(step, who, base, past, parts) {
+  parts = parts || PRT.least.slice();
+  return { step: step || 'open', week: 1, parts: parts, cafe: -1, part: parts[1], time: 'counter', raise: '', loan: '', who: who || '', base: base || null, past: past || [],
+    full: 0, trained: 0, add: 0, link: 0, paid: 0, total: 0, owePay: 0, floorBroken: false, told: false, weeks: [], rep: null, said: [] };
+}
 function prtStart(g, step) {
   var s = g.shop, B = chnBase(g), hist = s.chn.weeks.slice(-PRT.weeks);
-  s.prt = { step: step, week: 1, part: PRT.goal, time: 'counter', raise: '', loan: '', who: s.emp.who, base: B, past: hist.length ? hist.map(function (w) { return w.left; }) : [B.x],
-    full: 0, trained: 0, add: 0, link: 0, paid: 0, total: 0, floorBroken: false, weeks: [], rep: null, said: [] };
+  var past = hist.length ? hist.map(function (w) { return w.left; }) : [B.x], parts = prtParts(past);
+  // the café after the chain: as many clients as it takes to leave what it left on an average week of it
+  var mean = past.reduce(function (t, v) { return t + v; }, 0) / past.length;
+  B.s = Math.max(1, Math.round((mean + B.charge + B.pay) / (B.p - B.k)));
+  s.prt = prtFresh(step, s.emp.who, B, past, parts);
+  s.prt.cafe = prtCafe(past);
   g.phase = 'prt';
 }
 // the till the café should never go under: four weeks of rent, power and salary
@@ -3456,7 +3763,7 @@ function prtLoanLeft(g) { return Math.round(owed(g, 'khalti')); }
 function prtCalc(g, rng, o) {
   var P = g.shop.prt, B = P.base, id = g.shop.id, W = P.week;
   var tired = P.full >= PRT.full, worn = !!P.who && g.shop.emp.mood <= 2;
-  var time = o.time === 'counter' ? PRT.counter : o.time === 'train' && P.who ? PRT.train : o.time === 'rest' ? (P.who ? PRT.rest : PRT.restAlone) : 0;
+  var time = o.time === 'counter' ? PRT.counter : o.time === 'train' && P.who ? PRT.train : o.time === 'rest' ? (P.who ? PRT.rest[id] : PRT.restAlone[id]) : 0;
   var k = (1 + PRT.trained * Math.min(PRT.trainMax, P.trained) + time) * (W === 4 ? PRT.slow[id] : 1) * (tired ? 1 - PRT.tired : 1) * (worn ? 1 - EMP.tired : 1);
   var served = Math.round(B.s * k * (1 + PRT.noise * (2 * rng(W, R_PRT, 0) - 1)));
   var sales = Math.round(served * B.p), goods = Math.round(served * B.k);
@@ -3492,7 +3799,10 @@ function prtWeek(g, rng) {
     g.day++; s.n++;
   }
   rep.paidRent = money(paid);
-  rep.pay = Math.min(t.pay, Math.max(0, Math.floor(spare(g))));
+  // the salary comes before your share, out of whatever the till holds
+  var due = t.pay + (P.owePay || 0);
+  rep.pay = Math.min(due, Math.max(0, Math.floor(g.cash)));
+  rep.payShort = P.owePay = due - rep.pay;
   g.cash = money(g.cash - rep.pay);
   rep.floor = prtFloor(g);
   rep.paid = dry ? 0 : Math.min(P.part, Math.max(0, Math.floor(g.cash)));
@@ -3504,9 +3814,10 @@ function prtWeek(g, rng) {
   rep.left = rep.sales - rep.goods - rep.placeDh - rep.pay - rep.paid;
   rep.keep = rep.sales - rep.goods - rep.placeDh - rep.pay - P.part;
   rep.end = total(); rep.till = g.cash;
-  rep.under = !dry && g.cash < rep.floor;
+  rep.under = !dry && g.cash < rep.floor;       // a warning only: the week is judged on what it brought
   if (rep.under) P.floorBroken = true;
-  rep.counted = !dry && rep.paid >= PRT.goal && !rep.under;
+  rep.cafe = rep.sales - rep.goods - rep.placeDh - rep.pay - rep.paid;   // what the café keeps of this week
+  rep.counted = !dry && rep.paid >= prtGoal(P) && rep.cafe >= P.cafe;
   if (rep.counted) P.paid++;
   P.total += rep.paid;
   // your time
@@ -3519,20 +3830,21 @@ function prtWeek(g, rng) {
   if (W === 2 && P.who) {
     var said = P.raise || 'no';
     rep.raise = said;
-    if (said === 'yes') { P.add += PRT.raise; s.emp.raise += PRT.raise; s.emp.mood = Math.min(5, s.emp.mood + 1); }
+    if (said === 'yes') { P.add += PRT.raise; s.emp.raise += PRT.raise; s.emp.mood = Math.min(5, Math.max(3, s.emp.mood + 1)); }
     else if (said === 'no') s.emp.mood = Math.max(1, Math.min(s.emp.mood - 2, 3));
     else { P.link = PRT.linkWeeks; }
   }
   rep.full = P.full; rep.link = P.link; rep.count = P.paid; rep.total = P.total;
   P.rep = rep;
-  P.weeks.push({ n: rep.served, part: rep.part, paid: rep.paid, keep: rep.keep, time: rep.time });
+  P.weeks.push({ n: rep.served, part: rep.part, paid: rep.paid, keep: rep.keep, cafe: rep.cafe, time: rep.time });
+  if (W === PRT.weeks) P.told = true;   // the next chapter was announced on the report of this week (an old save never saw it)
   g.phase = 'prt';
   return rep;
 }
 function prtCanSet(g, k, v) {
   var P = g.shop.prt;
-  if (P.step !== 'week' || !PRT_VALUES[k] || PRT_VALUES[k].indexOf(v) < 0) return false;
-  if (k === 'part') return prtCanPay(g, v) || v === PRT.parts[0];
+  if (P.step !== 'week' || !prtValues(g, k) || prtValues(g, k).indexOf(v) < 0) return false;
+  if (k === 'part') return prtCanPay(g, v) || v === P.parts[0];
   if (k === 'time') return v !== 'train' || !!P.who;
   if (k === 'raise') return P.week === 2 && !!P.who;
   return P.week === 6 && prtLoanLeft(g) > 0 && (v === 'keep' || g.cash >= prtLoanLeft(g));
@@ -3546,15 +3858,325 @@ function prtGo(g, rng) {
   else if (step === 'rep') {
     if (s.end) { shopLeave(g); g.phase = 'morning'; return; }
     if (P.week >= PRT.weeks) P.step = 'end';
-    else { P.week++; P.step = 'week'; if (!prtCanPay(g, P.part)) P.part = PRT.parts[0]; }
+    else { P.week++; P.step = 'week'; if (!prtCanPay(g, P.part)) P.part = P.parts[0]; }
   }
   else if (step === 'end') P.step = 'soon';
-  else if (step === 'soon') { P.step = 'done'; g.phase = 'morning'; g.acc = newBooks(g.cash); if (s.end) shopLeave(g); }
+  else if (step === 'soon') { P.step = 'done'; g.phase = 'morning'; g.acc = newBooks(g.cash); if (s.end) shopLeave(g); else bnkStart(g, 'open'); }
 }
 var PRT_ACTS = {
   prtgo: function (g) { return g.shop.prt.step !== 'done'; },
   prtset: function (g, a) { return prtCanSet(g, a.k, a.v); }
 };
+
+// ---- lot 4a: the bank loan ----------------------------------------------------------------------
+// The café as it stands after "your share" (`base`, one ordinary week of it). A week is one turn: what you do
+// with your money, where the new seats go. The loan takes the same sum every week until it is paid.
+var BNK = { weeks: 10, goal: 8, floorWeeks: 2, noise: 0.03, price: 40000, lent: 40000,
+  keepWeeks: { soumaya: 3.75, pelvoux: 2.2, californie: 4.5 },   // weeks of charges left in the till when the loan is signed
+  offers: { small: { e: 1200, n: 40 }, big: { e: 5800, n: 8 }, wait: { e: 0, n: 0 } },
+  openWeek: { loan: 3, wait: 7 },                // the room opens in B3 with the bank, in B7 without
+  room: { soumaya: 0.22, pelvoux: 0.33, californie: 1 }, roomAlone: 0.8,   // clients the new room adds, share of the café
+  seat: { soumaya: { room: 0.9, terr: 0.9, take: 1.2 }, pelvoux: { room: 1.05, terr: 0.9, take: 1.15 }, californie: { room: 1.15, terr: 1.1, take: 0.75 } },
+  sky: { sun: { room: 0.95, terr: 1.3, take: 1 }, rain: { room: 1.15, terr: 0.5, take: 0.95 }, cold: { room: 1.15, terr: 0.75, take: 1 } },
+  takePrice: 0.9,                                // small orders
+  works: { soumaya: 0.82, pelvoux: 0.5, californie: 0.96 }, big: 1.12,
+  slow: { soumaya: 0.82, pelvoux: 0.84, californie: 0.82 },
+  spend: { dh: 600, gain: { soumaya: 0.05, pelvoux: 0.09, californie: 0.11 }, big: 1.5, slow: 0.3 },
+  save: 2500, more: 1000,                        // waiting: put aside every week, and on top when asked
+  // the machine of week 5: repaired it may stay slow, a new one serves faster, left alone it is slow two weeks
+  fix: { repair: 900, fresh: 3200, relapse: 0.4, weak: 0.9, broken: 0.83, idle: 0.84, boost: { soumaya: 1.01, pelvoux: 1.03, californie: 1.06 } },
+  ext: { stretch: 1.6, fee: 0.05 },              // week 7: more weeks, a smaller sum, this much more on what is left
+  late: 0.05 };                                  // what Bennis moves to the end of the calendar costs this much more
+var R_BNK = 15, BNK_VALUES = { offer: ['small', 'big', 'wait'], seat: ['room', 'terr', 'take'], cash: ['ahead', 'keep', 'spend'], fix: ['repair', 'new', 'later'], ext: ['yes', 'no'] };
+var round100 = function (v) { return Math.round(v / 100) * 100; };
+function bnkFresh(step, who, base) {
+  return { step: step || 'open', week: 1, who: who || '', base: base || null, offer: '', e: 0, n: 0, total: 0, left: 0, paidTotal: 0, seat: 'room', cash: 'keep', fix: '', ext: '', machine: 'ok',
+    aside: 0, saved: 0, savedAll: 0, back: 0, pick: '', told: false, missedWeek: 0, open: false, streak: 0, row: 0, best: 0, misses: 0, under: 0, helps: 0, owePay: 0, roomSales: 0, ahead: 0, extCost: 0, pending: 0, weeks: [], rep: null, said: [] };
+}
+function bnkStart(g, step) {
+  var P = g.shop.prt;
+  g.shop.bnk = bnkFresh(step, g.shop.emp.who, chnBase(g));
+  g.shop.bnk.told = !!(P && P.told);
+  g.phase = 'bnk';
+}
+function bnkKeep(g) { var B = g.shop.bnk.base; return Math.round(BNK.keepWeeks[g.shop.id] * (B.charge + B.pay)); }
+function bnkFloor(g) { var B = g.shop.bnk.base; return BNK.floorWeeks * (B.charge + B.pay); }
+function bnkTill(g) { var P = g.shop.bnk; return P.offer ? g.cash : Math.min(g.cash, bnkKeep(g)); }
+function bnkOffer(k) { var o = BNK.offers[k], t = o.e * o.n; return { e: o.e, n: o.n, m: o.n ? BNK.lent : 0, t: t, c: o.n ? t - BNK.lent : 0 }; }
+// the weather of week w, told the week before
+function bnkSky(g, w) { var x = hashRng(g.seed)(w, R_BNK, 2); return x < 0.45 ? 'sun' : x < 0.7 ? 'rain' : 'cold'; }
+// what one ordinary week gives with the choices `o` (week, seat, spend, machine factor, room open, sky); no money moves
+function bnkSales(P, id, rng, o) {
+  var B = P.base, W = o.week, F = BNK.fix;
+  var k = (W === 2 ? BNK.works[id] : 1) * (W === 4 ? BNK.big : 1) * (W === 9 ? BNK.slow[id] : 1) * o.machine;
+  if (o.spend) k *= 1 + BNK.spend.gain[id] * (W === 4 ? BNK.spend.big : W === 9 ? BNK.spend.slow : 1);
+  var luck = 1 + BNK.noise * (2 * rng(W, R_BNK, 0) - 1);
+  var served = Math.round(B.s * k * luck), extra = 0;
+  if (o.open) extra = Math.round(B.s * BNK.room[id] * (P.who ? 1 : BNK.roomAlone) * BNK.seat[id][o.seat] * BNK.sky[o.sky][o.seat] * (W === 4 ? BNK.big : 1) * (W === 9 ? BNK.slow[id] : 1) * o.machine * luck);
+  var price = o.open && o.seat === 'take' ? BNK.takePrice : 1, added = Math.round(extra * B.p * price);
+  return { served: served + extra, extra: extra, sales: Math.round(served * B.p) + added, roomSales: added, goods: Math.round((served + extra) * B.k) };
+}
+// the machine in week w, after the choice made in week 5
+function bnkMachine(P, id, w, fix, weak) {
+  var F = BNK.fix;
+  if (w < 5) return 1;
+  if (w === 5) return fix === 'later' || !fix ? F.broken : fix === 'repair' ? 0.97 : 1;
+  if (fix === 'new') return F.boost[id];
+  if (fix === 'later' || !fix) return w === 6 ? F.idle : 1;
+  return weak ? F.weak : 1;
+}
+function bnkFixCost(fix) { return fix === 'repair' ? BNK.fix.repair : fix === 'new' ? BNK.fix.fresh : 0; }
+function bnkOptions(P, k, v) { var o = { seat: P.seat, cash: P.cash, fix: P.fix, ext: P.ext }; if (k) o[k] = v; return o; }
+// what Bennis proposes in week 7
+function bnkExt(P) {
+  var left = P.left, e = Math.min(P.e, Math.max(100, round100(left / (left / P.e * BNK.ext.stretch)))), c = round100(left * BNK.ext.fee);
+  return { e: e, c: c, t: P.total + c };
+}
+// the sum of this week, and what paying ahead takes and saves
+function bnkDue(P, ext) { var e = ext === 'yes' && P.week === 7 ? bnkExt(P).e : P.e, left = P.left + (ext === 'yes' && P.week === 7 ? bnkExt(P).c : 0); return Math.min(e, left); }
+function bnkAhead(P) {
+  var after = P.left - bnkDue(P, P.ext), share = P.total ? (P.total - BNK.lent) / P.total : 0;
+  var x = Math.min(P.e, after), c = Math.min(after - x, Math.max(0, Math.round(x * share)));
+  return { x: x, c: c, y: after - x - c };
+}
+// the week worked out with the choices `o`: every line of money; `rng` is the luck of the week
+function bnkCalc(g, rng, o) {
+  var P = g.shop.bnk, id = g.shop.id, W = P.week, fix = W === 5 ? o.fix : P.fix;
+  var t = bnkSales(P, id, rng, { week: W, seat: o.seat, spend: o.cash === 'spend', machine: bnkMachine(P, id, W, fix, P.machine === 'weak'), open: P.open, sky: bnkSky(g, W) });
+  t.pay = P.who ? P.base.pay + P.owePay : 0;
+  t.rent = ramWeekCharge(g);
+  t.spend = o.cash === 'spend' ? BNK.spend.dh : 0;
+  t.fix = W === 5 ? bnkFixCost(fix) : 0;
+  t.due = P.left ? bnkDue(P, o.ext) : 0;
+  return t;
+}
+// the till at the end of the week, before anything is put aside: `till` less what goes out
+function bnkAfter(till, t) { return till + t.sales - t.goods - t.rent - t.pay - t.spend - t.fix - t.due; }
+// what is said before the week: the till from the poorest luck to the best (under zero: the sum would be missed)
+function bnkRange(g, k, v) {
+  var P = g.shop.bnk, o = bnkOptions(P, k, v), till = Math.floor(g.cash);
+  var out = [0, 1].map(function (x) {
+    var t = bnkCalc(g, function () { return x; }, o), after = bnkAfter(till, t);
+    if (o.cash === 'ahead' && P.left) after -= Math.min(bnkAhead(P).x, Math.max(0, after));
+    if (P.offer === 'wait' && !P.open) after -= bnkSaveNow(g, after, o.cash);
+    return { till: after, sales: t.sales, roomSales: t.roomSales };
+  });
+  return { till: [out[0].till, out[1].till], sales: [out[0].sales, out[1].sales], room: [out[0].roomSales, out[1].roomSales] };
+}
+// waiting: what goes aside this week, never under the floor unless the player asks for more
+function bnkSaveNow(g, after, cash) {
+  var B = g.shop.bnk.base, base = Math.min(BNK.save, Math.max(0, after - bnkFloor(g)));
+  return base + (cash === 'ahead' ? Math.min(BNK.more, Math.max(0, after - base)) : 0);
+}
+// a choice the till cannot pay, even on the poorest week, is greyed
+function bnkCanPay(g, k, v) {
+  var P = g.shop.bnk;
+  if (k === 'cash' && v === 'ahead') {
+    if (P.offer === 'wait') return true;
+    if (!P.left || !bnkAhead(P).x) return false;
+    return bnkAfter(Math.floor(g.cash), bnkCalc(g, function () { return 0; }, bnkOptions(P, k, v))) >= bnkAhead(P).x;
+  }
+  if (k === 'cash' && v === 'spend') return g.cash >= BNK.spend.dh;
+  if (k === 'fix' && v !== 'later') return g.cash >= bnkFixCost(v);
+  return true;
+}
+// eight weeks seen before signing: the till of each, low and high, with nothing but the seats chosen by default
+function bnkDry(g, offer) {
+  var id = g.shop.id, P = g.shop.bnk, O = bnkOffer(offer), F = BNK.fix, rent = ramWeekCharge(g), out = [], till = [0, 1].map(function () { return Math.min(Math.floor(g.cash), bnkKeep(g)); });
+  var left = [O.t, O.t], saved = [0, 0];
+  for (var w = 1; w <= BNK.goal; w++) {
+    var pair = [0, 1].map(function (x) {
+      var open = offer !== 'wait' ? w >= BNK.openWeek.loan : w >= BNK.openWeek.wait, sky = null, t = null;
+      // the sky is not known yet: the poorest or the best of the three, for whatever seats
+      var all = [];
+      Object.keys(BNK.sky).forEach(function (k) { BNK_VALUES.seat.forEach(function (seat) {
+        var m = x ? (w < 5 ? 1 : F.boost[id]) : (w < 5 ? 1 : w < 7 ? F.broken : F.weak);
+        all.push(bnkSales(P, id, function () { return x; }, { week: w, seat: seat, spend: false, machine: m, open: open, sky: k }));
+      }); });
+      t = all.reduce(function (a, b) { return (x ? b.sales - b.goods > a.sales - a.goods : b.sales - b.goods < a.sales - a.goods) ? b : a; });
+      var due = Math.min(O.e, left[x]), fix = !x && w === 5 ? F.fresh : 0;
+      // the longer calendar of week 7, if taken, only lightens the best case
+      if (x && w >= 7 && offer !== 'wait') due = Math.min(due, Math.round(O.e / BNK.ext.stretch));
+      var after = till[x] + t.sales - t.goods - rent - (P.who ? P.base.pay : 0) - fix - due;
+      if (offer === 'wait') {
+        var put = open ? 0 : Math.min(BNK.save, Math.max(0, after - bnkFloor(g)));
+        saved[x] += put; after -= put;
+        if (w === BNK.openWeek.wait) { after -= Math.max(0, BNK.price - saved[x] - Math.max(0, Math.floor(g.cash) - bnkKeep(g))); }
+      }
+      left[x] -= due;
+      till[x] = after;
+      return Math.max(0, after);
+    });
+    out.push({ lo: Math.min(pair[0], pair[1]), hi: Math.max(pair[0], pair[1]), under: Math.min(pair[0], pair[1]) < bnkFloor(g) });
+  }
+  return out;
+}
+// what Khalti Fatima lends for `missing` DH: the family's scale, one step down for each loan of the chapter not given back
+function bnkHelp(g, P, missing) {
+  var L = CFG.lend, n = owed(g, 'khalti') > 0 ? Math.max(1, P.helps) : 0;
+  return n < L.caps.length ? Math.min(L.caps[n], Math.ceil(missing * L.share[n] - 1e-9)) : 0;
+}
+// the sum that could not be paid: Khalti lends what her scale says, the rest goes to the end of the calendar
+function bnkSettle(g, P, missing) {
+  var give = bnkHelp(g, P, missing), again = owed(g, 'khalti') > 0;
+  if (give) { borrow(g, 'khalti', give); P.helps = again ? P.helps + 1 : 1; P.paidTotal += give; P.left -= give; }
+  var moved = missing - give, fee = Math.round(moved * BNK.late);
+  P.left += fee; P.total += fee;
+  return { give: give, moved: moved, fee: fee, again: again };
+}
+// the week is played
+function bnkWeek(g, rng) {
+  var s = g.shop, P = s.bnk, W = P.week, id = s.id, F = BNK.fix, o = bnkOptions(P), range = bnkRange(g).till;
+  var t = bnkCalc(g, rng, o), total = function () { return money(g.cash + s.jar); };
+  var rep = { week: W, seat: P.open ? P.seat : '', cash: P.cash, fix: W === 5 ? P.fix : '', ext: W === 7 && P.left ? P.ext : '', sky: bnkSky(g, W), served: t.served, extra: t.extra, sales: t.sales, goods: t.goods, roomSales: t.roomSales,
+    spend: t.spend, fixDh: t.fix, placeDh: 0, pay: 0, other: 0, due: 0, ahead: 0, aheadSaved: 0, save: 0, lent: 0, moved: 0, fee: 0, missing: 0, again: false, extC: 0, range: [Math.max(0, range[0]), Math.max(0, range[1])], cash0: g.cash, cash1: 0,
+    open: P.open, opened: false, who: P.who, verdict: {}, news: '', owed: 0, weak: false, payShort: 0 };
+  // said before the week: what each choice was worth on the luck it had
+  if (P.open) rep.verdict.seat = bnkVerdict(g, rng, 'seat', function (x) { return x.sales - x.goods; });
+  // what the money spent to fill the café brought: the same week without it
+  if (t.spend) { var dry = bnkCalc(g, rng, bnkOptions(P, 'cash', 'keep')); rep.spendGain = (t.sales - t.goods) - (dry.sales - dry.goods); }
+  if (rep.ext === 'yes') { var x = bnkExt(P); P.e = x.e; P.total = x.t; P.left += x.c; P.extCost = x.c; rep.extC = x.c; }
+  if (W === 5 && P.fix === 'repair') P.machine = rng(W, R_BNK, 1) < F.relapse ? 'weak' : 'ok';
+  rep.start = total();
+  g.cash = money(g.cash + t.sales - t.goods);
+  rep.other = Math.min(t.spend + t.fix, Math.max(0, Math.floor(g.cash))); g.cash = money(g.cash - rep.other);
+  var till = g.cash, paid = 0;
+  for (var d = 0; d < 7 && !s.end; d++) {
+    var dom = (s.n - 1) % SHOP.month + 1, report = {};
+    g.acc = newBooks(g.cash); s.paid = 0;
+    shopRent(g, report);
+    paid += (dom === SHOP.month ? s.paid : 0) + (report.lateIn || 0);
+    if (report.rentNews) { rep.news = report.rentNews; rep.owed = report.owed || 0; }
+    g.day++; s.n++;
+  }
+  rep.paidRent = money(paid);
+  rep.placeDh = money(till - g.cash);
+  rep.pay = Math.min(t.pay, Math.max(0, Math.floor(g.cash)));
+  g.cash = money(g.cash - rep.pay);
+  P.owePay = rep.payShort = t.pay - rep.pay;
+  var due = Math.min(t.due, P.left);
+  rep.due = Math.min(due, Math.max(0, Math.floor(g.cash)));
+  g.cash = money(g.cash - rep.due); P.paidTotal += rep.due; P.left -= rep.due;
+  rep.missing = due - rep.due;
+  if (P.cash === 'ahead' && P.offer !== 'wait' && !rep.missing) {
+    var a = { x: Math.min(P.e, P.left), c: 0 }, share = P.total ? (P.total - BNK.lent) / P.total : 0;
+    a.x = Math.min(a.x, Math.max(0, Math.floor(g.cash)));
+    a.c = Math.min(P.left - a.x, Math.max(0, Math.round(a.x * share)));
+    g.cash = money(g.cash - a.x); P.paidTotal += a.x; P.left -= a.x + a.c; P.total -= a.c; P.ahead += a.x;
+    rep.ahead = a.x; rep.aheadSaved = a.c;
+  }
+  if (P.offer === 'wait' && !P.open) { rep.save = Math.floor(bnkSaveNow(g, Math.floor(g.cash), P.cash)); g.cash = money(g.cash - rep.save); P.saved += rep.save; P.savedAll += rep.save; }
+  rep.cash1 = g.cash; rep.end = total();
+  P.roomSales += rep.roomSales;
+  if (rep.missing) { P.pending = rep.missing; P.misses++; P.missedWeek = W; P.streak = 0; }
+  P.rep = rep;
+  bnkClose(g);
+  return rep;
+}
+// the week judged once its money is settled
+function bnkClose(g) {
+  var P = g.shop.bnk, rep = P.rep, W = P.week;
+  rep.floor = bnkFloor(g); rep.under = g.cash < rep.floor;
+  if (rep.under && !P.pending) P.under++;
+  if (P.pending) return;
+  if (rep.due && !rep.missing && !rep.under) { P.streak++; P.best = Math.max(P.best, P.streak); }
+  else if (rep.under) P.streak = 0;
+  // waiting, the goal is the same length of weeks with the floor held
+  rep.streak = P.streak; rep.left = P.left; rep.total = P.total; rep.paidTotal = P.paidTotal; rep.saved = P.saved;
+  var good = !rep.under && !rep.missing;
+  if (rep.cash === 'ahead' && P.offer !== 'wait') rep.verdict.cash = rep.missing || !rep.ahead ? -1 : good ? 1 : 0;
+  else if (rep.cash === 'keep' || rep.cash === 'ahead') rep.verdict.cash = rep.under ? -1 : rep.cash1 >= rep.cash0 ? 1 : 0;
+  else rep.verdict.cash = rep.spendGain > rep.spend * 1.5 ? 1 : rep.spendGain >= rep.spend ? 0 : -1;
+  if (rep.fix) rep.verdict.fix = rep.fix === 'later' ? -1 : P.machine === 'weak' || rep.under ? 0 : 1;
+  if (rep.ext) rep.verdict.ext = rep.ext === 'yes' ? (rep.cash1 - rep.floor < P.e ? 1 : -1) : (good ? 1 : -1);
+  P.weeks.push({ week: W, due: rep.due + (rep.helped || 0), under: rep.under, sales: rep.sales, roomSales: rep.roomSales, cash: rep.cash1 });
+}
+// 1 the best of its kind this week, -1 the worst, 0 in between
+function bnkVerdict(g, rng, k, worth) {
+  var mine = worth(bnkCalc(g, rng, bnkOptions(g.shop.bnk))), all = BNK_VALUES[k].map(function (v) { return worth(bnkCalc(g, rng, bnkOptions(g.shop.bnk, k, v))); });
+  return all.every(function (w) { return w <= mine; }) ? 1 : all.every(function (w) { return w >= mine; }) ? -1 : 0;
+}
+// a week begins: the room opens when its time has come (and, waiting, when the sum is there)
+function bnkEnter(g) {
+  var P = g.shop.bnk;
+  P.step = 'week'; P.cash = 'keep'; P.opening = false; P.short = 0;
+  if (P.open || P.week < BNK.openWeek[P.offer === 'wait' ? 'wait' : 'loan']) return;
+  if (P.offer !== 'wait') { P.open = P.opening = true; return; }
+  var have = P.saved + P.aside;
+  if (have < BNK.price) { P.short = BNK.price - have; return; }
+  // the sum saved pays first, then what was kept safe; what is left of both comes back
+  var fromSaved = Math.min(P.saved, BNK.price);
+  P.aside -= BNK.price - fromSaved; g.cash = money(g.cash + P.saved - fromSaved); P.saved = 0;
+  P.open = P.opening = true;
+}
+function bnkSign(g) {
+  var P = g.shop.bnk, O = bnkOffer(P.offer), keep = bnkKeep(g);
+  P.aside = Math.max(0, Math.floor(g.cash - keep)); g.cash = money(g.cash - P.aside);
+  P.e = O.e; P.n = O.n; P.total = O.t; P.left = O.t;
+  bnkEnter(g);
+}
+// the end: what was kept safe or saved comes back to the till
+function bnkGiveBack(g) {
+  var P = g.shop.bnk;
+  P.back = P.aside + P.saved; g.cash = money(g.cash + P.back); P.aside = 0; P.saved = 0;
+}
+function bnkGo(g, rng) {
+  var s = g.shop, P = s.bnk, step = P.step;
+  if (step === 'open') P.step = 'calc';
+  else if (step === 'calc') P.step = 'offers';
+  else if (step === 'offers') P.step = 'dry';
+  else if (step === 'week') {
+    P.step = bnkWeek(g, rng).missing ? 'miss' : 'rep';
+  }
+  else if (step === 'miss') P.step = 'help';
+  else if (step === 'help') {
+    var rep = P.rep, x = bnkSettle(g, P, P.pending);
+    rep.lent = x.give; rep.moved = x.moved; rep.fee = x.fee; rep.again = x.again; rep.helped = x.give;
+    // the loan of Khalti goes straight to the bank
+    rep.end = money(rep.end); P.pending = 0; bnkClose(g); P.step = 'rep';
+  }
+  else if (step === 'rep') {
+    if (s.end) { bnkGiveBack(g); shopLeave(g); g.phase = 'morning'; return; }
+    if (P.week >= BNK.weeks) { bnkGiveBack(g); P.step = 'end'; } else { P.week++; bnkEnter(g); }
+  }
+  else if (step === 'end') P.step = 'soon';
+  else if (step === 'soon' || step === 'quit' || step === 'paused') { P.step = step === 'soon' ? 'done' : 'paused'; g.phase = 'morning'; g.acc = newBooks(g.cash); if (s.end) shopLeave(g); }
+}
+function bnkCanSet(g, k, v) {
+  var P = g.shop.bnk;
+  if (k === 'offer') return P.step === 'offers' && BNK_VALUES.offer.indexOf(v) >= 0;
+  if (P.step !== 'week' || !BNK_VALUES[k] || BNK_VALUES[k].indexOf(v) < 0) return false;
+  if (k === 'seat') return P.open;
+  if (k === 'fix') return P.week === 5 && bnkCanPay(g, k, v);
+  if (k === 'ext') return P.week === 7 && P.offer !== 'wait' && P.left > P.e;
+  return bnkCanPay(g, k, v);
+}
+function bnkReady(g) {
+  var P = g.shop.bnk;
+  return !(P.week === 5 && !P.fix || P.week === 7 && P.offer !== 'wait' && P.left > P.e && !P.ext);
+}
+var BNK_ACTS = {
+  bnkgo: function (g) { var P = g.shop.bnk; return P.step !== 'done' && (P.step !== 'offers' || !!P.pick) && (P.step !== 'week' || bnkReady(g)); },
+  bnkset: function (g, a) { return bnkCanSet(g, a.k, a.v); },
+  bnksign: function (g) { return g.shop.bnk.step === 'dry'; },
+  bnkback: function (g) { var x = g.shop.bnk.step; return x === 'dry' || x === 'quit'; },
+  bnkquit: function (g) { return g.shop.bnk.step === 'dry'; },
+  bnkrepay: function (g) { var x = Math.round(owed(g, 'khalti')); return g.shop.bnk.step === 'end' && x > 0 && g.cash >= x; },
+  bnkresume: function (g) { return g.shop.bnk.step === 'paused'; }
+};
+// after the chapter the loan goes on by the week: the room adds its sales and the bank takes its sum
+function bnkOrdinary(g) {
+  var P = g.shop.bnk;
+  if (!P || P.step !== 'done') return null;
+  var out = { sales: 0, goods: 0, served: 0, due: 0 };
+  if (P.open) {
+    var t = bnkSales(P, g.shop.id, function () { return 0.5; }, { week: 1, seat: P.seat, spend: false, machine: 1, open: true, sky: 'sun' });
+    var bare = bnkSales(P, g.shop.id, function () { return 0.5; }, { week: 1, seat: P.seat, spend: false, machine: 1, open: false, sky: 'sun' });
+    out.sales = t.sales - bare.sales; out.goods = t.goods - bare.goods; out.served = t.extra;
+  }
+  out.due = Math.min(P.e, P.left);
+  return out;
+}
 
 // ---- days --------------------------------------------------------------------------------------
 function newGame(o) {
@@ -4229,6 +4851,7 @@ function legal(g) {
   if (g.phase === 'emp') return EMP_ACTS.empgo(g) ? [{ type: 'empgo' }] : [];
   if (g.phase === 'chn') return [{ type: 'chngo' }];
   if (g.phase === 'prt') return [{ type: 'prtgo' }];
+  if (g.phase === 'bnk') return g.shop.bnk.step === 'dry' ? [{ type: 'bnksign' }] : [{ type: 'bnkgo' }];
   if (g.phase === 'seizure') return [{ type: 'stay' }];
   if (g.phase === 'lotend' || g.phase === 'shopweek' || g.phase === 'shopend') return [{ type: 'continue' }];
   if (g.phase === 'weekrep') return isLegal(g, { type: 'redo' }) ? [{ type: 'continue' }, { type: 'redo' }] : [{ type: 'continue' }];
@@ -4304,6 +4927,7 @@ function isLegal(g, a, list) {
   if (a.type === 'redo') return g.phase === 'weekrep' && !!g.shop && g.shop.rep.w === 2 && !!g.shop.redo && !g.shop.redone;
   if (a.type === 'keepweek') return false;
   if (RAM_ACTS[a.type]) return g.phase === 'ram' && !!g.shop && !!g.shop.ram && RAM_ACTS[a.type](g, a);
+  if (BNK_ACTS[a.type]) return (g.phase === 'bnk' || (a.type === 'bnkresume' && g.phase === 'morning')) && !!g.shop && !!g.shop.bnk && BNK_ACTS[a.type](g, a);
   if (PRT_ACTS[a.type]) return g.phase === 'prt' && !!g.shop && !!g.shop.prt && PRT_ACTS[a.type](g, a);
   if (CHN_ACTS[a.type]) return g.phase === 'chn' && !!g.shop && !!g.shop.chn && CHN_ACTS[a.type](g, a);
   if (EMP_ACTS[a.type]) return g.phase === 'emp' && !!g.shop && !!g.shop.emp && EMP_ACTS[a.type](g, a);
@@ -4356,6 +4980,13 @@ function apply(g, a, rng) {
     case 'chnset': chnSet(g, a.k, a.v); break;
     case 'chnserve': chnServe(g, a.v); break;
     case 'prtgo': prtGo(g, rng); break;
+    case 'bnkgo': bnkGo(g, rng); break;
+    case 'bnkset': if (a.k === 'offer') g.shop.bnk.pick = a.v; else g.shop.bnk[a.k] = a.v; break;
+    case 'bnksign': g.shop.bnk.offer = g.shop.bnk.pick; bnkSign(g); break;
+    case 'bnkback': g.shop.bnk.step = 'offers'; break;
+    case 'bnkquit': g.shop.bnk.step = 'quit'; break;
+    case 'bnkrepay': var v_ = Math.round(owed(g, 'khalti')); giveBack(g, v_, 'khalti'); g.cash = money(g.cash - v_); g.shop.bnk.helps = 0; break;
+    case 'bnkresume': g.shop.bnk.step = 'offers'; g.phase = 'bnk'; break;
     case 'prtset': g.shop.prt[a.k] = a.v; break;
     case 'empset': g.shop.emp[a.k] = a.v; break;
     case 'emptake': empTake(g, a.v); break;
@@ -4492,6 +5123,7 @@ function apply(g, a, rng) {
           if (g.shop.ram && g.shop.ram.step === 'done' && !g.shop.emp && !g.shop.end && g.phase === 'morning') { g.shop.shift = (g.shop.n - 1) % 7; empStart(g, 'back'); }
           else if (g.shop.emp && g.shop.emp.step === 'done' && !g.shop.chn && !g.shop.end && g.phase === 'morning') chnStart(g, 'back');
           else if (g.shop.chn && g.shop.chn.step === 'done' && !g.shop.prt && !g.shop.end && g.phase === 'morning') prtStart(g, 'back');
+          else if (g.shop.prt && g.shop.prt.step === 'done' && !g.shop.bnk && !g.shop.end && g.phase === 'morning') bnkStart(g, 'open');
           // a lease of lot 2b that went past the end of its story
           else if (last >= WK.last && g.shop.ended && !g.shop.ram && !g.shop.ann14) ramStart(g, 'back');
         }
@@ -4651,6 +5283,62 @@ function mend(part, model) {
 var RUN = { slot: 0, tick: 0, queue: 0, arrived: 0, done: 0, rev: 0, served: 0, lostQ: 0, lostS: 0, by: [0, 0, 0, 0], short: '', coming: {}, closed: false, chase: 0, chased: 0, lostDh: 0, warned: false, seize: false, t: 0, last: [], f: null };
 var REPORT = { day: 1, rev: 0, by: [0, 0, 0, 0], served: 0, lostQ: 0, lostS: 0, short: '', spoiled: 0, stars: 2, starsWas: 2, closed: false, chased: 0, lostDh: 0, warned: false, warn: 0, stageUp: 0,
  sales: 0, used: 0, fees: 0, profit: 0, buy: 0, equip: 0, repaid: 0, lent: 0, lentBy: {}, backBy: {}, prods: null, margin: 0, saved: 0, sold: 0, cash0: 0, cash1: 0, cap: 0, moved: false, flow: null, tip: null, weekDone: '', reply: null };
+// A stored or pasted game is data from outside: no text in it may be markup, no number out of bounds.
+function safeTree(v, depth) {
+ if (typeof v === 'string') return v.length <= 300 && !/[<>"'`&]/.test(v);
+ if (typeof v === 'number') return isFinite(v) && Math.abs(v) <= 1e10;
+ if (!v || typeof v !== 'object') return true;
+ if (depth > 12) return false;
+ if (Array.isArray(v)) return v.length <= 2000 && v.every(function (x) { return safeTree(x, depth + 1); });
+ return Object.keys(v).every(function (k) { return safeTree(k, depth) && (k === 'redo' && typeof v[k] === 'string' ? safeCopy(v[k], depth + 1) : safeTree(v[k], depth + 1)); });
+}
+// the one text that is itself a game: the week kept to be played again
+function safeCopy(text, depth) {
+ if (!text) return true;
+ try { return text.length <= 100000 && safeTree(JSON.parse(text), depth); } catch (e) { return false; }
+}
+var MONEY_MAX = 1e7;
+function goodMoney(v) { return typeof v === 'number' && v >= 0 && v <= MONEY_MAX; }
+// The chapters after the month: their steps, the values each choice may take, the figures of a week's report.
+function reportModel(keys, words, more) {
+ var m = Object.assign({ verdict: {} }, more);
+ keys.split(' ').forEach(function (k) { m[k] = 0; });
+ words.split(' ').forEach(function (k) { m[k] = ''; });
+ return m;
+}
+function chapters() {
+ var who = [''].concat(EMP_WHO), maybe = function (list) { return [''].concat(list); };
+ return {
+  emp: { weeks: EMP.weeks + 1, steps: 'back open list calc week rep keep gone end soon done', fresh: empFresh,
+   lists: Object.assign({ who: who, gone: maybe(who.concat('part', 'mood', 'offer', 'cash')) }, EMP_VALUES),
+   rep: reportModel('week tenure served lost lateLost extra sales goods place_ pay other left placeDh owed paidRent due end till start', 'who gone mood cash news', { days: [], trial: false }) },
+  chn: { weeks: CHN.weeks, steps: 'back open calc day week rep end soon done', fresh: chnFresh,
+   lists: { who: who, answer: maybe(CHN_VALUES.answer), held: maybe(CHN_VALUES.answer), effort: maybe(CHN_VALUES.effort), hike: CHN_VALUES.hike, copy: maybe(CHN_VALUES.copy), slate: maybe(CHN_VALUES.slate), depth: CHN_VALUES.depth, offer: maybe(CHN_VALUES.offer) },
+   rep: reportModel('week n moon rest served sales goods other placeDh pay left free cover was acq got depth moodWas mood owed start end paidRent', 'answer effort hike copy slate regular leave who news offer', { changed: false, range: [0, 0] }) },
+  prt: { weeks: PRT.weeks, steps: 'back open calc week rep end soon done', fresh: prtFresh,
+   lists: { who: who, time: PRT_VALUES.time, raise: maybe(PRT_VALUES.raise), loan: maybe(PRT_VALUES.loan) },
+   rep: reportModel('week part served sales goods placeDh pay other left paid repaid keep floor trained wasFull owed start end till paidRent full link count total cafe payShort', 'time raise loan news who', { dry: false, under: false, counted: false, tired: false, linkDone: false, range: [0, 0] }) },
+  bnk: { weeks: BNK.weeks, steps: 'open calc offers dry quit paused week miss help rep end soon done', fresh: bnkFresh,
+   lists: { who: who, offer: maybe(BNK_VALUES.offer), pick: maybe(BNK_VALUES.offer), seat: BNK_VALUES.seat, cash: BNK_VALUES.cash, fix: maybe(BNK_VALUES.fix), ext: maybe(BNK_VALUES.ext), machine: ['ok', 'weak'] },
+   rep: reportModel('week served extra sales goods roomSales spend fixDh placeDh pay other due ahead aheadSaved save lent moved fee missing extC cash0 cash1 owed payShort', 'seat cash fix ext sky who news', { again: false, open: false, opened: false, weak: false, range: [0, 0] }) }
+ };
+}
+// repairs what a chapter lacks; false when a step, a week or a choice is not one the game knows
+function mendChapter(C, id, def) {
+ var model = def.fresh(), k;
+ delete model.base;
+ mend(C, model);
+ if (def.steps.split(' ').indexOf(C.step) < 0 || !(C.week >= 1 && C.week <= def.weeks && C.week === Math.floor(C.week))) return false;
+ for (k in def.lists) if (C[k] !== undefined && def.lists[k].indexOf(C[k]) < 0) return false;
+ if (!C.base || typeof C.base !== 'object') return false;
+ for (k in C.base) if (typeof C.base[k] !== (k === 'who' ? 'string' : 'number')) return false;
+ if (C.weeks && (C.weeks.length > def.weeks || C.weeks.some(function (w) { return !w || typeof w !== 'object'; }))) return false;
+ if (C.rep !== null && C.rep !== undefined) {
+  if (typeof C.rep !== 'object') return false;
+  if (def.rep) mend(C.rep, def.rep);
+ } else if (/^(rep|miss|help)$/.test(C.step)) return false;
+ return true;
+}
 function mendGame(g) {
  var fresh = newGame({ seed: g.seed, vehicle: g.vehicle, gamme: g.gamme, district: g.district, spot: g.spot });
  var books = g.acc, opened = g.open;
@@ -4690,7 +5378,7 @@ function mendGame(g) {
  }
  if (g.shop) g.shop.week = Array.isArray(g.shop.week) ? g.shop.week.filter(function (d) { return Array.isArray(d) && d[1] > 0; }) : [];
  if (g.before && !(district(g.before.district) && district(g.before.district).spots[g.before.spot])) g.before = null;
- if (['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrep', 'shopend', 'ram', 'emp', 'chn', 'prt'].indexOf(g.phase) < 0 || (g.phase === 'prt' && !(g.shop && g.shop.prt)) || (g.phase === 'chn' && !(g.shop && g.shop.chn)) || (g.phase === 'ram' && !(g.shop && g.shop.ram)) || (g.phase === 'emp' && !(g.shop && g.shop.emp)) || (g.phase === 'weekrep' && !(g.shop && g.shop.rep)) || (g.phase === 'shopend' && !g.shop) || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
+ if (['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrep', 'shopend', 'ram', 'emp', 'chn', 'prt', 'bnk'].indexOf(g.phase) < 0 || (g.phase === 'bnk' && !(g.shop && g.shop.bnk)) || (g.phase === 'prt' && !(g.shop && g.shop.prt)) || (g.phase === 'chn' && !(g.shop && g.shop.chn)) || (g.phase === 'ram' && !(g.shop && g.shop.ram)) || (g.phase === 'emp' && !(g.shop && g.shop.emp)) || (g.phase === 'weekrep' && !(g.shop && g.shop.rep)) || (g.phase === 'shopend' && !g.shop) || (g.phase === 'run' && !g.run) || (g.phase === 'report' && !g.report)) g.phase = 'morning';
  if (g.week && !(U.goals[g.week.kind] && g.week.target > 0 && typeof g.week.now === 'number')) g.week = null;
  if (g.report && g.report.flow && !g.report.flow.lost) g.report.flow = null;
  if (g.report && g.report.tip && !U.tips[g.report.tip.k]) g.report.tip = null;
@@ -4698,8 +5386,20 @@ function mendGame(g) {
  if (g.phase === 'morning') { if (checkStage(g) === 3) ready(g); else checkWeek(g); }
   if (g.mini && !MINI[g.mini.k]) g.mini = null;
   setMini(g);
- if (g.shop && g.shop.chn) { g.shop.chn.copy = g.shop.chn.copy || ''; g.shop.chn.slate = g.shop.chn.slate || ''; }
- if (g.shop && g.shop.emp) { var em = g.shop.emp; em.left = em.left || {}; em.alone = em.alone || { up: 0, down: 0 }; }
+ if (g.shop) {
+  var defs = chapters();
+  for (var ch in defs) {
+   if (g.shop[ch] === undefined || g.shop[ch] === null) continue;
+   if (typeof g.shop[ch] !== 'object' || !mendChapter(g.shop[ch], g.shop.id, defs[ch])) throw new Error('chapter');
+  }
+  if (g.shop.prt) {
+   var parts = g.shop.prt.parts;
+   if (!(parts.length === 3 && parts.every(function (v) { return goodMoney(v) && v > 0; }))) g.shop.prt.parts = PRT.least.slice();
+   if (g.shop.prt.parts.indexOf(g.shop.prt.part) < 0) g.shop.prt.part = g.shop.prt.parts[1];
+   if (!(g.shop.prt.cafe >= 0)) g.shop.prt.cafe = prtCafe(g.shop.prt.past && g.shop.prt.past.length ? g.shop.prt.past : [g.shop.prt.base.x || 0]);
+  }
+  if (!goodMoney(g.shop.jar)) throw new Error('jar');
+ }
  // a save stopped on the old end of week 14 (or played on after it) comes back on the chapter
  if (g.shop && !g.shop.ram && !g.shop.ann14 && (g.phase === 'shopend' || (g.shop.ended && g.phase === 'morning'))) ramStart(g, 'back');
  // a save stopped on the old "soon" screen of the month, or played on after it, opens the next chapter
@@ -4708,6 +5408,8 @@ function mendGame(g) {
  if (g.shop && g.shop.emp && !g.shop.chn && !g.shop.end && g.shop.emp.step === 'done' && g.phase === 'morning') chnStart(g, 'back');
  // a save stopped on the old last screen of the chain, or played on after it, opens "your share"
  if (g.shop && g.shop.chn && !g.shop.prt && !g.shop.end && g.shop.chn.step === 'done' && g.phase === 'morning') prtStart(g, 'back');
+ // a save stopped on the old last screen of "your share", or played on after it, opens the bank
+ if (g.shop && g.shop.prt && !g.shop.bnk && !g.shop.end && g.shop.prt.step === 'done' && g.phase === 'morning') bnkStart(g, 'open');
  return g;
 }
 // a clean save, or null when the string is not a usable save
@@ -4745,6 +5447,7 @@ function parseSave(str) {
  if (!s.draft || typeof s.draft !== 'object') { if (!g) return null; s.draft = {}; }
  if (g) {
   try {
+   if (!safeTree(g, 0) || (g.cash !== undefined && g.cash !== null && !goodMoney(g.cash))) return null;   // a missing till is mended, a false one is refused
    if (g.v !== 1 || !CFG.vehicles[g.vehicle] || !CFG.gammes[g.gamme] || !district(g.district) || !allowed(g.vehicle, g.district, g.spot)) return null;
    s.game = g = mendGame(g);
    need(g); legal(g);
@@ -4766,6 +5469,8 @@ function adopt(raws) {
  if (bi > 0 && local) keep = Object.assign({}, local.draft, keep);
  draft = newDraft();
  for (var k in draft) if (typeof keep[k] === typeof draft[k]) draft[k] = keep[k];
+ // a pasted or stored name is held to the rules of its field, and is never markup
+ draft.name = draft.name.replace(/[<>]/g, '').slice(0, 12); draft.cafe = draft.cafe.replace(/[<>]/g, '').slice(0, 20);
  intro = best.intro | 0;
  screen = G ? G.phase : ['intro', 'perso', 'vehicle', 'spot'].indexOf(best.screen) >= 0 ? best.screen : best.screen === 'gamme' || best.screen === 'district' ? 'vehicle' : 'intro';
 }
@@ -5545,8 +6250,8 @@ function header() {
  var h = $('hd');
  h.hidden = screen === 'intro';
  if (h.hidden) h.innerHTML = '';
- else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrun', 'weekrep', 'shopend', 'ram', 'emp', 'chn', 'prt'].indexOf(screen) >= 0) {
-  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (screen === 'ram' ? ramHead() : screen === 'emp' ? empHead() : screen === 'chn' ? chnHead() : screen === 'prt' ? prtHead() : G.shop && G.shop.wk ? tx(K.shopWkTitle, screen === 'morning' || !G.shop.rep ? wkNo(G) : G.shop.rep.w) : G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
+ else if (G && ['morning', 'run', 'report', 'seizure', 'lotend', 'shopweek', 'weekrun', 'weekrep', 'shopend', 'ram', 'emp', 'chn', 'prt', 'bnk'].indexOf(screen) >= 0) {
+  h.innerHTML = '<span id="cash" class="cash"></span><span class="when"><b>' + (screen === 'ram' ? ramHead() : screen === 'emp' ? empHead() : screen === 'chn' ? chnHead() : screen === 'prt' ? prtHead() : screen === 'bnk' ? bnkHead() : G.shop && G.shop.wk ? tx(K.shopWkTitle, screen === 'morning' || !G.shop.rep ? wkNo(G) : G.shop.rep.w) : G.shop ? tx(S.day, G.shop.n) : U.day + ' ' + G.day) + (screen === 'run' ? ' · <span id="hour"></span>' : '') + (mod(G, 'rain') ? ' · ' + U.rainy : '') + '</b><span><span aria-label="' + U.stars + '">★ ' + stars(G.stars) + '</span>' + (has(G, 'count') ? ' · ' + habitText() : '') + '</span></span>' + btn('menu', '☰', '', ' aria-label="' + U.menu + '"');
   setBrush($('cash'), dh(G.cash), 21);
  } else h.innerHTML = '<h2>' + ART.brush(setupTitle(), 18, 290) + '</h2>';
 }
@@ -5609,7 +6314,7 @@ var SCREENS = {
    '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' +
    msgBox('Si Abdellah', TXT.shop.intro) + (G.kettle ? '' : btn('visit', TXT.shop.visit, 'main')) + btn('g:continue', TXT.shop.later);
  },
- shopweek: weekHtml, weekrun: wkRunHtml, weekrep: wkRepHtml, shopend: shopEndHtml, ram: ramHtml, emp: empHtml, chn: chnHtml, prt: prtHtml
+ shopweek: weekHtml, weekrun: wkRunHtml, weekrep: wkRepHtml, shopend: shopEndHtml, ram: ramHtml, emp: empHtml, chn: chnHtml, prt: prtHtml, bnk: bnkHtml
 };
 function gauge(label, n, word) {
  var h = '<div class="gauge' + (word.length > 24 ? ' long' : '') + '"><span>' + label + '</span>';
@@ -5880,6 +6585,7 @@ function sheet(kind) {
   if (/^e:/.test(kind)) { empSheet(kind); return; }
   if (/^c:/.test(kind)) { chnSheet(kind); return; }
   if (/^p:/.test(kind)) { prtSheet(kind); return; }
+  if (/^b:/.test(kind)) { bnkSheet(kind); return; }
  if (kind === 'ramacc') { openSheet('<div class="gs ram">' + title(M.ramChartTitle) + ramAccTable(G.shop.ram.rep) + close() + '</div>', kind); return; }
  if (kind === 'stock') {
   var cost = orderCost(G, basket, false, from), h = title(U.stock), two = has(G, 'supplier');
@@ -6054,7 +6760,7 @@ function shopMorningHtml() {
  else if (notes.length) h += '<div class="card warn" id="note">' + notes[0] + '</div>';
  // the bar arrives on the second day, with its question
  if (s.n >= 2) h += '<div id="need" class="sub"><b>' + tx(S.need, need) + '</b>' + (last ? barHtml(last[0], last[1], tx(S.yesterday, last[0]).replace('{y}', last[1])) : '<br>') + tx(S.expect, forecast(G)) + '</div>';
- h += '<button type="button" id="jar" data-a="s:shopjar" class="small">' + tx(S.jarTotal, dh(s.jar)) + (s.hole || s.late ? ' · <b>' + tx(S.hole, dh(s.hole + (s.late ? s.late.amt : 0))) + '</b>' : '') + '</button>';
+ h += '<button type="button" id="jar" data-a="s:shopjar" class="small">' + tx(S.jarTotal, dh(s.jar)) + youJar(s) + (s.hole || s.late ? ' · <b>' + tx(S.hole, dh(s.hole + (s.late ? s.late.amt : 0))) + '</b>' : '') + '</button>';
  h += jars();
  var act_ = function (k, icon, label) { return btn('s:' + k, ico(icon) + label); };
  h += '<div class="acts">' + act_('stock', 'stock', U.stock) + act_('price', 'price', U.prices) + act_('shopgear', 'gear', S.gearBtn) + act_('pub', 'pub', U.pub) + '</div>';
@@ -6237,6 +6943,8 @@ function wkWonSheet() {
  openSheet(title(tx(K.shopWonTitle, n)) + '<div class="fold">' + [1, 2, 3, 4].slice(0, n).map(function (d) { return '<i style="--d:' + d + '">✓</i>'; }).join('') + '</div>' + msgBox('Yassine', K.shopWonYas) +
   (streetGoal() && s.rep.w < WK.last ? '<div class="card" id="streetgoal"><b>' + wkFill(K.shopWonStreet, { x: num(s.street), y: WK.last }) + '</b></div>' : '') + btn('wonok', K.shopWonBtn, 'main'), 'won');
 }
+// your own jar, once your share has been paid: it stays in sight after the chapter
+function youJar(s) { return s.prt && s.prt.total ? ' · ♥ ' + TXT.prt.prtJarYou + ' : ' + dh(s.prt.total) : ''; }
 function wkHtml() {
  var s = G.shop, w = wkNo(G), notes = wkNotes(), target = s.helped ? WK.helpedStreak : WK.streak;
  var h = title(wkTitle(w)) + '<p class="sub tight">' + K.shopWkChoose + '</p>';
@@ -6254,8 +6962,9 @@ function wkHtml() {
  var one_ = refillLots(least, false, 0, 'mouad'), day_ = one_ ? orderCost(G, one_) : 0;
  if (day_ > G.cash && covered(G) < sizes(G)[0]) h += '<p class="sub">' + K.shopShortAll + '</p>' + (canAsk(G) ? btn('ask:' + Math.ceil(day_), K.shopBtnAskFamily) : '');
  var act_ = function (k, icon, label) { return btn('s:' + k, ico(icon) + label); };
+ if (s.bnk && s.bnk.step === 'paused') h += btn('bresume', T5.bnkResume, 'small');
  h += '<div class="acts">' + act_('price', 'price', U.prices) + act_('pub', 'pub', U.pub) + act_('card', 'stock', S.card) + act_('shopgear', 'gear', S.gearBtn) + '</div>';
- h += '<button type="button" id="jar" data-a="s:shopjar" class="small">' + tx(S.jarTotal, dh(s.jar)) + (s.hole || s.late ? ' · <b>' + tx(S.hole, dh(s.hole + (s.late ? s.late.amt : 0))) + '</b>' : '') + '</button>';
+ h += '<button type="button" id="jar" data-a="s:shopjar" class="small">' + tx(S.jarTotal, dh(s.jar)) + youJar(s) + (s.hole || s.late ? ' · <b>' + tx(S.hole, dh(s.hole + (s.late ? s.late.amt : 0))) + '</b>' : '') + '</button>';
  return h + btn('g:runweek', K.shopBtnRunWeek, 'main');
 }
 function weekBars(days) {
@@ -6286,7 +6995,7 @@ function wkRepHtml() {
  var lines = [];
  if (t.w === 12 || t.w === 13) lines.push('<span id="ramann">' + said(t.w === 12 ? 'Yassine' : 'Si Abdellah', t.w === 12 ? M.ramAnn12 : M.ramAnn13) + '</span>');   // said first, in sight
  if (t.news) lines.push(said(S.rent[t.news][0], tx(S.rent[t.news][1], dh(t.owed || 0)).replace('{y}', dh(0))));
- if (t.help) lines.unshift(tx(U.helpLine, num(t.help.sales !== undefined ? t.help.sales : t.help.extra)).replace('{n}', EMP_NAME[t.help.who]).replace('{y}', num(t.help.pay)));
+ if (t.help) lines.splice(t.w === 12 || t.w === 13 ? 1 : 0, 0, tx(U.helpLine, num(t.help.sales !== undefined ? t.help.sales : t.help.extra)).replace('{n}', EMP_NAME[t.help.who]).replace('{y}', num(t.help.pay)));   // the announcement stays first
  lines.push(wkVerdict(t));
  if (foods.length) {
   var f0 = t.food[foods[0]], v_ = wkVariant(t.w) === 'b' ? '2' : '';
@@ -6306,10 +7015,15 @@ function mf(k, map) { return wkFill(M[k], map || {}); }
 function mpara(t, cls) { return '<p class="' + (cls || 'sub') + '">' + t + '</p>'; }
 function cap1(v) { return v.charAt(0).toUpperCase() + v.slice(1); }
 // the first line in sight, the others one tap away
+// an announcement or an alert: always shown, never behind "+ n messages"
+var ANN = '\u0001';
+function ann(line) { return line ? ANN + line : ''; }
 function ramNotes(lines) {
- lines = lines.filter(Boolean);
- if (!lines.length) return '';
- return '<button type="button" class="card warn sub" id="ramnote" data-a="rsh:notes">' + lines[0] + (lines.length > 1 ? '<span hidden>' + lines.slice(1).map(function (l) { return '<span class="rn">' + l + '</span>'; }).join('') + '</span> <b>+ ' + (lines.length - 1) + ' ' + (lines.length > 2 ? U.messages : U.message) + '</b>' : '') + '</button>';
+ var top = lines.filter(function (l) { return l && l.charAt(0) === ANN; }).map(function (l) { return l.slice(1); });
+ lines = lines.filter(function (l) { return l && l.charAt(0) !== ANN; });
+ var head = top.length ? '<div class="card sub annc" id="annc">' + top.join('<br>') + '</div>' : '';
+ if (!lines.length) return head;
+ return head + '<button type="button" class="card warn sub" id="ramnote" data-a="rsh:notes">' + lines[0] + (lines.length > 1 ? '<span hidden>' + lines.slice(1).map(function (l) { return '<span class="rn">' + l + '</span>'; }).join('') + '</span> <b>+ ' + (lines.length - 1) + ' ' + (lines.length > 2 ? U.messages : U.message) + '</b>' : '') + '</button>';
 }
 function ramTurnName(k, v) { return { hours: { mid: M.ramHourMid, two: M.ramHourTwo, dawn: M.ramHourDawn }, food: { none: M.ramMenuNone, soup: M.ramMenuSoup, sweet: M.ramMenuSweet, both: M.ramMenuBoth },
  qty: { low: M.ramQtyLow, mid: M.ramQtyMid, high: M.ramQtyHigh }, tables: { players: M.ramR2Players, take: M.ramR2Take }, tea: { pot: M.ramR2Pot, glass: M.ramR2Glass },
@@ -6580,9 +7294,10 @@ function erange(v) {
 }
 function empHead() { var E_ = G.shop.emp; return T2.empOpenTitle + (E_.step === 'week' ? ' · ' + E_.week + '/' + EMP.weeks : E_.step === 'rep' || E_.step === 'keep' ? ' · ' + E_.rep.week + '/' + EMP.weeks : ''); }
 function eev(W, key) { var ev = empEvent(G, W, !G.shop.emp.who); return ev ? T2['empEv' + cap1(ev) + (key || '')] : ''; }
-function emoodBar() {
+// `brief`: the chain and your share show the gauge and, when it is low, what it costs
+function emoodBar(brief) {
  var E_ = G.shop.emp, m = E_.mood;
- return '<div class="card sub" id="mood"><b>' + ef('empMoodTitle', { nom: EMP_NAME[E_.who], x: m }) + '</b> <span aria-hidden="true">' + '●●●●●'.slice(0, m) + '○○○○○'.slice(0, 5 - m) + '</span> ' + T2['empMood' + m] + (m <= 2 ? '<br><b>▲ ' + ef('empTiredSlow', { nom: EMP_NAME[E_.who] }) + '</b>' : '') + '</div>';
+ return '<div class="card sub" id="mood"><b>' + ef('empMoodTitle', { nom: EMP_NAME[E_.who], x: m }) + '</b> <span aria-hidden="true">' + '●●●●●'.slice(0, m) + '○○○○○'.slice(0, 5 - m) + '</span> ' + (brief ? '' : T2['empMood' + m]) + (m <= 2 ? '<br><b>▲ ' + ef('empTiredSlow', { nom: EMP_NAME[E_.who] }) + '</b>' : '') + '</div>';
 }
 var E_PICK = { place: ['empPlaceTitle', { counter: 'empCounter', room: 'empRoom' }], hours: ['empHoursTitle', { early: 'empEarly', late: 'empLate', same: 'empSame' }], e2: ['empE2Ask', { me: 'empE2Me', them: 'empE2Them' }],
  e3: ['empHeadE3', { try: 'empE3Try', skip: 'empE3Skip' }], e4: ['empHeadE4', { close: 'empE4Close', key: 'empE4Key' }], e5: ['empHeadE5', { match: 'empE5Match', let: 'empE5Let' }] };
@@ -6824,7 +7539,7 @@ function cf(k, map) { return oneClient(T3[k].replace(/\{(\w+)\}/g, function (m, 
 function cyas(k, map) { return said('Yassine', cf(k, map)); }
 function cmo(k, map) { return said('Mouad', cf(k, map)); }
 function cclient(k, map) { return '« ' + cf(k, map) + ' »'; }
-function crange(n) { var r = chnRange(n); return { a: r[0], b: r[1] }; }
+function crange(n, spread) { var r = chnRange(n, spread); return { a: r[0], b: r[1] }; }
 function chnHead() { var C = G.shop.chn; return T3.chnOpenTitle + (C.step === 'week' || C.step === 'rep' ? ' · ' + (C.step === 'rep' ? C.rep.week : C.week) + '/' + CHN.weeks : ''); }
 function cposter(open) { return '<div class="poster">' + T3[open ? 'chnPosterOpen' : 'chnPoster'] + '</div>'; }
 // the announcements, after the last three weeks as two: the poster on the card of the week, the words first in the messages
@@ -6846,22 +7561,23 @@ function cpick(k) {
   return btn('csh:' + k, '<span>' + t + '</span><small>' + (k === 'depth' ? cdepth(v) : v ? T3[C_PICK[k][1][v]] : '…') + '</small>', 'rpick');
 }
 function chnNote(k, v) {
-  var C = G.shop.chn, id = G.shop.id, t = chnSaid(G, k, v), plan = crange(t.n);
+  var C = G.shop.chn, id = G.shop.id, t = chnSaid(G, k, v), plan = crange(t.n, k === 'answer' && !C.held ? CHN.unknown : 0);
   if (k === 'depth') {
-    var cost = C.answer === 'price' ? cf('chnPriceCost', { x: num(G.price.noss - v) }) : C.answer === 'quality' ? cf('chnQualityCost', { x: num(Math.round(CHN.quality[id] * CHN.grain[v - 1])) }) : cf('chnLoyalCost', { x: num(t.answerCost) });
+    var cost = C.answer === 'price' ? cf('chnPriceCost', { x: num(Math.max(1, G.price.noss - v)) }) : C.answer === 'quality' ? cf('chnQualityCost', { x: num(Math.round(CHN.quality[id] * CHN.grain[v - 1])) }) : cf('chnLoyalCost', { x: num(t.answerCost) });
     return [cost, cf('chnPricePlan', plan)];
   }
   if (k === 'offer') {
     return [v === 'bonus' ? cf('chnOfferBonusCost', { x: num(CHN.offerBonus) }) : v === 'go' ? cf('chnOfferGoCost', { x: num(C.base.pay) }) : T3.chnOfferLightCost, T3['chnOfferThen' + cap1(v)]];
   }
   if (k === 'answer') {
-    if (v === 'price') return [cf('chnPriceCost', { x: num(G.price.noss - CHN.cut) }), cf('chnPricePlan', plan)];
+    if (v === 'price') return [cf('chnPriceCost', { x: num(Math.max(1, G.price.noss - CHN.cut)) }), cf('chnPricePlan', plan)];
     if (v === 'quality') return [cf('chnQualityCost', { x: num(CHN.quality[id]) }), cf('chnQualityPlan', plan)];
     return [cf('chnLoyalCost', { x: num(t.answerCost) }), cf('chnLoyalPlan', plan)];
   }
   if (k === 'effort') {
     var more = Math.max(0, t.n - chnSaid(G, 'effort', '').n);
-    return [cf('chn' + cap1(v) + 'Cost', { x: num(CHN.effortCost[v]) }), cf(CHN.hour[C.week - 1] === v ? 'chnNoonPlan' : CHN.hour[C.week - 1] === 'early' && v === 'evening' ? 'chnEarlyPlan' : 'chnMorningPlan', { a: Math.max(0, more - 1), b: more + 1 })];
+    var wears = C.who && v !== 'noon' ? '<br>▲ ' + cf('chnEffortTired', { nom: EMP_NAME[C.who], p: num(Math.round(100 * CHN.tired)) }) : '';
+    return [cf('chn' + cap1(v) + 'Cost', { x: num(CHN.effortCost[v]) }) + wears, cf(CHN.hour[C.week - 1] === v ? 'chnNoonPlan' : CHN.hour[C.week - 1] === 'early' && v === 'evening' ? 'chnEarlyPlan' : 'chnMorningPlan', { a: Math.max(0, more - 1), b: more + 1 })];
   }
   if (k === 'copy') {
     if (v === 'push') return [cf('chnCopyPushCost', { x: num(CHN.pushCost[id]) }), cf('chnPricePlan', plan)];
@@ -6928,11 +7644,11 @@ function chnWeekLines() {
   if (W === 4) out.push(cyas('chnC4Scene'));
   if (W === 5) {
     var t = chnSaid(G), extra = Math.round(t.served * C.base.k * CHN.hike);
-    out.push(said('Si Brahim', T3.chnC5Ann), cyas('chnC5Calc', { x: num(extra) }), cclient('chnC5Scene'));
+    out.push(ann(said('Si Brahim', T3.chnC5Ann)), cyas('chnC5Calc', { x: num(extra) }), cclient('chnC5Scene'));
   }
   if (W === 7) out.push(C.answer ? cmo('chnCopy' + cap1(C.answer)) : cmo('chnC7Scene'));
   if (W === 8) out.push(cclient('chnSlateAsk'), said('Hajj Larbi', T3.chnC8Scene));
-  if (W > 1) out.push(cyas('chnHourNow' + cap1(CHN.hour[W - 1])));
+  if (W > 1) out.unshift(ann(cyas('chnHourNow' + cap1(CHN.hour[W - 1]))));
   return out;
 }
 var C_VERDICT = { 1: 'Good', 0: 'Mid', '-1': 'Bad' };
@@ -6959,13 +7675,13 @@ function chnRepLines(t) {
     out.push(cf('chnStampCard', { n: (C.weeks.filter(function (w) { return w.loyal; }).length * 3) % 10 }), cf('chnStampFree', { n: t.free }));
   }
   out.push(chnTalk(t));
-  if (W === 1) out.push(cyas('chnTryEnd'), cmo('chnC2Ann'));
-  if (W === 2) out.push(cmo('chnC3Ann'));
-  if (W === 3) out.push(cmo('chnC4Ann'));
-  if (W === 4) out.push(cmo('chnC4End'), cyas('chnC4Bridge'));
-  if (W === 6) { if (t.hike === 'supplier') out.push(said('Si Brahim', T3.chnC6Brahim)); out.push(cyas(t.answer ? 'chnCopyAnn' : 'chnCopyAnnNone')); }
-  if (W === 7) out.push(cyas('chnC8Ann'));
-  if (W < CHN.weeks) out.push(cyas('chnHourAnn' + cap1(CHN.hour[W])));
+  if (W === 1) out.push(cyas('chnTryEnd'), ann(cmo('chnC2Ann')));
+  if (W === 2) out.push(ann(cmo('chnC3Ann')));
+  if (W === 3) out.push(ann(cmo('chnC4Ann')));
+  if (W === 4) out.push(cmo('chnC4End'), ann(cyas('chnC4Bridge')));
+  if (W === 6) { if (t.hike === 'supplier') out.push(said('Si Brahim', T3.chnC6Brahim)); out.push(ann(cyas(t.answer ? 'chnCopyAnn' : 'chnCopyAnnNone'))); }
+  if (W === 7) out.push(ann(cyas('chnC8Ann')));
+  if (W < CHN.weeks) out.push(ann(cyas('chnHourAnn' + cap1(CHN.hour[W]))));
   return out;
 }
 function chnPassers(t) {
@@ -7002,7 +7718,7 @@ var CHN_SCREENS = {
   },
   week: function () {
     var C = G.shop.chn, W = C.week;
-    var h = title(tx(K.shopWkTitle, W)) + (W === 1 ? '<div class="card" id="chntry"><b>' + T3.chnTryBanner + '</b></div>' : '') + ramNotes(chnWeekLines());
+    var h = title(tx(K.shopWkTitle, W)) + (W === 1 ? '<div class="card" id="chntry"><b>' + T3.chnTryBanner + '</b></div>' : '') + (C.who ? emoodBar(true) : '') + ramNotes(chnWeekLines());
     h += (W === 3 && C.who ? cpick('offer') : '') + cpick('answer') + (C.answer ? cpick('depth') : '') + cpick('effort') + (W >= 6 ? cpick('hike') : '') + (W === 7 && C.answer ? cpick('copy') : '') + (W === 8 ? cpick('slate') : '');
     return h + '<div class="grow"></div>' + btn('cg', K.shopBtnRunWeek, 'main');
   },
@@ -7037,9 +7753,10 @@ function pab(r) { return { a: psign(r[0]), b: psign(r[1]) }; }
 var P_NAME = { imane: 'Imane', hamza: 'Hamza', driss: 'Driss' }, P_PLACE = { soumaya: 'Soumaya', pelvoux: 'Pelvoux', californie: 'Calif' };
 function pnom() { return EMP_NAME[G.shop.prt.who]; }
 function prtHead() { var P = G.shop.prt; return T4.prtOpenTitle + (P.step === 'week' || P.step === 'rep' ? ' · ' + P.week + '/' + PRT.weeks : ''); }
-var P_PART = { 500: 'Low', 1000: 'Mid', 1500: 'High' };
+var P_PART = ['Low', 'Mid', 'High'];
+function ppart(v) { return 'prtPart' + P_PART[G.shop.prt.parts.indexOf(v)]; }
 function prtName(k, v) {
-  if (k === 'part') return T4['prtPart' + P_PART[v] + 'Opt'];
+  if (k === 'part') return pf(ppart(v) + 'Opt', { p: num(v) });
   if (k === 'time') return v === 'counter' ? T4.prtCounterOpt : v === 'train' ? pf('prtTrainOpt', { nom: pnom() }) : G.shop.prt.who ? T4.prtRestOpt : T4.prtRestAloneOpt;
   if (k === 'raise') return T4[{ yes: 'prtYesOpt', no: 'prtNoOpt', link: 'prtLinkOpt' }[v]];
   return T4[v === 'pay' ? 'prtLoanPayOpt' : 'prtLoanKeepOpt'];
@@ -7049,7 +7766,7 @@ function ppick(k) { var v = G.shop.prt[k]; return btn('psh:' + k, '<span>' + T4[
 // cost and forecast of one option
 function prtNote(k, v) {
   var P = G.shop.prt, r = prtRange(G, k, v), x = PRT.raise;
-  if (k === 'part') return [T4['prtPart' + P_PART[v] + 'Cost'], prtCanPay(G, v) ? pf('prtPart' + P_PART[v] + 'Plan', pab(r.keep)) : pf('prtFloorEmpty', { p: num(v) })];
+  if (k === 'part') return [pf(ppart(v) + 'Cost', { p: num(v) }), prtCanPay(G, v) ? pf(ppart(v) + 'Plan', pab(r.keep)) : pf('prtFloorEmpty', { p: num(v) })];
   if (k === 'time') {
     var sales = pab(r.sales);
     if (v === 'counter') return [T4.prtCounterCost, pf('prtCounterPlan', sales)];
@@ -7058,11 +7775,11 @@ function prtNote(k, v) {
   }
   if (k === 'raise') {
     if (v === 'yes') return [pf('prtYesCost', { x: num(x) }), pf('prtYesPlan', { nom: pnom() })];
-    if (v === 'no') return [T4.prtNoCost, T4.prtNoPlan];
+    if (v === 'no') return [T4.prtNoCost, pf('prtNoPlan', { nom: pnom(), p: num(Math.round(100 * EMP.tired)) })];
     return [pf(P.who === 'imane' ? 'prtLinkCostF' : 'prtLinkCost', { x: num(x) }), T4.prtLinkPlan];
   }
   var owes = prtLoanLeft(G), mid = prtTry(G, calm(G), 'loan', v), till = Math.round(G.cash + mid.keep - P.part - (v === 'pay' ? owes : 0));
-  return v === 'pay' ? [pf('prtLoanPayCost', { x: num(owes) }), pf('prtLoanPayPlan', { y: psign(till) })] : [T4.prtLoanKeepCost, pf('prtLoanKeepPlan', { y: psign(till) })];
+  return v === 'pay' ? [pf('prtLoanPayCost', { x: num(owes) }), pf('prtLoanPayPlan', { y: psign(till) }) + '<br>' + T4.prtLoanWeek + (till < prtFloor(G) ? '<br>▲ ' + pf('prtTillLow', { s: num(prtFloor(G)) }) : '')] : [T4.prtLoanKeepCost, pf('prtLoanKeepPlan', { y: psign(till) })];
 }
 function prtOption(k, v) {
   var P = G.shop.prt, ok = isLegal(G, { type: 'prtset', k: k, v: v }), on = P[k] === v;
@@ -7079,7 +7796,7 @@ function prtSheet(kind) {
     }
     if (id === 'time' && P.week === 1) head = mpara(pyas(P.who ? 'prtFirstTime' : 'prtFirstTimeAlone'), 'sub');
     if (id === 'loan') head = mpara(pfat('prtLoanFree'), 'sub');
-    h = title(T4[P_HEAD[id]]) + head + PRT_VALUES[id].map(function (v) { return prtOption(id, v); }).join('') + (id === 'part' ? mpara(T4.prtPartGoalNote, 'sub') : '');
+    h = title(T4[P_HEAD[id]]) + head + prtValues(G, id).map(function (v) { return prtOption(id, v); }).join('') + (id === 'part' ? mpara(pf('prtPartGoalNote', { p: num(prtGoal(P)), s: num(P.cafe) }), 'sub') : '');
   } else {
     var t = P.rep;
     var rows = [[K.shopAccSales, t.sales], [K.shopAccGoods, t.goods], [K.shopAccPlace, t.placeDh], [TXT.emp.empAccPay.replace('− ', ''), t.pay], [K.shopAccOther, t.other], [T4.prtAccPart.replace('− ', ''), t.paid]];
@@ -7108,9 +7825,9 @@ function prtClients() { var r = prtRange(G, 'time', 'counter').served; return { 
 function prtWeekLines() {
   var P = G.shop.prt, W = P.week, out = [];
   if (W === 1) out.push(pyas('prtDryExplain'));
-  if (W === 2 && P.who) out.push(psay(pnom(), 'prtAsk' + P_NAME[P.who], { x: num(PRT.raise) }));
+  if (W === 2 && P.who) out.push(ann(psay(pnom(), 'prtAsk' + P_NAME[P.who], { x: num(PRT.raise) })));
   if (W === 3) out.push(psay('Mouad', 'prtP3Scene'));
-  if (W === 4) out.push('« ' + T4.prtP4Scene + ' »', pyas('prtP4Calc', prtClients()));
+  if (W === 4) out.push(ann(pyas('prtP4Calc', prtClients())), '« ' + T4.prtP4Scene + ' »');
   if (W === 5) out.push(pyas('prtP5Scene'));
   if (W === 6) {
     var x = prtLoanLeft(G);
@@ -7118,18 +7835,18 @@ function prtWeekLines() {
     else out.push(pfat('prtLoanDone'));
   }
   if (W === 7) out.push(psay('Mouad', 'prtP7Scene'));
-  if (W === 8) out.push(pfat('prtP8Scene'));
-  if (P.full >= PRT.full) out.push(pyas('prtTiredNow'));
-  else if (P.full === 2) out.push(pyas('prtTiredSoon'));
+  if (W === 8) out.push(pfat(P.full >= PRT.full ? pg('prtP8Tired') : 'prtP8Scene'));
+  if (P.full >= PRT.full) out.push(ann('<b id="prttired">▲ ' + T4.prtTiredBadge + '</b><br>' + pyas('prtTiredNow')));
+  else if (P.full === 2) out.push(ann(pyas('prtTiredSoon')));
   if (P.link && W > 3) out.push(pyas('prtLinkWait'));
   return out;
 }
 function prtVerdicts(t) {
   var out = [], P = G.shop.prt;
   if (!t.dry) {
-    if (t.under) out.push(pyas('prtPartBad'), pyas('prtFloorTip'));
-    else if (t.part === PRT.parts[0] && t.till > 2 * t.floor) out.push(pyas('prtPartSmall'));
-    else out.push(pyas(pg(t.keep >= t.part / 4 ? 'prtPartGood' : 'prtPartMid')));
+    var goal = prtGoal(P);
+    if (t.paid >= goal) out.push(pyas(t.cafe < P.cafe ? 'prtPartBad' : pg(t.cafe >= 1.5 * P.cafe ? 'prtPartGood' : 'prtPartMid')));
+    else out.push(pyas(t.cafe + t.paid - goal >= P.cafe ? 'prtPartSmall' : 'prtPartLean'));
   }
   if (t.time === 'counter') out.push(pyas(t.tired ? 'prtCounterBad' : t.wasFull >= 1 ? 'prtCounterMid' : 'prtCounterGood'));
   else if (t.time === 'train') out.push(pyas(t.week === 4 ? 'prtTrainBad' : t.trained ? 'prtTrainGood' : 'prtTrainMid', { nom: EMP_NAME[t.who] }));
@@ -7139,6 +7856,8 @@ function prtVerdicts(t) {
 function prtRepLines(t) {
   var P = G.shop.prt, W = t.week, who = t.who, id = G.shop.id, out = [], N = P_NAME[who], nom = EMP_NAME[who];
   if (t.news) out.push(said(S.rent[t.news][0], tx(S.rent[t.news][1], dh(t.owed || 0)).replace('{y}', dh(0))));
+  if (t.payShort) out.push(ann(pyas('prtPayShort', { x: num(t.payShort), nom: nom })));
+  if (t.under) out.push(ann(pyas('prtTillLow', { s: num(t.floor) })), pyas('prtFloorTip'));
   out = out.concat(prtVerdicts(t));
   if (t.dry) out.push(pyas('prtDryDone'));
   if (!t.dry && P.total === t.paid && t.paid) out.push(pfat('prtJarFirst'));
@@ -7151,12 +7870,13 @@ function prtRepLines(t) {
   if (t.time === 'train' && who) out.push(psay(nom, 'prt' + N + 'Train'));
   if (t.time === 'rest') { if (who) out.push(psay(nom, 'prt' + N + 'Rest')); out.push(pfat('prtRestHome'), T4.prtRested); }
   out.push(ptalk(t));
-  if (W === 1) out.push(who ? psay(nom, 'prtAnn' + N) : pyas('prtAnnAloneP2'));
-  if (W === 2) out.push(pyas('prtP2Ann'));
-  if (W === 3) out.push(psay('Mouad', 'prtP4Ann' + P_PLACE[id]));
-  if (W === 5) out.push(pfat(prtLoanLeft(G) ? 'prtP5Ann' : 'prtP5AnnNone'));
-  if (W === 6) out.push(pyas('prtP7Ann'));
-  if (W === 7) out.push(pyas('prtP8Ann'));
+  if (W === 1) out.push(ann(who ? psay(nom, 'prtAnn' + N) : pyas('prtAnnAloneP2')));
+  if (W === 2) out.push(ann(pyas('prtP2Ann')));
+  if (W === 3) out.push(ann(psay('Mouad', 'prtP4Ann' + P_PLACE[id])));
+  if (W === 5) out.push(ann(pfat(prtLoanLeft(G) ? 'prtP5Ann' : 'prtP5AnnNone')));
+  if (W === 6) out.push(ann(pyas('prtP7Ann')));
+  if (W === 7) out.push(ann(pyas('prtP8Ann')), ann(byas('bnkAnn2')));
+  if (W === 8) out.push(ann(byas('bnkAnn1')), byas('bnkAnnWhy'), '« ' + T5['bnkFull' + { soumaya: 'Soumaya', pelvoux: 'Pelvoux', californie: 'Calif' }[id]] + ' »', who ? said(nom, T5.bnkFullNom) : said('Mouad', T5.bnkFullAlone));
   return out;
 }
 // the two jars: the café's till and your own
@@ -7166,39 +7886,263 @@ function prtJars(shop, you) {
 var PRT_SCREENS = {
   back: function () { return title(T4.prtBackTitle) + msgBox('Yassine', T4.prtBackOne) + mpara(T4.prtBackKeep) + '<div class="grow"></div>' + btn('pg', T4.prtBackBtn, 'main'); },
   open: function () {
-    var s = num(prtFloor(G));
-    return title(T4.prtOpenTitle) + msgBox('Khalti Fatima', T4.prtOpenFatima) + mpara(T4.prtOpenProblem) + '<div class="card"><b>' + T4.prtOpenGoal + '<br>' + pf('prtOpenFloor', { s: s }) + '</b></div>' +
+    var s = num(G.shop.prt.cafe);
+    return title(T4.prtOpenTitle) + msgBox('Khalti Fatima', T4.prtOpenFatima) + mpara(T4.prtOpenProblem) + '<div class="card"><b>' + pf('prtOpenGoal', { p: num(prtGoal(G.shop.prt)) }) + '<br>' + pf('prtOpenFloor', { s: s }) + '</b></div>' +
       ramNotes([pyas('prtOpenFloorWhy', { s: s }), pyas(pg('prtOpenLesson')), pyas('prtOpenNew')]) + '<div class="grow"></div>' + btn('pg', T4.prtOpenBtn, 'main');
   },
   calc: function () {
-    var P = G.shop.prt, past = P.past, r = Math.round(past.reduce(function (t, v) { return t + v; }, 0) / past.length), p = PRT.goal, x = r - p;
+    var P = G.shop.prt, past = P.past, r = Math.round(past.reduce(function (t, v) { return t + v; }, 0) / past.length), p = prtGoal(P), x = r - p;
     var lines = [pf('prtCalcLeft', { r: psign(r) }), x >= 0 ? pf('prtCalcMinus', { r: psign(r), p: num(p), x: num(x) }) : pf('prtCalcShort', { p: num(p), x: num(-x) }),
-      pf('prtCalcRange', { a: psign(Math.min.apply(null, past) - p), b: psign(Math.max.apply(null, past) - p) })];
+      pf('prtCalcRange', { a: psign(Math.min.apply(null, past) - p), b: psign(Math.max.apply(null, past) - p) }), pf('prtCalcCafe', { s: num(P.cafe) })];
     return title(T4.prtCalcTitle) + '<div class="card sub" id="prtcalc">' + lines.join('<br>') + '</div>' + mpara(pyas('prtCalcRule'), 'sub') + '<div class="grow"></div>' + btn('pg', T4.prtCalcBtn, 'main');
   },
   week: function () {
     var P = G.shop.prt, W = P.week;
-    var h = title(tx(K.shopWkTitle, W)) + (W === 1 ? '<div class="card" id="prtdry"><b>' + T4.prtDryBanner + '</b></div>' : '') + (P.full >= PRT.full ? '<div class="card warn" id="prttired"><b>▲ ' + T4.prtTiredBadge + '</b></div>' : '') +
-      ramNotes(prtWeekLines()) + prtJars(G.cash, P.total) + '<div class="sub" id="need"><b>' + pf('prtJarCount', { x: P.paid }) + '</b></div>';
+    var h = title(tx(K.shopWkTitle, W)) + (W === 1 ? '<div class="card" id="prtdry"><b>' + T4.prtDryBanner + '</b></div>' : '') + 
+      (P.who ? emoodBar(true) : '') + ramNotes(prtWeekLines()) + prtJars(G.cash, P.total) + '<div class="sub" id="need"><b>' + pf('prtJarCount', { x: P.paid }) + '</b></div>';
     h += (W === 2 && P.who ? ppick('raise') : '') + (W === 6 && prtLoanLeft(G) ? ppick('loan') : '') + ppick('part') + (W === 1 ? '<p class="sub dec" id="prtline">' + pf('prtDryLine', { p: num(P.part) }) + '</p>' : '') + ppick('time');
     return h + '<div class="grow"></div>' + btn('pg', K.shopBtnRunWeek, 'main', W === 2 && P.who && !P.raise || W === 6 && prtLoanLeft(G) && !P.loan ? ' disabled' : '');
   },
   rep: function () {
     var P = G.shop.prt, t = P.rep;
     return title(T4.prtSumTitle) + prtJars(t.till, t.total) + '<div class="card sub" id="wkbar"><b>' + (t.dry ? pf('prtDryLine', { p: num(t.part) }) : pf('prtJarAdd', { p: num(t.paid) })) + '</b>' +
-      (t.dry ? '' : '<br>' + pf(t.under ? 'prtFloorUnder' : 'prtFloorOk', { s: num(t.floor) })) + '<br>' + pf('prtJarCount', { x: t.count }) + '</div>' +
+      (t.dry ? '' : '<br>' + pf(t.cafe >= P.cafe ? 'prtFloorOk' : 'prtFloorUnder', { x: psign(t.cafe), s: num(P.cafe) })) + '<br>' + pf('prtJarCount', { x: t.count }) + '</div>' +
       '<p class="sub dec" id="prtrange">' + pf('prtSumRange', { a: psign(t.range[0]), b: psign(t.range[1]), x: psign(t.keep) }) + '</p>' + ramNotes(prtRepLines(t)) +
       '<div class="grow"></div>' + btn('psh:acc', K.shopBtnSeeAccount) + btn('pg', K.shopBtnNextWeek, 'main');
   },
   end: function () {
-    var P = G.shop.prt, won = P.paid >= PRT.need, small = P.weeks.filter(function (w) { return w.part < PRT.goal; }).length;
-    var verdict = won ? 'prtEndGood' : P.floorBroken ? 'prtEndBad' : small >= 3 ? 'prtEndLow' : pg('prtEndMid');
+    var P = G.shop.prt, won = P.paid >= PRT.need, small = P.weeks.slice(1).filter(function (w) { return w.part < prtGoal(P); }).length;
+    var greedy = P.weeks.slice(1).filter(function (w) { return w.part >= prtGoal(P) && w.cafe < P.cafe; }).length;
+    var verdict = won ? 'prtEndGood' : greedy >= 2 ? 'prtEndBad' : small >= 3 ? 'prtEndLow' : pg(P.paid ? 'prtEndMid' : 'prtEndNone');
     return title(T4.prtEndTitle) + '<div class="two" id="jars"><div class="card"><b>▣ ' + T4.prtEndColShop + '</b><small>' + pf('prtEndShop', { x: psign(G.cash) }) + '</small></div><div class="card"><b>♥ ' + T4.prtEndColYou + '</b><small>' + pf('prtEndYou', { x: num(P.total) }) + '</small></div></div>' +
-      mpara('<b>' + pf('prtJarCount', { x: P.paid }) + '</b>') + msgBox('Yassine', T4[verdict]) + msgBox('Khalti Fatima', T4[won ? 'prtEndFatima' : 'prtEndFatimaNot']) + mpara('<b>' + T4.prtEndLesson + '</b>') + '<div class="grow"></div>' + btn('pg', T4.prtEndBtn, 'main');
+      mpara('<b>' + pf('prtJarCount', { x: P.paid }) + '</b>') + msgBox('Yassine', T4[verdict]) + msgBox('Khalti Fatima', T4[won ? 'prtEndFatima' : 'prtEndFatimaNot']) + (P.paid ? mpara('<b>' + T4.prtEndLesson + '</b>') : '') + '<div class="grow"></div>' + btn('pg', T4.prtEndBtn, 'main');
   },
   soon: function () { return title(T4.prtNextTitle) + mpara('<b>' + T4.prtNextText + '</b>') + '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' + btn('pg', T4.prtNextBtn, 'main'); }
 };
 function prtHtml() { return (PRT_SCREENS[G.shop.prt.step] || PRT_SCREENS.open)(); }
+
+// ---- lot 4a: the bank loan, the screens ---------------------------------------------------------
+var T5 = TXT.bnk, bnkBar = -1;
+function bf(k, map) { return oneClient(T5[k].replace(/\{(\w+)\}/g, function (m, x) { return map && map[x] !== undefined ? map[x] : m; })); }
+function byas(k, map) { return said('Yassine', bf(k, map)); }
+function bben(k, map) { return said('M. Bennis', bf(k, map)); }
+function bfat(k, map) { return said('Khalti Fatima', bf(k, map)); }
+function bmo(k, map) { return said('Mouad', bf(k, map)); }
+function bnom(k, map) { return said(EMP_NAME[G.shop.bnk.who], bf(k, map)); }
+function bsay(k) { return '« ' + T5[k] + ' »'; }
+var B_PLACE = { soumaya: 'Soumaya', pelvoux: 'Pelvoux', californie: 'Calif' };
+function bnkHead() { var P = G.shop.bnk; return T5.bnkOpenTitle + (P.step === 'week' || P.step === 'rep' || P.step === 'miss' || P.step === 'help' ? ' · ' + P.week + '/' + BNK.weeks : ''); }
+function bnum(x) { return (x < 0 ? '−' : '') + num(Math.abs(x)); }
+function brange(r) { return { a: bnum(r[0]), b: bnum(r[1]) }; }
+// what the room can bring in a week (margin), from the dullest to the best ordinary seats and sky
+function bnkGain(g) {
+  var P = g.shop.bnk, id = g.shop.id, all = [];
+  Object.keys(BNK.sky).forEach(function (sky) {
+    var bare = bnkSales(P, id, function () { return 0.5; }, { week: 1, seat: 'room', machine: 1, open: false, sky: sky });
+    var best = Math.max.apply(null, BNK_VALUES.seat.map(function (seat) { var t = bnkSales(P, id, function () { return 0.5; }, { week: 1, seat: seat, machine: 1, open: true, sky: sky }); return t.sales - t.goods - (bare.sales - bare.goods); }));
+    all.push(best);
+  });
+  return [round100(Math.min.apply(null, all)), round100(Math.max.apply(null, all))];
+}
+var B_SEAT = { room: ['bnkRoomOpt', 'bnkRoomCost'], terr: ['bnkTerrOpt', 'bnkTerrCost'], take: ['bnkTakeOpt', 'bnkTakeCost'] };
+var B_FIX = { repair: ['bnkFixOpt', 'bnkFixCost', 'bnkFixPlan'], new: ['bnkNewOpt', 'bnkNewCost', 'bnkNewPlan'], later: ['bnkLaterOpt', 'bnkLaterCost', 'bnkLaterPlan'] };
+var B_HEAD = { seat: 'bnkSeatTitle', cash: 'bnkCashTitle', fix: 'bnkFixTitle', ext: 'bnkExtTitle' };
+function bnkName(k, v) {
+  if (k === 'seat') return T5[B_SEAT[v][0]];
+  if (k === 'fix') return T5[B_FIX[v][0]];
+  if (k === 'ext') return T5[v === 'yes' ? 'bnkExtYesOpt' : 'bnkExtNoOpt'];
+  if (v === 'ahead') return T5[G.shop.bnk.offer === 'wait' ? 'bnkSaveMoreOpt' : 'bnkAheadOpt'];
+  return T5[v === 'keep' ? 'bnkKeepOpt' : 'bnkSpendOpt'];
+}
+// cost and forecast of one option
+function bnkNote(k, v) {
+  var P = G.shop.bnk, r = bnkRange(G, k, v), till = r.till.map(function (x) { return Math.max(0, x); });
+  if (k === 'seat') return [T5[B_SEAT[v][1]], bf('bnkSeatPlan', brange(r.sales))];
+  if (k === 'fix') return [bf(B_FIX[v][1], { x: num(bnkFixCost(v)), y: num(bnkFixCost(v)) }), v === 'later' ? bf('bnkLaterPlan', brange(r.sales)) : T5[B_FIX[v][2]]];
+  if (k === 'ext') {
+    var x = bnkExt(P);
+    return v === 'yes' ? [bf('bnkExtYesCost', { c: num(x.c) }), bf('bnkExtYesPlan', { e: num(x.e) })] : [T5.bnkExtNoCost, bf('bnkExtNoPlan', { y: num(P.e) })];
+  }
+  if (v === 'spend') return [bf('bnkSpendCost', { x: num(BNK.spend.dh) }), bf('bnkSpendPlan', brange(r.sales))];
+  if (v === 'keep') return [T5.bnkKeepCost, bf('bnkKeepPlan', brange(till))];
+  if (P.offer === 'wait') {
+    var more = bnkAfter(Math.floor(G.cash), bnkCalc(G, function () { return 0.5; }, bnkOptions(P, k, v))), put = P.open ? 0 : Math.floor(bnkSaveNow(G, more, 'ahead'));
+    return [bf('bnkSaveMoreCost', { x: num(BNK.more) }), bf('bnkSaveMorePlan', { y: num(P.saved + put) })];
+  }
+  var a = bnkAhead(P);
+  return [bf('bnkAheadCost', { x: num(a.x) }) + (a.c ? '<br>' + bf('bnkAheadSaved', { c: num(a.c) }) : ''), bf('bnkAheadPlan', { y: num(a.y) })];
+}
+// the sum may not be in the till at the end of the week
+function bnkRisk(k, v) { var P = G.shop.bnk; return !!P.left && bnkRange(G, k, v).till[0] < 0; }
+function bnkValues(k) { return k === 'cash' && (G.shop.bnk.open && G.shop.bnk.offer === 'wait' || G.shop.bnk.offer !== 'wait' && !G.shop.bnk.left) ? ['keep', 'spend'] : BNK_VALUES[k]; }
+function bnkOption(k, v) {
+  var P = G.shop.bnk, ok = isLegal(G, { type: 'bnkset', k: k, v: v }), on = P[k] === v, note = bnkNote(k, v);
+  if (!ok && k === 'cash' && v === 'ahead') note = [note[0], bf('bnkCashNoAhead', { x: num(bnkAhead(P).x || P.e) })];
+  return btn('bs:' + k + ':' + v, '<b>' + (on ? '✓ ' : '') + bnkName(k, v) + '</b><small>' + note[0] + '<br>' + note[1] + (ok && bnkRisk(k, v) ? '<br>▲ ' + T5.bnkRiskChoice : '') + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"' + (ok ? '' : ' disabled'));
+}
+function bpick(k) { var v = G.shop.bnk[k]; return btn('bsh:' + k, '<span>' + T5[B_HEAD[k]] + '</span><small>' + (v ? bnkName(k, v) : '…') + '</small>', 'rpick'); }
+function bline(l, label, v, cls) { return '<div class="bacc' + (cls || '') + '" data-l="' + l + '"><span>' + label + '</span><b>' + v + ' DH</b></div>'; }
+function bnkSheet(kind) {
+  var p = kind.split(':'), k = p[1], id = p[2], P = G.shop.bnk, h;
+  if (k === 'd') {
+    h = title(T5[B_HEAD[id]]) + (id === 'ext' ? mpara(byas('bnkB7Yassine', { c: num(bnkExt(P).c) }), 'sub') : '') + bnkValues(id).map(function (v) { return bnkOption(id, v); }).join('');
+  } else {
+    var t = P.rep, sign = function (x) { return (x ? '− ' : '') + num(x); };
+    h = title(K.shopAccTitle) + bline('before', T5.bnkAccBefore, num(t.cash0)) + bline('sales', K.shopAccSales, '+ ' + num(t.sales)) + bline('goods', K.shopAccGoods, sign(t.goods)) +
+      bline('place', K.shopAccPlace, sign(t.placeDh)) + bline('pay', TXT.emp.empAccPay.replace('− ', ''), sign(t.pay)) + bline('other', K.shopAccOther, sign(t.other)) +
+      bline('due', T5.bnkAccDue.replace('− ', ''), sign(t.due + t.lent)) + (t.ahead ? bline('ahead', T5.bnkAheadOpt, sign(t.ahead)) : '') +
+      (P.offer === 'wait' ? bline('save', T5.bnkAccSave.replace('− ', ''), sign(t.save)) : '') + (t.lent ? bline('lent', T5.bnkAccLent.replace('+ ', ''), '+ ' + num(t.lent)) : '') +
+      bline('after', T5.bnkAccAfter, num(t.cash1), ' total') + (P.offer !== 'wait' && t.week === 1 ? '<p class="sub">' + T5.bnkAccHelp + '</p>' : '') + (t.lent ? '<p class="sub">' + bf('bnkMissAcc', { x: num(t.lent) }) + '</p>' : '');
+  }
+  openSheet('<div class="gs ram">' + h + close() + '</div>', kind);
+}
+// one line from a regular a week at most, among those that are true, never twice
+function btalk(t) {
+  var P = G.shop.bnk, id = G.shop.id, W = t.week, who = t.who, open = t.open;
+  var truth = { bnkTalkSou1: id === 'soumaya' && open, bnkTalkSou2: id === 'soumaya' && t.seat === 'room', bnkTalkPel1: id === 'pelvoux' && t.seat === 'take', bnkTalkPel2: id === 'pelvoux' && open,
+    bnkTalkCal1: id === 'californie' && t.seat === 'terr' && t.sky === 'sun', bnkTalkCal2: id === 'californie' && open, bnkTalkWorks: W === 2, bnkTalkMachine: W === 5 && (t.fix === 'repair' || t.fix === 'new'),
+    bnkTalkRain: t.seat === 'room' && t.sky === 'rain', bnkTalkNom: open && !!who, bnkTalkAlone: open && !who };
+  var free = Object.keys(truth).filter(function (k) { return truth[k] && (P.said.indexOf(k) < 0 || P.said[W - 1] === k); });
+  var k = P.said[W - 1] || free[Math.floor(hashRng(G.seed)(W, 47) * free.length)];
+  if (!k) return '';
+  P.said[W - 1] = k;
+  if (k === 'bnkTalkNom') return bnom(k);
+  if (k === 'bnkTalkAlone') return bmo(k);
+  return bsay(k);
+}
+function bnkNextOpen(P) { var w = P.week + 1; return P.open || (P.offer === 'wait' ? w >= BNK.openWeek.wait && P.saved + P.aside >= BNK.price : w >= BNK.openWeek.loan); }
+function bnkWeekLines() {
+  var P = G.shop.bnk, W = P.week, id = G.shop.id, who = P.who, wait = P.offer === 'wait', out = [];
+  if (P.left && bnkRange(G).till[0] < 0) out.push(ann(byas('bnkRiskWarn', { e: num(Math.min(P.e, P.left)) })));
+  if (W === 1) out.push(byas(wait ? 'bnkB1SceneWait' : 'bnkB1Scene'), wait ? byas('bnkWaitChosen') : bben('bnkSigned', { t: num(P.total), m: num(BNK.lent) }), wait ? '' : bben('bnkSignedDue', { e: num(P.e) }), byas('bnkCashFirst'));
+  if (W === 3) out.push(bfat(wait ? 'bnkB3SceneWait' : 'bnkB3Scene'));
+  if (W === 5) out.push(byas('bnkB5Scene'));
+  if (W === 6) out.push(bfat('bnkB6Scene'), wait ? bben('bnkB7Wait') : '');
+  if (W === 7 && !wait && P.left > P.e) { var x = bnkExt(P); out.push(bben('bnkB7Say', { e: num(x.e), y: num(P.e) }), bben('bnkB7Cost', { t: num(x.t), x: num(P.total) })); }
+  if (W === 8) out.push(P.open ? bsay('bnkB8Scene') : bsay('bnkB8SceneWait'));
+  if (W === 9) out.push(who ? bnom('bnkB9Nom') : byas('bnkB9Alone'));
+  if (W === 10) out.push(wait ? byas('bnkB10SceneWait') : bben('bnkB10Scene'));
+  if (W === 2) out.push(who ? bnom('bnkB2Nom') : bsay('bnkB2Alone'));
+  if (P.opening && wait) out.push(byas('bnkWaitOpen'));
+  if (P.short) out.push(byas('bnkWaitShort', { x: num(P.short) }));
+  if (P.open && (P.opening || W === 1)) out.push(bmo('bnkSeatHint' + B_PLACE[id]), byas('bnkSeatFirst'), who ? bnom('bnkSeatNom') : byas('bnkSeatAlone'));
+  if (P.open) out.push(bmo({ sun: 'bnkNowSun', rain: 'bnkNowRain', cold: 'bnkNowCold' }[bnkSky(G, W)]));
+  return out;
+}
+function bnkBanner() { var W = G.shop.bnk.week, k = { 2: 'bnkB2Scene', 4: 'bnkB4Scene', 9: 'bnkB9Scene' }[W]; return k ? '<div class="card" id="bnkban"><b>▲ ' + T5[k] + '</b></div>' : ''; }
+// what the coming week was announced to be, said at the end of this one
+function bnkAnnounce(t) {
+  var P = G.shop.bnk, W = t.week, who = t.who, wait = P.offer === 'wait', id = G.shop.id, out = [], noise = [];
+  if (W === 1) out.push(bmo(wait ? 'bnkB1AnnWait' : 'bnkB1Ann'));
+  if (W === 2) out.push(wait ? '' : byas('bnkB2Ann'));
+  if (W === 3) out.push(byas('bnkB3Ann'));
+  if (W === 4) { noise = ['♪ ' + T5.bnkB4Noise].concat(who ? bnom('bnkB4NomNoise') : []); out.push(byas('bnkB4Ann'), noise[0], noise[1] || ''); }   // the noises are colour, the warning is not
+  if (W === 5) out.push(bmo('bnkB5Ann'));
+  if (W === 6) out.push(wait ? (bnkNextOpen(P) ? byas('bnkWaitNext') : '') + ' ' + byas('bnkB6AnnWait') : P.left > 2 * P.e ? byas('bnkB6Ann') : '');
+  if (W === 7) out.push(byas('bnkB7Ann'));
+  if (W === 8) {
+    out.push(bmo('bnkB8Ann' + B_PLACE[id]));
+    if (!wait && P.left) { var served = [0, 1].map(function (x) { return bnkSales(P, id, function () { return x; }, { week: 9, seat: P.seat, machine: bnkMachine(P, id, 9, P.fix, P.machine === 'weak'), open: P.open, sky: bnkSky(G, 9) }).served; }); out.push(byas('bnkB8Calc', brange(served))); }
+  }
+  if (W === 9) out.push(byas(wait ? 'bnkB9AnnWait' : 'bnkB9Ann'));
+  // the weather of a week with the new seats is told the week before
+  var next = W + 1;
+  if (next <= BNK.weeks && (P.open || (wait ? bnkNextOpen(P) : next >= BNK.openWeek.loan))) out.push(bmo({ sun: 'bnkSkySun', rain: 'bnkSkyRain', cold: 'bnkSkyCold' }[bnkSky(G, next)]));
+  return out.filter(Boolean).map(function (l) { return noise.indexOf(l) >= 0 ? l : ann(l); });   // what is coming is never folded away
+}
+var B_VERDICT = { cash: { ahead: 'bnkAhead', keep: 'bnkKeep', spend: 'bnkSpend' }, seat: 'bnkSeat', fix: 'bnkFix' }, B_GRADE = { 1: 'Good', 0: 'Mid', '-1': 'Bad' };
+function bnkRepLines(t) {
+  var P = G.shop.bnk, out = [], prev = P.weeks[P.weeks.length - 2], v = t.verdict;
+  if (t.news) out.push(said(S.rent[t.news][0], tx(S.rent[t.news][1], dh(t.owed || 0)).replace('{y}', dh(0))));
+  if (t.missing) {
+    out.push(bfat('bnkMissHelp', { x: num(t.lent) }), bfat('bnkMissFree'), t.again ? bfat('bnkMissOwed') : '');
+    if (!t.lent) out = out.slice(0, t.news ? 1 : 0).concat(bfat('bnkMissNoMore'));
+    if (t.moved) out.push(bben('bnkMissExtend', { x: num(t.moved), c: num(t.fee) }));
+    else out.push(bben('bnkMissBennis'));
+  }
+  if (t.payShort) out.push(byas('bnkPayShort', { x: num(t.payShort) }));
+  if (t.ext) out.push(t.ext === 'yes' ? bben('bnkExtYesSay', { t: num(t.total) }) : bben('bnkExtNoSay'));
+  if (prev && P.misses && P.missedWeek === t.week - 1) out.push(byas('bnkMissLesson'));
+  if (t.due || t.missing) out.push(byas(t.missing ? 'bnkDueBad' : t.under ? 'bnkDueMid' : 'bnkDueGood'));
+  if (v.cash !== undefined && !(t.cash === 'ahead' && P.offer === 'wait')) out.push(byas(B_VERDICT.cash[t.cash] + B_GRADE[v.cash]));
+  if (t.seat) out.push(byas(B_VERDICT.seat + B_GRADE[v.seat]));
+  if (t.fix) out.push(byas(B_VERDICT.fix + B_GRADE[v.fix]));
+  if (t.ext) out.push(byas(t.ext === 'yes' ? (v.ext > 0 ? 'bnkExtGood' : 'bnkExtBad') : v.ext > 0 ? 'bnkExtKept' : 'bnkExtTight', { c: num(t.extC) }));
+  out.push(btalk(t));
+  return out.concat(bnkAnnounce(t)).filter(Boolean);
+}
+function bnkTwo(P) {
+  return '<div class="two" id="jars"><div class="card"><small>▣ ' + T5.bnkTillLabel + '</small><b>' + bnum(G.cash) + ' DH</b></div><div class="card"><small>♥ ' + (P.offer === 'wait' ? T5.bnkAccSave.replace('− ', '') : T5.bnkLeftLabel) + '</small><b>' + num(P.offer === 'wait' ? P.saved : P.left) + ' DH</b></div></div>';
+}
+function bnkCount(P) { return P.offer === 'wait' ? bf('bnkAccSaved', { x: num(P.saved) }) : bf('bnkAccPaid', { x: Math.min(BNK.goal, P.streak) }); }
+function bnkOfferCard(k) {
+  var O = bnkOffer(k), on = G.shop.bnk.pick === k, N = { small: 'bnkOffSmall', big: 'bnkOffBig', wait: 'bnkOffWait' }[k];
+  var body = k === 'wait' ? T5.bnkOffWaitSub.replace('12', BNK.openWeek.wait - 1) + '<br>' + T5.bnkOffWaitCost : bf(N + 'Sub', { e: num(O.e), n: O.n }) + '<br>' + bf(N + 'Cost', { t: num(O.t), m: num(O.m) }) + '<br>' + bf('bnkOffExtra', { c: num(O.c) });
+  return btn('bs:offer:' + k, '<b>' + (on ? '✓ ' : '') + T5[N + 'Opt'] + '</b><small>' + body + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"');
+}
+var BNK_SCREENS = {
+  open: function () {
+    var P = G.shop.bnk, s = num(bnkFloor(G)), keep = Math.min(G.cash, bnkKeep(G)), aside = Math.max(0, Math.floor(G.cash - keep));
+    var notes = [byas('bnkOpenNotGain'), byas('bnkOpenHard'), byas('bnkOpenFloorWhy', { s: s })];
+    if (aside) notes.unshift(byas('bnkAside', { x: num(Math.floor(G.cash) - aside), y: num(aside) }));
+    if (!P.told) notes.push(byas('bnkAnn1'), byas('bnkAnnWhy'));
+    return title(T5.bnkOpenTitle) + mpara(T5.bnkOpenProblem) + msgBox('M. Bennis', T5.bnkOpenBennis) + '<div class="card sub"><b>' + T5.bnkOpenGoal + '<br>' + bf('bnkOpenFloor', { s: s }) + '</b><br>' + T5.bnkOpenPrice + '</div>' +
+      msgBox('M. Bennis', T5.bnkOpenBennis2) + ramNotes(notes) + '<div class="grow"></div>' + btn('bg', T5.bnkOpenBtn, 'main');
+  },
+  calc: function () {
+    var g = bnkGain(G), e = BNK.offers.small.e, id = G.shop.id;
+    return title(T5.bnkCalcTitle) + '<div class="card sub" id="bnkcalc">' + byas('bnkCalcGain', { a: num(g[0]), b: num(g[1]) }) + '<br>' + byas('bnkCalcDue', { e: num(e) }) + '</div>' +
+      mpara(byas('bnkCalcGain' + B_PLACE[id])) + mpara(byas(g[0] >= e ? 'bnkCalcOk' : g[1] >= e ? 'bnkCalcMaybe' : 'bnkCalcNo')) + mpara(byas('bnkCalcRule')) + '<div class="grow"></div>' + btn('bg', T5.bnkCalcBtn, 'main');
+  },
+  offers: function () {
+    var P = G.shop.bnk;
+    return title(T5.bnkOffTitle) + mpara(bben('bnkOffSay')) + BNK_VALUES.offer.map(bnkOfferCard).join('') + ramNotes([byas('bnkOffCompare'), byas('bnkOffCompare2')]) +
+      '<div class="grow"></div>' + btn('bg', T5.bnkOffBtn, 'main', P.pick ? '' : ' disabled');
+  },
+  dry: function () {
+    var P = G.shop.bnk, wait = P.pick === 'wait', bars = bnkDry(G, P.pick), s = bnkFloor(G), top = Math.max.apply(null, bars.map(function (b) { return b.hi; }).concat(s)), x = bars.filter(function (b) { return b.under; }).length;
+    var warn = x > 1 ? byas('bnkDryWarn', { x: x }) : byas(x ? 'bnkDryWarnOne' : 'bnkDryGood'), at = bars[bnkBar];
+    return title(T5.bnkDryBanner) + mpara(byas('bnkDryExplain')) + '<p class="sub dec"><b>' + T5.bnkDryChart + '</b></p><div class="bchart" id="bchart">' + bars.map(function (b, i) {
+      return btn('bbar:' + i, '<u><i class="' + (b.under ? 'low' : '') + '" style="height:' + Math.max(6, Math.round(100 * b.lo / top)) + '%"></i></u><small>' + (b.under ? '▲ ' : '✓ ') + 'S' + (i + 1) + '</small>', bnkBar === i ? 'on' : '');
+    }).join('') + '</div><p class="sub dec">' + bf('bnkDryLegend', { s: num(s) }) + '</p><p class="sub dec" id="bnkbarsay">' + (at ? bf('bnkDryRange', { a: num(at.lo), b: num(at.hi) }) : '&nbsp;') + '</p>' +
+      ramNotes([warn, wait ? '' : bben('bnkDryFree')]) + '<div class="grow"></div>' + btn('bsign', wait ? T5.bnkOffWaitOpt : T5.bnkDrySignOpt, 'main') +
+      '<div class="row">' + btn('bback', T5.bnkDryBackOpt, 'small') + btn('bquit', T5.bnkDryQuitOpt, 'small') + '</div>';
+  },
+  quit: function () { return title(T5.bnkOpenTitle) + msgBox('M. Bennis', T5.bnkDryQuit) + '<div class="grow"></div>' + btn('bback', T5.bnkDryBackOpt) + btn('bg', T5.bnkNextBtn, 'main'); },
+  paused: function () { return BNK_SCREENS.quit(); },
+  week: function () {
+    var P = G.shop.bnk, W = P.week, ext = W === 7 && P.offer !== 'wait' && P.left > P.e;
+    var h = title(tx(K.shopWkTitle, W)) + bnkBanner() + ramNotes(bnkWeekLines()) + bnkTwo(P) + '<div class="sub" id="need"><b>' + bnkCount(P) + '</b></div>';
+    h += (W === 5 ? bpick('fix') : '') + (ext ? bpick('ext') : '') + (P.open ? bpick('seat') : '') + bpick('cash');
+    return h + '<div class="grow"></div>' + btn('bg', K.shopBtnRunWeek, 'main', bnkReady(G) ? '' : ' disabled');
+  },
+  miss: function () {
+    var P = G.shop.bnk, f = draft.g === 'f';
+    return title(T5.bnkSumTitle) + msgBox('M. Bennis', bf('bnkMissAnn', { x: num(P.pending) })) + msgBox('M. Bennis', T5.bnkMissNoSeize) + msgBox('Yassine', T5[f ? 'bnkMissYassineF' : 'bnkMissYassine']) + '<div class="grow"></div>' + btn('bg', T5.bnkMissBtn, 'main');
+  },
+  help: function () {
+    var P = G.shop.bnk, x = P.pending, give = bnkHelp(G, P, x), again = owed(G, 'khalti') > 0, fee = Math.round((x - give) * BNK.late);
+    var h = title(T5.bnkSumTitle) + (give ? msgBox('Khalti Fatima', bf('bnkMissHelp', { x: num(give) })) + msgBox('Khalti Fatima', T5.bnkMissFree) + (again ? msgBox('Khalti Fatima', T5.bnkMissOwed) : '') : msgBox('Khalti Fatima', T5.bnkMissNoMore));
+    return h + (x > give ? msgBox('M. Bennis', bf('bnkMissExtend', { x: num(x - give), c: num(fee) })) : '') + '<div class="grow"></div>' + btn('bg', T5.bnkSumTitle, 'main');
+  },
+  rep: function () {
+    var P = G.shop.bnk, t = P.rep, s = num(t.floor);
+    return title(T5.bnkSumTitle) + bnkTwo(P) + '<div class="card sub" id="wkbar"><b>' + (t.missing ? (t.lent ? T5.bnkMissPaid : bf('bnkMissExtend', { x: num(t.moved), c: num(t.fee) })) : t.due ? '✓ ' + T5.bnkDueOk : bnkCount(P)) + '</b><br>' +
+      (t.under ? '▲ ' + bf('bnkFloorUnder', { s: s }) : '✓ ' + bf('bnkFloorOk', { s: s })) + (t.due || t.missing ? '<br>' + bnkCount(P) : '') + (P.offer !== 'wait' ? '<br>' + bf('bnkAccLeft', { x: num(P.left) }) : '') + '</div>' +
+      '<p class="sub dec" id="bnkrange">' + bf(t.range[1] ? 'bnkSumRange' : 'bnkRangeShort', { a: num(t.range[0]), b: num(t.range[1]), x: num(t.cash1) }) + '</p>' + ramNotes(bnkRepLines(t)) +
+      '<div class="grow"></div>' + btn('bsh:acc', K.shopBtnSeeAccount) + btn('bg', K.shopBtnNextWeek, 'main');
+  },
+  end: function () {
+    var P = G.shop.bnk, wait = P.offer === 'wait', c = P.total - (wait ? 0 : BNK.lent), owes = Math.round(owed(G, 'khalti'));
+    var verdict = wait ? (P.open ? '' : 'bnkEndWait') : P.misses ? 'bnkEndBad' : P.open && P.best >= BNK.goal ? 'bnkEndGood' : 'bnkEndMid';
+    var cost = wait ? T5.bnkEndWaitCost : bf('bnkEndCost', { c: num(c) }) + '<br>' + bf('bnkEndTotal', { t: num(P.total), m: num(BNK.lent) }) + '<br>' + bf('bnkEndPaidSoFar', { x: num(P.paidTotal) });
+    return '<div class="gs">' + title(wait ? T5.bnkEndWaitTitle : T5.bnkEndTitle) + '<div class="two" id="jars"><div class="card"><b>▣ ' + (wait ? T5.bnkAccSave.replace('− ', '') : T5.bnkEndColCost) + '</b><small>' + (wait ? bf('bnkEndWaitSaved', { x: num(P.savedAll) }) + '<br>' : '') + cost + '</small></div><div class="card"><b>♥ ' + T5.bnkEndColRoom + '</b><small>' + (P.open ? bf('bnkEndRoom', { y: num(P.roomSales) }) : '0 DH') + '</small></div></div>' +
+      (verdict ? msgBox('Yassine', T5[verdict]) : '') + msgBox('Khalti Fatima', T5[P.open ? 'bnkEndFatima' : 'bnkEndFatimaNot']) + (!wait && !P.misses ? msgBox('M. Bennis', T5.bnkEndBennis) : '') + mpara('<b>' + T5.bnkEndLesson + '</b>') +
+      (P.back ? mpara(bf('bnkAsideBack', { x: num(P.back) })) : '') + (!wait && P.left ? mpara(bf('bnkOwed', { x: num(P.left) })) : '') + (owes && G.cash >= owes ? btn('brepay', bf('bnkRepayOpt', { x: num(owes) }), 'small') : '') + '</div><div class="grow"></div>' + btn('bg', T5.bnkEndBtn, 'main');
+  },
+  soon: function () { return title(T5.bnkNextTitle) + mpara('<b>' + T5.bnkNextText + '</b>') + '<div class="art"><canvas id="front" data-n="' + esc(cafeName()) + '"></canvas></div>' + btn('bg', T5.bnkNextBtn, 'main'); }
+};
+function bnkHtml() { return (BNK_SCREENS[G.shop.bnk.step] || BNK_SCREENS.open)(); }
 
 function shopEndHtml() {
  var s = G.shop;
@@ -7601,7 +8545,7 @@ var AFTER = {
  },
  // the café name and the age are asked once, on the first report
  report: function () { fitReport(); paintEvening(); if (G.day === 1 && !draft.asked) sheet('profile'); },
- vehicle: paintArt, seizure: paintArt, lotend: paintArt, shopweek: paintArt, shopend: paintArt, ram: paintArt, emp: paintArt, weekrep: function () {},
+ bnk: paintArt, vehicle: paintArt, seizure: paintArt, lotend: paintArt, shopweek: paintArt, shopend: paintArt, ram: paintArt, emp: paintArt, weekrep: function () {},
  weekrun: function () { drawScene(); clearTimeout(wkTimer); if (!still) wkTimer = setTimeout(function () { if (screen === 'weekrun') { show('weekrep'); store(); } }, 10000); },
  spot: paintArt,
  morning: function () {
@@ -7634,10 +8578,11 @@ function act(a) {
   apply(G, a); dayOver(); return true;
  }
  if (!isLegal(G, a)) return false;
- var was = G.phase, stage = G.stage, seized = G.seized, kind = sheetKind, ramWas = G.shop && G.shop.ram && G.shop.ram.step, empWas = G.shop && G.shop.emp && G.shop.emp.step, prtWas = G.shop && G.shop.prt && G.shop.prt.step;
+ var was = G.phase, stage = G.stage, seized = G.seized, kind = sheetKind, ramWas = G.shop && G.shop.ram && G.shop.ram.step, empWas = G.shop && G.shop.emp && G.shop.emp.step, prtWas = G.shop && G.shop.prt && G.shop.prt.step, bnkWas = G.shop && G.shop.bnk && G.shop.bnk.step;
  apply(G, a);
  if (a.type === 'ramgo') { ramBar = -1; if (ramWas === 'trial' || ramWas === 'week' || ramWas === 'after') emit({ event: 'day_done', day: G.day, stage: G.stage }); }
  if (a.type === 'empgo' && empWas === 'week') emit({ event: 'day_done', day: G.day, stage: G.stage });
+ if (a.type === 'bnkgo' && bnkWas === 'week') emit({ event: 'day_done', day: G.day, stage: G.stage });
  if (a.type === 'prtgo' && prtWas === 'week') emit({ event: 'day_done', day: G.day, stage: G.stage });
  if (a.type === 'runweek') { show('weekrun'); store(); emit({ event: 'day_done', day: G.day, stage: G.stage }); return true; }
  if (G.phase === 'run') {
@@ -7686,6 +8631,11 @@ function click(code, share_) {
     }
     else if (k === 'cyes') { if (act({ type: 'chnset', k: 'answer', v: v })) sheet('c:d:answer'); }
     else if (k === 'cno') sheet('c:d:answer');
+    else if (k === 'bg') { bnkBar = -1; if (act({ type: 'bnkgo' })) lock(); }
+    else if (k === 'bsh') sheet(v === 'acc' ? 'b:acc' : 'b:d:' + v);
+    else if (k === 'bs') { if (act({ type: 'bnkset', k: v, v: p[2] }) && v !== 'offer') sheet('b:d:' + v); }
+    else if (k === 'bsign' || k === 'bback' || k === 'bquit' || k === 'brepay' || k === 'bresume') { if (act({ type: { bsign: 'bnksign', bback: 'bnkback', bquit: 'bnkquit', brepay: 'bnkrepay', bresume: 'bnkresume' }[k] })) lock(); }
+    else if (k === 'bbar') { bnkBar = +v; render(); }
     else if (k === 'pg') { if (act({ type: 'prtgo' })) lock(); }
     else if (k === 'psh') sheet(v === 'acc' ? 'p:acc' : 'p:d:' + v);
     else if (k === 'ps') { if (act({ type: 'prtset', k: v, v: v === 'part' ? +p[2] : p[2] })) sheet('p:d:' + v); }
