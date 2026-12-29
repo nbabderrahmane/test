@@ -330,3 +330,10 @@ Juste : argent du chapitre (50 400 semaines), total payé = total affiché (48/4
 - Aucun frais de retard : une échéance manquée est reportée à la fin, au coût déjà affiché de la rallonge, et c'est écrit.
 - Apport : la salle coûte apport + prêt. « Attendre » six semaines = apport plus gros, prêt plus petit (chiffré), jamais « la salle n'ouvre pas ».
 - 3d : aucun plan fixe ne doit valoir l'attentif.
+
+## Pause demandée par le propriétaire (29 décembre, vers 17 h 30)
+
+- Dernière version verte et livrée : `cb9f3c4` (333/333). C'est le fichier que le propriétaire a en main.
+- Codeur arrêté en plein travail : retouches du 4a (apport, ta part versée après le 3d, annonces) et début du 4b (tableau en deux colonnes), puis corrections de la revue 4a à peine commencées. **Non testé, non relu.** Travail gardé dans `docs/qa/en-cours/lot-4a-corrections-4b.patch` (s'applique sur `cb9f3c4` : `git apply`).
+- À reprendre, dans l'ordre : corrections de la revue 4a (points 1 à 12 du message au codeur, décisions ci-dessus) → 4b → découpage des sources et des tests par histoire (`histoires.md`) → trois équipes de code sur les histoires 10 à 12 → 13 à 15 → mode « Le Maroc ».
+- Prêt et poussé : cahiers et textes des histoires 9 à 15, fiche des neuf villes, zones (Rabat, Marrakech, Agadir validées par le propriétaire ; six autres à valider), cahier du mode « Le Maroc », docs alignées.
