@@ -288,3 +288,5 @@ Chaque semaine, une seconde décision liée : *où mettre l'effort* (matin, midi
 - D9 : l'offre de Mouad n'a lieu que si un café a perdu sur les trois dernières semaines. Seul le café 2 peut être vendu ou fermé. Vendre ou fermer termine le chapitre par un bilan « but manqué, argent sauvé », dit avant de choisir.
 - Renoncer après la semaine à blanc, ou caisse insuffisante : Yassine donne le montant à atteindre ; le joueur rejoue des semaines ordinaires (comme « Attendre » au 4a, six semaines au plus), puis l'offre revient une fois.
 - Ajouts du rédacteur acceptés : échec de paie, plafond du prêt de famille, départ du gérant, sauvegarde non enregistrée.
+
+**Décision du propriétaire (29 décembre)** : on écrit « sarout (pas-de-porte) », la traduction toujours entre parenthèses. « Gérant » est réservé au gérant légal ; un salarié qui tient un café est un « responsable ». Dans le 4b, c'est donc partout « responsable ».

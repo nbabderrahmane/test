@@ -2,7 +2,7 @@
 
 **État : proposition, à relire par le propriétaire.** Sources : `lot-3.md` (séance 4b), `textes-lot-4a.md`, `textes-lot-3d.md`, `histoire.md`, `validation-proprietaire.md`.
 
-Conventions de 4a : « écran » = interface ; `{nom}` = Imane, Hamza ou Si Driss ; `gérant` (colonne « qui parle ») = `{nom}` ou la recrue, sans accord ; « car. » = caractères, variables non remplacées. Suffixes `Soumaya`, `Pelvoux`, `Calif`, `Kiosk` = le lieu. `…Opt` = titre d’un choix, `…Cost` et `…Plan` = ses sous-lignes. M. Bennis vouvoie. « Café 1 » = le local actuel, « café 2 » = le nouveau.
+Conventions de 4a : « écran » = interface ; `{nom}` = Imane, Hamza ou Si Driss ; `responsable` (colonne « qui parle ») = `{nom}` ou la recrue, sans accord ; « car. » = caractères, variables non remplacées. Suffixes `Soumaya`, `Pelvoux`, `Calif`, `Kiosk` = le lieu. `…Opt` = titre d’un choix, `…Cost` et `…Plan` = ses sous-lignes. M. Bennis vouvoie. « Café 1 » = le local actuel, « café 2 » = le nouveau.
 Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materiel}`, `{avance}`, `{ouverture}` (leur somme), `{caisse}`, `{reste}` (caisse − ouverture), `{manque}` ; `{echeance}` ; `{loyer}`, `{paie}`, `{plafond}`, `{prix}` = montants en dirhams entiers ; `{reste1}`, `{reste2}`, `{total}` = résultat d’une colonne ou des deux (négatif affiché avec « − ») ; `{x}`, `{y}` = autres montants ; `{n1}`, `{n2}` = semaines de suite (0 à 4) ; `{cafe}`, `{fort}`, `{faible}` = 1 ou 2 ; `{maniere}` = Prudent, Vendeur ou Économe.
 
 ## 1. Annonces, deux semaines avant
@@ -28,7 +28,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoOpenNew` | Yassine | Une seule chose change : un compte pour chaque café. | à la suite | 52 |
 | `twoOpenColumns` | Yassine | Deux colonnes, une par café, puis le total. | à la suite | 43 |
 | `twoOpenManager` | Yassine | Là où tu n’es pas, quelqu’un décide à ta place. | à la suite | 47 |
-| `twoOpenWord` | Yassine | Un gérant, c’est la personne qui tient un café sans toi. | à la suite | 56 |
+| `twoOpenWord` | Yassine | Un responsable, c’est la personne qui tient un café sans toi. | à la suite | 56 |
 | `twoOpenBtn` | écran | Faire le calcul | bouton | 15 |
 
 ## 3. Le calcul de Yassine
@@ -36,7 +36,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | clé | qui parle | texte | quand | car. |
 |---|---|---|---|---|
 | `twoCalcTitle` | écran | Ouvrir, ça coûte ? | titre | 18 |
-| `twoCalcKey` | Yassine | Le pas-de-porte : {porte} DH, pour avoir le local. | ligne 1 | 50 |
+| `twoCalcKey` | Yassine | Le sarout (pas-de-porte) : {porte} DH, pour avoir le local. | ligne 1 | 50 |
 | `twoCalcGear` | Yassine | Le matériel : {materiel} DH. | ligne 2 | 28 |
 | `twoCalcAhead` | Yassine | Quatre semaines de charges d’avance : {avance} DH. | ligne 3 | 50 |
 | `twoCalcAheadWhy` | Yassine | Les charges : loyer, électricité, salaires. Ils tombent même sans clients. | sous la ligne 3 | 74 |
@@ -103,7 +103,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | clé | qui parle | texte | quand | car. |
 |---|---|---|---|---|
 | `twoHereTitle` | écran | Où es-tu ? | titre | 10 |
-| `twoHereFirst` | Yassine | Où tu es, tes réglages s’appliquent. Ailleurs, le gérant décide. | première fois | 64 |
+| `twoHereFirst` | Yassine | Où tu es, tes réglages s’appliquent. Ailleurs, le responsable décide. | première fois | 64 |
 | `twoHereWord` | Yassine | Les réglages : tes choix de prix, de carte et de stock. | à la suite | 55 |
 | `twoHereOneOpt` | écran | Au café 1 | choix 1 | 9 |
 | `twoHereOneCost` | écran | Café 2 sans toi | coût | 15 |
@@ -117,11 +117,11 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoHereSoon` | Yassine | Encore une semaine à courir, et tu serviras moins vite. | avant la fatigue | 55 |
 | `twoHereSame` | Khalti Fatima | Et l’autre café ? Va le voir un peu. | 3 semaines au même café | 36 |
 
-## 7. Décision 2 : le gérant
+## 7. Décision 2 : le responsable
 
 | clé | qui parle | texte | quand | car. |
 |---|---|---|---|---|
-| `twoMgrTitle` | écran | Le gérant | titre | 9 |
+| `twoMgrTitle` | écran | Le responsable | titre | 9 |
 | `twoMgrFirst` | Yassine | Choisis qui tient le café où tu n’es pas. | première fois | 41 |
 | `twoMgrNomOpt` | écran | {nom} | choix 1, avec employé | 5 |
 | `twoMgrNomSub` | écran | Connaît la maison, moins cher | sous-ligne | 29 |
@@ -133,7 +133,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoMgrNoneCost` | écran | Aucune paie | choix 3, coût | 11 |
 | `twoMgrPlan` | écran | Prévu : ce café, reste {a} à {b} DH | prévu, chaque choix | 35 |
 | `twoMgrNomYes` | {nom} | Je connais la maison, chef. Je m’en occupe. | après le choix 1 | 43 |
-| `twoMgrProYes` | gérant | Bonjour. Dites-moi les règles de la maison, je les suivrai. | après le choix 2 | 59 |
+| `twoMgrProYes` | responsable | Bonjour. Dites-moi les règles de la maison, je les suivrai. | après le choix 2 | 59 |
 | `twoMgrNoneSay` | Yassine | L’après-midi, ce café sera fermé. Ses charges tombent quand même. | après le choix 3 | 65 |
 | `twoMgrNoTrain` | Yassine | Sans employé formé : une recrue, ou personne. | sans employé, à la place du choix 1 | 45 |
 | `twoMgrReplace` | Yassine | {nom} va tenir le café {cafe}. L’autre perd son aide. | après choix 1, si l’autre café perd son aide | 53 |
@@ -143,7 +143,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | clé | qui parle | texte | quand | car. |
 |---|---|---|---|---|
 | `twoWayLabel` | écran | Sa manière | titre de la fiche | 10 |
-| `twoWayHelp` | Yassine | Sa manière dit comment le gérant décide sans toi. | première fiche | 49 |
+| `twoWayHelp` | Yassine | Sa manière dit comment le responsable décide sans toi. | première fiche | 49 |
 | `twoWayCarefulName` | écran | Prudent | manière 1 | 7 |
 | `twoWayCarefulDo` | écran | Commande peu, garde la caisse. | fiche 1, ce qu’il fait | 30 |
 | `twoWayCarefulRisk` | écran | Risque : il manque parfois du stock. | fiche 1, défaut | 36 |
@@ -165,9 +165,9 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoD1Grow` | Yassine | Ce début est calme, c’est prévu. Ils arrivent peu à peu. | bilan de D1 | 56 |
 | `twoD2Scene` | Mouad | Voisin de deux quartiers, maintenant ? Tu vas user tes chaussures. | début de D2, héros | 66 |
 | `twoD2SceneF` | Mouad | Voisine de deux quartiers, maintenant ? Tu vas user tes chaussures. | début de D2, héroïne | 67 |
-| `twoD2Ann` | gérant | La semaine prochaine, il me faudra une règle écrite. | fin de D2, avec gérant | 52 |
+| `twoD2Ann` | responsable | La semaine prochaine, il me faudra une règle écrite. | fin de D2, avec responsable | 52 |
 | `twoD2AnnNone` | Yassine | La semaine prochaine, on écrit une règle pour la maison. | fin de D2, personne | 56 |
-| `twoD3Say` | gérant | Quand vous n’êtes pas là, je fais comment ? | début de D3, avec gérant | 43 |
+| `twoD3Say` | responsable | Quand vous n’êtes pas là, je fais comment ? | début de D3, avec responsable | 43 |
 | `twoD3SayNone` | Yassine | Une règle écrite, ça évite de décider deux fois. | début de D3, personne | 48 |
 | `twoRuleTitle` | écran | La règle écrite | décision, titre | 15 |
 | `twoRuleHint` | écran | Choisis une règle. Effet la semaine prochaine. | sous le titre | 46 |
@@ -198,7 +198,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 |---|---|---|---|---|
 | `twoD4Ann` | Yassine | La semaine prochaine, le café {cafe} risque de manquer de stock. | fin de D4 | 64 |
 | `twoD4AnnWord` | Yassine | Une rupture : il ne reste plus rien à vendre. | à la suite | 45 |
-| `twoD5Say` | gérant | Il ne reste presque rien pour la semaine. | début de D5, avec gérant | 41 |
+| `twoD5Say` | responsable | Il ne reste presque rien pour la semaine. | début de D5, avec responsable | 41 |
 | `twoD5SayNone` | Mouad | Ta réserve est presque vide dans ce café. | début de D5, personne | 41 |
 | `twoStockTitle` | écran | Rupture de stock | décision, titre | 16 |
 | `twoStockLendOpt` | écran | Prendre à côté | choix 1 | 14 |
@@ -214,17 +214,17 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoStockNoLend` | écran | L’autre café n’a pas assez de stock. | choix 1 grisé | 36 |
 | `twoStockNoCash` | écran | La caisse ne peut pas payer {x} DH. | choix 2 grisé | 35 |
 
-## 11. D6 : le gérant a décidé
+## 11. D6 : le responsable a décidé
 
 | clé | qui parle | texte | quand | car. |
 |---|---|---|---|---|
-| `twoD5AnnCareful` | gérant | La semaine prochaine, je commanderai moins. Mieux vaut être prudent. | fin de D5, prudent | 68 |
-| `twoD5AnnSell` | gérant | La semaine prochaine, j’ai une idée d’offre. Ça va attirer. | fin de D5, vendeur | 59 |
-| `twoD5AnnThrift` | gérant | La semaine prochaine, je vais réduire une dépense. | fin de D5, économe | 50 |
+| `twoD5AnnCareful` | responsable | La semaine prochaine, je commanderai moins. Mieux vaut être prudent. | fin de D5, prudent | 68 |
+| `twoD5AnnSell` | responsable | La semaine prochaine, j’ai une idée d’offre. Ça va attirer. | fin de D5, vendeur | 59 |
+| `twoD5AnnThrift` | responsable | La semaine prochaine, je vais réduire une dépense. | fin de D5, économe | 50 |
 | `twoD5AnnNone` | Yassine | Personne ne décide là-bas. Passe voir la semaine prochaine. | fin de D5, personne | 59 |
-| `twoD6Careful` | gérant | J’ai réduit la commande de {x} DH. | début de D6, prudent | 34 |
-| `twoD6Sell` | gérant | J’ai lancé le deuxième verre moins cher. | début de D6, vendeur | 40 |
-| `twoD6Thrift` | gérant | J’ai coupé une lampe et la télé : {x} DH gagnés. | début de D6, économe | 48 |
+| `twoD6Careful` | responsable | J’ai réduit la commande de {x} DH. | début de D6, prudent | 34 |
+| `twoD6Sell` | responsable | J’ai lancé le deuxième verre moins cher. | début de D6, vendeur | 40 |
+| `twoD6Thrift` | responsable | J’ai coupé une lampe et la télé : {x} DH gagnés. | début de D6, économe | 48 |
 | `twoD6None` | Mouad | L’après-midi, des gens ont trouvé le rideau baissé. | début de D6, personne | 51 |
 | `twoD6Title` | écran | Sa décision | décision, titre | 11 |
 | `twoD6KeepOpt` | écran | Garder | choix 1 | 6 |
@@ -233,8 +233,8 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoD6UndoCost` | écran | Gratuit cette première fois | coût | 27 |
 | `twoD6Plan` | écran | Prévu : ce café, {a} à {b} DH | prévu, chaque choix | 29 |
 | `twoD6Free` | Yassine | La première fois, défaire ne coûte rien. | avant le choix | 40 |
-| `twoD6KeepSay` | gérant | Merci de me faire confiance. | après « Garder » | 28 |
-| `twoD6UndoSay` | gérant | Compris. Je remets comme avant. | après « Défaire » | 31 |
+| `twoD6KeepSay` | responsable | Merci de me faire confiance. | après « Garder » | 28 |
+| `twoD6UndoSay` | responsable | Compris. Je remets comme avant. | après « Défaire » | 31 |
 
 ## 12. D7 à D10
 
@@ -265,7 +265,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoSellSay` | Mouad | Marché conclu. {prix} DH, les voilà. | après « Vendre » | 36 |
 | `twoKeepSay` | Mouad | Très bien. Je te souhaite de le faire tourner. | après « Garder » | 46 |
 | `twoCloseSay` | Khalti Fatima | Fermer une porte, ce n’est pas tout perdre. | après « Fermer » | 43 |
-| `twoCloseNom` | {nom} | Je reviens avec vous à l’autre café, chef ? | si le gérant était {nom} | 43 |
+| `twoCloseNom` | {nom} | Je reviens avec vous à l’autre café, chef ? | si le responsable était {nom} | 43 |
 | `twoD9Ann` | Yassine | La semaine prochaine, c’est le bilan. | fin de D9 | 37 |
 | `twoD10Scene` | Yassine | Dix semaines. Posons les deux colonnes. | début de D10 | 39 |
 
@@ -282,7 +282,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoColHalf` | écran | Moitié avec toi | sous les deux colonnes | 15 |
 | `twoColClosed` | écran | Fermé | colonne d’un café fermé | 5 |
 | `twoColSold` | écran | Vendu | colonne d’un café vendu | 5 |
-| `twoAccManager` | écran | − Gérant | nouvelle ligne | 8 |
+| `twoAccManager` | écran | − Responsable | nouvelle ligne | 8 |
 | `twoAccDue` | écran | − Échéance banque | colonne 1, crédit en cours | 17 |
 | `twoAccDueDone` | écran | Crédit soldé | colonne 1, dernière échéance payée | 12 |
 | `twoAccTotalHelp` | Yassine | Café 1 plus café 2 : c’est ta caisse. | premier bilan | 37 |
@@ -331,7 +331,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoErrBoth` | écran | Fais tes deux choix pour continuer. | bouton de fin de semaine, choix manquant | 35 |
 | `twoErrCash` | écran | La caisse ne peut pas payer {x} DH. | tout choix grisé | 35 |
 | `twoErrWage` | Yassine | La caisse sera juste pour la paie de {paie} DH. | annonce, une semaine avant | 47 |
-| `twoErrWageGone` | gérant | Sans paie assurée, je préfère m’arrêter. Bonne continuation. | semaine suivante, caisse insuffisante | 60 |
+| `twoErrWageGone` | responsable | Sans paie assurée, je préfère m’arrêter. Bonne continuation. | semaine suivante, caisse insuffisante | 60 |
 | `twoErrRisk` | Yassine | Il manquera peut-être {x} DH pour les charges. | annonce, avant de valider | 46 |
 | `twoErrDue` | M. Bennis | Il manque {x} DH pour l’échéance de cette semaine. | crédit en cours | 50 |
 | `twoErrDueSafe` | M. Bennis | Rien ne sera saisi aujourd’hui. Vous avez la semaine. | à la suite | 53 |
@@ -340,9 +340,9 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 | `twoErrHelpOwed` | Khalti Fatima | Tu me dois encore. Cette fois, je donne {x} DH. | plafond de confiance atteint en partie | 47 |
 | `twoErrHelpNo` | Khalti Fatima | Je ne peux pas plus. Parlons de fermer un café. | plus d’aide de famille | 47 |
 | `twoErrLoanAcc` | écran | Prêt de Khalti : {x} DH, sans frais | compte | 35 |
-| `twoErrNomLeave` | {nom} | Chef, je cherche ailleurs. Je reste encore une semaine. | moral bas, gérant {nom} | 55 |
-| `twoErrNomGone` | écran | {nom} est parti du café {cafe}. Choisis un gérant. | semaine suivante, employé homme | 50 |
-| `twoErrNomGoneF` | écran | {nom} est partie du café {cafe}. Choisis un gérant. | semaine suivante, employée | 51 |
+| `twoErrNomLeave` | {nom} | Chef, je cherche ailleurs. Je reste encore une semaine. | moral bas, responsable {nom} | 55 |
+| `twoErrNomGone` | écran | {nom} est parti du café {cafe}. Choisis un responsable. | semaine suivante, employé homme | 50 |
+| `twoErrNomGoneF` | écran | {nom} est partie du café {cafe}. Choisis un responsable. | semaine suivante, employée | 51 |
 | `twoErrSave` | écran | Partie non enregistrée sur ce téléphone. | stockage indisponible | 40 |
 
 ## 16. Variantes : employé, crédit
@@ -351,7 +351,7 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 |---|---|---|---|---|
 | `twoVarNomOpen` | {nom} | Deux cafés, chef ? Je suis là si vous voulez. | ouverture, avec employé | 45 |
 | `twoVarAloneOpen` | Mouad | Deux cafés et deux bras ? Il te faudra du monde. | ouverture, sans employé | 48 |
-| `twoVarNomHere` | {nom} | Allez-y tranquille, chef. Je connais nos habitués. | tu es ailleurs, {nom} gérant | 50 |
+| `twoVarNomHere` | {nom} | Allez-y tranquille, chef. Je connais nos habitués. | tu es ailleurs, {nom} responsable | 50 |
 | `twoVarAloneHere` | Yassine | Sans aide, là où tu n’es pas : recrue ou fermeture. | première semaine, sans employé | 51 |
 | `twoVarNomStay` | {nom} | Ici, ça roule, chef. L’autre café, comment ça va ? | {nom} reste au café 1 | 50 |
 | `twoVarDueOpen` | Yassine | Le crédit court encore : {echeance} DH par semaine, café 1. | ouverture, crédit en cours | 59 |
@@ -373,20 +373,20 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 ## Doutes (à faire relire par un Casablancais)
 
 - « Pas-de-porte » : mot courant à Casa, ou dit-on « le sarout » (la clé) ?
-- « Gérant » (question 14 du cahier) ou « responsable » ?
+- « Responsable » (question 14 du cahier) ou « responsable » ?
 - « Kiosque » à la gare de Casa-Port (question 13) : crédible, et autorisé à cet endroit ?
 - « Derb Ghallef. On compte chaque dirham. » et « Maârif. Matins pressés, après-midi bavards. » : justes, sans cliché ?
 - « Le rideau baissé », « Marché conclu », « Ici, ça roule », « soldé » : oral naturel et compris ?
 - « Voisin de deux quartiers » : Mouad peut-il encore dire « voisin » ? « User tes chaussures » : se dit ?
 - « Crédit limité » : on dit peut-être plutôt « le carnet » pour le crédit aux clients.
-- « Deuxième verre moins cher », « une lampe et la télé » : décisions crédibles d’un gérant ?
+- « Deuxième verre moins cher », « une lampe et la télé » : décisions crédibles d’un responsable ?
 - Hajj Larbi bienveillant envers un voisin qui grandit : cohérent avec son rôle de concurrent ?
 - « Chef » adressé à une héroïne (question ouverte depuis 3b).
 
 ## À trancher (le cahier ne le dit pas)
 
 - **Manières** : qui a laquelle ? L’employé, la recrue, chacun selon son prénom, ou tirée au sort ?
-- **Paie du gérant** : la ligne « − Gérant » s’ajoute-t-elle à « − Salaire » ? `{nom}` gérant quitte-t-il le café 1 ?
+- **Paie du responsable** : la ligne « − Responsable » s’ajoute-t-elle à « − Salaire » ? `{nom}` responsable quitte-t-il le café 1 ?
 - **Règle écrite** : une règle parmi trois (écrit ainsi) ou un réglage pour chacune ?
 - **« Ta part »** : sous le total, ou dans la colonne du café 1 ? Le texte réutilise `prtAccPart` sans le placer.
 - **Total = caisse** : pas-de-porte, matériel et avance ne sont dans aucune colonne hebdomadaire. À montrer à part.
@@ -395,8 +395,8 @@ Variables : `{a}`, `{b}` = bas et haut d’une fourchette ; `{porte}`, `{materie
 - **Offre de Mouad** : un épicier a-t-il de quoi reprendre un café ? Si les deux gagnent, l’offre a-t-elle lieu ?
 - **Renoncer** après la semaine à blanc : le chapitre finit-il, ou peut-on revenir (écrit : `twoEndGiveUp`) ?
 - **Caisse insuffisante** : « Mettre de côté » suppose des semaines d’attente non décrites au cahier.
-- **Défaire** en D6 : seule décision du gérant du chapitre, ou d’autres plus tard, avec un coût ?
-- **Échecs** (paie, plafond de la famille, départ du gérant) : textes écrits par prudence, règles à confirmer.
+- **Défaire** en D6 : seule décision du responsable du chapitre, ou d’autres plus tard, avec un coût ?
+- **Échecs** (paie, plafond de la famille, départ du responsable) : textes écrits par prudence, règles à confirmer.
 
 ## Compte
 
