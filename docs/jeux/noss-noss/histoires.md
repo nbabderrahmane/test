@@ -86,6 +86,15 @@ L'international reste la V2.
 
 **Tests exigés** : caisse + stock + pertes = recalcul, au dirham ; coût d'une tasse = prix payé réel ; péremption à la date écrite ; commande à blanc sans sortie ; paiement à trente jours retiré à la bonne semaine, sans frais ; événements annoncés ; fin ; 320 px ; vieille sauvegarde de fin d'histoire 10.
 
+**Précisions histoire 11 (après les textes)** :
+- Paiement à trente jours : offert en G4, payé en G8, avant le bilan ; sans frais.
+- Plafond « trois semaines de ventes dans le stock » : mesuré sur les ventes prévues de la semaine qui vient. Le « gros du mois » le dépasse d'office la première semaine : c'est son défaut, dit sur sa fiche ; il ne tient le but qu'avec le dépôt partagé ou le stock gardé chez le grossiste.
+- Baisse de 0,40 DH : en moyenne sur les huit semaines. Le chemin se change chaque semaine, sans frais.
+- Durées de garde : lait 1 semaine, grains 6 semaines, sucre et gobelets sans limite. Contenances : sac de grains 10 kg, carton de lait 12 litres.
+- « Cadenas faible » : seulement si le stock est au dépôt loué ; sinon G7 est une casse à la livraison, annoncée par un carton abîmé en G6.
+- « Annuler » après l'essai à blanc : on reste en petites commandes, l'offre revient chaque semaine.
+- Choix des événements proposés par le rédacteur : acceptés.
+
 **Questions au propriétaire** : 17. Derb Omar pour le gros : le bon endroit ? 18. Payer le fournisseur à trente jours, ça se fait pour un petit café ?
 
 ## Histoire 12 — « La franchise » (cahier)
