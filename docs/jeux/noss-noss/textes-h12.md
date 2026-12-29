@@ -4,7 +4,7 @@
 
 Conventions de 4a et 4b : « écran » = interface ; `{nom}` = Imane, Hamza ou Si Driss ; « car. » = caractères, variables non remplacées. `…Opt` = titre d’un choix, `…Cost` et `…Plan` = ses sous-lignes. M. Bennis vouvoie. « responsable » pour un salarié qui tient un café ; un franchisé n’est ni salarié ni responsable.
 
-Personnages nouveaux : Anas (le cousin de Mohammedia, distinct de Yassine), Si Kamal (le commerçant), Nadia (l’ancienne employée).
+Personnages nouveaux : Anas (le cousin de Rabat, distinct de Yassine), Si Kamal (le commerçant), Nadia (l’ancienne employée).
 
 ## Variables
 
@@ -12,7 +12,8 @@ Personnages nouveaux : Anas (le cousin de Mohammedia, distinct de Yassine), Si K
 |---|---|
 | `{enseigne}` | nom de la marque choisi à l’histoire 10 ; « Noss-Noss » par défaut (texte, pas un montant) |
 | `{prenom}` | franchisé concerné : Anas, Si Kamal ou Nadia |
-| `{ville}` | Mohammedia, Bouskoura ou Dar Bouazza |
+| `{ville}` | Rabat (Anas), Marrakech (Si Kamal) ou Tanger (Nadia) |
+| `{banlieue}` | F9 : Salé ou Témara (Anas), Tamansourt (Si Kamal), Gzenaya (Nadia) |
 | `{nom}` | ton employé : Imane, Hamza ou Si Driss |
 | `{objectif}` | DH : redevances à atteindre par semaine (le `{x}` du cahier) |
 | `{ouverture}` | DH : coût pour ouvrir toi-même |
@@ -37,7 +38,7 @@ Personnages nouveaux : Anas (le cousin de Mohammedia, distinct de Yassine), Si K
 |---|---|---|---|---|
 | `frnAnn2` | Yassine | La semaine prochaine, un cousin va t’appeler. | fin de la semaine A−2 | 45 |
 | `frnAnn2Why` | Yassine | Ton nom commence à circuler. C’est une valeur. | à la suite | 46 |
-| `frnAnn1Anas` | Anas | Ton café marche fort. J’ai une idée pour Mohammedia. | fin de la semaine A−1 | 52 |
+| `frnAnn1Anas` | Anas | Ton café marche fort. J’ai une idée pour Rabat. | fin de la semaine A−1 | 47 |
 | `frnAnn1Yas` | Yassine | La semaine prochaine, on calcule avant de dire oui. | à la suite | 51 |
 | `frnAnn1Word` | Yassine | On va parler de franchise. Je t’expliquerai. | à la suite | 44 |
 
@@ -46,7 +47,7 @@ Personnages nouveaux : Anas (le cousin de Mohammedia, distinct de Yassine), Si K
 | clé | qui parle | texte | où | car. |
 |---|---|---|---|---|
 | `frnOpenTitle` | écran | La franchise | titre | 12 |
-| `frnOpenAnas` | Anas | Je veux ouvrir un {enseigne} à Mohammedia. Tu veux bien ? | premier message | 57 |
+| `frnOpenAnas` | Anas | Je veux ouvrir un {enseigne} à Rabat. Tu veux bien ? | premier message | 52 |
 | `frnOpenProblem` | écran | Tu ne peux pas ouvrir et tenir tous les cafés. | problème | 46 |
 | `frnOpenWord` | Yassine | Franchisé : quelqu’un qui ouvre à ton nom, avec son argent. | à la suite | 59 |
 | `frnOpenFee` | Yassine | Redevance : ce qu’on te paie chaque semaine pour ton nom. | à la suite | 57 |
@@ -113,7 +114,7 @@ Titre de choix, coût d’entrée, redevance, prévision, limite.
 
 ## 5. Fiches des trois candidats
 
-Un à la fois. `{ville}` = ville proposée à ce candidat (le cousin : Mohammedia).
+Un à la fois. `{ville}` = ville proposée à ce candidat (Anas : Rabat, Si Kamal : Marrakech, Nadia : Tanger).
 
 | clé | qui parle | texte | où | car. |
 |---|---|---|---|---|
@@ -142,15 +143,17 @@ Un à la fois. `{ville}` = ville proposée à ce candidat (le cousin : Mohammedi
 
 ## 6. Fiches des trois villes
 
+Les clés gardent leur ancien nom : `Moh` = Rabat, `Bou` = Marrakech, `Dar` = Tanger.
+
 | clé | qui parle | texte | où | car. |
 |---|---|---|---|---|
 | `frnCityTitle` | écran | La ville | titre | 8 |
-| `frnCityMohOpt` | écran | Mohammedia | ville 1, titre | 10 |
-| `frnCityMohSub` | écran | Au bord de mer. Gare et usines : matins actifs. | ville 1, sous-ligne | 47 |
-| `frnCityBouOpt` | écran | Bouskoura | ville 2, titre | 9 |
-| `frnCityBouSub` | écran | Résidences et bureaux. Plus calme le soir. | ville 2, sous-ligne | 42 |
-| `frnCityDarOpt` | écran | Dar Bouazza | ville 3, titre | 11 |
-| `frnCityDarSub` | écran | Près de la plage. Du monde surtout l’été. | ville 3, sous-ligne | 41 |
+| `frnCityMohOpt` | écran | Rabat | ville 1, titre | 5 |
+| `frnCityMohSub` | écran | Bureaux et étudiants. Matins pressés, août calme. | ville 1, sous-ligne | 49 |
+| `frnCityBouOpt` | écran | Marrakech | ville 2, titre | 9 |
+| `frnCityBouSub` | écran | Habitants et touristes. L’été, on sort le soir. | ville 2, sous-ligne | 47 |
+| `frnCityDarOpt` | écran | Tanger | ville 3, titre | 6 |
+| `frnCityDarSub` | écran | Port et usines. L’été, les soirées sont longues. | ville 3, sous-ligne | 48 |
 | `frnCityPlan` | écran | Prévu : ses ventes entre {a} et {b} DH | chaque ville, par semaine | 38 |
 | `frnCityRent` | écran | Son loyer : {loyer} DH par semaine | chaque ville | 34 |
 | `frnCitySarout` | écran | Son sarout (pas-de-porte) : {porte} DH | chaque ville | 38 |
@@ -284,7 +287,7 @@ F2, F4, F5, F7, F9, F11 et F12 suivent le cahier. Chaque événement est annonc�
 | `frnF7Ann` | Yassine | La semaine prochaine, rien de neuf. Tiens ton rythme. | fin de F7 | 53 |
 | `frnF8Scene` | Yassine | Semaine calme. Regarde chaque café, un par un. | début de F8 | 46 |
 | `frnF8Ann` | {prenom} | La semaine prochaine, je passe. J’ai une demande. | fin de F8 | 49 |
-| `frnF9Say` | {prenom} | Je voudrais ouvrir un deuxième point. Tu es d’accord ? | début de F9 | 54 |
+| `frnF9Say` | {prenom} | Je voudrais un deuxième point à {banlieue}. D’accord ? | début de F9 | 54 |
 | `frnF9Word` | Yassine | Un deuxième point : son deuxième café à ton nom. | à la suite | 48 |
 | `frnF9Title` | écran | Un deuxième point | décision, titre | 17 |
 | `frnF9YesOpt` | écran | Accepter | choix 1 | 8 |
@@ -397,15 +400,15 @@ Les prêts de famille sont toujours sans frais ni intérêt. La reprise d’une 
 | `frnBackTitle` | écran | Avant de reprendre | titre, vieille sauvegarde | 18 |
 | `frnBackCafe` | Yassine | Tes cafés tournent et ta centrale est en place. | résumé 1 | 47 |
 | `frnBackKeep` | écran | Ta caisse et ta fiche recette sont là. | résumé 2 | 38 |
-| `frnBackNews` | Anas | J’ai une idée pour Mohammedia. On en parle ? | résumé 3 | 44 |
+| `frnBackNews` | Anas | J’ai une idée pour Rabat. On en parle ? | résumé 3 | 39 |
 | `frnBackBtn` | écran | Voir la suite | bouton | 13 |
 
 ## Doutes (à faire relire par un Casablancais)
 
 - « Franchisé », « franchise », « redevance », « droit d’entrée » (question 20) : compris avec une phrase d’explication ?
 - Anas, Si Kamal, Nadia : prénoms et « Si » justes, sans cliché ni personne connue ?
-- Les trois villes (question 19) : « gare et usines », « résidences et bureaux », « plage, l’été » sont-ils justes et neutres ?
-- « Sarout (pas-de-porte) » : orthographe voulue ; se paie-t-il vraiment dans ces trois villes ?
+- Les trois villes : « août calme » à Rabat, « l’été, on sort le soir » à Marrakech, « soirées longues » à Tanger : justes ?
+- « Sarout (pas-de-porte) » : orthographe voulue ; se paie-t-il vraiment à Rabat, Marrakech et Tanger ?
 - « Enseigne », « reprendre l’enseigne », « point » (de vente) : dit-on cela à l’oral ?
 - « Noss-noss » dans `frnF2Say` : boisson et marque, pas de confusion ?
 - « Sans rancune », « coup de main », « fais honneur à ton nom » : oral naturel à Casa ?
@@ -417,7 +420,7 @@ Les prêts de famille sont toujours sans frais ni intérêt. La reprise d’une 
 ## À trancher (le cahier ne le dit pas)
 
 - **Nom de la marque** : le cahier dit « un Noss-Noss », l’histoire 10 fait choisir une enseigne. Écrit `{enseigne}`.
-- **Candidat et ville** : seul Anas est lié à une ville. Les deux autres : ville choisie par le joueur ou imposée ?
+- **Candidat et ville** (tranché le 30 décembre) : Anas à Rabat, Si Kamal à Marrakech, Nadia à Tanger.
 - **Contrat** : un par franchisé ou un seul pour tous ? Écrit : un par franchisé.
 - **Droit d’entrée du contrat à somme fixe** : non précisé ; `{entreeFixe}` peut valoir 0.
 - **Calcul « peu d’argent »** : la dépense du côté franchise est écrite comme la formation.
@@ -432,4 +435,4 @@ Les prêts de famille sont toujours sans frais ni intérêt. La reprise d’une 
 
 ## Compte
 
-**297 textes, 1626 mots.** Plus de 70 caractères : 0. Boutons et titres de choix : 22 au plus. Titres d’écran : 20 au plus.
+**297 textes, 1623 mots.** Plus de 70 caractères : 0. Boutons et titres de choix : 22 au plus. Titres d’écran : 20 au plus.
