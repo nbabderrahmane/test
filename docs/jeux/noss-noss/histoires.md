@@ -104,6 +104,8 @@ L'international reste la V2.
 - « Annuler » après l'essai à blanc : on reste en petites commandes, l'offre revient chaque semaine.
 - Choix des événements proposés par le rédacteur : acceptés.
 
+**Décision du propriétaire (lait, 30 décembre)** : au début, on va acheter soi-même, donc on ouvre plus tard et on rate le début de la matinée ; sinon on prévoit des livraisons. Dans l'histoire 11, c'est un levier de plus pour chaque produit frais : « Aller chercher » (rien à prévoir, tu ouvres plus tard : les clients du matin perdus sont chiffrés) ou « Livraison prévue » (tu ouvres à l'heure, mais la quantité se commande d'avance : trop = perdu, pas assez = rupture). L'histoire 11 s'ouvre sur ce constat de Yassine : « Tu perds une heure de vente chaque matin à faire les courses. » À reprendre plus tard dans les histoires 1 à 3 si le temps le permet (les courses du matin retardent l'ouverture).
+
 **Questions au propriétaire** : 17. Derb Omar pour le gros : le bon endroit ? 18. Payer le fournisseur à trente jours, ça se fait pour un petit café ?
 
 ## Histoire 12 — « La franchise » (cahier)
