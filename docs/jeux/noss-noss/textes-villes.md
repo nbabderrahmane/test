@@ -12,7 +12,7 @@ Conventions de `textes-h12.md` : « écran » = interface ; « car. » = caract�
 | `ctyRbtWho` | écran | Fonctionnaires et étudiants. Ils viennent tôt, puis à midi. | fiche, portrait | 59 |
 | `ctyRbtHigh` | écran | Haute saison : De septembre à juin, les bureaux sont pleins. | fiche, saison | 60 |
 | `ctyRbtLow` | écran | Basse saison : En août, beaucoup partent. C’est plus calme. | fiche, saison | 59 |
-| `ctyRbtNear` | écran | À côté : Témara | fiche, ville voisine | 15 |
+| `ctyRbtNear` | écran | À côté : Salé, Témara | fiche, villes voisines | 21 |
 | `ctyRbtSay` | Salma | Bienvenue. Ici, sers vite : on a des horaires. | à l’ouverture | 46 |
 
 ## 2. Marrakech
@@ -45,7 +45,7 @@ Conventions de `textes-h12.md` : « écran » = interface ; « car. » = caract�
 | `ctyAgaWho` | écran | Habitants et vacanciers. Le matin et en fin de journée. | fiche, portrait | 55 |
 | `ctyAgaHigh` | écran | Haute saison : L’été et les vacances scolaires. | fiche, saison | 47 |
 | `ctyAgaLow` | écran | Basse saison : Entre les vacances, tu comptes sur les habitués. | fiche, saison | 63 |
-| `ctyAgaNear` | écran | À côté : Inezgane | fiche, ville voisine | 17 |
+| `ctyAgaNear` | écran | À côté : Taghazout | fiche, ville voisine | 18 |
 | `ctyAgaSay` | Lahcen | Marhba. Soigne les habitués, ils restent toute l’année. | à l’ouverture | 55 |
 
 ## 5. Fès

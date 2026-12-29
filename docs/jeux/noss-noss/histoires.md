@@ -145,9 +145,15 @@ L'international reste la V2.
 **Décision du propriétaire (villes, 30 décembre)** : Bouskoura, Mohammedia et Dar Bouazza sont le grand Casablanca, pas des extensions. Les extensions sont les autres villes : Rabat, Marrakech, Tanger, Agadir, Fès, puis Oujda, Settat, Laâyoune et Dakhla, chacune avec sa banlieue et ses petites villes voisines.
 Conséquences :
 - Histoires 9 et 13 (cafés tenus en propre) : les nouveaux emplacements sont dans le grand Casablanca (dont Bouskoura, Mohammedia, Dar Bouazza).
-- Histoire 12 (franchise) : Anas à Rabat, Si Kamal à Marrakech, Nadia à Tanger. Le second point de F9 est dans la banlieue de la ville du franchisé (Salé, Témara ; Tamansourt ; Gzenaya).
+- Histoire 12 (franchise) : Anas à Rabat, Si Kamal à Marrakech, Nadia à Tanger. Le second point de F9 est dans la banlieue de la ville du franchisé (Salé ; Tamansourt ; Gzenaya).
 - Histoires 14 et 15 : la carte du Maroc s'ouvre ville par ville : Agadir, Fès, puis Oujda, Settat, Laâyoune, Dakhla.
 - Après la Bourse, mode « Le Maroc » (rejouable, c'est le chemin vers les 10 h) : ouvrir chaque ville, sa banlieue et ses petites villes voisines, chacune avec sa clientèle, sa saison et ses prix. À écrire après la fin jouable.
+
+**Décision du propriétaire (zones des villes, 30 décembre)** : une ville se joue par zones.
+- Rabat : Rabat, Salé, Témara, Dar Essalam, Harhoura, Sala El Jadida, et Bouznika.
+- Agadir : Agadir et **Taghazout** (important : surf, touristes, saison propre), puis Inezgane.
+- Les autres villes : zones à valider par le propriétaire avant écriture (propositions dans `textes-villes.md`).
+Dans le mode « Le Maroc », chaque zone est un emplacement avec sa clientèle et sa saison ; la ville est « ouverte » quand trois zones gagnent leur vie.
 
 **Questions au propriétaire** : 19. Mohammedia, Bouskoura, Dar Bouazza : les bonnes villes pour un premier franchisé ? 20. « Franchisé », « redevance », « droit d'entrée » : mots compris, ou à expliquer davantage ?
 
