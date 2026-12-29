@@ -62,6 +62,15 @@ L'international reste la V2.
 
 **Tests exigés** : coût d'une tasse affiché = recalcul (dose × prix d'achat) ; marge par tasse × tasses = ligne du compte ; semaine à blanc sans effet en caisse ; fiche stricte : écart nul ; événements annoncés la semaine d'avant, non repliés ; enseigne au coût affiché ; fin ; 320 px ; vieille sauvegarde de fin d'histoire 9 ; un ou deux cafés (si le café 2 a été vendu : l'histoire se joue entre matin et soir du même café, dit en clair).
 
+**Précisions histoire 10 (après les textes)** :
+- But : six semaines sur huit avec l'écart sous 0,50 DH (pas forcément de suite) ; 4 étoiles dans chaque café à la fin, en moyenne des deux dernières semaines.
+- L'écart se mesure sur le produit travaillé cette semaine ; le bilan montre les quatre.
+- Contrôle : toi = gratuit mais tu n'es que dans un café ; le responsable = gratuit, mais il suit sa manière ; le client mystère = payé, coût écrit.
+- Le nom du café est repris tel quel ; on ne choisit que l'enseigne (dessin et couleur, toujours avec un symbole).
+- Un seul café sans employé : l'écart vient du matin (tu doses juste) contre le soir (tu es fatiguée, tu doses large). Dit par Yassine à l'ouverture.
+- « Dix centimes par tasse, c'est un loyer par an » : remplacé par le chiffre calculé avec les volumes du joueur (`brdCalcYear`).
+- Réponses de M2, M3, M7 et les trois enseignes proposées par le rédacteur : acceptées.
+
 **Questions au propriétaire** : 15. Quatre produits phares d'un café de quartier : noss-noss, thé à la menthe, jus d'orange, msemen : les bons ? 16. Un « journal de quartier » ou plutôt une page Instagram de Casa ?
 
 ## Histoire 11 — « La centrale » (cahier)
