@@ -253,3 +253,27 @@ Dans le mode « Le Maroc », chaque zone est un emplacement avec sa clientèle e
 - Repli sans associé (histoire 13 refusée) : accepté tel qu'écrit.
 
 **Questions au propriétaire** : 25. « Bourse de Casablanca » cité tel quel : d'accord ? 26. La fin : racheter Moon Coffee, bonne chute, ou trop ?
+
+## Mode « Le Maroc » (après la Bourse) — cahier
+
+**But du mode** : la durée longue (vers les 10 h), rejouable, sans nouvelle leçon : on applique ce qu'on a appris, ville après ville. Aucune mécanique nouvelle ; chaque ville change les chiffres et pose un seul problème local.
+
+**La carte** : Casablanca au centre, puis neuf villes. Ordre libre, mais chaque ville affiche avant d'y aller : distance, argent à prévoir, clientèle, saison, difficulté (1 à 3 tasses).
+
+**Une ville = des zones** (voir les décisions du propriétaire : Rabat 7 zones, Marrakech 5, Agadir 3 dont Taghazout ; les six autres dans `villes-zones.md`, à valider). Une ville est « ouverte » quand trois zones gagnent leur vie quatre semaines de suite.
+
+**Une zone = une partie courte de 6 à 8 semaines** (8 à 10 min) : choisir le format (kiosque, café, café-terrasse, franchise), le responsable, la fiche recette (celle de la marque ou adaptée), le prix. Deux décisions par semaine, toujours les mêmes : où va ton temps, quoi ajuster. Fourchette puis constat, comme partout.
+
+**Le problème local de chaque ville** (un seul, annoncé à l'arrivée) :
+- Rabat : clients de bureau, tout se joue de 7 h à 9 h et à midi ; vide le week-end. Harhoura : l'inverse.
+- Marrakech : touristes à Guéliz, Médina et Hivernage (prix hauts, saison forte, été mort) ; habitants à Targa et Tamansourt (prix bas, régulier).
+- Agadir / Taghazout : saison de surf, clientèle étrangère, demande de petit-déjeuner ; hors saison, il faut tenir.
+- Les six autres : à écrire d'après `villes-zones.md` validé.
+
+**Ce qui relie les villes** : la centrale livre plus loin (coût de livraison écrit), le tableau de bord de l'histoire 14 suit toutes les villes, le prix de l'action de l'histoire 15 réagit chaque trimestre.
+
+**Objectifs à rejouer** : trois médailles par ville (ouverte ; ouverte sans crédit ; toutes les zones à 4 étoiles). Partage sans spoiler : « J'ai ouvert Marrakech en 21 semaines ».
+
+**Durée visée** : 9 villes × 3 zones au moins × 8 à 10 min ≈ 3 h 30 à 4 h 30 pour tout ouvrir ; les médailles et les zones restantes (≈ 40 au total) mènent vers 8 à 10 h.
+
+**Tests exigés** : toute zone gagnable (robot attentif, graine fixée) ; aucune zone gagnée par le robot passif ; chiffres de chaque zone = constantes de sa fiche ; sauvegarde reprise au milieu d'une zone ; 320 px ; poids du jeu sous le plafond.
