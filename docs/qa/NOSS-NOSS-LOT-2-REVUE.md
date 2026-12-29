@@ -267,3 +267,26 @@ Décisions : tout accepté. Envoyé au codeur en cours (points 1–6, 7, 9, 11, 
 3. Chaîne à resserrer : joueur attentif entre 110 et 120 %.
 4. Lecture de « tenir dix semaines » acceptée.
 5. Plafond du test 10 porté à 800 Kio (dérogation du propriétaire : 1 Mo).
+
+## Revue Opus du lot 3d (f494e36) — 29 décembre
+
+Verdict : **livrable après corrections 1 à 5** (1 et 2 bloquants).
+
+1. **Bloquant** : un code collé peut exécuter du JavaScript (`emp`, `chn`, `prt`, `rep` non contrôlés par `mendGame`, insérés en HTML). Codes abîmés acceptés puis cassés (null, choix inconnu, caisse négative ou 1e30).
+2. **Bloquant** : « undefined » en reprenant une sauvegarde 3c en pleine chaîne (45 sur 66) : `depth` manquant.
+3. Le 3d n'a aucun enjeu : caisse 69 000 à 237 000 DH pour un seuil de 5 300 à 13 300 ; 1 500 DH domine toujours ; le test 306 règle la caisse à la main.
+4. Ralentissement de 7 % au moral bas jamais dit (chaîne et 3d) ; coût du refus d'augmentation et de l'effort non annoncé.
+5. Annonces repliées sous « + n messages » (semaine creuse, alerte fatigue).
+6. Tests 285–323 : 13 casses sur 16 inaperçues.
+7. Rendre le prêt peut faire rater la semaine sans rappel du seuil ; bilan faux.
+8. Choix trop lisibles (feuille de C1 à Soumaya, effort du soir à Soumaya, même plan de temps partout).
+9. Chaîne trop facile : attentif 117–133 %.
+10. Caisse vide : employé non payé sans message.
+11. Mineurs : « 0 DH », fin à 0 sur 6, phrase de P8, tirelire qui disparaît après le 3d, bilan qui dépasse de 12 px à 320×568.
+
+Juste : argent sur 850 000 semaines, semaine à blanc, prêt sans frais, copier/coller normal, corrections 3c 1–4, 6, 7, 9, 13. Durée estimée : ≈ 55 min en lecture rapide, ≈ 68 en lisant tout.
+
+### Décisions
+- Tout est accepté et envoyé au codeur, 1 et 2 d'abord.
+- Point 3, nouvelle règle du but : une semaine est « payée » si tu te verses au moins le niveau du milieu **et** si le café garde cette semaine-là sa part (20 % du reste moyen, affichée en dirhams). On juge le flux de la semaine, plus le stock de caisse. Niveaux 40 / 65 / 90 % du reste moyen : le niveau haut ne passe que les bonnes semaines, ce que la fourchette permet de lire. But : 6 semaines payées sur 8.
+- Point 10 : si la caisse ne couvre pas le salaire, il passe avant ta part, avec un message.
