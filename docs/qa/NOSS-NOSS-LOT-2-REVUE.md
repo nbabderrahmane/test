@@ -194,3 +194,25 @@ Durées mesurées par `duree.js` (robot / profil débutant, min) : rue 5/8 et 10
 - Textes écrits par le codeur, à relire : `empHeadE3/E4/E5`, `shopWon*`, `shopStreet*`, `ramWhy*`, etc.
 - Sur le choix de place, deux unités dans les prévus (clients servis / DH) : n'en garder qu'une.
 - Revue 3a, points 6, 7, 8, 9 (intérêt du mois de Ramadan).
+
+## Revue Opus du lot 3b (9d83537) — verdict : livrable après corrections
+
+Sans défaut : argent sur 30 000 semaines, corrections 3a confirmées sur 360 mois, 580 choix touchés sur 580, 834 écrans sans débordement.
+
+Défauts :
+1. **Bloquant** — « undefined » en titre et en bulle quand on laisse partir l'employé (E5) ; adieu et verdict jamais affichés.
+2. L'employé disparaît sans un mot à la fin du chapitre (reste en chute de 20 à 45 %).
+3. Équilibre réglé sur un café irréaliste (`atEmp`, équipé au jour 96) : sur de vrais parcours, tout candidat atteint le but sans réglage.
+4. Enchaîner les essais à moitié prix rapporte plus que garder.
+5. Les fiches promettent faux (Hamza « 60 % » : 25–31 % ; Si Driss « 30 % » : jusqu'à 98 % ; Imane n'apprend pas visiblement) — `EMP.queue` 0,3.
+6. Place, caisse, maladie, offre : même réponse gagnante 20 fois sur 20.
+7. Le moral pèse peu, parfois à l'envers.
+8. « Continuer seule » n'est pas un choix.
+9. La fourchette en DH ne contient le constaté que 67 à 85 % du temps.
+10. Coût caché de l'idée d'Hamza (110 DH repris chaque semaine).
+11. Sauvegarde 3a sur un bilan après le mois : le chapitre ne s'ouvre pas.
+12. Moyennes de fin qui ne tombent pas juste ; code mort.
+Tests : 8 casses sur 20 inaperçues.
+**Durée** : le profil débutant de `duree.js` (93 min) est un plafond, pas une mesure honnête (120 mots/min, toutes les feuilles rouvertes, lecture comptée en plus). Estimation Opus : ≈ 63 min en lisant tout, ≈ 44 min en diagonale. 3a + 3b ajoutent 13 à 20 min : l'heure en plus n'est pas atteinte.
+
+Décisions : tout accepté. Tout de suite (codeur en cours) : 1, 2, 4, 10, 11, 12 ; 3, 5 et 9 avec le recalage `EMP` déjà demandé ; profil débutant de `duree.js` refait (200 mots/min, feuilles évidentes non rouvertes, lecture non comptée deux fois). Passe suivante : 6, 7, 8 et les tests manquants. On n'annonce plus que la durée « lit en diagonale ».
