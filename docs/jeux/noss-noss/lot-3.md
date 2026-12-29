@@ -252,3 +252,29 @@ Chaque semaine, une seconde décision liée : *où mettre l'effort* (matin, midi
 **Questions au propriétaire** : 11. Un petit café obtient-il un crédit bancaire de 40 000 DH, ou passe-t-on plutôt par le microcrédit ou une daret ? 12. « M. Bennis » pour le banquier, ça va ?
 
 **Précisions 4a (après les textes)** : l'échéance est à la semaine, comme le loyer. « Attendre » dure six semaines, pas douze : la salle ouvre en B7. Échéance ratée : Khalti Fatima aide selon l'échelle de confiance déjà en place (jamais au-delà) ; au-delà, M. Bennis rallonge le crédit au coût affiché. Aucune pénalité cachée.
+
+## Séance 4b — « Un deuxième café » (cahier)
+
+**Notion** : deux cafés, ce n'est pas deux fois le même. Chacun a son compte ; l'un peut payer pour l'autre, et il faut le voir. Et tu ne peux pas être aux deux comptoirs : là où tu n'es pas, quelqu'un décide à ta place. **Une seule nouveauté** : le compte par café (deux colonnes, puis le total) ; le gérant en découle.
+
+**Ouverture** : après le crédit, Hajj Larbi signale un local qui se libère. But chiffré : *ouvrir un deuxième café et, au bout de dix semaines, que chacun des deux gagne sa vie seul (reste positif quatre semaines de suite dans les deux colonnes)*. Annoncé deux semaines avant par Yassine : « Un café qui perd se cache derrière un café qui gagne. »
+
+**Calcul de Yassine** : ce que coûte l'ouverture (pas-de-porte, matériel, quatre semaines de charges d'avance) contre la caisse ; « on n'ouvre pas avec l'argent des échéances ». Si le crédit court encore, l'échéance reste dans la colonne du premier café.
+
+**Trois emplacements** : les deux locaux non choisis au lot 2b, plus un kiosque à la gare de Casa-Port (petit loyer, gros passage le matin, vide le soir). Chacun le meilleur selon le premier café tenu (clientèles qui se complètent ou se mangent : annoncé en clair, « mêmes clients » / « autres clients »).
+
+**Essai sans perte** : une semaine « porte ouverte » dans le nouveau local, à blanc : on voit les deux colonnes se remplir avec la fourchette prévue, rien ne sort de la caisse ; on peut renoncer sans frais avant de signer.
+
+**Décisions par tour** : (1) où tu es cette semaine (café 1, café 2, moitié-moitié avec fatigue) : là où tu es, tes réglages s'appliquent ; ailleurs, le gérant applique sa manière (annoncée sur sa fiche : prudent, vendeur, économe) ; (2) qui est gérant du café où tu n'es pas : l'employé formé (moins cher, connaît la maison), une recrue de métier (plus chère, sûre), ou personne (fermé l'après-midi).
+
+**Semaines D1 à D10** : D1 ouverture, moitié des habitués seulement (annoncé) ; D3 le gérant demande une règle écrite (prix, crédit aux clients, casse) : trois règles à choisir, effet visible la semaine suivante ; D4 un café paie pour l'autre : Yassine montre les deux colonnes ; D5 rupture de stock dans un café, annoncée en D4 (prêter du stock de l'autre, acheter cher, tenir sans) ; D6 le gérant prend une décision à ta place, annoncée par sa manière (on peut garder ou défaire, sans perte la première fois) ; D8 semaine creuse dans un seul des deux (annoncée) ; D9 offre de reprise du café faible par Mouad (vendre, garder, fermer) ; D10 bilan.
+
+**Fin** : deux colonnes et le total sur dix semaines ; « celui qui gagne / celui qui coûte ». Phrase : « Deux cafés, c'est d'abord deux comptes. » Puis « Bientôt : une marque ».
+
+**Cibles du robot** : passif (toujours au café 1, personne en face) : le café 2 perd dans les trois emplacements ; attentif : but tenu partout ; chaque emplacement et chaque gérant le meilleur dans un cas, le pire dans un autre ; rester toujours au même café n'est jamais le meilleur choix ; le chapitre ajoute ≥ 12 min en lecture rapide.
+
+**Tests exigés** : colonne 1 + colonne 2 = total = caisse, au dirham, sur beaucoup de parties ; semaine à blanc sans sortie d'argent, renoncer sans frais ; la manière du gérant affichée = celle appliquée ; ta présence change le résultat du café où tu es ; rupture, creux, décision du gérant annoncés ; première décision du gérant défaisable sans perte ; vente du café faible au prix affiché ; écran de fin ; 320 px ; vieille sauvegarde de fin de 4a ; avec et sans employé, crédit en cours ou soldé.
+
+**Ce qu'on ne construit pas** : pas de troisième café, pas de franchise, pas de stock détaillé par produit dans le second café.
+
+**Questions au propriétaire** : 13. Un kiosque à Casa-Port, crédible ? Autre idée de petit emplacement à fort passage ? 14. « Gérant » : le mot juste, ou « responsable » ?
