@@ -142,6 +142,13 @@ L'international reste la V2.
 - Fautif en F2, F4, F9 : le candidat le moins suivi (le moins de temps reçu) ; à égalité, la graine. C'est donc lisible et évitable.
 - Semaines de liaison et réponses proposées par le rédacteur : acceptées. « Prêter son nom » remplacé par « Donner son enseigne ».
 
+**Décision du propriétaire (villes, 30 décembre)** : Bouskoura, Mohammedia et Dar Bouazza sont le grand Casablanca, pas des extensions. Les extensions sont les autres villes : Rabat, Marrakech, Tanger, Agadir, Fès, puis Oujda, Settat, Laâyoune et Dakhla, chacune avec sa banlieue et ses petites villes voisines.
+Conséquences :
+- Histoires 9 et 13 (cafés tenus en propre) : les nouveaux emplacements sont dans le grand Casablanca (dont Bouskoura, Mohammedia, Dar Bouazza).
+- Histoire 12 (franchise) : Anas à Rabat, Si Kamal à Marrakech, Nadia à Tanger. Le second point de F9 est dans la banlieue de la ville du franchisé (Salé, Témara ; Tamansourt ; Gzenaya).
+- Histoires 14 et 15 : la carte du Maroc s'ouvre ville par ville : Agadir, Fès, puis Oujda, Settat, Laâyoune, Dakhla.
+- Après la Bourse, mode « Le Maroc » (rejouable, c'est le chemin vers les 10 h) : ouvrir chaque ville, sa banlieue et ses petites villes voisines, chacune avec sa clientèle, sa saison et ses prix. À écrire après la fin jouable.
+
 **Questions au propriétaire** : 19. Mohammedia, Bouskoura, Dar Bouazza : les bonnes villes pour un premier franchisé ? 20. « Franchisé », « redevance », « droit d'entrée » : mots compris, ou à expliquer davantage ?
 
 ## Histoire 13 — « L'associé » (cahier)
