@@ -207,9 +207,9 @@ function playEmp(g, who, mode, seen, stop) {
     if (stop && stop()) break;
     if (step === 'list') E.apply(g, { type: 'emptake', v: who });
     else if (step === 'keep') E.apply(g, { type: 'emptake', v: 'keep' });
-    else if (step === 'gone') E.apply(g, { type: 'emptake', v: who === 'alone' ? 'alone' : 'list' });
+    else if (step === 'gone') E.apply(g, { type: 'emptake', v: who === 'alone' || !can(g, { type: 'emptake', v: 'list' }) || M_.left[who] ? 'alone' : 'list' });
     else {
-      if (step === 'week' && mode === 'attentif' && M_.who) empBest(g);
+      if (step === 'week' && mode === 'attentif') empBest(g);
       E.apply(g, { type: 'empgo' });
       if (seen && step === 'week') seen(g);
     }
@@ -252,10 +252,12 @@ function chnBestAnswer(g) {
 }
 function chnBestEffort(g, answer) {
   E.apply(g, { type: 'chnset', k: 'answer', v: answer });
-  for (const k of ['effort', 'hike']) {
-    if (!E.isLegal(g, { type: 'chnset', k, v: E.CHN_VALUES[k][0] })) continue;
+  for (const k of ['offer', 'depth', 'effort', 'hike', 'copy', 'slate']) {
+    if (k === 'offer' && g.shop.emp.mood > 2) continue;   // nothing to answer to a helper who is fine
+    const open = E.CHN_VALUES[k].filter(v => v !== 'go' && E.isLegal(g, { type: 'chnset', k, v }));
+    if (!open.length) continue;
     const w = v => { const t = E.chnSaid(g, k, v); return t.left + 40 * t.n; };
-    E.apply(g, { type: 'chnset', k, v: E.CHN_VALUES[k].reduce((a, b) => w(b) > w(a) ? b : a) });
+    E.apply(g, { type: 'chnset', k, v: open.reduce((a, b) => w(b) > w(a) ? b : a) });
   }
 }
 // mode: 'passif' touches nothing; 'attentif' follows the forecasts; an answer holds it; 'twice' changes it twice
@@ -264,6 +266,7 @@ function playChn(g, mode) {
   let held = E.CHN_VALUES.answer.includes(mode) ? mode : '';
   for (let n = 0; n < 40 && g.shop && g.shop.chn && g.shop.chn.step !== 'end'; n++) {
     const C = g.shop.chn;
+    if (C.step === 'day' && mode !== 'passif' && C.day.i < 3) { E.apply(g, { type: 'chnserve', v: E.CHN_GUESTS[E.chnDayGuests(g)[C.day.i]] }); continue; }
     if (C.step === 'week' && mode !== 'passif') {
       if (!held) held = chnBestAnswer(g);
       const other = E.CHN_VALUES.answer.filter(v => v !== held)[0];
@@ -282,7 +285,51 @@ function chnMeasure(id, who, mode, games = 50) {
   const rs = Array.from({ length: games }, (_, i) => chnOne(i, id, who, mode)), m = k => Math.round(median(rs.map(r => r[k])));
   return { kept: m('kept'), during: m('during'), missed: m('missed'), end: m('end'), a: rs[0].a, left: m('left') };
 }
-module.exports = { atChn, playChn, chnMeasure, game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
+// ---- your own share (lot 3d) ----------------------------------------------------------------------
+const prtCache = {};
+// the café on the screen that opens the chapter, after the chain played by somebody who follows the forecasts
+function atPrt(i, id, who = 'imane', cash) {
+  const key = [i, id, who].join();
+  if (!prtCache[key]) {
+    const g = playChn(atChn(i, id, who), 'attentif');
+    for (let n = 0; n < 5 && g.phase === 'chn'; n++) E.apply(g, { type: 'chngo' });
+    prtCache[key] = JSON.stringify(g);
+  }
+  const g = JSON.parse(prtCache[key]);
+  if (cash !== undefined) { g.cash = cash; g.acc.cash0 = cash; }
+  return g;
+}
+// mode 'passif' takes 1 500 and looks at nothing; 'attentif' takes what keeps the till above the floor, rests in time
+// and accepts the raise; 'train' and 'counter' hold one use of the time
+function playPrt(g, mode, stop) {
+  for (let n = 0; n < 60 && g.shop && g.shop.prt && g.shop.prt.step !== 'end'; n++) {
+    const P = g.shop.prt, set = (k, v) => can(g, { type: 'prtset', k, v }) && E.apply(g, { type: 'prtset', k, v });
+    if (stop && stop()) break;
+    if (P.step === 'week') {
+      if (mode === 'passif') set('part', 1500);
+      else {
+        const safe = g.cash + E.prtRange(g, 'part', 1000).keep[0] >= E.prtFloor(g);
+        set('part', safe ? 1000 : 500);
+        set('time', mode === 'counter' ? 'counter' : mode === 'train' ? (P.trained < 3 ? 'train' : 'counter') : P.full >= 2 ? 'rest' : P.who && P.week <= 3 ? 'train' : 'counter');
+        set('raise', 'yes'); set('loan', 'keep');
+      }
+    }
+    E.apply(g, { type: 'prtgo' });
+  }
+  return g;
+}
+function prtOne(i, id, who, mode, cash) {
+  const g = atPrt(i, id, who, cash), weeks = [];
+  playPrt(g, mode, () => { const P = g.shop.prt; if (P.step === 'rep' && P.rep.week > weeks.length) weeks.push(P.rep); return false; });
+  const P = g.shop.prt;
+  return { paid: P.paid, under: weeks.filter(w => w.under).length, total: P.total, till: g.cash, floor: E.prtFloor(g), margin: weeks.map(w => w.sales - w.goods), rest: P.past.reduce((a, b) => a + b, 0) / P.past.length };
+}
+function prtMeasure(id, who, mode, games = 20, cash) {
+  const rs = Array.from({ length: games }, (_, i) => prtOne(i, id, who, mode, cash)), m = k => Math.round(median(rs.map(r => r[k])));
+  return { paid: m('paid'), under: m('under'), total: m('total'), till: m('till'), floor: m('floor'), rest: m('rest'),
+    two: Math.round(median(rs.map(r => r.margin[0] + r.margin[1]))), eight: Math.round(median(rs.map(r => r.margin.reduce((a, b) => a + b, 0)))) };
+}
+module.exports = { atPrt, playPrt, prtMeasure, atChn, playChn, chnMeasure, game, measure, atRamadan, playMonth, monthOne, monthMeasure, machineGain, choices, PAIRS, atEmp, playEmp, empOne, empMeasure };
 
 if (require.main === module) {
   const games = +process.argv[2] || 50;
@@ -303,6 +350,12 @@ if (require.main === module) {
   }
   for (const id of Object.keys(E.SHOPS)) console.log(`${id.padEnd(12)} ` + ['price', 'quality', 'loyal', 'twice'].map(v => { const m = chnMeasure(id, 'imane', v, games); return `${v} ${m.left} (${m.kept} %)`; }).join('  '));
   if (process.argv[3] === 'chaine') process.exit(0);
+  console.log('ta part à toi : local, à deux ou seul, joueur, semaines payées, sous le seuil, versé, caisse / seuil, reste moyen, marge sur 2 / 8 semaines');
+  for (const id of Object.keys(E.SHOPS)) for (const who of ['imane', 'alone']) for (const mode of who === 'alone' ? ['passif', 'attentif'] : ['passif', 'attentif', 'counter', 'train']) {
+    const m = prtMeasure(id, who, mode, Math.min(games, 20));
+    console.log(`${id.padEnd(12)} ${who.padEnd(6)} ${mode.padEnd(9)} ${m.paid}  ${m.under}  ${m.total}  ${m.till} / ${m.floor}  ${m.rest}  ${m.two} / ${m.eight}`);
+  }
+  if (process.argv[3] === 'part') process.exit(0);
   console.log('local        joueur    ratées 2-8  caisse fin  gain semaines 4 / 8 / 12 / 14   rue   rejoint  sortis');
   for (const id of Object.keys(E.SHOPS)) for (const mode of ['passif', 'equipe', 'attentif']) {
     const m = measure(id, mode, games);

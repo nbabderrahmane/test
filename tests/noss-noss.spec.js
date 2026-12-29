@@ -2422,7 +2422,9 @@ test('85: no cost, no date, no demand: a debt left for 60 days stays the same an
     assert.ok(g.day >= 70);
   }
   const src = fs.readFileSync(FILE, 'utf8');
-  assert.ok(!/intérêt\b|échéance|relance/i.test(src.slice(src.indexOf('var TXT'), src.indexOf('/* ENGINE START */'))), 'no interest, no date, no reminder in the texts');
+  // chapter 3d says, about the loan taken back early, that there is no interest: that one line may name it
+  const words = src.slice(src.indexOf('var TXT'), src.indexOf('/* ENGINE START */')).replace('Aucun frais, aucun intérêt.', '');
+  assert.ok(!/intérêt\b|échéance|relance/i.test(words), 'no interest, no date, no reminder in the texts');
 });
 
 test('86: every reduced answer names somebody who is really not repaid', () => {
@@ -4600,6 +4602,8 @@ test('180: a player who buys everything as soon as he can never gets stuck, 150 
       }
       // and the chain across the street (lot 3c)
       for (let n = 0; n < 60 && g.phase === 'chn'; n++) { assert.ok(E.isLegal(g, { type: 'chngo' }), `game ${game}: stuck facing the chain`); E.apply(g, { type: 'chngo' }); assert.ok(g.cash >= 0, `game ${game}: ${g.cash}`); }
+      // and your own share (lot 3d)
+      for (let n = 0; n < 60 && g.phase === 'prt'; n++) { assert.ok(E.isLegal(g, { type: 'prtgo' }), `game ${game}: stuck on your own share`); E.apply(g, { type: 'prtgo' }); assert.ok(g.cash >= 0, `game ${game}: ${g.cash}`); }
     }
     if (!g.shop) { out++; assert.ok(E.legal(g).length, `game ${game}: back in the street with nothing to do`); }
   }
@@ -5344,7 +5348,7 @@ test('222: the morning crowd, the idea, the two sick days and the offer of Hajj 
     const after = await empState(page);
     assert.ok(['week', 'keep', 'gone', 'list', 'end'].includes(after.step), after.step);
     if (k === 'e5' && v === 'let') assert.equal(after.who, '', 'gone');
-    if (k === 'e5' && v === 'match') assert.equal(after.raise, 100);
+    if (k === 'e5' && v === 'match') assert.equal(after.raise, E.EMP.offer[who].pelvoux);
     await page.context().close();
   }
   // the place and the hours, and Driss who stays in the room
@@ -5410,7 +5414,7 @@ async function touchChapter(viewport, id, who) {
   assert.deepEqual([s.phase, s.shop.emp.step], ['chn', 'done']);
   await noHole(page, 'after the chapter');
   // the chain across the street comes next (lot 3c): played through, then the weeks again
-  await page.evaluate(() => { for (let n = 0; n < 60 && window.__game.state().phase === 'chn'; n++) window.__game.act({ type: 'chngo' }); });
+  await page.evaluate(() => { for (let n = 0; n < 60 && window.__game.state().phase === 'chn'; n++) window.__game.act({ type: 'chngo' }); for (let n = 0; n < 60 && window.__game.state().phase === 'prt'; n++) window.__game.act({ type: 'prtgo' }); });
   await page.reload(); await closeSheets(page);
   await tap(page, 'g:runweek'); await tap(page, 'wkend');
   assert.ok((await page.evaluate(() => window.__msgs.map(m => m.event))).every(e => ALLOWED_MESSAGES.includes(e)));
@@ -5608,7 +5612,8 @@ test('235: the week that follows the month has seven days, and the rent keeps it
     const g = ramAt('end', undefined, id, 30000);
     E.apply(g, { type: 'ramgo' });
     // straight back to the weeks: the next chapter is skipped here
-    for (let n = 0; n < 80 && (g.phase === 'emp' || g.phase === 'chn'); n++) {
+    for (let n = 0; n < 120 && (g.phase === 'emp' || g.phase === 'chn' || g.phase === 'prt'); n++) {
+      if (g.phase === 'prt') { E.apply(g, { type: 'prtgo' }); continue; }
       const s = g.shop.emp.step;
       E.apply(g, g.phase === 'chn' ? { type: 'chngo' } : s === 'list' ? { type: 'emptake', v: 'alone' } : s === 'keep' ? { type: 'emptake', v: 'keep' } : s === 'gone' ? { type: 'emptake', v: 'alone' } : { type: 'empgo' });
     }
@@ -6025,7 +6030,7 @@ test('266: every answer, effort and answer to the price rise is applied by touch
   }
 });
 
-test('267: changing the answer costs half of what was built, and is asked first', async () => {
+test('267: changing the answer loses what was built, and is asked first', async () => {
   const g = chnAt('week', 1);
   E.apply(g, { type: 'chnset', k: 'answer', v: 'quality' });
   for (let n = 0; n < 4; n++) E.apply(g, { type: 'chngo' });
@@ -6033,12 +6038,12 @@ test('267: changing the answer costs half of what was built, and is asked first'
   assert.ok(built > 0);
   const h = copyG(g);
   E.apply(h, { type: 'chnset', k: 'answer', v: 'loyal' });
-  assert.equal(h.shop.chn.acq, built / 2);
+  assert.equal(h.shop.chn.acq, 0);
   E.apply(h, { type: 'chnset', k: 'answer', v: 'quality' });
   assert.equal(h.shop.chn.acq, built, 'taken back before the week is played: nothing lost');
   const page = await openGame(VIEWPORTS[0], g);
-  await tap(page, 'csh:answer'); await chnText(page, 'chnAnswerNote'); await chnText(page, 'chnAnswerKeepOpt');
-  await tap(page, 'cs:answer:loyal'); await chnText(page, 'chnChangeWarn');
+  await tap(page, 'csh:answer'); await chnText(page, 'chnAnswerNote2'); await chnText(page, 'chnAnswerKeepOpt');
+  await tap(page, 'cs:answer:loyal'); await chnText(page, 'chnChangeWarn2');
   await tap(page, 'cno'); assert.equal((await chn(page)).answer, 'quality');
   await tap(page, 'cs:answer:loyal'); await tap(page, 'cyes:loyal'); assert.equal((await chn(page)).answer, 'loyal');
   await page.context().close();
@@ -6089,7 +6094,7 @@ test('271: the end screen puts before, during and after side by side, then the n
   const cells = await page.$$eval('#main .cmp tr', l => l.map(r => r.children.length));
   assert.deepEqual(cells, [4, 4, 4, 4]);
   await look(page, 'c-end'); await tap(page, 'cg'); await chnText(page, 'chnNextText'); await look(page, 'c-next');
-  await tap(page, 'cg'); assert.equal((await state(page)).phase, 'morning');
+  await tap(page, 'cg'); assert.equal((await state(page)).phase, 'prt');
   await page.context().close();
 });
 
@@ -6099,9 +6104,14 @@ test('272: the screens of the chapter fit at 320 and 390 px, every step of the e
     const see = async n => { await look(page, `c-${n}-${viewport.width}`); await shot(page, `c-${n}-${viewport.width}`); };
     await see('open'); await tap(page, 'cg'); await see('calc'); await tap(page, 'cg');
     for (let w = 1; w <= 8; w++) {
+      if ((await chn(page)).step === 'day') {
+        for (let i = 0; i < 3; i++) { await see(`day${w}-${i}`); await tap(page, 'cd:sit'); }
+        await see(`day${w}-sum`); await tap(page, 'cg');
+      }
       await see('w' + w);
-      for (const k of w >= 6 ? ['answer', 'effort', 'hike'] : ['answer', 'effort']) { await tap(page, 'csh:' + k); await see(`w${w}-${k}`); await tap(page, 'close'); }
+      for (const k of ['answer', 'effort'].concat(w >= 6 ? 'hike' : [], w === 3 ? 'offer' : [], w === 7 ? 'copy' : [], w === 8 ? 'slate' : [])) { await tap(page, 'csh:' + k); await see(`w${w}-${k}`); await tap(page, 'close'); }
       if (w === 1) await chnPick(page, 'answer', 'quality');
+      if (w >= 2) { if (w === 2) await chnPick(page, 'answer', 'quality'); await tap(page, 'csh:depth'); await see(`w${w}-depth`); await tap(page, 'close'); }
       await tap(page, 'cg'); await see('rep' + w);
       await tap(page, 'csh:acc'); await see('acc' + w); await tap(page, 'close');
       await tap(page, 'cg');
@@ -6135,7 +6145,7 @@ test('274: the money is exact every week and the till never goes below zero', ()
     const id = SHOPS[game % 3], g = chnAt('week', 1, id, ['imane', 'hamza', 'driss', undefined][game % 4], 1 + game % 5);
     if (game % 7 === 0) g.cash = random(300);
     for (let n = 0; n < 40 && g.shop && g.shop.chn && g.shop.chn.step !== 'done' && g.phase === 'chn'; n++) {
-      for (const k of ['answer', 'effort', 'hike']) if (random(3)) { const v = E.CHN_VALUES[k][random(3)]; E.apply(g, { type: 'chnset', k, v }); }
+      for (const k of ['answer', 'depth', 'offer', 'effort', 'hike', 'copy']) if (random(3)) { const v = E.CHN_VALUES[k][random(E.CHN_VALUES[k].length)]; E.apply(g, { type: 'chnset', k, v }); }
       const step = g.shop.chn.step, total = g.cash + g.shop.jar;
       E.apply(g, { type: 'chngo' });
       assert.ok(g.cash >= 0, `till ${g.cash}`);
@@ -6144,6 +6154,16 @@ test('274: the money is exact every week and the till never goes below zero', ()
         assert.equal(t.start, total);
         assert.equal(Math.round(t.end * 10), Math.round((t.start + t.sales - t.goods - t.other - t.paidRent - t.pay + t.cover) * 10), JSON.stringify(t));
         assert.equal(t.left, t.sales - t.goods - t.placeDh - t.pay - t.other);
+        // worked out again from the café of an ordinary week, not from the report
+        const C = g.shop.chn, B = C.base, id = SHOPS[game % 3], cups = Math.round(t.served * E.CHN.noss), second = t.copy && t.copy !== 'push' ? t.copy : '';
+        const cut = (t.answer === 'price' ? t.depth : 0) + (second === 'price' ? E.CHN.cut * E.CHN.half : 0);
+        assert.equal(t.sales, Math.round(t.served * B.p - cups * cut + (t.hike === 'raise' ? cups * E.CHN.raise : 0)), 'sales ' + JSON.stringify(t));
+        assert.equal(t.goods, Math.round(t.served * B.k * (t.hike === 'supplier' ? E.CHN.supplier : t.hike ? 1 + E.CHN.hike : 1)), 'goods');
+        const free = Math.floor(t.served * E.CHN.stamps[id] / (t.answer === 'loyal' ? E.CHN.freeAt[t.depth - 1] : 10) * (t.answer === 'loyal' ? 1 : second === 'loyal' ? E.CHN.half : 0));
+        const cost = (t.answer === 'quality' ? Math.round(E.CHN.quality[id] * E.CHN.grain[t.depth - 1]) : second === 'quality' ? Math.round(E.CHN.quality[id] * E.CHN.half) : 0) + Math.round(free * B.k)
+          + (t.copy === 'push' && t.answer ? E.CHN.pushCost[id] : 0) + (t.offer === 'bonus' ? E.CHN.offerBonus : 0) + (t.effort ? E.CHN.effortCost[t.effort] : 0);
+        assert.ok(t.other === cost || (t.other < cost && t.end < 100), `costs ${t.other} ${cost}`);
+        assert.ok(t.pay === (t.who ? B.pay : 0) || (t.pay < B.pay && g.cash < 1), 'pay ' + t.pay);
       }
     }
   }
@@ -6190,7 +6210,7 @@ test('276: letting the helper go with Hajj Larbi says the goodbye and the verdic
 
 test('277: the helper still works after the chapter: paid each week, and the sales show it', async () => {
   const g = chnAt('end');
-  for (let n = 0; n < 5 && g.phase === 'chn'; n++) E.apply(g, { type: 'chngo' });
+  for (let n = 0; n < 40 && (g.phase === 'chn' || g.phase === 'prt'); n++) E.apply(g, { type: g.phase === 'chn' ? 'chngo' : 'prtgo' });
   assert.equal(g.phase, 'morning');
   assert.equal(g.shop.emp.who, 'imane');
   const alone = copyG(g); alone.shop.emp.who = ''; alone.shop.chn.who = '';
@@ -6201,7 +6221,7 @@ test('277: the helper still works after the chapter: paid each week, and the sal
   assert.ok(t.help && t.help.pay > 0 && t.help.extra > 0, JSON.stringify(t.help));
   assert.equal(Math.round((t.left - alone.shop.rep.left) * 10), Math.round((t.help.extra - t.help.pay) * 10));
   const line = (await shown(page));
-  assert.ok(line.includes('Imane : ') && line.includes(String(t.help.pay)), line);
+  assert.ok(line.includes('Imane : ') && line.includes(en(t.help.pay).replace(/\s/g, ' ')), line);
   await look(page, 'e-after'); await page.context().close();
 });
 
@@ -6310,6 +6330,687 @@ test('284: a wrong candidate left alone earns less than nobody, in one local at 
   }
   console.log('     untouched and below nobody: ' + below.join(', '));
   assert.ok(below.length);
+});
+
+// ---- part A after lot 3c: more body to working as two and to the chain --------------------------
+const head_ = (table, key) => table[key].split('{')[0].replace(/\s+/g, ' ');
+const reads = async (page, table, key, name) => assert.ok((await shown(page)).includes(head_(table, key)), `${name || ''} ${key}`);
+const best_ = (g, k) => E.EMP_VALUES[k].filter(v => E.isLegal(g, { type: 'empset', k, v })).reduce((a, b) => E.empTry(g, E.calm(g), k, b).left > E.empTry(g, E.calm(g), k, a).left ? b : a);
+
+test('285: the queue, the rain and the school exit are announced, and the best place and hour change with them', async () => {
+  const picks = {};
+  for (const id of SHOPS) for (let week = 6; week <= 8; week++) {
+    const g = empAt('week', id, 'hamza', week), ev = E.empEvent(g, week);
+    assert.ok(ev, id + ' ' + week);
+    (picks[ev] = picks[ev] || new Set()).add(best_(g, 'place') + ' ' + best_(g, 'hours'));
+  }
+  assert.ok(new Set([].concat(...Object.values(picks).map(s => [...s]))).size >= 3, JSON.stringify(Object.entries(picks).map(([k, v]) => [k, [...v]])));
+  const g = empAt('week', 'pelvoux', 'hamza', 5), ev = E.empEvent(g, 6), Ev = ev && ev[0].toUpperCase() + ev.slice(1);
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'eg'); await reads(page, E.TXT.emp, 'empEv' + Ev + 'Ann'); await look(page, 'a-ann');
+  await tap(page, 'eg'); await reads(page, E.TXT.emp, 'empEv' + Ev);
+  await page.context().close();
+});
+
+test('286: a worn out helper (mood 2) serves less, and the screen says it', async () => {
+  const g = empAt('week', 'pelvoux', 'imane', 3), tired = copyG(g);
+  tired.shop.emp.mood = 2;
+  assert.ok(E.empTry(tired, E.calm(g)).served < 0.96 * E.empTry(g, E.calm(g)).served);
+  const page = await openGame(VIEWPORTS[0], tired);
+  assert.ok((await shown(page)).includes(E.TXT.emp.empTiredSlow.replace('{nom}', 'Imane')));
+  await look(page, 'a-tired'); await page.context().close();
+});
+
+test('287: a helper who left does not come back', async () => {
+  const g = weekOfOffer('imane');
+  E.apply(g, { type: 'empset', k: 'e5', v: 'let' }); E.apply(g, { type: 'empgo' }); E.apply(g, { type: 'empgo' });
+  assert.equal(g.shop.emp.step, 'gone');
+  E.apply(g, { type: 'emptake', v: 'list' });
+  assert.ok(!E.isLegal(g, { type: 'emptake', v: 'imane' }) && E.isLegal(g, { type: 'emptake', v: 'hamza' }));
+  const page = await openGame(VIEWPORTS[0], g);
+  assert.ok(await page.$('#main [data-a="esh:who:imane"][disabled]'));
+  await reads(page, E.TXT.emp, 'empGoneCard'); await look(page, 'a-gone'); await page.context().close();
+});
+
+function playAlone(id, pick, seed = 1) {
+  const g = empAt('week', id, undefined, 1, seed);
+  while (g.shop.emp.step !== 'end') {
+    if (g.shop.emp.step === 'week') E.apply(g, { type: 'empset', k: 'hours', v: pick(g) });
+    E.apply(g, { type: 'empgo' });
+  }
+  return g;
+}
+test('288: carrying on alone has its own goal, set with the hours, and its own end screen', async () => {
+  for (const id of SHOPS) for (let seed = 1; seed <= 3; seed++) {
+    const good = playAlone(id, g => best_(g, 'hours'), seed).shop.emp.alone, idle = playAlone(id, () => 'same', seed).shop.emp.alone, late = playAlone(id, () => 'late', seed).shop.emp.alone;
+    assert.ok(!good.down && good.up >= E.EMP.alone.up, `${id} attentive ${JSON.stringify(good)}`);
+    assert.ok(idle.up < E.EMP.alone.up, `${id} idle ${JSON.stringify(idle)}`);
+    assert.ok(late.down > 0, `${id} always late ${JSON.stringify(late)}`);
+  }
+  const page = await openGame(VIEWPORTS[0], empAt('week', 'pelvoux', undefined, 2));
+  await reads(page, E.TXT.emp, 'empSoloGoal');
+  await tap(page, 'esh:d:hours'); await tap(page, 'es:hours:early'); await closeSheets(page);
+  assert.equal((await state(page)).shop.emp.hours, 'early'); await look(page, 'a-solo'); await page.context().close();
+  const end = await openGame(VIEWPORTS[0], playAlone('pelvoux', g => best_(g, 'hours')));
+  for (const k of ['empSoloCount', 'empSoloWon', 'empSoloLesson']) await reads(end, E.TXT.emp, k);
+  await look(end, 'a-solo-end'); await end.context().close();
+});
+
+test('289: the card of Imane says her effect trained too; in every local one candidate left alone earns less than nobody', async () => {
+  const g = empAt('list', 'pelvoux'), later = E.empEffect(g, 'imane', 5);
+  assert.ok(later > E.empEffect(g, 'imane'));
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'esh:who:imane');
+  assert.ok((await shown(page)).includes(E.TXT.emp.empHereLater.replace('{x}', String(later))));
+  await look(page, 'a-imane'); await page.context().close();
+  for (const id of SHOPS) {
+    const alone = month_.empMeasure(id, 'alone', 'attentif', 12).mean;
+    assert.ok(['imane', 'hamza', 'driss'].some(who => month_.empMeasure(id, who, 'passif', 12).mean < alone), id);
+  }
+});
+
+test('290: the sick days and the offer have no one answer: it depends on the street and on the helper', () => {
+  const seen = { e4: new Set(), e5: new Set() };
+  for (const id of SHOPS) for (const who of ['imane', 'hamza', 'driss']) {
+    seen.e4.add(best_(empAt('week', id, who, 4), 'e4'));
+    seen.e5.add(best_(empAt('week', id, who, 5), 'e5'));
+  }
+  assert.deepEqual([[...seen.e4].sort(), [...seen.e5].sort()], [['close', 'key'], ['let', 'match']]);
+});
+
+const chnHeld = (week, id, answer, who = 'imane') => {
+  const g = chnAt('week', 1, id, who);
+  for (let n = 0; n < 40 && !(g.shop.chn.step === 'week' && g.shop.chn.week === week); n++) {
+    if (g.shop.chn.step === 'week') E.apply(g, { type: 'chnset', k: 'answer', v: answer });
+    E.apply(g, { type: 'chngo' });
+  }
+  return g;
+};
+const chnBest_ = (g, k) => E.CHN_VALUES[k].filter(v => E.isLegal(g, { type: 'chnset', k, v })).reduce((a, b) => { const w = v => { const t = E.chnSaid(g, k, v); return t.left + 40 * t.n; }; return w(b) > w(a) ? b : a; });
+
+test('291: the strong hour across the street changes, is announced a week ahead, and moves the best effort', async () => {
+  assert.equal(new Set(E.CHN.hour).size, 4);
+  for (const id of SHOPS) assert.ok(new Set([2, 3, 4, 5].map(w => chnBest_(chnHeld(w, id, 'quality'), 'effort'))).size >= 2, id);
+  const H = w => E.CHN.hour[w - 1][0].toUpperCase() + E.CHN.hour[w - 1].slice(1);
+  const page = await openGame(VIEWPORTS[0], chnHeld(2, 'pelvoux', 'quality'));
+  await reads(page, E.TXT.chn, 'chnHourNow' + H(2));
+  await tap(page, 'cg'); await reads(page, E.TXT.chn, 'chnHourAnn' + H(3)); await look(page, 'a-hour'); await page.context().close();
+});
+
+test('292: week 7 Moon Coffee copies the answer: announced in week 6, answered by touch, no one right answer', async () => {
+  const best = new Set();
+  for (const id of SHOPS) for (const answer of ['price', 'quality', 'loyal']) {
+    const g = chnHeld(7, id, answer);
+    assert.ok(!E.isLegal(g, { type: 'chnset', k: 'copy', v: answer }), 'not the same twice');
+    best.add(chnBest_(g, 'copy'));
+    const push = E.chnSaid(g, 'copy', 'push');
+    assert.ok(push.n > E.chnSaid(g, 'copy', '').n, `${id} ${answer}: doing nothing loses clients`);
+  }
+  assert.ok(best.size >= 3, [...best].join());
+  const six = await openGame(VIEWPORTS[0], chnHeld(6, 'pelvoux', 'quality'));
+  await tap(six, 'cg'); await reads(six, E.TXT.chn, 'chnCopyAnn'); await six.context().close();
+  for (const viewport of VIEWPORTS) {
+    const page = await openGame(viewport, chnHeld(7, 'pelvoux', 'quality'));
+    await reads(page, E.TXT.chn, 'chnCopyQuality');
+    for (const v of ['price', 'loyal', 'push']) await chnPick(page, 'copy', v);
+    await look(page, 'a-copy'); await tap(page, 'csh:copy'); await look(page, 'a-copy-sheet'); await tap(page, 'close');
+    await tap(page, 'cg'); const after = await shown(page); assert.ok([E.TXT.chn.chnCopyGood, E.TXT.chn.chnCopyBad].some(t => after.includes(t)), after);
+    assert.equal((await chn(page)).rep.copy, 'push'); await look(page, 'a-copy-rep'); await page.context().close();
+  }
+});
+
+test('293: week 8 a regular asks what you have more: the slate pays when it is true and costs when it is not', async () => {
+  for (const id of SHOPS) for (const answer of ['price', 'quality', 'loyal']) {
+    const g = chnHeld(8, id, answer), none = E.chnSaid(g, 'slate', '').n;
+    assert.equal(chnBest_(g, 'slate'), answer, id);
+    for (const v of ['price', 'quality', 'loyal']) assert.ok(v === answer ? E.chnSaid(g, 'slate', v).n > none : E.chnSaid(g, 'slate', v).n < none, `${id} ${answer} ${v}`);
+  }
+  for (const viewport of VIEWPORTS) {
+    const page = await openGame(viewport, chnHeld(8, 'pelvoux', 'quality'));
+    await reads(page, E.TXT.chn, 'chnSlateAsk');
+    for (const v of ['price', 'loyal', 'quality']) await chnPick(page, 'slate', v);
+    await look(page, 'a-slate'); await tap(page, 'csh:slate'); await look(page, 'a-slate-sheet'); await tap(page, 'close');
+    await tap(page, 'cg'); await reads(page, E.TXT.chn, 'chnSlateGood'); await page.context().close();
+  }
+});
+
+test('294: at Rue Pelvoux the low price and the stamp card are no longer a tie', () => {
+  const a = month_.chnMeasure('pelvoux', 'imane', 'price', 20).left, b = month_.chnMeasure('pelvoux', 'imane', 'loyal', 20).left;
+  assert.ok(Math.abs(a - b) >= 0.08 * Math.min(a, b), `${a} ${b}`);
+});
+
+// ---- lot 3d: your own share ---------------------------------------------------------------------
+function prtAt(step = 'week', week, id = 'pelvoux', who = 'imane', seed = 1) {
+  const g = chnAt('end', undefined, id, who, seed);
+  E.apply(g, { type: 'chngo' }); E.apply(g, { type: 'chngo' });
+  for (let n = 0; n < 60 && !(g.shop.prt.step === step && (week === undefined || g.shop.prt.week === week)); n++) E.apply(g, { type: 'prtgo' });
+  assert.equal(g.shop.prt.step, step);
+  return g;
+}
+const prt = async page => (await state(page)).shop.prt;
+const prtPick = async (page, k, v) => {
+  await tap(page, 'psh:' + k); await tap(page, `ps:${k}:${v}`);
+  assert.equal(String((await prt(page))[k]), String(v), `${k} ${v}`);
+  await tap(page, 'close');
+};
+const says = async (page, key, map, name) => {
+  let t = E.TXT.prt[key];
+  for (const [k, v] of Object.entries(map || {})) t = t.split(`{${k}}`).join(v);
+  const seen = await shown(page);
+  for (const part of t.split(/\{\w+\}/)) assert.ok(seen.includes(part.replace(/\s+/g, ' ')), `${name || ''} ${key}: ${t} / ${seen}`);
+};
+const num_ = v => (v < 0 ? '−' : '') + en(Math.abs(v)).replace(/\s/g, ' ');
+const playWeek = (g, set = {}) => { for (const [k, v] of Object.entries(set)) E.apply(g, { type: 'prtset', k, v }); E.apply(g, { type: 'prtgo' }); const r = g.shop.prt.rep; E.apply(g, { type: 'prtgo' }); return r; };
+
+test('295: the line "Ta part" is right and the account adds up, every week of 90 games', async () => {
+  const texts = fs.readFileSync(path.join(__dirname, '..', 'docs', 'jeux', 'noss-noss', 'textes-lot-3d.md'), 'utf8');
+  for (const m of texts.matchAll(/^\| `(prt\w+)` \| [^|]+ \| ([^|]+?) \|/gm)) assert.equal(E.TXT.prt[m[1]], m[2], m[1]);
+  for (const id of SHOPS) for (const who of ['imane', 'hamza', undefined]) for (let seed = 1; seed <= 10; seed++) {
+    const g = prtAt('week', 1, id, who, 1 + seed % 3);
+    if (seed % 4 === 0) g.cash = 100 * seed;
+    for (let n = 0; n < 60 && g.shop.prt.step !== 'end'; n++) {
+      for (const k of ['part', 'time', 'raise', 'loan']) { const v = E.PRT_VALUES[k][(seed + n) % E.PRT_VALUES[k].length]; E.apply(g, { type: 'prtset', k, v }); }
+      const step = g.shop.prt.step, total = g.cash + g.shop.jar, mine = g.shop.prt.total;
+      E.apply(g, { type: 'prtgo' });
+      assert.ok(g.cash >= 0, 'till ' + g.cash);
+      if (step !== 'week') continue;
+      const t = g.shop.prt.rep;
+      assert.equal(t.left, t.sales - t.goods - t.placeDh - t.pay - t.paid);
+      assert.equal(t.start, total);
+      assert.equal(Math.round(t.end * 10), Math.round((t.start + t.sales - t.goods - t.paidRent - t.pay - t.paid - t.repaid) * 10), JSON.stringify(t));
+      assert.equal(g.shop.prt.total, mine + t.paid);
+    }
+  }
+  const g = prtAt('week', 2); E.apply(g, { type: 'prtset', k: 'raise', v: 'yes' }); E.apply(g, { type: 'prtgo' });
+  const page = await openGame(VIEWPORTS[0], g), t = g.shop.prt.rep;
+  await says(page, 'prtJarAdd', { p: num_(t.paid) });
+  await says(page, 'prtSumRange', { a: num_(t.range[0]), b: num_(t.range[1]), x: num_(t.keep) });
+  assert.ok(t.keep >= t.range[0] && t.keep <= t.range[1]);
+  await look(page, 'p-rep'); await tap(page, 'psh:acc');
+  const rows = await page.$$eval('#sheet .acc', l => l.map(r => Number(r.querySelector('b').textContent.replace(/[^0-9]/g, ''))));
+  assert.equal(rows.length, 7); assert.equal(rows[5], t.paid);
+  assert.equal(rows[6], Math.abs(rows[0] - rows[1] - rows[2] - rows[3] - rows[4] - rows[5]));
+  await says(page, 'prtAccLeft'); await look(page, 'p-acc'); await page.context().close();
+});
+
+test('296: the first week is a dry run: the line is shown, nothing leaves the till', async () => {
+  const g = prtAt('week', 1), h = copyG(g);
+  E.apply(g, { type: 'prtset', k: 'part', v: 1500 }); E.apply(h, { type: 'prtset', k: 'part', v: 500 });
+  E.apply(g, { type: 'prtgo' }); E.apply(h, { type: 'prtgo' });
+  assert.equal(g.cash, h.cash);
+  assert.deepEqual([g.shop.prt.rep.paid, g.shop.prt.total, g.shop.prt.paid], [0, 0, 0]);
+  const page = await openGame(VIEWPORTS[0], prtAt('week', 1));
+  await says(page, 'prtDryBanner'); await says(page, 'prtDryExplain'); await says(page, 'prtDryLine', { p: num_(1000) }); await look(page, 'p-w1');
+  await tap(page, 'pg'); await says(page, 'prtDryDone'); await says(page, 'prtDryLine', { p: num_(1000) }); await page.context().close();
+});
+
+test('297: each of the three shares is taken by touch, with its forecast range, and paid into your jar', async () => {
+  for (const viewport of VIEWPORTS) for (const [v, K_] of [[500, 'Low'], [1000, 'Mid'], [1500, 'High']]) {
+    const g = prtAt('week', 3), r = E.prtRange(g, 'part', v);
+    const page = await openGame(viewport, g);
+    await prtPick(page, 'part', v);
+    await tap(page, 'psh:part'); await says(page, 'prtPart' + K_ + 'Cost'); await says(page, 'prtPart' + K_ + 'Plan', { a: num_(r.keep[0]), b: num_(r.keep[1]) }); await says(page, 'prtPartGoalNote');
+    await look(page, 'p-part'); await tap(page, 'close'); await tap(page, 'pg');
+    const t = (await prt(page)).rep;
+    assert.equal(t.paid, v); assert.equal((await prt(page)).total, v + g.shop.prt.total);
+    await says(page, 'prtJarAdd', { p: num_(v) }); await page.context().close();
+  }
+});
+
+test('298: under four weeks of charges the week does not count, and it is said before and after', async () => {
+  const g = prtAt('week', 3);
+  g.cash = E.prtFloor(g) - 4000;
+  const h = copyG(g), t = playWeek(h, { part: 1500 });
+  assert.equal(E.prtFloor(g), 4 * (g.shop.prt.base.charge + g.shop.prt.base.pay + g.shop.prt.add));
+  assert.ok(t.under && !t.counted);
+  g.cash = E.prtFloor(g) - E.prtRange(g, 'part', 1500).keep[1] - 300;
+  const page = await openGame(VIEWPORTS[0], g);
+  await prtPick(page, 'part', 1500);
+  await tap(page, 'psh:part'); await says(page, 'prtFloorWarn', { p: num_(1500), s: num_(E.prtFloor(g)) }); await look(page, 'p-warn'); await tap(page, 'close');
+  await tap(page, 'pg');
+  const rep = (await prt(page)).rep;
+  assert.ok(rep.under && !rep.counted, JSON.stringify(rep));
+  await says(page, 'prtFloorUnder', { s: num_(rep.floor) }); await says(page, 'prtPartBad'); await look(page, 'p-under'); await page.context().close();
+  // a till that cannot pay: the share is greyed
+  const poor = prtAt('week', 3); poor.cash = 0; poor.shop.prt.base.p = poor.shop.prt.base.k;
+  assert.ok(!E.isLegal(poor, { type: 'prtset', k: 'part', v: 1500 }) && E.isLegal(poor, { type: 'prtset', k: 'part', v: 500 }));
+  const p2 = await openGame(VIEWPORTS[0], poor);
+  await tap(p2, 'psh:part'); assert.ok(await p2.$('#sheet [data-a="ps:part:1500"][disabled]')); await says(p2, 'prtFloorEmpty', { p: num_(1500) }); await p2.context().close();
+});
+
+test('299: three full weeks slow the service by 10 %, a rest sets it back', async () => {
+  const g = prtAt('week', 1);
+  for (let w = 1; w <= 2; w++) playWeek(g, { time: 'counter' });
+  const two = copyG(g);
+  playWeek(g, { time: 'counter' });
+  assert.equal(g.shop.prt.full, 3);
+  const fresh = copyG(g); fresh.shop.prt.full = 0;
+  const a = E.prtTry(g, E.calm(g)).served, b = E.prtTry(fresh, E.calm(g)).served;
+  assert.ok(Math.abs(a - 0.9 * b) <= 2, `${a} ${b}`);
+  const p2 = await openGame(VIEWPORTS[0], two);
+  await says(p2, 'prtTiredSoon'); await p2.context().close();
+  const page = await openGame(VIEWPORTS[0], g);
+  await says(page, 'prtTiredBadge'); await says(page, 'prtTiredNow'); await look(page, 'p-tired');
+  await prtPick(page, 'time', 'rest'); await tap(page, 'pg');
+  await says(page, 'prtRested'); await says(page, 'prtImaneRest'); await says(page, 'prtRestHome');
+  assert.equal((await prt(page)).full, 0); await tap(page, 'pg');
+  assert.equal(await page.$('#prttired'), null); await page.context().close();
+});
+
+test('300: the raise is announced a week ahead; yes, no and "once trained" are three different things', async () => {
+  const one = prtAt('week', 1); E.apply(one, { type: 'prtgo' });
+  let page = await openGame(VIEWPORTS[0], one);
+  await says(page, 'prtAnnImane'); await tap(page, 'pg'); await says(page, 'prtAskImane', { x: num_(100) });
+  assert.ok(await page.$('#main [data-a="pg"][disabled]'), 'the raise is answered before the week');
+  await look(page, 'p-raise'); await page.context().close();
+  for (const v of ['yes', 'no', 'link']) {
+    const g = prtAt('week', 2), mood = g.shop.emp.mood, pay = g.shop.prt.base.pay;
+    page = await openGame(VIEWPORTS[0], g);
+    await prtPick(page, 'raise', v); await tap(page, 'psh:raise'); await look(page, 'p-raise-sheet'); await tap(page, 'close'); await tap(page, 'pg');
+    await says(page, 'prtImane' + { yes: 'Yes', no: 'No', link: 'Link' }[v]); await look(page, 'p-raise-' + v);
+    const after = await state(page);
+    assert.equal(after.shop.prt.who, 'imane');
+    if (v === 'yes') { await says(page, 'prtYesSay', { nom: 'Imane', x: num_(100) }); assert.equal(after.shop.prt.add, 100); }
+    if (v === 'no') { assert.ok(after.shop.emp.mood < mood && after.shop.emp.mood >= 1); assert.equal(after.shop.prt.add, 0); }
+    if (v === 'link') {
+      assert.equal(after.shop.prt.link, 2);
+      await tap(page, 'pg'); await prtPick(page, 'time', 'train'); await tap(page, 'pg'); await says(page, 'prtImaneTrain'); await tap(page, 'pg');
+      assert.equal((await prt(page)).add, 0, 'one week of training is not enough');
+      await prtPick(page, 'time', 'train'); await tap(page, 'pg'); await says(page, 'prtLinkDone', { nom: 'Imane', x: num_(100) });
+      await tap(page, 'pg'); await tap(page, 'pg');
+      assert.equal((await prt(page)).rep.pay, pay + 100);
+    }
+    await page.context().close();
+  }
+});
+
+test('301: the aunt takes her loan back early with no fee, or waits', async () => {
+  const owing = () => { const g = prtAt('week', 6); g.loans.khalti = { lent: 1500, back: 900 }; g.debt = 600; return g; };
+  for (const v of ['pay', 'keep']) {
+    const g = owing(), page = await openGame(VIEWPORTS[0], g);
+    await says(page, 'prtLoanSay', { x: '600' }); await says(page, 'prtLoanFree');
+    await prtPick(page, 'loan', v); await tap(page, 'psh:loan'); await says(page, 'prtLoanKeepCost'); await look(page, 'p-loan'); await tap(page, 'close'); await tap(page, 'pg');
+    const s = await state(page), t = s.shop.prt.rep;
+    assert.equal(t.repaid, v === 'pay' ? 600 : 0);
+    assert.equal(s.debt, v === 'pay' ? 0 : 600);
+    assert.equal(Math.round(t.end * 10), Math.round((t.start + t.sales - t.goods - t.paidRent - t.pay - t.paid - t.repaid) * 10), 'not a dirham more');
+    await says(page, v === 'pay' ? 'prtLoanPaid' : 'prtLoanKept'); await page.context().close();
+  }
+  const free = prtAt('week', 6); assert.equal(free.debt, 0);
+  const page = await openGame(VIEWPORTS[0], free);
+  await says(page, 'prtLoanDone'); assert.equal(await page.$('#main [data-a="psh:loan"]'), null); await page.context().close();
+});
+
+test('302: the end screen holds two jars, then the next chapter is announced', async () => {
+  const g = prtAt('end'), page = await openGame(VIEWPORTS[0], g);
+  for (const k of ['prtEndTitle', 'prtEndColShop', 'prtEndColYou', 'prtEndLesson', 'prtEndGood', 'prtEndFatima']) await says(page, k);
+  await says(page, 'prtEndShop', { x: num_(Math.round(g.cash)) }); await says(page, 'prtEndYou', { x: num_(g.shop.prt.total) });
+  await look(page, 'p-end'); await tap(page, 'pg'); await says(page, 'prtNextText'); await look(page, 'p-next');
+  await tap(page, 'pg'); assert.equal((await state(page)).phase, 'morning'); await page.context().close();
+});
+
+async function walkShare(viewport, who) {
+  const page = await openGame(viewport, prtAt('open', undefined, 'pelvoux', who));
+  const see = async n => { await look(page, `p-${who || 'alone'}-${n}`); };
+  await says(page, 'prtOpenGoal'); await says(page, 'prtOpenFatima'); await see('open'); await tap(page, 'pg');
+  await says(page, 'prtCalcRule'); await see('calc'); await tap(page, 'pg');
+  for (let w = 1; w <= 8; w++) {
+    await see('w' + w);
+    for (const k of ['part', 'time'].concat(w === 2 && who ? 'raise' : [])) { await tap(page, 'psh:' + k); await see(`w${w}-${k}`); await tap(page, 'close'); }
+    if (w === 2 && who) await prtPick(page, 'raise', 'link');
+    await tap(page, 'pg'); await see('rep' + w); await tap(page, 'psh:acc'); await see('acc' + w); await tap(page, 'close'); await tap(page, 'pg');
+  }
+  await says(page, 'prtEndTitle'); await see('end');
+  assert.ok((await page.evaluate(() => window.__msgs.map(m => m.event))).every(e => ALLOWED_MESSAGES.includes(e)));
+  await page.context().close();
+}
+test('303: the screens of the chapter fit at 320 and 390 px, every step of the eight weeks', async () => {
+  for (const viewport of [VIEWPORTS[0], { width: 390, height: 844 }]) await walkShare(viewport, 'imane');
+});
+
+test('304: a save from the end of the chain opens on the chapter', async () => {
+  const soon = chnAt('soon'), after = chnAt('soon');
+  E.apply(after, { type: 'chngo' }); delete after.shop.prt; after.phase = 'morning';
+  for (const [name, game] of [['on the old last screen', soon], ['after it', after]]) {
+    const page = await openGame(VIEWPORTS[0], game);
+    await closeSheets(page);
+    if (name === 'after it') {
+      for (const k of ['prtBackTitle', 'prtBackOne', 'prtBackKeep']) await says(page, k, {}, name);
+      await look(page, 'p-back'); await tap(page, 'pg');
+    } else await tap(page, 'cg');
+    await says(page, 'prtOpenTitle', {}, name); await says(page, 'prtOpenGoal', {}, name);
+    assert.equal((await state(page)).cash, game.cash, 'the till is kept');
+    await page.context().close();
+  }
+});
+
+test('305: without anyone at work the chapter plays to the end: close an afternoon, no one to train', async () => {
+  const g = prtAt('week', 2, 'pelvoux', null);
+  assert.ok(!g.shop.prt.who && !E.isLegal(g, { type: 'prtset', k: 'time', v: 'train' }) && !E.isLegal(g, { type: 'prtset', k: 'raise', v: 'yes' }));
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'psh:time'); await says(page, 'prtRestAloneOpt'); await says(page, 'prtTrainNone'); await tap(page, 'close');
+  await page.context().close();
+  await walkShare(VIEWPORTS[0], null);
+});
+
+test('306: the robot: attentive is paid six weeks in the three locals; training beats the counter over eight weeks, not over two', () => {
+  for (const id of SHOPS) {
+    for (const who of ['imane', 'alone']) {
+      const a = month_.prtMeasure(id, who, 'attentif', 12);
+      assert.ok(a.paid >= E.PRT.need && !a.under, `${id} ${who} ${JSON.stringify(a)}`);
+      // somebody who takes 1 500 without looking, from a till that stands on the floor in a week that leaves less than that
+      const g = month_.atPrt(1, id, who);
+      for (let n = 0; n < 4 && g.shop.prt.step !== 'week'; n++) E.apply(g, { type: 'prtgo' });
+      playWeek(g);
+      Object.assign(g.shop.prt.base, { p: (g.shop.prt.base.charge + g.shop.prt.base.pay + 700) / g.shop.prt.base.s + g.shop.prt.base.k });
+      g.cash = E.prtFloor(g) + 100;
+      assert.ok(playWeek(g, { part: 1500 }).under, id + ' ' + who);
+    }
+    const t = month_.prtMeasure(id, 'imane', 'train', 12), c = month_.prtMeasure(id, 'imane', 'counter', 12);
+    console.log(`     ${id}: train ${t.two} / ${t.eight}, counter ${c.two} / ${c.eight}; rest of a week ${t.rest}, till ${t.till} for a floor of ${t.floor}`);
+    assert.ok(t.eight > c.eight && t.two < c.two, id);
+  }
+});
+
+// ---- review of lot 3c (Opus): read what is on the screen, work the figures out again ------------------
+const seenText = async (page, sel = '#app') => (await page.$eval(sel, e => e.innerText)).replace(/\s+/g, ' ');
+const figure = t => Number(t.replace(/[^0-9−-]/g, '').replace('−', '-'));
+// every line of the week, the folded ones included, as read in the sheet of the messages
+const seenAll = async page => {
+  let t = await seenText(page);
+  if (await page.$('#ramnote')) { await tap(page, 'rsh:notes'); t += ' ' + await seenText(page, '#sheet'); await tap(page, 'close'); }
+  return t;
+};
+const accLines = page => page.$$eval('#sheet .acc', l => l.map(r => ({ text: r.querySelector('span').innerText, dh: Number(r.querySelector('b').innerText.replace(/[^0-9]/g, '')) })));
+// a café after all the chapters, back to ordinary weeks, with the helper
+function ordinary(id = 'pelvoux', who = 'imane') {
+  const g = chnAt('end', undefined, id, who);
+  for (let n = 0; n < 60 && g.phase !== 'morning'; n++) E.apply(g, { type: g.phase === 'chn' ? 'chngo' : 'prtgo' });
+  return g;
+}
+
+test('307: the account of an ordinary week counts what the helper sells, costs and is paid, and adds up as read', async () => {
+  for (const id of SHOPS) {
+    const g = ordinary(id), solo = copyG(g); solo.shop.emp.who = '';
+    E.apply(g, { type: 'runweek' }); E.apply(solo, { type: 'runweek' });
+    const t = g.shop.rep, o = solo.shop.rep;
+    const page = await openGame(VIEWPORTS[0], g);
+    await closeSheets(page); await tap(page, 's:acc');
+    const l = await accLines(page);
+    assert.equal(l.length, 6, id);
+    assert.match(l[4].text, /Salaire/);
+    assert.equal(l[5].dh, Math.round(Math.abs(l[0].dh - l[1].dh - l[2].dh - l[3].dh - l[4].dh)), id);
+    assert.equal(l[0].dh - l[1].dh - l[4].dh - l[5].dh, l[2].dh + l[3].dh);
+    assert.ok(l[0].dh > Math.round(o.sales) && l[1].dh > Math.round(o.goods), 'her sales and their cost are in');
+    assert.equal(l[4].dh, t.help.pay);
+    await look(page, 'f-acc-' + id); await tap(page, 'close');
+    assert.ok((await seenText(page)).includes(`+${en(Math.round(l[0].dh - o.sales)).replace(/\s/g, ' ')} DH de ventes`), 'gross sales, not a net: ' + await seenText(page));
+    assert.ok(t.served > o.served);
+    await page.context().close();
+  }
+});
+
+test('308: a save stopped on a report after the chapter before opens the next one on continuing', async () => {
+  for (const [prev, phase, key, table] of [['emp', 'chn', 'chnBackTitle', 'chn'], ['chn', 'prt', 'prtBackTitle', 'prt']]) {
+    const g = prev === 'emp' ? empAt('end', 'pelvoux', 'imane') : chnAt('end');
+    g.shop[prev].step = 'done'; delete g.shop[prev === 'emp' ? 'chn' : 'prt']; g.phase = 'morning';
+    E.apply(g, { type: 'runweek' });
+    delete g.shop[phase];
+    assert.equal(g.phase, 'weekrep');
+    const page = await openGame(VIEWPORTS[0], g);
+    await closeSheets(page); await tap(page, 'g:continue');
+    assert.equal((await state(page)).phase, phase);
+    assert.ok((await seenText(page)).includes(E.TXT[table][key]), key);
+    await page.context().close();
+  }
+});
+
+test('309: at 320x568 nothing a decision rests on is hidden', async () => {
+  const page = await openGame(VIEWPORTS[0], chnAt('week', 3));
+  await tap(page, 'csh:answer'); assert.ok((await seenText(page, '#sheet')).includes(E.TXT.chn.chnAnswerNote2.split('.')[0]) || (await seenText(page, '#sheet')).includes('Rue Pelvoux'), await seenText(page, '#sheet'));
+  await tap(page, 'close'); await tap(page, 'csh:effort'); assert.match(await seenText(page, '#sheet'), /en face : petit-déjeuner/); await tap(page, 'close');
+  await tap(page, 'cg');
+  const t = (await chn(page)).rep;
+  assert.ok((await seenText(page)).includes(`Prévu : entre ${t.range[0]} et ${t.range[1]} clients. Constaté : ${t.n}.`), await seenText(page));
+  await look(page, 'f-dec'); await page.context().close();
+});
+
+test('310: the low price is told from the price the player charges', async () => {
+  const g = chnAt('week', 2);
+  g.price.noss = 13;
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'csh:answer');
+  assert.ok((await seenText(page, '#sheet')).includes('Noss-noss à 11 DH'), await seenText(page, '#sheet'));
+  await page.context().close();
+});
+
+test('311: the calculation of Yassine counts clients a week, worked out again here', async () => {
+  for (const id of SHOPS) {
+    const g = chnAt('calc', undefined, id), C = g.shop.chn, B = C.base;
+    const cups = Math.round(B.s * 0.5), loss = cups * 2, lo = Math.round(B.s * E.CHN.gain.price[id] * E.CHN.speed.price), hi = Math.round(B.s * E.CHN.gain.price[id]), margin = B.p - B.k - 1;
+    const page = await openGame(VIEWPORTS[0], g), t = await seenText(page), n = v => en(v).replace(/\s/g, ' ');
+    for (const want of [`environ ${n(cups)} noss-noss par semaine`, `${n(loss)} DH de moins`, `entre ${n(lo)} et ${n(hi)} clients de plus par semaine`, `entre ${n(Math.round(lo * margin))} et ${n(Math.round(hi * margin))} DH`, `il te faut ${n(Math.ceil(loss / margin))} clients de plus par semaine`])
+      assert.ok(t.includes(want), `${id}: ${want} / ${t}`);
+    await look(page, 'f-calc-' + id); await page.context().close();
+  }
+});
+
+// eight weeks holding `held`, changing to `other` from week `at`
+function chnPlayed(id, held, other, at) {
+  const g = chnAt('week', 1, id);
+  let sum = 0;
+  for (let n = 0; n < 40 && g.shop.chn.step !== 'end'; n++) {
+    if (g.shop.chn.step === 'week') { E.apply(g, { type: 'chnset', k: 'answer', v: at && g.shop.chn.week >= at ? other : held }); if (g.shop.chn.week === 7) E.apply(g, { type: 'chnset', k: 'copy', v: chnBest_(g, 'copy') }); }
+    const step = g.shop.chn.step;
+    E.apply(g, { type: 'chngo' });
+    if (step === 'week' && g.shop.chn.rep.week > 1) sum += g.shop.chn.rep.left + 40 * g.shop.chn.rep.n;
+  }
+  return sum;
+}
+test('312: in every local, holding its answer beats every single change', () => {
+  const faults = [];
+  for (const id of SHOPS) {
+    const answers = ['price', 'quality', 'loyal'], held = answers.map(a => [a, chnPlayed(id, a)]).sort((x, y) => y[1] - x[1])[0];
+    for (const from of answers) for (const to of answers) if (from !== to) for (let week = 3; week <= 8; week++) if (from === held[0] && chnPlayed(id, from, to, week) >= held[1]) faults.push(`${id} ${from}>${to} w${week}`);
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('313: the hint of the street describes it and never names the answer', async () => {
+  for (const [id, key] of [['soumaya', 'chnStreetSoumaya'], ['pelvoux', 'chnStreetPelvoux'], ['californie', 'chnStreetCalif']]) {
+    assert.doesNotMatch(E.TXT.chn[key], /prix|qualité|carte|habitué|fidél|grain|goût/i);
+    const page = await openGame(VIEWPORTS[0], chnAt('week', 1, id));
+    await tap(page, 'csh:answer');
+    const t = await seenText(page, '#sheet');
+    assert.ok(t.includes(E.TXT.chn[key]), t);
+    assert.ok(!/pèse lourd|se remarque|Pense aux habitués/.test(t), t);
+    await page.context().close();
+  }
+});
+
+test('314: one week under the threshold but above before at the end has its own words', async () => {
+  const g = chnAt('end'), C = g.shop.chn;
+  C.weeks.forEach((w, i) => { w.n = i < 4 ? C.base.a : C.base.a + 6; });
+  C.weeks[2].n = Math.floor(C.base.a * 0.5);
+  const page = await openGame(VIEWPORTS[0], g), t = await seenText(page);
+  assert.ok(t.includes(E.TXT.chn.chnEndMissUp), t);
+  assert.ok(!t.includes(E.TXT.chn.chnEndBad), t);
+  await look(page, 'f-end'); await page.context().close();
+});
+
+test('315: a save that never saw the three announcements gets them summed up', async () => {
+  const old = chnAt('back' === 'x' ? '' : 'open'); old.shop.chn.step = 'back'; delete old.shop.emp.seen.ann;
+  let page = await openGame(VIEWPORTS[0], old);
+  assert.ok((await seenText(page)).includes(E.TXT.chn.chnMissed)); await look(page, 'f-missed'); await page.context().close();
+  const seen = chnAt('open'); seen.shop.chn.step = 'back';
+  assert.equal(seen.shop.emp.seen.ann, 1);
+  page = await openGame(VIEWPORTS[0], seen);
+  assert.ok(!(await seenText(page)).includes(E.TXT.chn.chnMissed)); await page.context().close();
+});
+
+test('316: one client is one client, and week 6 has its message', async () => {
+  const g = chnAt('week', 2);
+  E.apply(g, { type: 'chngo' });
+  g.shop.chn.rep.was = g.shop.chn.rep.n - 1;
+  let page = await openGame(VIEWPORTS[0], g);
+  assert.ok((await seenText(page)).includes('1 client de plus'), await seenText(page));
+  assert.doesNotMatch(await seenText(page), /(^| )1 clients/);
+  await page.context().close();
+  page = await openGame(VIEWPORTS[0], chnAt('week', 6));
+  assert.ok(await page.$('#ramnote'));
+  await page.context().close();
+});
+
+test('317: the chain week, worked out again: effort paid, helper paid, the price rise and the supplier, verdicts and "Constaté"', async () => {
+  for (const id of SHOPS) for (const hike of ['absorb', 'raise', 'supplier']) {
+    const g = chnHeld(6, id, 'quality'), C = g.shop.chn, B = C.base;
+    E.apply(g, { type: 'chnset', k: 'effort', v: 'morning' }); E.apply(g, { type: 'chnset', k: 'hike', v: hike });
+    const free = copyG(g); free.shop.chn.effort = '';
+    const said = E.chnSaid(g), idle = E.chnSaid(free);
+    assert.equal(said.other - idle.other, E.CHN.effortCost.morning);
+    const till = g.cash + g.shop.jar;
+    E.apply(g, { type: 'chngo' });
+    const t = g.shop.chn.rep, served = t.served, cups = Math.round(served * 0.5);
+    assert.equal(t.sales, Math.round(served * B.p + (hike === 'raise' ? cups * E.CHN.raise : 0)), `${id} ${hike} sales`);
+    assert.equal(t.goods, Math.round(served * B.k * (hike === 'supplier' ? E.CHN.supplier : 1.15)), `${id} ${hike} goods`);
+    assert.equal(t.pay, B.pay, 'the helper is paid');
+    assert.equal(t.other, E.CHN.quality[id] + E.CHN.effortCost.morning);
+    assert.equal(t.left, t.sales - t.goods - t.placeDh - B.pay - t.other);
+    assert.equal(Math.round((g.cash + g.shop.jar) * 10), Math.round((till + t.sales - t.goods - t.other - t.paidRent - t.pay) * 10));
+    const worth = v => { const h = copyG(free); E.apply(h, { type: 'chnset', k: 'effort', v }); const w = E.chnTry(h, E.hashRng(h.seed)); return w.left + 40 * w.n; };
+    const all = ['morning', 'noon', 'evening'].map(worth), mine = worth('morning');
+    assert.equal(t.verdict.effort, all.every(w => w <= mine) ? 1 : all.every(w => w >= mine) ? -1 : 0);
+    const page = await openGame(VIEWPORTS[0], g);
+    assert.ok((await seenText(page)).includes(`Constaté : ${t.n}.`), await seenText(page));
+    await tap(page, 'csh:acc');
+    const l = await accLines(page);
+    assert.deepEqual(l.map(x => x.dh), [t.sales, t.goods, t.placeDh, t.pay, t.other, Math.abs(t.left)].map(Math.round));
+    await page.context().close();
+  }
+});
+
+// ---- lot 3c again: the days in the street, the setting of the answer, the offer, the code of the game --------
+test('318: the held answer has a setting: taken by touch, it keeps what was built, and its best differs by street', async () => {
+  const best = {};
+  for (const answer of ['price', 'quality', 'loyal']) for (const id of SHOPS) {
+    const g = chnHeld(3, id, answer), worth = v => { const t = E.chnSaid(g, 'depth', v); return t.left + 40 * t.n; };
+    (best[answer] = best[answer] || new Set()).add([1, 2, 3].reduce((a, b) => worth(b) > worth(a) ? b : a));
+  }
+  assert.ok(Object.values(best).filter(x => x.size > 1).length >= 2, JSON.stringify(Object.entries(best).map(([k, v]) => [k, [...v]])));
+  const g = chnHeld(3, 'soumaya', 'price'), built = g.shop.chn.built;
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'csh:depth');
+  for (const v of [1, 2, 3]) assert.ok((await seenText(page, '#sheet')).includes(`Noss-noss à ${g.price.noss - v} DH`), await seenText(page, '#sheet'));
+  await look(page, 'f-depth'); await tap(page, 'cs:depth:3');
+  const C = await chn(page); assert.equal(C.depth, 3); assert.equal(C.acq, built, 'nothing is lost');
+  await tap(page, 'close'); await tap(page, 'cg');
+  const t = (await chn(page)).rep, h = copyG(g);
+  assert.equal(t.depth, 3);
+  assert.equal(t.sales, Math.round(t.served * h.shop.chn.base.p - Math.round(t.served * 0.5) * 3));
+  await page.context().close();
+});
+
+test('319: the offer made to the helper has three answers, taken by touch', async () => {
+  const base = () => { const g = chnHeld(3, 'pelvoux', 'quality'); g.shop.emp.mood = 2; return g; };
+  for (const v of ['bonus', 'light', 'go', '']) {
+    const g = base(), idle = E.chnSaid(g);
+    const page = await openGame(VIEWPORTS[0], g);
+    if (v) { await tap(page, 'csh:offer'); assert.match(await seenText(page, '#sheet'), /Donner une prime.*300 DH.*Semaine légère.*Laisser partir/); await look(page, 'f-offer'); await tap(page, 'cs:offer:' + v); await tap(page, 'close'); }
+    await tap(page, 'cg');
+    const state_ = await state(page), t = state_.shop.chn.rep;
+    if (v === 'bonus' || v === 'light') {
+      assert.equal(state_.shop.chn.who, 'imane', v); assert.ok(state_.shop.emp.mood > 2);
+      assert.ok((await seenAll(page)).includes(E.TXT.chn[v === 'bonus' ? 'chnOfferBonusSay' : 'chnOfferLightSay']));
+      if (v === 'bonus') { const w = copyG(g); w.shop.chn.offer = 'bonus'; assert.equal(E.chnSaid(w).other - idle.other, E.CHN.offerBonus); }
+    } else {
+      assert.equal(state_.shop.chn.who, '', v); assert.equal(state_.shop.emp.left.imane, 1); assert.equal(t.leave, 'imane');
+      assert.ok((await seenAll(page)).includes(E.TXT.chn.chnC3Left.slice(0, 30)));
+    }
+    await page.context().close();
+  }
+});
+
+test('320: the mood moves during the chain, and it is said', async () => {
+  const g = chnHeld(5, 'pelvoux', 'quality');
+  g.shop.emp.mood = 4; g.shop.chn.late = 1;
+  const page = await openGame(VIEWPORTS[0], g);
+  await chnPick(page, 'effort', 'morning'); await tap(page, 'cg');
+  assert.equal((await state(page)).shop.emp.mood, 3);
+  assert.ok((await seenAll(page)).includes('Imane tire la langue'), await seenAll(page));
+  await page.context().close();
+});
+
+test('321: weeks 1 and 4 start with a day in the street, Moon Coffee in sight, played by touch', async () => {
+  const at = (week, step) => { const g = chnAt('week', week - 1 || 1); if (week === 1) return chnAt('day', 1); while (!(g.shop.chn.step === step && g.shop.chn.week === week)) E.apply(g, { type: 'chngo' }); return g; };
+  for (const week of [1, 4]) {
+    const g = at(week, 'day'), guests = E.chnDayGuests(g), page = await openGame(VIEWPORTS[0], g);
+    assert.ok(await page.isVisible('.front.moon'));
+    assert.ok((await seenText(page, '.street .front:not(.moon)')).length > 3, 'our own front carries a name');
+    assert.notEqual(await page.$eval('.front:not(.moon) b', e => getComputedStyle(e).color), await page.$eval('.front:not(.moon)', e => getComputedStyle(e).backgroundColor), 'the name can be read');
+    assert.ok(await page.$eval('.walk', e => e.getBoundingClientRect().bottom <= e.parentElement.getBoundingClientRect().bottom + 1), 'passers-by are not clipped');
+    assert.match(await seenText(page), /Moon Coffee/);
+    for (let i = 0; i < 3; i++) {
+      assert.ok((await seenText(page, '#dayguest')).includes(E.TXT.chn['chnGuest' + guests[i][0].toUpperCase() + guests[i].slice(1)]));
+      await look(page, `f-day${week}-${i}`);
+      const right = E.CHN_GUESTS[guests[i]];
+      await tap(page, 'cd:' + (i < 2 ? right : ['quick', 'taste', 'sit'].find(v => v !== right)));
+      assert.ok((await seenText(page, '#daylast')).includes(i < 2 ? '✓' : '✗'));
+    }
+    assert.ok((await seenText(page, '#daysum')).includes('2 sur 3'));
+    await look(page, `f-day${week}-sum`); await tap(page, 'cg');
+    assert.equal((await chn(page)).step, 'week');
+    const free = copyG(g); E.apply(free, { type: 'chngo' });
+    const played = await state(page);
+    await tap(page, 'cg'); E.apply(free, { type: 'chngo' });
+    assert.equal((await chn(page)).rep.n - free.shop.chn.rep.n, 2, 'two passers-by more than a day let pass');
+    assert.equal(played.shop.chn.got[week], 2);
+    await page.context().close();
+  }
+});
+
+test('322: a move of Moon Coffee every week, announced the week before; when they shut early the evening counts more', async () => {
+  const H = w => E.CHN.hour[w - 1][0].toUpperCase() + E.CHN.hour[w - 1].slice(1);
+  for (let w = 1; w < 8; w++) {
+    const g = chnHeld(w, 'pelvoux', 'quality'); E.apply(g, { type: 'chngo' });
+    const page = await openGame(VIEWPORTS[0], g);
+    const all = await seenAll(page);
+    assert.ok(all.includes(E.TXT.chn['chnHourAnn' + H(w + 1)]), `w${w}: ${all}`);
+    await page.context().close();
+  }
+  const early = E.CHN.hour.indexOf('early') + 1;
+  assert.ok(early > 1);
+  const g = chnHeld(early, 'pelvoux', 'quality'), more = E.chnSaid(g, 'effort', 'evening').n - E.chnSaid(g, 'effort', '').n;
+  assert.ok(more > E.CHN.before.pelvoux * E.CHN.effort.evening.pelvoux, String(more));
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'csh:effort'); assert.ok((await seenText(page, '#sheet')).includes('en face est fermé')); await page.context().close();
+});
+
+test('323: the game is copied as a code and pasted back; a wrong code overwrites nothing, a right one asks first', async () => {
+  const g = chnHeld(4, 'californie', 'loyal'), a = await openGame(VIEWPORTS[0], g);
+  await tap(a, 'menu'); await tap(a, 'copy');
+  const code = await a.inputValue('#code');
+  assert.match(code, /^NOSS1:/);
+  await look(a, 'f-copy'); await tap(a, 'copy!');
+  await a.waitForFunction(() => document.getElementById('codemsg').textContent);
+  assert.notEqual(await seenText(a, '#codemsg'), '');
+  await a.context().close();
+  const other = chnAt('week', 1, 'soumaya'), b = await openGame(VIEWPORTS[0], other);
+  const paste = async text => { await tap(b, 'menu'); await tap(b, 'paste'); await b.fill('#code', text); await tap(b, 'paste!'); };
+  for (const bad of ['', 'bonjour', code.slice(0, code.length / 2), 'NOSS1:' + Buffer.from('{"v":1}').toString('base64')]) {
+    await paste(bad);
+    assert.ok((await seenText(b, '#sheet')).includes('n’est pas une partie'), bad);
+    assert.equal((await state(b)).shop.id, 'soumaya');
+    await tap(b, 'close');
+  }
+  await paste(code); await look(b, 'f-paste');
+  assert.equal((await state(b)).shop.id, 'soumaya', 'asked first');
+  await tap(b, 'close'); assert.equal((await state(b)).shop.id, 'soumaya');
+  await paste(code); await tap(b, 'paste!!');
+  const now = await state(b);
+  for (const k of ['cash', 'day', 'seed']) assert.equal(now[k], g[k], k);
+  assert.deepEqual(now.shop.chn, JSON.parse(JSON.stringify(g.shop.chn)));
+  await b.reload(); assert.equal((await state(b)).shop.id, 'californie', 'kept');
+  await b.context().close();
 });
 
 (async () => {

@@ -22,7 +22,7 @@
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { E, start, act } = require('./robot');
-const { playEmp, playChn } = require('./equilibre');
+const { playEmp, playChn, playPrt } = require('./equilibre');
 const { FILE } = require('./engine');
 
 const SEEDS = 20, MAX_DAYS = 200;
@@ -32,6 +32,7 @@ const PAGE = { ramacc: 'ramacc', stock: 'stock', price: 'price', place: 'place',
 // for this tool only: draws any engine state in the real page and reads its texts
 const HOOK = `window.__peek = function (game, kind) {
   closeSheet(); G = game; screen = game.phase; render();
+  if (kind === 'r:notes' && !document.getElementById('ramnote')) return { all: [], news: [], seen: [] };   // a screen without messages has no sheet of them
   if (kind) { closeSheet(); moveTo = null; detail = false; from = 'mouad'; if (kind === 'stock') pickSize(1); if (kind === 'gear' && G.shop) kind = 'shopgear'; sheet(kind); }
   var box = document.getElementById(kind ? 'sheet' : 'app'), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), all = [], news = [], seen = [], n;
   while ((n = walk.nextNode())) {
@@ -129,9 +130,13 @@ function chain(g) {
   for (let n = 0; n < 60 && g.shop && g.shop.chn && g.shop.chn.step !== 'done'; n++) {
     const C = g.shop.chn, step = C.step;
     see();
+    if (step === 'day') {
+      s.days++; s.weeks++;
+      for (let i = 0; i < 3; i++) { E.apply(g, { type: 'chnserve', v: E.CHN_GUESTS[E.chnDayGuests(g)[i]] }); s.decisions++; see(); }
+    }
     if (step === 'week') {
       s.days++; s.weeks++; see('r:notes');
-      for (const k of C.week >= 6 ? ['answer', 'effort', 'hike'] : ['answer', 'effort']) { see('c:d:' + k); s.sheets++; s.decisions++; }
+      for (const k of ['answer', 'effort'].concat(C.week === 3 && C.who ? 'offer' : [], C.answer ? 'depth' : []).concat(C.week >= 6 ? 'hike' : [], C.week === 7 && C.answer ? 'copy' : [], C.week === 8 ? 'slate' : [])) { if (k === 'depth') E.apply(g, { type: 'chnset', k: 'answer', v: C.answer || 'price' }); see('c:d:' + k); s.sheets++; s.decisions++; }
     }
     if (step === 'rep') { see('c:acc'); see('r:notes'); s.sheets += 2; }
     const week = C.week;
@@ -140,13 +145,31 @@ function chain(g) {
   }
   return { s, shots };
 }
+// your own share: every screen read, the sheet of each decision and of the account opened
+function ownShare(g) {
+  const s = { days: 0, weeks: 0, decisions: 0, sheets: 0, hollow: 0, words: 0, hollowNew: 0 }, shots = [];
+  const see = kind => shots.push([JSON.stringify(g), kind || null]);
+  for (let n = 0; n < 60 && g.shop && g.shop.prt && g.shop.prt.step !== 'done'; n++) {
+    const P = g.shop.prt, step = P.step, week = P.week;
+    see();
+    if (step === 'week') {
+      s.days++; s.weeks++; see('r:notes');
+      for (const k of ['part', 'time'].concat(P.week === 2 && P.who ? 'raise' : [], P.week === 6 && E.prtLoanLeft(g) ? 'loan' : [])) { see('p:d:' + k); s.sheets++; s.decisions++; }
+    }
+    if (step === 'rep') { see('p:acc'); see('r:notes'); s.sheets += 2; }
+    if (step === 'week' || step === 'rep') { let k = 0; playPrt(g, 'attentif', () => ++k > 1); } else E.apply(g, { type: 'prtgo' });
+    if (g.shop && g.shop.prt && g.shop.prt.step === step && g.shop.prt.week === week) break;
+  }
+  return { s, shots };
+}
 // the robot picks what the forecasts say, then presses the button
 function playChnOne(g) {
   const C = g.shop.chn;
   if (C.step === 'week') {
-    for (const k of ['answer', 'effort', 'hike']) {
+    for (const k of ['offer', 'answer', 'depth', 'effort', 'hike', 'copy', 'slate']) {
       let top = null;
       for (const v of E.CHN_VALUES[k]) {
+        if (v === 'go' || (k === 'offer' && g.shop.emp.mood > 2)) continue;
         if (!E.isLegal(g, { type: 'chnset', k, v }) || (k === 'answer' && C.held && v !== C.held)) continue;
         const t = E.chnSaid(g, k, v), w = t.left + 40 * t.n;
         if (!top || w > top.w) top = { v, w };
@@ -191,6 +214,8 @@ function run(seed, opts) {
     stages.push(two.s); days.push({ stage: 5, shots: two.shots, fresh: 1, ev: '' });
     const chn = chain(g);
     stages.push(chn.s); days.push({ stage: 6, shots: chn.shots, fresh: 1, ev: '' });
+    const own = ownShare(g);
+    stages.push(own.s); days.push({ stage: 7, shots: own.shots, fresh: 1, ev: '' });
   }
   return { stages, days, done };
 }
@@ -245,7 +270,7 @@ const spread = list => {
   const a = list.slice().sort((x, y) => x - y);
   return [a[0], a[a.length >> 1], a[a.length - 1]].map(v => Math.round(v)).join(' / ');
 };
-const row = cells => cells.map((c, i) => String(c).padEnd([8, 9, 14, 16, 14, 14, 17, 14, 17][i])).join('');
+const row = cells => cells.map((c, i) => String(c).padEnd([8, 10, 14, 16, 14, 14, 17, 14, 17][i])).join('');
 
 (async () => {
   const browser = await chromium.launch(), context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -261,7 +286,7 @@ const row = cells => cells.map((c, i) => String(c).padEnd([8, 9, 14, 16, 14, 14,
     const games = Array.from({ length: SEEDS }, (_, i) => run(i + 1, { ...opts, lease: 'pelvoux' })), done = games.filter(x => x.done);
     for (const game of done) await read(page, game);
     const sum = x => x.stages.reduce((t, s) => Object.fromEntries(Object.keys(s).map(k => [k, (t[k] || 0) + s[k]])), {});
-    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['la chaîne', x => x.stages[6]], ['total', sum]]) {
+    for (const [label, pick] of [['1', x => x.stages[0]], ['2', x => x.stages[1]], ['3 s1', x => x.stages[2]], ['3 s2-14', x => x.stages[3]], ['Ramadan', x => x.stages[4]], ['à deux', x => x.stages[5]], ['la chaîne', x => x.stages[6]], ['ta part', x => x.stages[7]], ['total', sum]]) {
       const s = done.map(pick), visits = label === '3 s1' || label === 'total', first = label === '1' || label === 'total';
       console.log(row([name, label, spread(s.map(x => x.days)), spread(s.map(x => x.decisions)), spread(s.map(x => x.sheets)), spread(s.map(x => x.hollow)), spread(s.map(x => x.hollowNew)),
         spread(s.map(x => minutes(x, visits))), spread(s.map(x => minutes(x, visits) + x.words / WPM + (first ? start_ / 60 : 0)))]));

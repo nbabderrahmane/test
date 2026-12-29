@@ -252,3 +252,18 @@ Défauts :
 Durée (estimation Opus) : ≈ 69 min tout lu, ≈ 44 min en diagonale ; chaîne 7 / 4. Pour 10 min en diagonale : deux journées jouées dans la rue (C1, C4), un coup de Moon Coffee par semaine qui déplace le bon moment, un réglage dans la réponse tenue, trois réponses à l'offre faite à l'employé, C7 et C8 pleines.
 
 Décisions : tout accepté. Envoyé au codeur en cours (points 1–6, 7, 9, 11, 12, 13 ; les propositions de durée complètent sa partie A1). Cible de la chaîne : 10 min en diagonale. On ne cite plus la mesure « robot ».
+
+## Lot 3d « Ta part à toi » + chaîne étoffée — recette (29 décembre)
+
+- `npm test` session principale : **311/311, EXIT 0**. Poids 586 413 octets (plafond du test 10 : 600 Kio).
+- Planches 390 et 320 px vues : aucun débordement. Capture : `captures/lot-3d.png`.
+- Fait : corrections de la revue 3c (1–7, 9, 11–13), journées dans la rue (C1, C4), coup de Moon Coffee chaque semaine, réglage dans la réponse, trois réponses à l'offre, « Copier / Coller ma partie », lot 3d.
+- Durées du codeur, lecture en diagonale : chaîne 7 min (cible 10 non atteinte), ta part 4 min, total 57 min. Non revérifiées.
+- Écarts : tests non vus rouges avant le code (vérifiés après coup, sauf 290 et 312) ; test 85 assoupli d'une phrase.
+
+### Décisions
+1. Parts du 3d : niveaux calculés sur le reste moyen du joueur (≈ 40 / 65 / 90 %, arrondis à 100 DH, planchers 500 / 1 000 / 1 500) ; le but est le niveau du milieu. Le but fixe de 1 000 DH était sans tension pour un joueur attentif.
+2. Chaîne : on garde 7 min, pas de remplissage.
+3. Chaîne à resserrer : joueur attentif entre 110 et 120 %.
+4. Lecture de « tenir dix semaines » acceptée.
+5. Plafond du test 10 porté à 800 Kio (dérogation du propriétaire : 1 Mo).
