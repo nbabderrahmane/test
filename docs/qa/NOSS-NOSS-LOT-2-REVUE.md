@@ -156,3 +156,27 @@ Points ouverts signalés par le codeur, et décisions :
 3. Veille de l'Aïd : 46 clients repartis à minuit. Accepté si annoncé (Khalti Fatima le dit).
 4. Rouvrir matin ou soir au lendemain de l'Aïd est à perte partout. Décision : l'un des deux doit être gagnant selon le local.
 5. Tests 201-205, 210, 214 jamais vus rouges : à casser volontairement lors de la revue.
+
+## Revue Opus du lot 3a (9b21025) — verdict : livrable après corrections
+
+Vérifié sans défaut : argent sur 1 200 parties (hors demi-dirhams), 204 choix touchés sur 204 à 320 et 390 px, 300 écrans sans débordement, 66 vieilles sauvegardes ouvertes, règles d'AGENTS.md.
+
+Défauts :
+1. **Bloquant** — caisse négative le lendemain de l'Aïd (frais d'ouverture retirés après le loyer du jour ; jusqu'à −120 DH).
+2. La semaine qui suit le mois ne dure que 5 jours (n avance de 30).
+3. Fatigue de la semaine 4 calculée sur l'heure de la veille, pas soir par soir.
+4. Sauvegarde 2b arrêtée sur un bilan de semaine ≥ 15 : le chapitre ne s'ouvre jamais.
+5. Bilan du mois sans leçons, essais ni machine ; 29 soirs comparés à 28 jours.
+6. La réserve ne sert à rien ; le but du mois n'est jamais jugé à l'écran de fin.
+7. Cible du passif tenue seulement café nu (équipé : 64 / 63 / 56 %).
+8. La réponse est écrite sur les boutons (pas de fourchette) ; l'aube est toujours perdante ; les deux décisions d'une semaine ne se gênent pas.
+9. Écran de préparation : quatre nouveautés à la fois ; théière et gâteaux non annoncés ; pas d'essai sans perte pour les gâteaux.
+10. Tests : 7 casses sur 17 inaperçues (réserve non rendue, réserve débitée 1,5 fois, restes du premier soir, calcul de Yassine, essai de recette, « il te reste », veille de l'Aïd) ; 212 ne touche pas tous les choix.
+11. Demi-dirhams perdus (chebakia à 1,5 DH, tirelire non arrondie).
+12. Plantage latent `days[5]` en semaine 4.
+13. Textes : « R4 » visible, « 1.5 », « −105 DH de plus », point orphelin à 320 px, heure de la semaine 4.
+Durée d'un débutant sur le chapitre : 12 à 16 min s'il lit tout, 7 à 9 sinon (estimation).
+
+Décisions de la session principale : tout accepté.
+- Avant le lot 3b : 1, 2, 3, 4, 5, 11, 12, 13 et les tests du 10.
+- Passe suivante (après 3b) : 6 (une semaine creuse annoncée entame la réserve ; ligne « But atteint / manqué »), 7 (mesurer nu et équipé), 8 (fourchettes, heures en DH, aube gagnante en S3-S4 dans un local, une interaction par semaine), 9 (la machine sort de l'écran de préparation : trois nouveautés ; théière et gâteaux annoncés la semaine d'avant ; premier soir de gâteaux sans perte).
