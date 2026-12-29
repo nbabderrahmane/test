@@ -27,9 +27,9 @@ Un seul fichier `index.html` et une seule suite de tests de 35 minutes : un seul
 | 10 | Une marque | la fiche recette : le même produit, le même coût partout | cahier écrit |
 | 11 | La centrale | l'argent qui dort dans le stock (acheter en gros) | cahier écrit |
 | 12 | La franchise | gagner sans exploiter : la redevance, le contrôle | cahier écrit |
-| 13 | L'associé | vendre une part : ce que vaut l'entreprise | à écrire |
-| 14 | Le patron | diriger par trois chiffres, déléguer par objectifs | à écrire |
-| 15 | La Bourse de Casablanca | entrer en Bourse : le prix, les actionnaires | à écrire |
+| 13 | L'associé | vendre une part : ce que vaut l'entreprise | cahier écrit |
+| 14 | Le patron | diriger par trois chiffres, déléguer par objectifs | cahier écrit |
+| 15 | La Bourse de Casablanca | entrer en Bourse : le prix, les actionnaires | cahier écrit |
 
 L'international reste la V2.
 
@@ -141,3 +141,75 @@ L'international reste la V2.
 - Semaines de liaison et réponses proposées par le rédacteur : acceptées. « Prêter son nom » remplacé par « Donner son enseigne ».
 
 **Questions au propriétaire** : 19. Mohammedia, Bouskoura, Dar Bouazza : les bonnes villes pour un premier franchisé ? 20. « Franchisé », « redevance », « droit d'entrée » : mots compris, ou à expliquer davantage ?
+
+## Histoire 13 — « L'associé » (cahier)
+
+**Notion** : faire entrer un associé, c'est vendre une part de l'entreprise contre de l'argent pour grandir. Tu gardes moins, mais d'un gâteau plus gros ; et tu ne décides plus seule. **Une seule nouveauté** : la valeur de l'entreprise et le partage en 100 parts.
+
+**Ouverture** : le fonds vu en F11 revient. But chiffré : *lever {besoin} DH pour ouvrir cinq cafés en propre, en gardant au moins 51 parts sur 100, et que ta part vaille plus à la fin qu'au début*.
+
+**Calcul de Yassine** : ce que l'entreprise gagne par an, multiplié par un nombre simple (« on paie cinq années de gain ») = sa valeur. Tes 100 parts avant ; tes parts après ; ce qu'elles valent. Tout en dirhams, jamais en pourcentage seul (« 30 parts sur 100 »).
+
+**Trois associés** : le fonds de Casa Finance City (beaucoup d'argent, veut 40 parts et un siège, pressé de revendre), un commerçant de la famille élargie (peu d'argent, 15 parts, patient, se mêle de tout), les franchisés réunis (argent moyen, 25 parts, veulent des grains moins chers). Chacun le meilleur selon l'état de la marque.
+
+**Essai sans perte** : une « lettre d'intention » : on voit les parts, la valeur, les droits de l'associé, sans signer ; on peut refuser sans frais.
+
+**Décisions par tour** : (1) où va l'argent levé cette semaine (nouveau café, centrale, réserve) ; (2) ce que tu réponds à l'associé (suivre son avis, expliquer ton choix, passer outre : la confiance bouge, et c'est écrit).
+
+**Semaines A1 à A10** : A2 l'associé demande les comptes chaque mois ; A3 premier café ouvert avec son argent ; A4 il veut baisser la qualité pour gagner plus ; A5 un désaccord se règle au vote : on compte les parts ; A6 une mauvaise semaine, il s'inquiète (annoncé) ; A7 il propose de remettre de l'argent contre dix parts de plus ; A8 Khalti Fatima demande ce que vaut sa confiance du début : on lui offre des parts ou non ; A9 un concurrent propose de tout racheter ; A10 bilan.
+
+**Fin** : tes parts avant / après, leur valeur avant / après. Phrase : « Mieux vaut la moitié d'un grand café que tout d'un petit. À condition de rester aux commandes. » Puis « Bientôt : diriger sans tout faire ».
+
+**Cibles du robot** : passif (accepte tout) : passe sous 51 parts dans tous les cas ; « refuse tout » : cinq cafés jamais ouverts ; attentif : but atteint ; chaque associé le meilleur dans un cas ; ≥ 12 min en lecture rapide.
+
+**Tests exigés** : parts toujours = 100 au total ; valeur affichée = gain annuel × multiple, recalculé ; argent levé = parts vendues × valeur d'une part ; lettre d'intention sans effet ; vote = compte des parts ; aucun droit de l'associé non écrit avant la signature ; fin ; 320 px ; vieille sauvegarde de fin d'histoire 12.
+
+**Questions au propriétaire** : 21. « Casa Finance City » cité tel quel, ou un nom inventé ? 22. Offrir des parts à Khalti Fatima : juste, ou gênant ?
+
+## Histoire 14 — « Le patron » (cahier)
+
+**Notion** : à dix cafés, tu ne peux plus tout voir. Tu diriges avec trois chiffres et des gens à qui tu donnes un objectif, pas des ordres. **Une seule nouveauté** : le tableau de bord (trois chiffres par semaine : ventes par café, marge, note) et l'objectif donné à un directeur.
+
+**Ouverture** : Yassine : « Tu passes tes journées à éteindre des feux. » But chiffré : *pendant dix semaines, les trois chiffres du groupe restent dans le vert huit semaines, et tu prends deux semaines sans toucher à rien sans qu'ils baissent*.
+
+**Calcul de Yassine** : ton temps : dix cafés × une heure par jour = plus de jours que la semaine n'en a. Ce que coûte un directeur contre ce que coûte un feu non vu.
+
+**Trois organisations** : par quartier (un directeur par zone), par métier (achats, cafés, argent), ou tout au siège (toi et Yassine, pas cher, fragile). Chacune la meilleure selon la taille et la part des franchisés.
+
+**Essai sans perte** : une semaine « d'observation » : le tableau de bord s'affiche, tu ne décides rien, on voit ce qui serait passé inaperçu.
+
+**Décisions par tour** : (1) l'objectif de chaque directeur (un seul chiffre à la fois : ventes, marge ou note ; ce qu'on ne mesure pas se dégrade, annoncé) ; (2) le chiffre que tu creuses toi-même cette semaine (un clic ouvre le détail d'un café).
+
+**Semaines P1 à P10** : P2 un directeur tient son chiffre en abîmant un autre (marge en hausse, note en baisse) ; P3 une alerte arrive trop tard : choisir un seuil d'alerte ; P4 prime sur objectif : trois formules, coût écrit ; P5 deux directeurs se renvoient un problème ; P6 première semaine sans toi (annoncée) ; P7 un bon directeur est chassé par Moon Coffee ; P8 l'associé veut un quatrième chiffre ; P9 seconde semaine sans toi ; P10 bilan.
+
+**Fin** : le tableau de bord des dix semaines, les semaines dans le vert, les deux semaines sans toi. Phrase : « Un patron ne fait pas. Il fait faire, et il vérifie. » Puis « Bientôt : la Bourse ».
+
+**Cibles du robot** : passif (aucun objectif) : chiffres dans le rouge ≥ 4 semaines ; « tout sur les ventes » : marge et note chutent ; attentif : but atteint ; chaque organisation la meilleure dans un cas ; ≥ 12 min en lecture rapide.
+
+**Tests exigés** : chaque chiffre du tableau = somme recalculée des cafés ; un objectif change le résultat du directeur comme écrit ; ce qui n'est pas mesuré baisse du montant annoncé ; semaine d'observation sans effet ; prime versée = formule affichée ; semaines sans toi : aucune décision possible et résultat dépendant des objectifs ; fin ; 320 px (tableau lisible) ; vieille sauvegarde de fin d'histoire 13.
+
+**Questions au propriétaire** : 23. « Directeur de zone » : le mot juste dans une petite chaîne marocaine ? 24. Prime sur objectif : pratique courante ou choquante ?
+
+## Histoire 15 — « La Bourse de Casablanca » (cahier)
+
+**Notion** : entrer en Bourse, c'est vendre des parts à tout le monde. L'argent arrive, et désormais chacun regarde tes chiffres tous les trois mois. **Une seule nouveauté** : le prix d'une action (la valeur de l'entreprise divisée en beaucoup de petites parts) et ce qui le fait bouger : ce que tu avais annoncé contre ce que tu as fait.
+
+**Ouverture** : l'associé veut revendre ses parts. But chiffré : *entrer à la Bourse de Casablanca, lever {x} DH, garder le contrôle (plus de parts que n'importe qui), et tenir trois annonces de résultats sur quatre*.
+
+**Calcul de Yassine** : valeur de l'entreprise ÷ nombre d'actions = prix d'une action. Combien en vendre, à quel prix, ce qu'il te reste. « Vends cher, et tu devras le mériter chaque trimestre. »
+
+**Trois prix d'entrée** : prudent (peu d'argent, hausse probable, actionnaires contents), juste, ambitieux (beaucoup d'argent, la moindre déception fait chuter). Chacun le meilleur selon la régularité de tes semaines passées (affichée).
+
+**Essai sans perte** : une « tournée des investisseurs » à blanc : tu annonces un chiffre pour le trimestre, on voit la fourchette du prix selon que tu le tiens ou non, rien n'est vendu.
+
+**Décisions par tour** (un tour = un mois) : (1) ce que tu annonces pour le trimestre (prudent, juste, ambitieux) ; (2) où va l'argent levé (nouveaux cafés, centrale, réserve, racheter des franchisés).
+
+**Mois B1 à B12** : B1 le dossier : Yassine prépare les comptes, trois choses à dire ou à taire (tout dire coûte du prix, taire coûte plus tard : annoncé) ; B2 la tournée ; B3 premier jour de cotation ; B4 premier trimestre publié ; B5 une rumeur : répondre ou non ; B6 les employés reçoivent des actions ou non ; B7 deuxième trimestre, Ramadan dedans ; B8 Moon Coffee lance une offre sur tes actions ; B9 Khalti Fatima, actionnaire du premier jour ; B10 troisième trimestre ; B11 racheter Moon Coffee à Casa, ou non ; B12 bilan et fin.
+
+**Fin du jeu** : de 1 500 DH prêtés par Khalti Fatima à la valeur de l'entreprise en Bourse ; ce qu'elle a reçu ; ta part ; tes cafés sur le plan de Casablanca. Phrase : « Tu as commencé avec une bouilloire. Compte toujours. » Puis « La suite : hors du Maroc » (V2).
+
+**Cibles du robot** : passif (annonce toujours ambitieux) : deux annonces manquées et prix sous le prix d'entrée ; « toujours prudent » : argent insuffisant pour le but ; attentif : but atteint ; chaque prix d'entrée le meilleur dans un cas ; ≥ 15 min en lecture rapide.
+
+**Tests exigés** : prix × nombre d'actions = valeur, recalculé ; argent levé = actions vendues × prix ; le prix bouge selon l'écart annoncé / réalisé, comme écrit avant ; tournée à blanc sans effet ; contrôle = compte des parts ; offre de Moon Coffee : issue selon tes parts, annoncée ; écran de fin complet ; 320 px ; vieille sauvegarde de fin d'histoire 14.
+
+**Questions au propriétaire** : 25. « Bourse de Casablanca » cité tel quel : d'accord ? 26. La fin : racheter Moon Coffee, bonne chute, ou trop ?
