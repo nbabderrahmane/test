@@ -226,3 +226,27 @@ Chaque semaine, une seconde décision liée : *où mettre l'effort* (matin, midi
 **Tests exigés** : ligne « Ta part » juste et somme du compte exacte ; semaine à blanc sans retrait ; chaque niveau appliqué par toucher ; seuil de caisse ; fatigue et repos ; augmentation annoncée ; prêt de la famille sans frais ; écran de fin ; 320 px ; vieille sauvegarde de 3c ; sans Imane (joueur resté seul) le chapitre reste jouable.
 
 **Questions au propriétaire** : 8. Une chaîne qui ouvre avec −30 % un mois, crédible à Casa ? 9. Carte à tampons dans un café de quartier : ça se fait ? 10. 1 000 DH par semaine pour la patronne, bon ordre de grandeur ?
+
+## Séance 4a — « Le crédit de la banque » (cahier)
+
+**Notion** : un crédit n'est pas de l'argent gagné ; il se rembourse chaque mois, que la semaine soit bonne ou non. On emprunte pour ce qui rapporte plus que l'échéance. **Une seule nouveauté** : l'échéance fixe et la caisse prévue sur huit semaines. (Le prêt de la famille reste sans frais ni intérêt ; la banque, elle, annonce son coût total en clair, en dirhams, jamais en pourcentage seul.)
+
+**Ouverture** : le café est plein, on refuse du monde. But chiffré : *agrandir (la salle d'à côté, 40 000 DH) et payer huit échéances de suite sans que la caisse passe sous deux semaines de charges*. M. Bennis, le banquier, annoncé deux semaines avant par Yassine.
+
+**Calcul de Yassine** : ce que l'agrandissement rapporte par semaine (fourchette) contre l'échéance par semaine ; « si ça rapporte moins que l'échéance, on n'emprunte pas ».
+
+**Trois offres** : petit crédit long (échéance basse, coût total haut), gros crédit court (échéance haute, coût total bas), ou attendre et économiser (aucun coût, douze semaines de plus à refuser du monde). Chacune la meilleure dans un local.
+
+**Essai sans perte** : la première échéance est montrée à blanc sur la « caisse prévue » (un graphique de huit barres, avec motif pour les semaines sous le seuil) avant de signer ; on peut renoncer sans frais.
+
+**Décisions par tour** : (1) combien garder d'avance cette semaine (payer en avance, garder, dépenser) ; (2) où mettre les nouvelles places (salle, terrasse, comptoir à emporter), effet selon local et saison annoncée.
+
+**Semaines B1 à B10** : B2 travaux, une semaine à demi-salle (annoncée) ; B4 première grosse semaine ; B5 panne de la machine annoncée par un bruit en B4 (réparer, remplacer, attendre) ; B7 M. Bennis propose de rallonger le crédit (coût affiché) ; B9 semaine creuse annoncée ; B10 bilan.
+
+**Fin** : « ce que le crédit a coûté / ce que la salle a rapporté ». Phrase : « La banque ne regarde pas tes bonnes semaines. Elle regarde tes mauvaises. » Puis « Bientôt : un deuxième café ».
+
+**Cibles du robot** : passif rate au moins une échéance dans deux locaux ; attentif tient le but partout ; chaque offre la meilleure dans un local ; le chapitre ajoute ≥ 12 min en lecture rapide.
+
+**Tests exigés** : coût total affiché = somme réellement payée ; échéance retirée chaque semaine au dirham ; renoncer sans frais ; caisse prévue contenant le constaté ≥ 90 % ; travaux, panne, creux annoncés ; rallonge au coût affiché ; échéance ratée : annonce, puis Khalti Fatima, jamais de saisie surprise ; écran de fin ; 320 px ; vieille sauvegarde de 3d ; avec et sans employé.
+
+**Questions au propriétaire** : 11. Un petit café obtient-il un crédit bancaire de 40 000 DH, ou passe-t-on plutôt par le microcrédit ou une daret ? 12. « M. Bennis » pour le banquier, ça va ?
