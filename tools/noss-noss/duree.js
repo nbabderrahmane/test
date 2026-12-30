@@ -172,7 +172,7 @@ function bank(g) {
     if (step === 'offers') { s.decisions++; E.apply(g, { type: 'bnkset', k: 'offer', v: 'small' }); see(); }
     if (step === 'week') {
       s.days++; s.weeks++; see('r:notes');
-      for (const k of (week === 5 ? ['fix'] : []).concat(week === 7 && E.isLegal(g, { type: 'bnkset', k: 'ext', v: 'no' }) ? ['ext'] : [], P.open ? ['seat'] : [], ['cash'])) { see('b:d:' + k); s.sheets++; s.decisions++; }
+      for (const k of (week === 5 ? ['fix'] : []).concat(week === 7 && E.isLegal(g, { type: 'bnkset', k: 'ext', v: 'no' }) ? ['ext'] : [], ['seat'], ['cash'])) { see('b:d:' + k); s.sheets++; s.decisions++; }
       bnkBest(g);
     }
     if (step === 'rep') { see('b:acc'); see('r:notes'); s.sheets += 2; }

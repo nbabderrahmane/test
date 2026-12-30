@@ -306,8 +306,27 @@ function prtBest(g) {
   const range = (time, part) => { const t = E.prtRange(g, 'time', time); return [t.keep[0] + P.part - part, t.keep[1] + P.part - part]; };
   const mid = (time, part) => { const r = range(time, part); return (r[0] + r[1]) / 2; };
   set('raise', 'yes'); set('loan', 'keep');
-  const rest = P.full >= 2 || P.week === 4 && P.full >= 1;
-  const time = rest ? 'rest' : P.who && P.week <= 3 && mid('train', P.parts[1]) >= P.cafe * 1.2 ? 'train' : 'counter';
+  // the week and the next are known (busy or not); further on, ordinary weeks are assumed. Take the time choice
+  // that leads to the most paid weeks, on the middle forecast
+  const memo = {}, times = P.who ? ['counter', 'train', 'rest'] : ['counter', 'rest'], plan = (w, full, trained) => {
+    if (w > E.PRT.weeks) return [0, 0];
+    const key = [w, full, trained].join();
+    if (memo[key]) return memo[key];
+    let best = null;
+    for (const time of times) {
+      if (time === 'train' && trained >= E.PRT.trainMax) continue;
+      const c = copy(g), q = c.shop.prt; q.week = w <= P.week + 1 ? w : w === 4 ? 4 : 2; q.full = full; q.trained = trained;
+      const t = E.prtCalc(c, () => 0.5, { part: P.parts[1], time, raise: P.raise, loan: P.loan });
+      const next = plan(w + 1, time === 'rest' ? 0 : full + 1, time === 'train' ? trained + 1 : trained);
+      // the trial week counts for nothing; a week is surer when even the poorest forecast pays it
+      const poor = E.prtCalc(c, () => 0, { part: P.parts[1], time, raise: P.raise, loan: P.loan }), dry = w === 1;
+      const paid = (t.keep - P.parts[1] >= P.cafe ? 0.5 : 0) + (poor.keep - P.parts[1] >= P.cafe ? 0.5 : 0);
+      const v = [next[0] + (dry ? 0 : paid), next[1] + (dry ? 0 : t.keep), time];
+      if (!best || v[0] > best[0] || v[0] === best[0] && v[1] > best[1]) best = v;
+    }
+    return memo[key] = best;
+  };
+  const time = plan(P.week, P.full, P.trained)[2];
   set('time', time);
   set('part', range(time, P.parts[2])[0] >= P.cafe ? P.parts[2] : mid(time, P.parts[1]) >= P.cafe ? P.parts[1] : P.parts[0]);
 }
@@ -363,13 +382,15 @@ const margin = t => t.sales - t.goods;
 function bnkBest(g) {
   const P = g.shop.bnk, set = (k, v) => can(g, { type: 'bnkset', k, v }) && !!E.apply(g, { type: 'bnkset', k, v }), worst = () => 0, mid = () => 0.5;
   const at = (k, v, rng = mid) => E.bnkCalc(g, rng, Object.assign({ seat: P.seat, cash: P.cash, fix: P.fix, ext: P.ext }, k ? { [k]: v } : {}));
-  if (P.open) set('seat', E.BNK_VALUES.seat.reduce((a, b) => margin(at('seat', b)) > margin(at('seat', a)) ? b : a));
+  set('seat', (P.open ? E.BNK_VALUES.seat : ['terr', 'take']).reduce((a, b) => margin(at('seat', b)) > margin(at('seat', a)) ? b : a));
   if (P.week === 5) {
     // what each answer to the machine costs, over the weeks left
     const F = E.BNK.fix, m = margin(at('fix', 'new')), id = g.shop.id, left = E.BNK.weeks - 5;
-    const cost = { repair: F.repair + 0.03 * m + F.relapse * (1 - F.weak) * m * left, new: F.fresh - (F.boost[id] - 1) * m * left, later: (1 - F.broken + 1 - F.idle) * m };
+    const cost = { repair: F.repair + 0.03 * m + F.relapse * (1 - F.weak) * m * left, new: F.fresh - (F.boost[id] - 1) * m * left, later: (1 - F.broken) * m * (left + 1) };
     set('fix', Object.keys(cost).filter(v => can(g, { type: 'bnkset', k: 'fix', v })).sort((a, b) => cost[a] - cost[b])[0]);
   }
+  // the share waits while a poor week could not pay the next sum
+  if (g.shop.prt) { if (g._part === undefined) g._part = g.shop.prt.part; const v = E.bnkRange(g).till[0] < E.bnkFloor(g) + P.e ? 0 : g._part; if (E.isLegal(g, { type: 'share', v })) g.shop.prt.part = v; }
   if (P.week === 7 && can(g, { type: 'bnkset', k: 'ext', v: 'no' })) set('ext', g.cash + E.bnkRange(g, 'ext', 'no').till[0] * 0 >= 0 && E.bnkRange(g, 'ext', 'no').till[0] >= E.bnkFloor(g) ? 'no' : 'yes');
   set('cash', 'keep');
   const safe = E.bnkRange(g).till[0], floor = E.bnkFloor(g);
@@ -395,8 +416,8 @@ function bnkOne(i, id, who, offer, mode, cash) {
   const g = signBnk(atBnk(i, id, who, cash), offer);
   playBnk(g, mode);
   const P = g.shop.bnk;
-  // what the player is worth at the end: the money, less what is still owed to the bank and to the family
-  return { net: g.cash + g.shop.jar - P.left - E.owed(g, 'khalti'), misses: P.misses, under: P.under, best: P.best, open: P.open ? 1 : 0, paid: P.paidTotal, left: P.left, till: g.cash, total: P.total };
+  // what the player is worth at the end: the money, your own jar included, less what is still owed to the bank and to the family
+  return { net: g.cash + g.shop.jar + g.shop.prt.total - P.left - E.owed(g, 'khalti'), misses: P.misses, under: P.under, best: P.best, open: P.open ? 1 : 0, paid: P.paidTotal, left: P.left, till: g.cash, total: P.total };
 }
 function bnkMeasure(id, who, offer, mode, games = 20, cash) {
   const rs = Array.from({ length: games }, (_, i) => bnkOne(i, id, who, offer, mode, cash)), m = k => Math.round(median(rs.map(r => r[k])));
