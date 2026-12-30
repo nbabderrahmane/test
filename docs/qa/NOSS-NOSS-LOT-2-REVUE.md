@@ -348,3 +348,29 @@ Juste : argent du chapitre (50 400 semaines), total payé = total affiché (48/4
 - Recette finale de la session principale : `npm test` **353/353, EXIT 0**, fichier 732 285 octets. Planches 390 et 320 px vues : aucun débordement.
 - Restes notés par le codeur, non bloquants : chapitre crédit à 7 min (cible 12) ; « Attendre » n'est jamais le meilleur choix ; la part prélevée peut faire manquer l'échéance suivante (alerte seulement) ; lot 4b dormant et non testé.
 - Relecture Opus de la clôture : non faite.
+
+## Relecture Opus de la clôture 4a (f62a484, 30 décembre)
+
+Verdict : **livrable après corrections**. Scripts de preuve : scratchpad `revue-4c/`.
+
+Bloquants
+- **B1** « Attendre » puis « Payer en avance » : bouton sans effet et chiffre faux (455 cas sur 455). `bnkWeek` exige `offer !== 'wait'` ; économie à calculer sur `P.loan`.
+- **B2** Prévision de caisse à l'envers ou fausse quand la part ne passe qu'avec la bonne chance (3,7 % des semaines). `bnkRange` retire la part à un seul bout.
+
+Importants
+- **I1** « Attendre » : coût (+20 %) dit trop tard, prêt parfois au-dessus de l'annonce (27 parties sur 360).
+- **I2** Essai à blanc loin du réel (73–75 % au lieu de 90 %) : la part y est retirée sans que l'écran le dise.
+- **I3** Un seul geste (part à « Rien ») suffit au but.
+- **I4** Tests 340–366 : 18 casses sur 41 inaperçues.
+- **I5** Report plus cher que la somme manquée (250 reports sur 554).
+
+Mineurs : feuille des messages qui dépasse à 320 px après un manque ; 4b atteignable par un code fabriqué (`shop.redo`) ; code collé avec `rep.news = "constructor"` → erreur de page.
+
+Points 1–12 : corrigés 1, 2, 4, 5, 9, 10 ; partiels 3, 6, 7, 8, 11, 12. Équilibre : passif toujours sous l'attentif ; « Attendre » parfois le meilleur ; gros crédit jamais tenable seul à Soumaya et Pelvoux ; crédit 6–7 min (cible 12).
+
+### Décisions de la session principale
+- B1, B2, I1, I2, mineurs : à corriger tels que décrits. I1 : la carte et la semaine 6 donnent la fourchette du prêt et le total à rendre ; on peut refuser avant l'ouverture.
+- I3 : le but devient « chaque échéance à l'heure, dix semaines, sans aide de la famille, **et ta part versée au moins six semaines sur dix** » (lien avec « Ta part à toi »). Compteur affiché.
+- I5 : le coût d'un report est plafonné à la somme reportée.
+- I4 : un test par casse inaperçue.
+- Gros crédit intenable seul à Soumaya et Pelvoux : l'essai à blanc doit dire « manquera », pas « peut manquer ».
