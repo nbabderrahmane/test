@@ -1,7 +1,7 @@
 # Niveau 1 — « Le Sous-Sol »
 
 Héroïne jouée : **Bûche**. Paille et Brique commentent (`barks`), puis deviennent des compétences au boss.
-Sept salles de 8 colonnes × 4 étages, de gauche à droite. Durée visée : 3 minutes, boss compris.
+Huit salles (sept numérotées et la 5 bis) de 8 colonnes × 4 étages, de gauche à droite. Durée visée : 3 minutes, boss compris.
 Tous les textes cités sont dans `contenu.json` ; les identifiants entre parenthèses y renvoient.
 
 ## Règles du niveau (décisions de scénario)
@@ -23,7 +23,7 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 
 ## Légende des plans (indicatifs, étage 4 en haut)
 `=` sol · `.` vide · `B` départ (les salles 2 à 7 s'ouvrent à gauche, étage 1) · `>` sortie · `^` tessons · `~` dalle fissurée · `o` plaque · `#` grille
-`T` tuyau bas · `b` bière · `k` clé · `R` porte à rébus · `L` levier · `v` jet de vapeur · `C` coffre
+`T` tuyau bas · `b` bière · `Z` zombie · `S` limace · `M` / `F` rats de cabaret · `k` clé · `R` porte à rébus · `L` levier · `v` jet de vapeur · `C` coffre
 
 ---
 
@@ -73,12 +73,15 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 4  . . . . . . . .
 3  . . . . . . . .
 2  . = ~ ~ = k = .
-1  = = = = = = = R>
+1  = = = S = = = R>
 ```
 - **On apprend** : la dalle qui s'effondre, ramasser avec ✊, la porte à rébus.
 - **Obstacle** : deux dalles fissurées à l'étage 2 mènent à la clé. Elles tombent après le passage :
   on redescend alors par la droite. Tomber avec elles ne coûte rien (un seul étage) et n'empêche rien :
   la clé reste accessible en grimpant par la droite.
+- **Limace n° 1 (tutoriel de l'écrasement)** : une limace de charme rampe à l'étage 1, juste sous les dalles
+  fissurées, entre les colonnes 3 et 4. Elle barre le bas : au contact latéral, −1 PV (`s36`). En passant par le haut,
+  la dalle lui tombe dessus : « SPLOTCH », `s33` puis `s35`. On peut aussi lui sauter dessus. Appel `r22` à sa vue.
 - **Rébus 1 (fixe)** : `balai` — 🎾 balle + 🥛 lait. C'est le plus évident de la banque.
 - **Gag** : `s12` « Une dalle a cédé sous votre charisme. Réfection : 30 € ». Bûche veut cogner la porte (`r10`).
 - **Radio** : `r08` (dalle), `r09` (clé, ✊), `r10` (rébus).
@@ -89,29 +92,60 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 4  . . . . . . . .
 3  . . . . . . . .
 2  . L = . . = C .
-1  = = = v = = = >
+1  = = = v = Z = R>
 ```
 - **On apprend** : le levier (✊), le saut de deux cases avec élan, le coffre.
 - **Obstacle** : un jet de vapeur barre le bas. Le levier, un étage plus haut à gauche, le coupe pour de bon.
   Le coffre est au-delà d'un trou de deux cases à l'étage 2. Rater le saut fait tomber d'un étage, sans dégât.
 - **Le coffre est facultatif** mais visible depuis le bas. Il faut la clé de la salle 4, impossible à manquer :
   elle est sur le chemin de la porte à rébus.
+- **Zombie racoleuse** : elle patrouille l'étage 1 entre les colonnes 5 et 7, après la vapeur. Contact : −1 PV (`s41`).
+  Deux coups de ✊ la démontent (`s42`) ; elle se remonte si on quitte la salle. On peut l'éviter par l'étage 2
+  et redescendre derrière elle, côté coffre. Appel `r19` à sa vue. Elle interpelle Bûche (`bestiaire.zombie.taunts`).
+- **Porte du cabaret (rébus fixe)** : `rateau` — 🐀 rat + 💧 eau. Un néon rose clignote au-dessus : « GRUY RE P LACE ».
 - **Butin** : Baguettes cloutées, +1 dégât au boss (`s19`). Puis `s20` « NIVEAU 2 ! ».
 - **Gag** : `r11`, le sous-entendu de Paille coupé net par Brique. `r13`, le Coach veut 15 % de deux baguettes.
 - **Radio** : `r11` (levier), `r12` (saut long), `r13` (coffre).
 - **Syndic** : `s17` levier, `s18` vapeur (8 €), `s14` si coffre sans clé, `s19`, `s20`.
+
+## Salle 5 bis — Le Gruyère Palace (cabaret non déclaré)
+```
+4  . . . . . . . .
+3  . . . . . . . .
+2  . . . . . . . .
+1  = = = M = F = >
+```
+Libellés : `ui.cabaretName`, `ui.cabaretSub`. Déclencheurs préfixés `cabaret:` ; la numérotation des autres salles
+ne change pas (`room6:*` reste le couloir des compteurs).
+- **On apprend** : lire un coup télégraphié, reculer, punir. C'est la répétition générale du duel contre l'Huissier.
+- **Obstacle** : deux rats de cabaret, immobiles sur une scène en palettes, barrent le sol plat.
+  D'abord **Rongeur Fatal** (`rat-m`, colonne 4), puis **Miss Mimolette** (`rat-f`, colonne 6).
+  Cycle fixe : deux temps de danse → télégraphe d'un temps avec « ! » (queue levée pour lui, jambe levée pour elle)
+  → coup sur la case devant (−1 PV) → pose d'un temps, bras en l'air : c'est la fenêtre pour cogner.
+  Deux coups de ✊ = K.-O. (`s39`, puis `s40` au second). Aucun moyen de contourner : il faut les battre.
+- **Pourboire obligatoire** : marcher sur leur case sans les avoir battus repousse Bûche d'une case et coûte 20 €
+  (`s37`), sans perte de PV. On ne peut donc pas rester coincé, seulement s'endetter.
+- **Gags** : taxe de séjour à l'entrée (`s38`, 9 €). Public : trois chaises vides et un compteur d'eau.
+  Boule à facettes faite d'un couvercle de poubelle. Rester 20 s sans bouger : `s43` « Fidèle cliente » (15 €).
+  Paille veut « juste parler » à la danseuse ; Brique le coupe ; le Coach avoue avoir encore la marque (`r21`).
+- **Radio** : `r20` à la vue du danseur, `r21` à la vue de la danseuse.
+- **Syndic** : `s38`, `s37`, `s39`, `s40`, `s43`.
+- **Ton** : c'est un numéro de cabaret raté, pas un numéro osé. Costumes à paillettes, nœud papillon, boa ;
+  rien n'est dévoilé. On rit du Syndic qui facture le frôlement, pas des artistes.
 
 ## Salle 6 — Le couloir des compteurs
 ```
 4  . . . . . . . .
 3  . . . . . . . .
 2  . = ~ = b . . .
-1  = = ^ = ^ = = R>
+1  = = ^ = ^ S = R>
 ```
 - **On apprend** : rien de neuf. On enchaîne dalle, tessons et saut, sans aide.
 - **Obstacle** : par le haut, la dalle tombe sur les tessons si on traîne ; par le bas, deux sauts de tessons.
   La bière est sur le trajet du haut : dernier soin avant l'arène.
-- **Rébus 2 (fixe)** : `tampon` — ⏳ temps + 🌉 pont. Il annonce l'arme du boss.
+- **Limace n° 2** : elle rampe à l'étage 1 entre les colonnes 6 et 7, devant la porte. Sans aide cette fois :
+  on lui saute dessus en descendant de l'étage 2 (SPLOTCH offert) ou par-dessus le dernier tesson.
+- **Rébus 3 (fixe)** : `tampon` — ⏳ temps + 🌉 pont. Il annonce l'arme du boss.
 - **Gag** : `r14`, appel sans consigne (« Tu sais pourquoi je suis hologramme ? »). Les compteurs tournent tous
   très vite ; une étiquette indique « Vous ».
 - **Radio** : `r14` à l'entrée, `r15` devant la porte (commandes du duel).
@@ -124,10 +158,24 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 2  . . . . . . . .
 1  = = = = = = = =
 ```
-Sol plat, un bureau pliant, une plante en plastique. Bûche entre à gauche, l'Huissier attend à droite.
+Sol plat, un bureau pliant, une plante en plastique. Deux limaces de charme traversent lentement le fond de l'arène
+en phases 2 et 3 : décor vivant, elles n'engluent pas. Quand le tampon s'abat sur l'une d'elles : SPLOTCH et `s44`
+(une seule fois). Trois écrasements dans la partie, tous auteurs confondus sauf l'Huissier : `s34`. Bûche entre à gauche, l'Huissier attend à droite.
 `s24`, `s25`, puis `r16` (les trois compétences).
 
 ---
+
+## Bestiaire du niveau (fiches dans `contenu.json` → `bestiaire`)
+| Ennemi | PV | Danger | Comment s'en défaire | XP |
+|---|---|---|---|---|
+| Zombie racoleuse | 2 | contact : −1 PV | deux coups de ✊ | +5 |
+| Rongeur Fatal / Miss Mimolette | 2 | coup annoncé : −1 PV ; frôlement : 20 € | deux coups de ✊ après le coup | +5 chacun |
+| Limace de charme | 1 | contact latéral : −1 PV | sauter dessus ou faire tomber une dalle | +5 |
+
+Les Baguettes cloutées (2 dégâts) abattent zombie et rats en un coup : c'est la récompense du coffre.
+Chaque ennemi lance une réplique de `taunts` à l'approche (dans l'ordre, en boucle) et une de `death` à sa défaite.
+Son `loot` s'affiche en encadré du Syndic au premier vaincu de chaque espèce, sans effet de jeu.
+L'XP est d'habillage : les montées de niveau restent scriptées.
 
 ## Le combat : L'Huissier
 
@@ -199,4 +247,5 @@ La rareté s'affiche en toutes lettres à côté de la couleur (règle « couleu
 
 ## Les six rébus en réserve
 `delit`, `poteau`, `rate`, `vainqueur`, `louange`, `potdevin` : pour les niveaux suivants.
+Portes du niveau 1, dans l'ordre : `balai` (salle 4), `rateau` (cabaret), `tampon` (arène).
 Un même dessin se lit toujours de la même façon dans toute la banque (🍯 = pot, 🍷 = vin).

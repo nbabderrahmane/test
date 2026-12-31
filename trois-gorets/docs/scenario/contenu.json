@@ -28,7 +28,11 @@
 {"id":"r15","trigger":"room6:door","lines":[{"who":"coach","text":"Derrière : l'Huissier. ◀ ▶ bouger, ✊ frapper, ▼ parer."},{"who":"coach","text":"Tampon levé ? Pare ou recule. Tampon coincé au sol ? Cogne."},{"who":"buche","text":"Et s'il me parle ?"},{"who":"coach","text":"Ne signe rien."}]},
 {"id":"r16","trigger":"boss:start","lines":[{"who":"coach","text":"Les trois ronds en bas, c'est tes potes. Appuie, ils bossent. Pour une fois."},{"who":"brique","text":"On t'entend, Rillette."}]},
 {"id":"r17","trigger":"boss:phase3","lines":[{"who":"coach","text":"Il tombe la cravate ! En 87, ça voulait dire autre chose."},{"who":"buche","text":"Coach."},{"who":"coach","text":"Pare. Pare. PARE."}]},
-{"id":"r18","trigger":"idle:40","lines":[{"who":"coach","text":"Allô ? Tu fais une pause ?"},{"who":"coach","text":"Les pauses aussi, c'est 15 % pour moi."}]}
+{"id":"r18","trigger":"idle:40","lines":[{"who":"coach","text":"Allô ? Tu fais une pause ?"},{"who":"coach","text":"Les pauses aussi, c'est 15 % pour moi."}]},
+{"id":"r19","trigger":"see:zombie","lines":[{"who":"coach","text":"Zombie racoleuse. La touche pas : -1 PV. Deux coups de ✊ et elle se démonte."},{"who":"buche","text":"Tu la connais ?"},{"who":"coach","text":"On a été fiancés. Elle a gardé la bague. Et mon doigt."}]},
+{"id":"r20","trigger":"see:rat-m","lines":[{"who":"coach","text":"Le danseur bloque le passage. Queue levée ? Recule. Ensuite, cogne."},{"who":"coach","text":"Je l'ai managé. Il me doit 15 % de ses pourboires."},{"who":"buche","text":"Ça fait combien ?"},{"who":"coach","text":"Demande pas. C'est en petites coupures."}]},
+{"id":"r21","trigger":"see:rat-f","lines":[{"who":"coach","text":"Elle, c'est le talon. Jambe en l'air ? Recule. Deux coups, et rideau."},{"who":"paille","text":"Je peux lui parler ? Juste parler."},{"who":"brique","text":"Paille. Non."},{"who":"coach","text":"J'ai essayé avant toi. J'ai encore la marque."}]},
+{"id":"r22","trigger":"see:limace","lines":[{"who":"coach","text":"Limace de charme. De côté, elle englue. Saute-lui dessus : SPLOTCH."},{"who":"coach","text":"Ou fais-lui tomber une dalle dessus. Ça marche aussi."},{"who":"buche","text":"T'as une histoire avec elle aussi ?"},{"who":"coach","text":"Un slow, en 87. Il est toujours pas fini."}]}
 ],
 "syndic":[
 {"id":"s01","trigger":"room1:enter","title":"Bienvenue en copropriété","text":"Statut : Occupante sans titre, niveau 1. Frais de dossier : 40 €.","fee":40},
@@ -72,7 +76,19 @@
 {"id":"d07","trigger":"death","title":"Avis de passage","text":"La Mort est passée. Vous étiez là. Dommage."},
 {"id":"d08","trigger":"death","title":"Décès n° {n}","text":"Le Syndic ouvre un classeur à votre nom."},
 {"id":"d09","trigger":"death","title":"Game over ? Non","text":"Ce serait trop simple. Et pas assez rentable."},
-{"id":"d10","trigger":"death","title":"Repos éternel refusé","text":"Motif : vous avez un concert ce soir."}
+{"id":"d10","trigger":"death","title":"Repos éternel refusé","text":"Motif : vous avez un concert ce soir."},
+{"id":"s33","trigger":"squash:first","title":"Succès : SPLOTCH","text":"Première limace écrasée. +5 XP. Nettoyage des semelles : 4 €.","fee":4},
+{"id":"s34","trigger":"squash:3","title":"Série : Rouleau compresseur","text":"Trois limaces aplaties. Le Syndic vous déconseille le jardinage."},
+{"id":"s35","trigger":"squash:slab","title":"Succès : Chute de plâtre","text":"Limace écrasée par une dalle. Vous plaidez l'accident. C'est noté."},
+{"id":"s36","trigger":"slime","title":"Pénalité : Engluée","text":"-1 PV. Vous collez. Ça ne vous rend pas plus attachante."},
+{"id":"s37","trigger":"tip","title":"Pourboire obligatoire","text":"Vous avez frôlé un artiste. Service compris : 20 €.","fee":20},
+{"id":"s38","trigger":"cabaret:enter","title":"Taxe de séjour","text":"Bienvenue au Gruyère Palace. Consommation obligatoire : 9 €.","fee":9},
+{"id":"s39","trigger":"rat:ko","title":"Succès : Fin de numéro","text":"Artiste K.-O. Le Syndic ne rembourse pas les billets."},
+{"id":"s40","trigger":"rats:ko","title":"Succès : Relâche","text":"Deux rats au tapis. Cabaret fermé pour cause de vous."},
+{"id":"s41","trigger":"zombie:hit","title":"Pénalité : Racolage subi","text":"-1 PV. Vous n'aviez rien demandé. Elle non plus, au fond."},
+{"id":"s42","trigger":"zombie:ko","title":"Succès : Pièces détachées","text":"Zombie démontée en deux coups. Remontage à sa charge."},
+{"id":"s43","trigger":"cabaret:idle","title":"Succès : Fidèle cliente","text":"20 s devant le spectacle. Bouteille d'office : 15 €.","fee":15},
+{"id":"s44","trigger":"boss:squash","title":"Dommage collatéral","text":"L'Huissier a tamponné une limace. Elle est désormais « classée »."}
 ],
 "rebus":[
 {"id":"balai","parts":[{"emoji":"🎾","label":"balle"},{"emoji":"🥛","label":"lait"}],"answer":"balai","choices":["balai","serpillière","match nul","lait de coco"],"hint":"Range-le avec la serpillière."},
@@ -82,7 +98,8 @@
 {"id":"rate","parts":[{"emoji":"🐀","label":"rat"},{"emoji":"🍵","label":"thé"}],"answer":"raté","choices":["raté","tisane","radis","rat d'égout"],"hint":"L'avis du Syndic sur vous."},
 {"id":"vainqueur","parts":[{"emoji":"🍷","label":"vin"},{"emoji":"❤️","label":"cœur"}],"answer":"vainqueur","choices":["vainqueur","vinaigre","coup de foudre","gueule de bois"],"hint":"Celui qui sort de l'arène debout."},
 {"id":"louange","parts":[{"emoji":"🐺","label":"loup"},{"emoji":"👼","label":"ange"}],"answer":"louange","choices":["louange","loup-garou","lounge","Leloup est un ange"],"hint":"Compliment. Leloup se les fait tout seul."},
-{"id":"potdevin","parts":[{"emoji":"🍯","label":"pot"},{"emoji":"2️⃣","label":"deux"},{"emoji":"🍷","label":"vin"}],"answer":"pot-de-vin","choices":["pot-de-vin","apéro","pourboire","deux pots"],"hint":"Ça accélère les permis de construire."}
+{"id":"potdevin","parts":[{"emoji":"🍯","label":"pot"},{"emoji":"2️⃣","label":"deux"},{"emoji":"🍷","label":"vin"}],"answer":"pot-de-vin","choices":["pot-de-vin","apéro","pourboire","deux pots"],"hint":"Ça accélère les permis de construire."},
+{"id":"rateau","parts":[{"emoji":"🐀","label":"rat"},{"emoji":"💧","label":"eau"}],"answer":"râteau","choices":["râteau","ragoût","rat mouillé","douche froide"],"hint":"Ce qu'on se prend en draguant mal."}
 ],
 "boss":{
 "name":"L'Huissier","title":"Maître Constat, commissaire de justice de palier","level":5,"hp":20,
@@ -157,7 +174,21 @@
 {"who":"paille","on":"chest","text":"S'il y a du rouge à lèvres dedans, c'est le mien."},
 {"who":"brique","on":"slab","text":"Le sol s'en va. Fais pareil."},
 {"who":"paille","on":"boss","text":"Plutôt bel homme, non ? Non ? D'accord."},
-{"who":"brique","on":"boss","text":"Vise la mallette. C'est là qu'il range son âme."}
+{"who":"brique","on":"boss","text":"Vise la mallette. C'est là qu'il range son âme."},
+{"who":"paille","on":"zombie","text":"Elle m'a fait un clin d'œil. Enfin, l'œil est tombé."},
+{"who":"brique","on":"zombie","text":"Elle bosse de nuit, elle. Respect."},
+{"who":"paille","on":"rat","text":"Je connais cette chorégraphie. J'ai eu une période."},
+{"who":"brique","on":"rat","text":"Ils dansent mieux que toi, Paille."},
+{"who":"paille","on":"squash","text":"SPLOTCH. J'ai ressenti quelque chose. Du dégoût, je crois."},
+{"who":"brique","on":"squash","text":"Essuie tes pieds avant de remonter."},
+{"who":"paille","on":"cabaret","text":"Si on me cherche, je suis au premier rang."},
+{"who":"brique","on":"tip","text":"Vingt balles le frôlement. J'aurais dû danser."}
+],
+"bestiaire":[
+{"id":"zombie","name":"Zombie racoleuse","level":2,"hp":2,"desc":"Morte-vivante, tarifs bien vivants. Contact : -1 PV. Se démonte en 2 coups.","taunts":["Tu montes, chérie ? Enfin… ici, tu descends.","Pour toi, je fais un prix. J'ai perdu le sens des prix.","Reste ! J'ai perdu un bras, pas mon charme.","Je prends les tickets resto. Et les restes.","Jolis yeux. Tu t'en sers encore ?","Le Syndic me prend 30 %. Le vrai monstre, c'est lui."],"death":["Démontée. Ça me rappelle un samedi.","Je me remonte et je reviens.","Garde le bras. Cadeau de la maison."],"loot":{"name":"Jarretière d'outre-tombe","desc":"Tient toute seule. Le reste, moins."}},
+{"id":"rat-m","name":"Rongeur Fatal","level":3,"hp":2,"desc":"Danseur à tête de rat. Coup de queue annoncé. Pourboire exigé.","taunts":["On regarde avec les yeux. Et le portefeuille.","Et un, et deux, et coup de queue !","J'ai fait mes classes dans les égouts.","Pas de photo. Mon profil gauche est en procès.","Le costume est en poil véritable. Le mien.","Tu passes pas sans pourboire, poulette."],"death":["Dites à ma mère que je suis comptable.","Rideau.","Je garde les paillettes."],"loot":{"name":"Nœud papillon à pression","desc":"S'arrache d'un geste. Se remet en douze."}},
+{"id":"rat-f","name":"Miss Mimolette","level":3,"hp":2,"desc":"Danseuse à tête de rat. Coup de talon annoncé. Ne rend pas la monnaie.","taunts":["Les moustaches, c'est en supplément.","Et hop, grand écart… et talon !","Je danse pour payer mon école de labo.","Touche pas la scène. Elle colle déjà.","Applaudis. Avec les deux mains, chérie.","Le spectacle est gratuit. La sortie, non."],"death":["Mes cils ! … C'est bon, ils tiennent.","Je sors côté jardin.","Enfin une ovation. Couchée, mais bon."],"loot":{"name":"Boa en plumes de pigeon","desc":"Authentique. Le pigeon n'était pas d'accord."}},
+{"id":"limace","name":"Limace de charme","level":1,"hp":1,"desc":"Courbes généreuses, allure modeste. Englue : -1 PV. S'écrase par le dessus.","taunts":["Viens plus près… J'arrive dans une heure.","Je laisse toujours une trace, mon chou.","Glisse-toi contre moi. Littéralement.","Attention où tu mets les p…","Tout est naturel. Même la bave.","On m'a dit : tu iras loin. Lentement."],"death":["SPLOTCH.","Mon brushing…","Aplatie, mais digne."],"loot":{"name":"Bave de charme","desc":"Soin capillaire ou colle forte. La notice hésite."}}
 ],
 "ui":{
 "title":"LES TROIS GORETS",
@@ -194,6 +225,8 @@
 "toBeContinued":"À suivre : Le Hall",
 "share":"Partager",
 "shareText":"Les Trois Gorets : Sous-Sol libéré. {charges} € de charges, {n} décès. Fais pire.",
-"copied":"Copié !"
+"copied":"Copié !",
+"cabaretName":"Le Gruyère Palace",
+"cabaretSub":"Cabaret non déclaré"
 }
 }

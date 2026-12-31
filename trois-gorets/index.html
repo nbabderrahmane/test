@@ -33,7 +33,7 @@ button:active,button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--k),0 
 #toasts.dock{position:static;align-self:stretch}
 .sy{background:var(--k);color:var(--ag);border:2px solid var(--ag);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:4px 9px;font-size:12px;line-height:15px}
 .sy b{display:block}
-#dlg{flex:1 1 80px;min-height:80px;flex-direction:column;gap:8px;position:relative;display:flex;align-items:center;justify-content:center;border-top:3px solid var(--cr);
+#dlg{flex:1 1 78px;min-height:78px;flex-direction:column;gap:8px;position:relative;display:flex;align-items:center;justify-content:center;border-top:3px solid var(--cr);
 background:var(--k) radial-gradient(#2a2a2a 1.5px,transparent 1.6px) 0 0/7px 7px;padding:2px 8px;overflow:hidden}
 #bark{display:flex;gap:8px;align-items:center;width:100%}
 #bark canvas{flex:none;width:56px;height:56px}
@@ -62,6 +62,13 @@ background:repeating-linear-gradient(45deg,rgba(17,17,17,.86) 0 4px,rgba(70,70,7
 #bact span{font-size:34px}
 #bact small{font:900 13px/14px var(--aff);text-transform:uppercase}
 #bact.can{background:var(--cy)}
+#pad.compact{height:72px;padding:0 6px 2px}
+#pad.compact .lr,#pad.compact .rt,#pad.compact .ud{gap:5px}
+#pad.compact .ud{flex-direction:row}
+#pad.compact .lr button,#pad.compact .ud button{width:56px;height:60px;min-height:56px}
+#pad.compact #bact{width:60px;height:60px;gap:0}
+#pad.compact #bact span{font-size:24px}
+#pad.compact #bact small{font-size:11px;line-height:12px}
 /* radio */
 #radio{position:absolute;left:0;right:0;bottom:0;background:var(--radio);border-top:3px solid var(--cr);z-index:20;padding:8px 8px max(6px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;overflow:hidden}
 #radio:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(rgba(31,122,58,.45) 0 1px,transparent 1px 4px);pointer-events:none}
@@ -194,6 +201,18 @@ button:active,button.on{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--
     </div>
   </div>
 </div>
+<script>
+// every media file goes through M(), so a publishing tool can swap them all for data URIs
+window.M = function (p) { var t = window.TG_MEDIA; return (t && t[p]) || 'media/' + p; };
+// the illustrated skin reads its own keys: bridge them
+(function () {
+  var t = window.TG_MEDIA;
+  if (!t) return;
+  ['atlas-chars', 'atlas-props', 'atlas-portraits', 'bg-cave', 'bg-cave2', 'bg-poubelles', 'bg-chaufferie', 'bg-arene'].forEach(function (n) {
+    if (t[n + '.webp']) t[n.replace(/-(\w)/, function (m, c) { return c.toUpperCase(); })] = t[n + '.webp'];
+  });
+})();
+</script>
 <script>
 /* Les Trois Gorets - code-drawn pop/punk graphics library. Canvas 2D only, single global: GFX.
  * Everything is pre-rendered once by GFX.init(dpr), then blitted with drawImage. */
@@ -1373,18 +1392,26 @@ var CONTENT = {
 var C = CONTENT, UI = C.ui;
 var TPS = 30, KEY = 'tg:v1', GAME = 'trois-gorets';
 
-// ---------- rooms: rows from floor 4 (top) to floor 1 ----------
+// ---------- geometry: one set of constants, taken from the graphics library when it has one ----------
+var GEOM = window.GFX && GFX.geom || { COLS: 6, ROWS: 3, CW: 60, CH: 140, FLOOR_Y: 124 };
+var COLS = GEOM.COLS, ROWS = GEOM.ROWS, CW = GEOM.CW, CH = GEOM.CH, FLOOR_Y = GEOM.FLOOR_Y;
+var VW = COLS * CW, VH = ROWS * CH, LAST = COLS - 1;
+
+// ---------- rooms: rows from floor 3 (top) to floor 1 ----------
 // '.' air, '=' floor, '~' cracked slab, '^' shards, 'o' plate, '#' gate, 'T' low pipe, 'b' beer,
 // 'k' key, 'R' riddle door, 'L' lever, 'v' steam, 'C' chest, 'W' solid block
+// sc is the scenario room the texts and triggers refer to
 var ROOMS = [
-  { name: 'La cave à vin (vide)', bg: 'cave', rows: ['==......', '..==....', '....==..', '========'], start: [0, 4] },
-  { name: 'Les casiers des locataires', bg: 'cave2', rows: ['........', '.....b=.', '.==.==.=', '=====W=='] },
-  { name: 'Le local poubelles', bg: 'poubelles', rows: ['........', '........', '.=o.....', '====^=T#'] },
-  { name: 'Le local à vélos (sans vélo)', bg: 'cave2', rows: ['........', '........', '.=~~=k..', '====W==R'], rebus: 'balai' },
-  { name: 'La chaufferie', bg: 'chaufferie', rows: ['........', '........', '.L==..C.', '=====v=='] },
-  { name: 'Le couloir des compteurs', bg: 'chaufferie', rows: ['........', '........', '.=~=b...', '==^=^==R'], rebus: 'tampon' },
-  { name: 'Le bureau provisoire', bg: 'arene', rows: ['........', '........', '........', '========'] }
+  { sc: 1, name: 'La cave à vin (vide)', bg: 'cave', rows: ['==....', '..==..', '======'], start: [0, 3] },
+  { sc: 2, name: 'Les casiers des locataires', bg: 'cave2', rows: ['...b..', '.=.==.', '===W=='] },
+  { sc: 3, name: 'Le local poubelles', bg: 'poubelles', rows: ['......', '.=o...', '===^=#'] },
+  { sc: 3, name: 'Sous les tuyaux', bg: 'poubelles', rows: ['......', '......', '==T=^='] },
+  { sc: 4, name: 'Le local à vélos (sans vélo)', bg: 'cave2', rows: ['......', '.=~k..', '===W=R'], rebus: 'balai' },
+  { sc: 5, name: 'La chaufferie', bg: 'chaufferie', rows: ['......', '.L=..C', '====v='] },
+  { sc: 6, name: 'Le couloir des compteurs', bg: 'chaufferie', rows: ['......', '.=~b..', '==^==R'], rebus: 'tampon' },
+  { sc: 7, name: 'Le bureau provisoire', bg: 'arene', rows: ['......', '......', '======'] }
 ];
+function scene() { return ROOMS[S.room - 1].sc; }
 
 function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
@@ -1418,14 +1445,14 @@ function loadRoom(n, fromExit) {
   S.room = n; S.level = cp.level; S.maxHp = cp.maxHp; S.hp = Math.max(1, cp.hp); S.key = cp.key; S.sticks = cp.sticks; S.xp = cp.xp;
   var def = ROOMS[n - 1];
   var r = S.r = { cells: [], gate: false, door: false, lever: false, chest: false, key: false, beer: false, plate: false, slabs: {}, hurt: false };
-  for (var f = 1; f <= 4; f++) r.cells[f] = def.rows[4 - f].split('');
+  for (var f = 1; f <= ROWS; f++) r.cells[f] = def.rows[ROWS - f].split('');
   var st = def.start || [0, 1];
   S.h = { x: st[0], f: st[1], dir: 1, act: 'idle', t: 0, dur: 0, fx: st[0], ff: st[1], run: 0, runT: 0, hold: 0, q: null };
   S.prev = {}; S.idle = 0; S.trans = 0; S.dying = 0; S.boss = null; S.enterTick = S.tick;
   emit('room', n);
   persist();
-  trigger('room' + n + ':enter');
-  if (n === 7) startBoss();
+  if (n === 1 || ROOMS[n - 2].sc !== def.sc) trigger('room' + def.sc + ':enter');
+  if (def.sc === 7) startBoss();
   near();
 }
 
@@ -1457,14 +1484,15 @@ function bark(on) {
 }
 // triggers that fire when something comes into sight
 function near() {
-  var h = S.h, n = S.room;
+  var h = S.h, n = scene(), pipes = n === 3 && S.r.cells[1].indexOf('T') >= 0;
   if (n === 1 && h.x >= 1) trigger('room1:ledge');
   if (n === 2 && h.x >= 1) radio('r04');
   if (n === 2 && h.f >= 2) radio('r03');
-  if (n === 3) { radio('r05'); if (h.x >= 2) radio('r06'); if (h.x >= 4) radio('r07'); }
-  if (n === 4) { radio('r08'); if (h.x >= 3) radio('r09'); if (h.x >= 5) radio('r10'); }
-  if (n === 5) { radio('r11'); if (h.f === 2 && h.x >= 2) radio('r12'); if (h.x >= 4) radio('r13'); }
-  if (n === 6 && h.x >= 5) radio('r15');
+  if (pipes) radio('r07');
+  else if (n === 3) { radio('r05'); if (h.x >= 1) radio('r06'); }
+  if (n === 4) { radio('r08'); if (h.f >= 2) radio('r09'); if (h.x >= 3) radio('r10'); }
+  if (n === 5) { radio('r11'); if (h.f === 2 && h.x >= 1) radio('r12'); if (h.f === 2 && h.x >= 2) radio('r13'); }
+  if (n === 6 && h.x >= 3) radio('r15');
 }
 
 // ----- geometry -----
@@ -1477,17 +1505,17 @@ function hasFloor(x, f) {
 }
 function landing(x, f) { while (f > 1 && !hasFloor(x, f)) f--; return f; }
 function solid(x, f) {
-  if (x < 0 || x > 7) return true;
+  if (x < 0 || x > LAST) return true;
   var c = ch(x, f);
   return c === 'W' || (c === '#' && !S.r.gate) || (c === 'R' && !S.r.door) || (S.boss && f === 1 && x === S.boss.x && S.boss.hp > 0);
 }
-function canGo(x, f) { return x >= 0 && x <= 7 && !solid(x, f) && !solid(x, landing(x, f)); }
+function canGo(x, f) { return x >= 0 && x <= LAST && !solid(x, f) && !solid(x, landing(x, f)); }
 function steamAt(x, f) { return ch(x, f) === 'v' && !S.r.lever; }
 function pipeAt(x, f) { return ch(x, f) === 'T'; }
 function hazard(x, f) { return !hasFloor(x, f) || ch(x, f) === '^' || steamAt(x, f); }
 
 // ----- hero actions -----
-var DUR = { walk: 5, run: 4, jump: 11, longjump: 14, climb: 11, drop: 9, fall: 6, slide: 10, strike: 10, bonk: 6, hop: 9, hit: 10, bjump: 18 };
+var DUR = { walk: 7, run: 6, jump: 13, longjump: 16, climb: 14, drop: 11, fall: 8, slide: 10, strike: 10, bonk: 6, hop: 9, hit: 10, bjump: 18 };
 function start(act, x, f, dur) {
   var h = S.h;
   h.fx = h.x; h.ff = h.f; h.x = x; h.f = f; h.act = act; h.t = 0; h.dur = dur || DUR[act];
@@ -1502,13 +1530,13 @@ function die() {
   S.dying = 30; S.deaths++; S.h.act = 'dead'; S.h.t = 0; S.h.dur = 30; S.h.q = null;
   emit('dead');
 }
-function beforeExit() { return S.room < 7 && S.h.x === 7 && S.h.f === 1; }
+function beforeExit() { return S.room < ROOMS.length && S.h.x === LAST && S.h.f === 1; }
 
 function stepDir(dir, fresh) {
   var h = S.h, x = h.x + dir, f = h.f;
   h.dir = dir;
   if (S.boss) { if (!solid(x, 1)) start('walk', x, 1); return; }
-  if (x >= 0 && x <= 7 && f === 1 && ch(x, f) === 'R' && !S.r.door) { if (fresh) openRebus(); return; }
+  if (x >= 0 && x <= LAST && f === 1 && ch(x, f) === 'R' && !S.r.door) { if (fresh) openRebus(); return; }
   if (!canGo(x, f)) {
     if (fresh) { start('bonk', h.x, f); emit('bonk'); if (ch(x, f) === '#') bark('door'); }
     return;
@@ -1522,16 +1550,16 @@ function stepDir(dir, fresh) {
 function jump(dirHeld) {
   var h = S.h, d = h.dir, x = h.x, f = h.f;
   if (S.boss) { start('bjump', x, 1); return; }
-  var up = f < 4 && hasFloor(x, f + 1) && ch(x, f + 1) !== '.';
+  var up = f < ROWS && hasFloor(x, f + 1) && ch(x, f + 1) !== '.';
   var ahead = canGo(x + d, f) && !pipeAt(x + d, f) && !steamAt(x + d, f) ? hazard(x + d, f) : false;
   if (steamAt(x + d, f)) ahead = false;
   if (up && !(dirHeld && ahead)) return climb(x, f + 1);
-  if (!ahead && f < 4) {
+  if (!ahead && f < ROWS) {
     var ux = x + d;
-    if (ux >= 0 && ux <= 7 && ch(ux, f + 1) !== '.' && hasFloor(ux, f + 1) && !dirHeld) return climb(ux, f + 1);
+    if (ux >= 0 && ux <= LAST && ch(ux, f + 1) !== '.' && hasFloor(ux, f + 1) && !dirHeld) return climb(ux, f + 1);
   }
   // horizontal jump
-  function clear(k) { var c = x + d * k; return c >= 0 && c <= 7 && !solid(c, f) && !pipeAt(c, f) && !steamAt(c, f); }
+  function clear(k) { var c = x + d * k; return c >= 0 && c <= LAST && !solid(c, f) && !pipeAt(c, f) && !steamAt(c, f); }
   var tx = x, run = h.runDir === d && h.runT > 0 ? h.run : 0;
   if (clear(1)) {
     tx = x + d;
@@ -1555,13 +1583,13 @@ function down() {
   var h = S.h, d = h.dir, x = h.x, f = h.f;
   if (!S.boss) {
     var p = x + d;
-    if (p >= 0 && p <= 7 && pipeAt(p, f)) {
+    if (p >= 0 && p <= LAST && pipeAt(p, f)) {
       var tx = canGo(x + 2 * d, f) && !pipeAt(x + 2 * d, f) ? x + 2 * d : p;
       start('slide', tx, f); emit('slide');
       if (once('s06')) syndic('s06');
       return true;
     }
-    if (f > 1 && p >= 0 && p <= 7 && !hasFloor(p, f) && canGo(p, f)) {
+    if (f > 1 && p >= 0 && p <= LAST && !hasFloor(p, f) && canGo(p, f)) {
       var lf = landing(p, f);
       start('drop', p, lf); h.gentle = true; h.run = 0;
       return true;
@@ -1582,7 +1610,7 @@ function target() {
   var h = S.h, xs = [h.x, h.x + h.dir, h.x - h.dir];
   for (var i = 0; i < 3; i++) {
     var x = xs[i];
-    if (x < 0 || x > 7) continue;
+    if (x < 0 || x > LAST) continue;
     var c = ch(x, h.f);
     if (c === 'R' && !S.r.door) return { k: 'door', x: x };
     if (i === 2) continue;
@@ -1727,7 +1755,13 @@ function simStep(inp) {
   if (pressed === 'L') stepDir(-1, true);
   else if (pressed === 'R') stepDir(1, true);
   else if (pressed === 'U') jump(!!held);
-  else if (pressed === 'A') { if (S.boss) { h.dir = S.boss.x > h.x ? 1 : -1; start('strike', h.x, 1); emit('swing'); } else act(); }
+  else if (pressed === 'A') {
+    if (S.boss) {
+      h.dir = S.boss.x > h.x ? 1 : -1;
+      if (Math.abs(S.boss.x - h.x) === 2 && open_() && !solid(h.x + h.dir, 1)) { start('walk', h.x + h.dir, 1); h.q = { k: 'A', t: 20 }; }
+      else { start('strike', h.x, 1); emit('swing'); }
+    } else act();
+  }
   else if (pressed === 'D') {
     if (!down()) {
       h.act = S.boss ? 'parry' : 'crouch'; h.t = 0;
@@ -1747,7 +1781,7 @@ function startBoss() {
   if (S.level < 2) { S.level = 2; S.maxHp++; emit('level'); syndic('s20'); }
   S.hp = S.maxHp;
   S.h.x = S.h.fx = 1;
-  S.boss = { x: 6, fx: 6, dir: -1, hp: C.boss.hp, phase: 1, st: 'walk', t: 0, dur: 24, mt: 0, tx: -1, cd: [0, 0, 0], hits: 0, letters: [], n: 0, slams: 0, last: '' };
+  S.boss = { x: 4, fx: 4, dir: -1, hp: C.boss.hp, phase: 1, st: 'walk', t: 0, dur: 24, mt: 0, tx: [], cd: [0, 0, 0], hits: 0, letters: [], n: 0, slams: 0, last: '' };
   S.blocks.push({ k: 'boss' });
   trigger('boss:start');
   emit('boss');
@@ -1765,22 +1799,23 @@ function damageBoss(n) {
   b.hp = Math.max(0, b.hp - n);
   emit('bossHit', n);
   if (b.hp === 0) {
-    b.st = 'dead'; b.t = 0; b.dur = 45; b.letters = []; b.tx = -1;
+    b.st = 'dead'; b.t = 0; b.dur = 45; b.letters = []; b.tx = [];
     emit('bossDead');
     return;
   }
   var phase = b.hp <= 5 ? 3 : b.hp <= 12 ? 2 : 1;
   if (phase > b.phase) {
-    b.phase = phase; b.letters = []; b.tx = -1; setB('taunt', 36);
+    b.phase = phase; b.letters = []; b.tx = []; setB('taunt', 36);
     emit('taunt', phase);
     trigger('boss:phase' + phase);
   }
 }
 function setB(st, dur) { var b = S.boss; b.st = st; b.t = 0; b.dur = dur; }
+function open_() { var st = S.boss.st; return st === 'stuck' || st === 'stun' || st === 'pant' || st === 'lick'; }
 function heroStrike() {
   var b = S.boss, h = S.h;
   if (Math.abs(b.x - h.x) !== 1 || (b.x - h.x) * h.dir < 0 || b.hp <= 0) { log('miss'); emit('miss'); return; }
-  if (b.st !== 'stuck' && b.st !== 'stun' && b.st !== 'pant' && b.st !== 'lick') { log('miss'); emit('blocked'); return; }
+  if (!open_()) { log('miss'); emit('blocked'); return; }
   b.hits++;
   var dmg = (S.sticks ? 2 : 1), crit = b.hits % 4 === 0;
   if (crit) { dmg *= 2; syndic('s28'); }
@@ -1795,18 +1830,23 @@ function useSkill(i) {
   emit('skill', k.id);
   if (k.effect.type === 'damage') { log('solo', 'Bûche', v); damageBoss(v); }
   else if (k.effect.type === 'heal') { var got = Math.min(v, S.maxHp - S.hp); S.hp += got; log('serenade', 'Bûche', got); emit('heal', got); }
-  else { log('liste', 'Bûche', v); b.letters = []; b.tx = -1; setB('stun', v * TPS); }
+  else { log('liste', 'Bûche', v); b.letters = []; b.tx = []; setB('stun', v * TPS); }
 }
 function moveBoss(x) {
   var b = S.boss;
-  x = Math.max(0, Math.min(7, x));
+  x = Math.max(0, Math.min(LAST, x));
   if (x === S.h.x) return;
   b.fx = b.x; b.x = x; b.mt = 8;
 }
+// the stamp is long: it covers the two cells in front of him
+function aim() {
+  var b = S.boss;
+  b.tx = [b.x + b.dir, b.x + 2 * b.dir].filter(function (x) { return x >= 0 && x <= LAST; });
+}
 function slam() {
   var b = S.boss, h = S.h;
-  emit('slam', b.tx);
-  if (h.x !== b.tx) return;
+  emit('slam', b.tx.slice());
+  if (b.tx.indexOf(h.x) < 0) return;
   if (h.act === 'parry') {
     log('parry'); emit('parry', h.x);
     if (once('s27')) syndic('s27');
@@ -1843,16 +1883,16 @@ function bossStep(skill) {
       if (dodge) { log('dodge'); emit('dodge'); }
       else { log('hurt', 'Bûche', 1); hurt(1, 'letter'); l.hit = true; if (S.dying) return; }
     }
-    if (l.hit || l.x < 0 || l.x > 7) b.letters.splice(i, 1);
+    if (l.hit || l.x < 0 || l.x > LAST) b.letters.splice(i, 1);
   }
   if (b.st !== 'stun') b.dir = h.x > b.x ? 1 : -1;
   b.t++;
   var dist = Math.abs(b.x - h.x);
   switch (b.st) {
     case 'walk': // close in, then raise the stamp
-      if (dist <= 1) {
-        if (b.t >= 8) { b.tx = b.x + b.dir; b.slams = 0; setB('windup', b.phase === 3 ? 24 : 22); emit('windup', b.phase); }
-      } else if (b.t % 12 === 0) moveBoss(b.x + b.dir);
+      if (dist <= 2) {
+        if (b.t >= 8) { aim(); b.slams = 0; setB('windup', b.phase === 3 ? 28 : 26); emit('windup', b.phase); }
+      } else if (b.t % 16 === 0) moveBoss(b.x + b.dir);
       break;
     case 'windup':
       if (b.t >= b.dur) { slam(); setB('slam', 6); b.slams++; }
@@ -1860,12 +1900,12 @@ function bossStep(skill) {
     case 'slam':
       if (b.t >= b.dur) {
         if (b.phase === 3 && b.slams === 1) {
-          if (Math.abs(h.x - b.x) > 1) moveBoss(b.x + b.dir);
-          b.tx = b.x + b.dir; setB('windup', BEAT + 2);
+          if (Math.abs(h.x - b.x) > 2) moveBoss(b.x + b.dir);
+          aim(); setB('windup', BEAT + 4);
         } else {
-          b.tx = -1;
-          if (b.phase === 3) setB('pant', BEAT * 2 + 6);
-          else { setB('stuck', 36); log('stuck'); emit('stuck'); }
+          b.tx = [];
+          if (b.phase === 3) setB('pant', BEAT * 3);
+          else { setB('stuck', 48); log('stuck'); emit('stuck'); }
         }
       }
       break;
@@ -1880,7 +1920,7 @@ function bossStep(skill) {
       break;
     case 'retreat': // step away to three cells from the heroine
       if (b.t % 8 === 0) {
-        var side = h.x + 3 <= 7 ? 1 : -1;
+        var side = h.x + 3 <= LAST ? 1 : -1;
         if (b.x !== h.x + 3 * side) {
           var nx = b.x + (h.x + 3 * side > b.x ? 1 : -1);
           if (nx === h.x) nx = h.x + 2 * side; // hop over the heroine when cornered
@@ -1975,14 +2015,14 @@ function host(event, extra) {
 function loadSave() {
   try {
     var s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.v === 1 && s.cp && s.cp.room >= 1 && s.cp.room <= 7) return s;
+    if (s && s.v === 2 && s.cp && s.cp.room >= 1 && s.cp.room <= ROOMS.length) return s;
   } catch (e) { /* storage unavailable or corrupted */ }
   return null;
 }
 function writeSave() {
   try {
     if (!S || screen === 'title') return;
-    localStorage.setItem(KEY, JSON.stringify({ v: 1, cp: S.cp, charges: S.charges, deaths: S.deaths, ticks: S.ticks, seen: seenForSave(), mute: muted, won: S.won }));
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, cp: S.cp, charges: S.charges, deaths: S.deaths, ticks: S.ticks, seen: seenForSave(), mute: muted, won: S.won }));
   } catch (e) { /* play without saving */ }
 }
 function seenForSave() {
@@ -1995,7 +2035,6 @@ function seenForSave() {
 
 // ---------- audio: synthesised punk-chiptune, replaced by media files when they load ----------
 var AC = null, master, musicGain, noiseBuf, seqTimer = null, seqStep = 0, seqNext = 0, tracks = {}, playing = null;
-var MEDIA = window.TG_MEDIA || {};
 (function () {
   ['theme', 'boss'].forEach(function (name) {
     try {
@@ -2003,7 +2042,7 @@ var MEDIA = window.TG_MEDIA || {};
       a.loop = true; a.preload = 'auto';
       a.oncanplay = function () { if (!tracks[name]) { tracks[name] = a; music(); } };
       a.onerror = function () { /* synthesised fallback */ };
-      a.src = MEDIA[name] || 'media/' + name + '.mp3';
+      a.src = M(name + '.mp3');
     } catch (e) { /* no media element */ }
   });
 })();
@@ -2124,8 +2163,29 @@ function addFx(name, x, y, opt, d) {
   var group = name === 'damage' ? /^damage$/ : /^(word|bam|crac|aie)$/;
   if (name !== 'dust' && name !== 'spark') fxList = fxList.filter(function (f) { return !group.test(f.n); });
   fxList.push({ n: name, x: x, y: y, o: opt, t: performance.now() + (d || 0) }); }
-function cx(x) { return x * 40 + 20; }
-function cy(f) { return (4 - f) * 80 + 68; }
+function cx(x) { return x * CW + CW / 2; }
+function cy(f) { return (ROWS - f) * CH + FLOOR_Y; }
+// A library that declares GFX.geom draws natively. The older ones were made for 40x80 cells:
+// until the new art arrives they are simply scaled into the new grid.
+var NATIVE = !!GFX.geom;
+function sprite(name, frame, x, y, flip) {
+  if (NATIVE) { GFX.sprite(ctx, name, frame, x, y, flip); return; }
+  var k = name.indexOf('huissier') === 0 ? 2.25 : name.indexOf('rat') === 0 ? 1 : 1.75;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k); GFX.sprite(ctx, name, frame, 0, 0, flip); ctx.restore();
+}
+function tile(name, col, row, variant) {
+  if (NATIVE) { GFX.tile(ctx, name, col, row, variant); return; }
+  ctx.save();
+  if (name === 'wall') { ctx.translate(col * CW, row * CH); ctx.scale(CW / 40, CH / 80); }
+  else { ctx.translate(col * CW, row * CH + FLOOR_Y - 68 * 1.5); ctx.scale(1.5, 1.5); }
+  GFX.tile(ctx, name, 0, 0, variant);
+  ctx.restore();
+}
+function backdrop(theme) {
+  if (NATIVE) { GFX.backdrop(ctx, theme); return; }
+  var k = Math.max(VW, VH) / 320;
+  ctx.save(); ctx.translate((VW - 320 * k) / 2, (VH - 320 * k) / 2); ctx.scale(k, k); GFX.backdrop(ctx, theme); ctx.restore();
+}
 var toasts = [], toastQ = [];
 function pushToast(id) {
   var m = byId(C.syndic, id);
@@ -2146,7 +2206,7 @@ function tickToasts(now) {
     box.classList.toggle('dock', dock);
     if (dock) $('dlg').appendChild(box); else $('stage').appendChild(box);
   } else if (dock && box.parentNode !== $('dlg')) $('dlg').appendChild(box);
-  if (S && !S.boss) box.classList.toggle('low', !dock && S.h.f >= 3);
+  if (S && !S.boss) box.classList.toggle('low', !dock && S.h.f >= 2);
   if (S && S.boss) box.classList.remove('low');
   box.style.top = S && S.boss && !dock ? '34%' : '';
   box.hidden = !!blocked;
@@ -2180,31 +2240,31 @@ function handle(e) {
     case 'swing': sfx('swing'); break;
     case 'hint': pushHint(); break;
     case 'hurt':
-      sfx('hurt'); shake = now + 220; addFx('aie', cx(h.x), cy(h.f) - 74);
-      addFx('damage', cx(h.x), cy(h.f) - 46, '-1 PV'); break;
+      sfx('hurt'); shake = now + 220; addFx('aie', cx(h.x), cy(h.f) - 116);
+      addFx('damage', cx(h.x), cy(h.f) - 76, '-1 PV'); break;
     case 'dead': sfx('dead'); host('death', { room: S.room }); break;
-    case 'plate': sfx('clonk'); addFx('spark', cx(d), cy(h.f) - 8); addFx('word', 300, 200, 'CLONK'); break;
-    case 'lever': sfx('clonk'); addFx('word', cx(d) + 30, cy(2) - 54, 'CLONK'); break;
-    case 'key': sfx('item'); addFx('spark', cx(d), cy(h.f) - 20); addFx('word', cx(d), cy(h.f) - 70, 'CLIC'); break;
-    case 'beer': sfx('item'); addFx('word', cx(d), cy(h.f) - 74, 'GLOU'); break;
-    case 'chest': sfx('win'); addFx('bam', cx(d), cy(h.f) - 40); break;
+    case 'plate': sfx('clonk'); addFx('spark', cx(d), cy(h.f) - 10); addFx('word', VW - 50, cy(1) - 130, 'CLONK'); break;
+    case 'lever': sfx('clonk'); addFx('word', cx(d) + 36, cy(h.f) - 110, 'CLONK'); break;
+    case 'key': sfx('item'); addFx('spark', cx(d), cy(h.f) - 34); addFx('word', cx(d), cy(h.f) - 120, 'CLIC'); break;
+    case 'beer': sfx('item'); addFx('word', cx(d), cy(h.f) - 122, 'GLOU'); break;
+    case 'chest': sfx('win'); addFx('bam', cx(d), cy(h.f) - 70); break;
     case 'locked': sfx('clonk'); break;
-    case 'crumble': sfx('crumble'); addFx('crac', cx(d.x), cy(d.f) - 20); addFx('dust', cx(d.x), cy(d.f) + 20); break;
+    case 'crumble': sfx('crumble'); addFx('crac', cx(d.x), cy(d.f) - 30); addFx('dust', cx(d.x), cy(d.f) + 24); break;
     case 'level': sfx('win'); break;
     case 'exit': sfx('item'); break;
     case 'rebusOk': sfx('win'); break;
     case 'rebusNo': sfx('clonk'); break;
     case 'boss': host('boss'); toastQ = []; toasts = []; $('toasts').textContent = ''; playing = undefined; music(); drawDlg(); break;
     case 'log': logLines.push(d); if (logLines.length > 2) logLines.shift(); break;
-    case 'bossHit': sfx('bam'); shake = now + 160; addFx('bam', cx(b.x) + 34, 250); addFx('damage', cx(b.x), 216, d); b.flash = now + 90; break;
-    case 'bossDead': sfx('win'); addFx('bam', cx(b.x), 220); break;
-    case 'blocked': sfx('clonk'); addFx('spark', cx(b.x) - 18, 260); addFx('damage', cx(b.x), 216, 'BLOQUÉ'); break;
+    case 'bossHit': sfx('bam'); shake = now + 160; addFx('bam', cx(b.x) + 40, cy(1) - 90); addFx('damage', cx(b.x), cy(1) - 160, d); b.flash = now + 90; break;
+    case 'bossDead': sfx('win'); addFx('bam', cx(b.x), cy(1) - 110); break;
+    case 'blocked': sfx('clonk'); addFx('spark', cx(b.x) - 26, cy(1) - 80); addFx('damage', cx(b.x), cy(1) - 160, 'BLOQUÉ'); break;
     case 'miss': break;
     case 'windup': sfx('warn'); break;
-    case 'slam': sfx('land'); shake = now + 160; addFx('dust', cx(d), 308); break;
+    case 'slam': sfx('land'); shake = now + 160; d.forEach(function (x) { addFx('dust', cx(x), cy(1)); }); break;
     case 'stuck': break;
-    case 'parry': sfx('parry'); addFx('word', cx(d), 214, 'TCHAK'); break;
-    case 'dodge': sfx('swing'); addFx('damage', cx(h.x), 214, 'ESQUIVE'); break;
+    case 'parry': sfx('parry'); addFx('word', cx(d), cy(1) - 130, 'TCHAK'); break;
+    case 'dodge': sfx('swing'); addFx('damage', cx(h.x), cy(1) - 130, 'ESQUIVE'); break;
     case 'throw': sfx('swing'); break;
     case 'taunt':
       var ph = C.boss.phases[d - 1];
@@ -2212,8 +2272,8 @@ function handle(e) {
     case 'skill':
       ally = { id: d, t: now };
       sfx(d === 'solo' ? 'solo' : d === 'serenade' ? 'sing' : 'stop');
-      if (d === 'solo') addFx('crac', cx(b.x), 210); break;
-    case 'heal': addFx('damage', cx(h.x), 214, d ? '+' + d + ' PV' : 'PV MAX'); break;
+      if (d === 'solo') addFx('crac', cx(b.x), cy(1) - 130); break;
+    case 'heal': addFx('damage', cx(h.x), cy(1) - 130, d ? '+' + d + ' PV' : 'PV MAX'); break;
     case 'win':
       writeSave(); host('win', { ticks: S.ticks, deaths: S.deaths, level: S.level });
       sfx('win'); break;
@@ -2223,7 +2283,7 @@ var hintShown = 0;
 function pushHint() {
   if (performance.now() < hintShown) return;
   hintShown = performance.now() + 2500;
-  addFx('damage', cx(S.h.x), cy(S.h.f) - 66, '▼ !');
+  addFx('damage', cx(S.h.x), cy(S.h.f) - 112, '▼ !');
 }
 
 // ---------- HUD, dialogue strip, controls ----------
@@ -2238,7 +2298,7 @@ function drawHud() {
   hp.appendChild(el('span', '', S.hp + '/' + S.maxHp)).id = 'hpn';
   $('lvl').textContent = UI.lvl + ' ' + S.level;
   $('chg').textContent = S.charges + ' €';
-  $('rn').textContent = S.room + '/7';
+  $('rn').textContent = S.room + '/' + ROOMS.length;
   writeSave();
 }
 var dlgKey = '', skillBtns = [];
@@ -2279,7 +2339,7 @@ function drawDlg() {
   } else {
     var r = el('div'); r.id = 'room';
     r.appendChild(el('b', '', ROOMS[S.room - 1].name));
-    r.appendChild(el('small', '', UI.level + ' · salle ' + S.room + '/7'));
+    r.appendChild(el('small', '', UI.level + ' · salle ' + S.room + '/' + ROOMS.length));
     d.appendChild(r);
   }
 }
@@ -2699,7 +2759,7 @@ function begin(save) {
 function word(txt, x, y, t) {
   if (t > 0.55) return false;
   var s = t < 0.08 ? 0.5 + t * 8 : 1;
-  poster(txt, Math.max(34, Math.min(286, x)), y, 20 * s, '#FFE600', -0.1);
+  poster(txt, Math.max(34, Math.min(VW - 34, x)), y, 20 * s, '#FFE600', -0.1);
   return true;
 }
 function poster(txt, x, y, size_, fill, rot) {
@@ -2726,86 +2786,86 @@ function paperTag(txt, x, y, rot, small) {
   lines.forEach(function (l, i) { ctx.fillText(l, 0, -h / 2 + 10 + i * 11); });
   ctx.restore();
 }
-function decor(n) {
-  if (n === 1) paperTag('Merci.|\u2014 Paille', 44, 232, -0.08);
-  else if (n === 3) { GFX.tile(ctx, 'bin', 0, 2, 0); GFX.tile(ctx, 'bin', 5, 1, 0); }
+function decor() {
+  var n = scene();
+  if (n === 1) paperTag('Merci.|\u2014 Paille', 48, cy(1) - 110, -0.08);
   else if (n === 6) {
     for (var m = 0; m < 5; m++) {
-      var mx = 40 + m * 60, my = 38;
-      ctx.beginPath(); ctx.arc(mx + 3, my + 3, 17, 0, 7); ctx.fillStyle = '#111'; ctx.fill();
-      ctx.beginPath(); ctx.arc(mx, my, 17, 0, 7); ctx.fillStyle = '#8A8578'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(mx, my, 12, 0, 7); ctx.fillStyle = '#FFF6E0'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+      var mx = 40 + m * 70, my = 40;
+      ctx.beginPath(); ctx.arc(mx + 3, my + 3, 19, 0, 7); ctx.fillStyle = '#111'; ctx.fill();
+      ctx.beginPath(); ctx.arc(mx, my, 19, 0, 7); ctx.fillStyle = '#8A8578'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(mx, my, 13, 0, 7); ctx.fillStyle = '#FFF6E0'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
       var a = performance.now() / (m === 2 ? 60 : 140) + m;
-      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a) * 10, my + Math.sin(a) * 10); ctx.strokeStyle = '#E8112D'; ctx.lineWidth = 2; ctx.stroke();
-      if (m === 2) paperTag('VOUS', mx, my + 27, 0.05);
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a) * 11, my + Math.sin(a) * 11); ctx.strokeStyle = '#E8112D'; ctx.lineWidth = 2; ctx.stroke();
+      if (m === 2) paperTag('VOUS', mx, my + 30, 0.05);
     }
   }
 }
 function drawRoom(now) {
   var n = S.room, def = ROOMS[n - 1], r = S.r;
-  GFX.backdrop(ctx, def.bg);
+  backdrop(def.bg);
   // push the painted wall back so that everything playable pops
-  ctx.fillStyle = 'rgba(17,17,17,.22)'; ctx.fillRect(0, 0, 320, 320);
-  decor(n);
+  ctx.fillStyle = 'rgba(17,17,17,.22)'; ctx.fillRect(0, 0, VW, VH);
+  decor();
   var x, f, c;
-  for (f = 4; f >= 1; f--) for (x = 0; x < 8; x++) {
+  for (f = ROWS; f >= 1; f--) for (x = 0; x < COLS; x++) {
     c = ch(x, f);
-    var row = 4 - f;
+    var row = ROWS - f;
     if (c === '.') continue;
-    if (c === 'W') { GFX.tile(ctx, 'wall', x, row, (x + n) % 3); continue; }
+    if (c === 'W') { tile('wall', x, row, (x + n) % 3); continue; }
     if (c === '~') {
       var sv = r.slabs[x + ',' + f];
-      var jit = sv > 0 ? (sv % 4 < 2 ? 0.03 : -0.03) : 0;
-      ctx.save(); ctx.translate(jit * 40, 0); GFX.tile(ctx, 'loose', x, row, sv === -1 ? 2 : 1); ctx.restore();
+      var jit = sv > 0 ? (sv % 4 < 2 ? 1.5 : -1.5) : 0;
+      ctx.save(); ctx.translate(jit, 0); tile('loose', x, row, sv === -1 ? 2 : 1); ctx.restore();
       continue;
     }
-    if (c === '^') { GFX.tile(ctx, 'spikes', x, row, 1); continue; }
-    GFX.tile(ctx, 'floor', x, row, (x + f) % 3);
+    if (c === '^') { tile('spikes', x, row, 1); continue; }
+    tile('floor', x, row, (x + f) % 3);
     if (f > 1) {
       // bright edge: this is where one can hang on and climb
-      ctx.fillStyle = '#FFF6E0'; ctx.fillRect(x * 40, row * 80 + 66, 40, 2);
-      if (ch(x + 1, f) === '.' && x < 7) GFX.tile(ctx, 'ledge', x, row, 0);
-      if (ch(x - 1, f) === '.' && x > 0) GFX.tile(ctx, 'ledge', x, row, 1);
+      ctx.fillStyle = '#FFF6E0'; ctx.fillRect(x * CW, row * CH + FLOOR_Y - 2, CW, 2);
+      if (ch(x + 1, f) === '.' && x < LAST) tile('ledge', x, row, 0);
+      if (ch(x - 1, f) === '.' && x > 0) tile('ledge', x, row, 1);
     }
   }
-  for (f = 4; f >= 1; f--) for (x = 0; x < 8; x++) {
+  for (f = ROWS; f >= 1; f--) for (x = 0; x < COLS; x++) {
     c = ch(x, f);
-    var y = 4 - f;
-    if (c === 'o') GFX.tile(ctx, 'plate', x, y, r.plate ? 1 : 0);
+    var y = ROWS - f;
+    if (c === 'o') tile('plate', x, y, r.plate ? 1 : 0);
     else if (c === '#') {
       if (!r.gate) r.openAt = 0; else if (!r.openAt) r.openAt = now;
-      GFX.tile(ctx, 'exit', x, y, 0);
-      GFX.tile(ctx, 'gate', x, y, r.gate ? Math.min(3, 1 + Math.floor((now - r.openAt) / 90)) : 0);
-    } else if (c === 'R') GFX.tile(ctx, 'door-rebus', x, y, r.door ? 1 : 0);
-    else if (c === 'b' && !r.beer) { GFX.tile(ctx, 'potion', x, y, 0); }
-    else if (c === 'k' && !r.key && !S.key) { ctx.save(); ctx.translate(0, Math.sin(now / 200) * 2); GFX.tile(ctx, 'key', x, y, 0); ctx.restore(); }
-    else if (c === 'L') GFX.tile(ctx, 'lever', x, y, r.lever ? 1 : 0);
-    else if (c === 'C') GFX.tile(ctx, 'chest', x, y, r.chest || S.sticks ? 1 : 0);
+      tile('exit', x, y, 0);
+      tile('gate', x, y, r.gate ? Math.min(3, 1 + Math.floor((now - r.openAt) / 90)) : 0);
+    } else if (c === 'R') tile('door-rebus', x, y, r.door ? 1 : 0);
+    else if (c === 'b' && !r.beer) tile('potion', x, y, 0);
+    else if (c === 'k' && !r.key && !S.key) { ctx.save(); ctx.translate(0, Math.sin(now / 200) * 2); tile('key', x, y, 0); ctx.restore(); }
+    else if (c === 'L') tile('lever', x, y, r.lever ? 1 : 0);
+    else if (c === 'C') tile('chest', x, y, r.chest || S.sticks ? 1 : 0);
     else if (c === 'v') drawSteam(x, y, now);
   }
-  if (n < 7 && ch(7, 1) !== '#' && ch(7, 1) !== 'R') GFX.tile(ctx, 'exit', 7, 3, 0);
+  if (def.sc < 7 && ch(LAST, 1) !== '#' && ch(LAST, 1) !== 'R') tile('exit', LAST, ROWS - 1, 0);
 }
 function drawSteam(x, row, now) {
-  var px = x * 40 + 20, floor = row * 80 + 68;
-  box(px - 14, floor - 5, 28, 7, '#8A8578', '#111111');
+  var px = cx(x), floor = row * CH + FLOOR_Y;
+  box(px - 20, floor - 5, 40, 8, '#8A8578', '#111111');
   if (S.r.lever) return;
   for (var i = 0; i < 10; i++) {
-    var p = (now / 620 + i / 10) % 1, r = 4 + p * 9;
-    var qx = px + Math.sin(i * 2.4 + now / 160) * (2 + p * 8), qy = floor - 8 - p * 58;
+    var p = (now / 620 + i / 10) % 1, r = 6 + p * 13;
+    var qx = px + Math.sin(i * 2.4 + now / 160) * (3 + p * 11), qy = floor - 10 - p * 100;
     ctx.globalAlpha = 0.92 - p * 0.55;
     ctx.beginPath(); ctx.arc(qx, qy, r, 0, 7); ctx.fillStyle = '#FFF6E0'; ctx.fill();
     ctx.lineWidth = 1.5; ctx.strokeStyle = '#111111'; ctx.stroke();
     ctx.globalAlpha = 1;
   }
   // danger diamond: never colour alone
-  ctx.save(); ctx.translate(px, floor - 24); ctx.rotate(Math.PI / 4); box(-8, -8, 16, 16, '#E8112D', '#111111'); ctx.restore();
-  poster('!', px, floor - 24, 15, '#FFF6E0');
+  ctx.save(); ctx.translate(px, floor - 40); ctx.rotate(Math.PI / 4); box(-11, -11, 22, 22, '#E8112D', '#111111'); ctx.restore();
+  poster('!', px, floor - 40, 20, '#FFF6E0');
 }
 // pipe drawn over the heroine so that she visibly slides under it
 function drawPipes() {
-  for (var x = 0; x < 8; x++) if (ch(x, 1) === 'T') {
-    GFX.tile(ctx, 'pipe', x, 3, 0);
-    paperTag('\u25BC', x * 40 + 20, 236, 0, 11);
+  for (var x = 0; x < COLS; x++) if (ch(x, 1) === 'T') {
+    ctx.save(); ctx.translate(x * CW, cy(1) - 112); ctx.scale(CW / 40, 1.5); GFX.tile(ctx, 'pipe', 0, 0, 0); ctx.restore();
+    paperTag('\u25BC', cx(x), cy(1) - 112, 0, 13);
   }
 }
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -2817,8 +2877,8 @@ function drawHero(now, alpha) {
   if (moving) { x = lerp(cx(h.fx), x, p); y = lerp(cy(h.ff), y, p); }
   switch (h.act) {
     case 'walk': anim = h.run > 2 && !S.boss ? 'run' : 'walk'; frame = p * 2 + (h.x % 2 ? 2 : 0); break;
-    case 'jump': anim = 'jump'; frame = p < 0.15 ? 0 : p < 0.85 ? 1 : 2; y -= Math.sin(p * Math.PI) * 30; break;
-    case 'hop': case 'bjump': anim = 'jump'; frame = p < 0.15 ? 0 : p < 0.85 ? 1 : 2; y -= Math.sin(p * Math.PI) * (h.act === 'bjump' ? 54 : 24); break;
+    case 'jump': anim = 'jump'; frame = p < 0.15 ? 0 : p < 0.85 ? 1 : 2; y -= Math.sin(p * Math.PI) * 46; break;
+    case 'hop': case 'bjump': anim = 'jump'; frame = p < 0.15 ? 0 : p < 0.85 ? 1 : 2; y -= Math.sin(p * Math.PI) * (h.act === 'bjump' ? 84 : 36); break;
     case 'climb':
       anim = p < 0.2 ? 'hang' : 'climb'; frame = (p - 0.2) * 3.7;
       x = lerp(cx(h.fx), cx(h.x), Math.max(0, (p - 0.4) / 0.6));
@@ -2834,30 +2894,30 @@ function drawHero(now, alpha) {
     case 'dead': anim = 'dead'; frame = 0; break;
   }
   if (h.act === 'idle' && pipeAt(h.x, h.f)) anim = 'crouch';
-  GFX.sprite(ctx, 'buche.' + anim, frame, x, y, flip);
+  sprite('buche.' + anim, frame, x, y, flip);
   if (now < markT && h.act !== 'dead') {
-    var ty = y - 70 + Math.sin(now / 90) * 2;
+    var ty = y - 124 + Math.sin(now / 90) * 2;
     ctx.beginPath(); ctx.moveTo(x - 8, ty - 8); ctx.lineTo(x + 8, ty - 8); ctx.lineTo(x, ty + 2); ctx.closePath();
     ctx.fillStyle = '#FFE600'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#111'; ctx.stroke();
   }
 }
 function drawBoss(now) {
-  var b = S.boss, x = cx(b.x), y = 308, flip = b.dir < 0;
+  var b = S.boss, x = cx(b.x), y = cy(1), flip = b.dir < 0;
   if (b.mt > 0) x = lerp(cx(b.x), cx(b.fx), b.mt / 8);
-  // marked target cell
-  if ((b.st === 'windup') && b.tx >= 0 && b.tx <= 7) {
-    var mx = b.tx * 40;
-    ctx.save(); ctx.beginPath(); ctx.rect(mx + 2, 306, 36, 12); ctx.clip();
-    box(mx, 306, 40, 12, '#FFE600');
-    ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
-    for (var i = -12; i < 40; i += 10) { ctx.beginPath(); ctx.moveTo(mx + i, 318); ctx.lineTo(mx + i + 12, 306); ctx.stroke(); }
+  // marked target cells
+  if (b.st === 'windup') b.tx.forEach(function (tx) {
+    var mx = tx * CW, my = y - 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(mx + 2, my, CW - 4, 14); ctx.clip();
+    box(mx, my, CW, 14, '#FFE600');
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 5;
+    for (var i = -14; i < CW; i += 13) { ctx.beginPath(); ctx.moveTo(mx + i, my + 14); ctx.lineTo(mx + i + 14, my); ctx.stroke(); }
     ctx.restore();
-    ctx.strokeStyle = '#111111'; ctx.lineWidth = 4; ctx.strokeRect(mx + 2, 305, 36, 13);
-    ctx.strokeStyle = '#FFF6E0'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + 2, 305, 36, 13);
-    ctx.save(); ctx.translate(mx + 20, 310); ctx.rotate(Math.PI / 4);
-    box(-10, -10, 20, 20, '#111111'); box(-8, -8, 16, 16, '#E8112D', '#FFF6E0'); ctx.restore();
-    poster('!', mx + 20, 310, 16, '#FFF6E0');
-  }
+    ctx.strokeStyle = '#111111'; ctx.lineWidth = 4; ctx.strokeRect(mx + 2, my, CW - 4, 14);
+    ctx.strokeStyle = '#FFF6E0'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + 2, my, CW - 4, 14);
+    ctx.save(); ctx.translate(mx + CW / 2, my + 6); ctx.rotate(Math.PI / 4);
+    box(-11, -11, 22, 22, '#111111'); box(-9, -9, 18, 18, '#E8112D', '#FFF6E0'); ctx.restore();
+    poster('!', mx + CW / 2, my + 6, 18, '#FFF6E0');
+  });
   var anim = 'idle', frame = now / 450, p = b.dur ? b.t / b.dur : 0;
   if (b.st === 'walk' || b.st === 'retreat') { if (b.mt > 0) { anim = 'walk'; frame = now / 120; } }
   else if (b.st === 'windup') { anim = 'windup'; frame = p < 0.5 ? 0 : 1; }
@@ -2867,21 +2927,21 @@ function drawBoss(now) {
   else if (b.st === 'pant') { anim = 'idle'; frame = now / 160; }
   else if (b.st === 'lick') { anim = 'windup'; frame = 0; }
   if (b.flash && now < b.flash) { anim = 'hit'; frame = 0; }
-  GFX.sprite(ctx, 'huissier.' + anim, frame, x, y, flip);
-  var bx = Math.max(56, Math.min(264, x));
-  if (b.st === 'windup') poster(b.phase === 3 ? (b.slams ? '!' : '!!') : '!', x, 184, 40, '#FFE600', 0.1);
-  if (b.st === 'stuck') poster('COINCÉ ! ✊', bx, 170, 17, '#FFE600', -0.05);
-  if (b.st === 'stun') poster(UI.stunned + ' ! ✊', bx, 170, 17, '#00D4FF', -0.05);
-  if (b.st === 'pant') poster('ESSOUFFLÉ ✊', bx, 170, 17, '#FFE600', -0.05);
-  if (b.st === 'lick') poster(b.n === 0 ? 'HAUT : ▼' : 'BAS : ▲', bx, 170, 20, '#FFF6E0', -0.05);
+  sprite('huissier.' + anim, frame, x, y, flip);
+  var bx = Math.max(70, Math.min(VW - 70, x)), ly_ = y - 215;
+  if (b.st === 'windup') poster(b.phase === 3 ? (b.slams ? '!' : '!!') : '!', x, ly_, 48, '#FFE600', 0.1);
+  if (b.st === 'stuck') poster('COINCÉ ! ✊', bx, ly_, 20, '#FFE600', -0.05);
+  if (b.st === 'stun') poster(UI.stunned + ' ! ✊', bx, ly_, 20, '#00D4FF', -0.05);
+  if (b.st === 'pant') poster('ESSOUFFLÉ ✊', bx, ly_, 20, '#FFE600', -0.05);
+  if (b.st === 'lick') poster(b.n === 0 ? 'HAUT : ▼' : 'BAS : ▲', bx, ly_, 24, '#FFF6E0', -0.05);
   b.letters.forEach(function (l) {
-    var lx = cx(l.x) + l.dir * ((l.t % 6) / 6) * 40, ly = l.high ? 262 : 297;
+    var lx = cx(l.x) + l.dir * ((l.t % 6) / 6) * CW, ly = l.high ? y - 88 : y - 20;
     ctx.save(); ctx.translate(lx, ly); ctx.rotate(Math.sin(l.t / 3) * 0.12);
-    box(-14, -9, 28, 18, '#FFF6E0', '#111');
-    ctx.beginPath(); ctx.moveTo(-14, -9); ctx.lineTo(0, 2); ctx.lineTo(14, -9); ctx.stroke();
-    box(-4, 1, 8, 6, '#E8112D');
+    box(-20, -13, 40, 26, '#FFF6E0', '#111');
+    ctx.beginPath(); ctx.moveTo(-20, -13); ctx.lineTo(0, 3); ctx.lineTo(20, -13); ctx.stroke();
+    box(-6, 2, 12, 8, '#E8112D');
     ctx.restore();
-    poster(l.high ? '▼' : '▲', lx, ly - 19, 15, '#FFE600');
+    poster(l.high ? '▼' : '▲', lx, ly - 27, 20, '#FFE600');
   });
 }
 function wrap(text, maxW) {
@@ -2896,15 +2956,15 @@ function wrap(text, maxW) {
 }
 function drawBossUi(now) {
   var b = S.boss, hp = b.hp, max = C.boss.hp, i;
-  box(6, 6, 308, 50, '#111111', '#FFF6E0');
+  box(6, 6, VW - 12, 50, '#111111', '#FFF6E0');
   ctx.textBaseline = 'alphabetic';
   ctx.font = 'italic 900 16px Impact,"Arial Narrow",sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#FFF6E0';
   ctx.fillText(C.boss.name.toUpperCase() + ' · ' + UI.lvl.toUpperCase() + ' ' + C.boss.level, 12, 23);
   ctx.textAlign = 'right'; ctx.font = 'bold 12px ui-monospace,Menlo,monospace';
-  ctx.fillText(UI.hp + ' ' + hp + '/' + max, 308, 22);
+  ctx.fillText(UI.hp + ' ' + hp + '/' + max, VW - 12, 22);
   for (i = 0; i < 20; i++) {
-    var sx = 12 + i * 14.85;
-    box(sx, 28, 13, 10, i < hp ? '#E8112D' : '#444444');
+    var sx = 12 + i * (VW - 22) / 20;
+    box(sx, 28, (VW - 22) / 20 - 2, 10, i < hp ? '#E8112D' : '#444444');
     if (i < hp && hp <= 6) { ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, 38); ctx.lineTo(sx + 10, 28); ctx.stroke(); }
   }
   ctx.textAlign = 'left'; ctx.fillStyle = '#FFE600'; ctx.font = 'bold 11px ui-monospace,Menlo,monospace';
@@ -2912,32 +2972,32 @@ function drawBossUi(now) {
   // combat log
   ctx.font = '11px ui-monospace,Menlo,monospace';
   var lines = [];
-  logLines.forEach(function (l) { wrap('§ ' + l, 296).forEach(function (s) { lines.push(s); }); });
+  logLines.forEach(function (l) { wrap('§ ' + l, VW - 24).forEach(function (s) { lines.push(s); }); });
   lines = lines.slice(-3);
   if (lines.length) {
-    box(6, 60, 308, lines.length * 13 + 8, '#111111', '#7CFF00');
+    box(6, 60, VW - 12, lines.length * 13 + 8, '#111111', '#7CFF00');
     ctx.fillStyle = '#7CFF00';
     lines.forEach(function (s, j) { ctx.fillText(s, 12, 73 + j * 13); });
   }
   if (bossSay && now < bossSay.until && !(ally && now - ally.t < 1100)) {
     ctx.font = 'bold 12px ui-monospace,Menlo,monospace';
     var sl = wrap(bossSay.text, 220), h = sl.length * 15 + 10;
-    box(40, 116, 240, h, '#FFF6E0', '#111111');
+    box(VW / 2 - 130, 120, 260, h, '#FFF6E0', '#111111');
     ctx.fillStyle = '#111'; ctx.textAlign = 'center';
-    sl.forEach(function (s, j) { ctx.fillText(s, 160, 132 + j * 15); });
+    sl.forEach(function (s, j) { ctx.fillText(s, VW / 2, 136 + j * 15); });
   }
   // team mate stepping in
   if (ally && now - ally.t < 1100) {
     var who = ally.id === 'serenade' ? 'paille' : ally.id === 'liste' ? 'brique' : 'buche';
     var k = C.boss.skills.filter(function (s) { return s.id === ally.id; })[0];
-    if (who !== 'buche') GFX.sprite(ctx, who + '.skill', (now - ally.t) / 130, 34, 250, false);
-    poster(k.name.toUpperCase(), 160, 136, 22, who === 'paille' ? '#FF2E88' : who === 'brique' ? '#00D4FF' : '#FFE600', -0.06);
+    if (who !== 'buche') sprite(who + '.skill', (now - ally.t) / 130, 40, cy(1) - 80, false);
+    poster(k.name.toUpperCase(), VW / 2, 150, 26, who === 'paille' ? '#FF2E88' : who === 'brique' ? '#00D4FF' : '#FFE600', -0.06);
   }
 }
 var last = 0, acc = 0, stepCount = 0;
 function render(now, alpha) {
   if (!S || !S.r) return;
-  var k = cv.width / 320;
+  var k = cv.width / VW;
   ctx.setTransform(k, 0, 0, k, 0, 0);
   if (now < shake) ctx.translate((Math.floor(now / 30) % 2 ? 2 : -2), 0);
   drawRoom(now);
@@ -2948,12 +3008,12 @@ function render(now, alpha) {
   for (var i = fxList.length - 1; i >= 0; i--) {
     var f = fxList[i], t = (now - f.t) / 1000, alive;
     if (t < 0) continue;
-    alive = f.n === 'word' ? word(f.o, f.x, f.y, t) : GFX.fx(ctx, f.n, Math.max(30, Math.min(290, f.x)), f.y, t, f.o);
+    alive = f.n === 'word' ? word(f.o, f.x, f.y, t) : GFX.fx(ctx, f.n, Math.max(30, Math.min(VW - 30, f.x)), f.y, t, f.o);
     if (!alive) fxList.splice(i, 1);
   }
   // room wipe
-  if (S.trans) { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, 320 * (1 - S.trans / 8), 320); }
-  if (radioState) { ctx.fillStyle = 'rgba(17,17,17,.45)'; ctx.fillRect(0, 0, 320, 320); }
+  if (S.trans) { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, VW * (1 - S.trans / 8), VH); }
+  if (radioState) { ctx.fillStyle = 'rgba(17,17,17,.45)'; ctx.fillRect(0, 0, VW, VH); }
 }
 function frame(now) {
   requestAnimationFrame(frame);
@@ -2983,10 +3043,13 @@ function layout() {
   var app = $('app'), cs = getComputedStyle(app);
   var w = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   var h = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  size = Math.floor(Math.max(200, Math.min(w, h - 44 - 80 - 122)));
-  $('stage').style.width = $('stage').style.height = size + 'px';
-  cv.width = cv.height = Math.round(size * DPR);
-  $('radio').style.minHeight = Math.max(206, h - 44 - size) + 'px';
+  var short_ = h - 44 - w * VH / VW - 122 < 140;
+  $('pad').classList.toggle('compact', short_);
+  size = Math.floor(Math.max(200, Math.min(w, (h - 44 - 78 - (short_ ? 72 : 122)) * VW / VH)));
+  var tall = Math.floor(size * VH / VW);
+  $('stage').style.width = size + 'px'; $('stage').style.height = tall + 'px';
+  cv.width = Math.round(size * DPR); cv.height = Math.round(tall * DPR);
+  $('radio').style.minHeight = Math.max(206, h - 44 - tall) + 'px';
 }
 window.addEventListener('resize', layout);
 
@@ -2997,24 +3060,24 @@ window.__game = {
     if (!S || !S.r) return { screen: screen };
     var b = S.boss;
     return {
-      screen: screen, room: S.room, hero: { x: S.h.x, floor: S.h.f, dir: S.h.dir, act: S.h.act },
+      screen: screen, room: S.room, scene: scene(), hero: { x: S.h.x, floor: S.h.f, dir: S.h.dir, act: S.h.act },
       hp: S.hp, maxHp: S.maxHp, level: S.level, xp: S.xp, charges: S.charges, deaths: S.deaths, ticks: S.ticks, tick: S.tick,
       key: S.key, sticks: S.sticks, gate: S.r.gate, door: S.r.door, lever: S.r.lever, chest: S.r.chest,
       paused: paused ? 'pause' : S.blocks.length ? S.blocks[0].k : null,
       block: S.blocks.length ? S.blocks[0].id || null : null, won: S.won,
-      boss: b ? { x: b.x, hp: b.hp, phase: b.phase, state: b.st, t: b.t, tx: b.tx, n: b.n, slams: b.slams, cd: b.cd.slice(),
+      boss: b ? { x: b.x, hp: b.hp, phase: b.phase, state: b.st, t: b.t, tx: b.tx.slice(), n: b.n, slams: b.slams, cd: b.cd.slice(),
         letters: b.letters.map(function (l) { return { x: l.x, high: l.high, dir: l.dir }; }) } : null
     };
   },
   get ready() { return artReady; },
   loadLevel: function (n) {
-    n = Math.max(1, Math.min(7, n | 0));
+    n = Math.max(1, Math.min(ROOMS.length, n | 0));
     $('title').hidden = true; paused = false; shown = null; closePanels(); releaseAll();
     toasts = []; toastQ = []; $('toasts').textContent = ''; hudKey = dlgKey = '';
     GFX.warmAll();
     screen = 'play'; events = [];
     var cp = freshCp(); cp.room = n;
-    if (n > 5) { cp.level = 2; cp.maxHp = 6; cp.hp = 6; cp.sticks = true; }
+    if (ROOMS[n - 1].sc > 5) { cp.level = 2; cp.maxHp = 6; cp.hp = 6; cp.sticks = true; }
     newState({ cp: cp });
     sync();
   },
@@ -3042,7 +3105,7 @@ layout();
   var img = $('cover');
   img.onload = function () { $('poster').classList.add('has-cover'); };
   img.onerror = function () { img.removeAttribute('src'); };
-  img.src = MEDIA.cover || 'media/cover.jpg';
+  img.src = M('cover.jpg');
   var d = $('drawn');
   ['paille', 'buche', 'brique'].forEach(function (w) { d.appendChild(portraitCanvas(w)); });
 })();

@@ -139,7 +139,7 @@ test('graphics library and texts are embedded as delivered', async () => {
   assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/scenario/contenu.json'), 'utf8').trim()), 'contenu.json pasted as is');
 });
 
-test('full solution: seven rooms, two riddles, boss, end screen, share', async () => {
+test('full solution: eight rooms, two riddles, boss, end screen, share', async () => {
   const page = await open(undefined, { share: 'capture' });
   await shot(page, 'titre');
   await page.tap('#play');
@@ -157,7 +157,7 @@ test('full solution: seven rooms, two riddles, boss, end screen, share', async (
   for (const e of ['ready', 'start', 'checkpoint', 'boss', 'win', 'share']) assert.ok(events.includes(e), 'event ' + e);
   assert.ok(events.every(e => ['ready', 'start', 'checkpoint', 'death', 'boss', 'win', 'share'].includes(e)));
   assert.equal(events.filter(e => e === 'win').length, 1);
-  assert.deepEqual(msgs.filter(m => m.event === 'checkpoint').map(m => m.room), [2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(msgs.filter(m => m.event === 'checkpoint').map(m => m.room), [2, 3, 4, 5, 6, 7, 8]);
   const win = msgs.find(m => m.event === 'win');
   assert.deepEqual(Object.keys(win).sort(), ['deaths', 'event', 'game', 'level', 'source', 'ticks']);
   assert.equal(win.game, 'trois-gorets');
@@ -198,8 +198,8 @@ test('real touch in real time: room 1, holding an arrow, then a climb', async ()
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await touch(page, 'R');
   await touch(page, 'R');
-  assert.deepEqual([(await state(page)).hero.x, (await state(page)).hero.floor], [3, 3]);
-  for (let i = 0; i < 4; i++) await touch(page, 'R');
+  assert.deepEqual([(await state(page)).hero.x, (await state(page)).hero.floor], [3, 2]);
+  for (let i = 0; i < 2; i++) await touch(page, 'R');
   await page.waitForTimeout(600);
   await panels(page);
   assert.equal((await state(page)).room, 2, 'walked out of room 1');
@@ -223,7 +223,7 @@ test('death: notice, restart at the room entrance with full health', async () =>
   let s = await state(page);
   for (let i = 0; i < 40 && s.paused !== 'death'; i++) {
     // back and forth over the broken bottles
-    await page.evaluate(k => { window.__game.step({ [k]: true }, 1); window.__game.step({}, 20); }, s.hero.x < 4 ? 'R' : 'L');
+    await page.evaluate(k => { window.__game.step({ [k]: true }, 1); window.__game.step({}, 20); }, s.hero.x < 3 ? 'R' : 'L');
     s = await state(page);
     if (s.paused === 'radio') s = await panels(page);
   }
@@ -242,7 +242,7 @@ test('death: notice, restart at the room entrance with full health', async () =>
 
 test('boss defeat, then "Rappel !" restarts the arena', async () => {
   const page = await open();
-  await page.evaluate(() => { window.__game.loadLevel(7); window.__game.setAuto(false); });
+  await page.evaluate(() => { window.__game.loadLevel(8); window.__game.setAuto(false); });
   let s = await panels(page);
   for (let i = 0; i < 400 && s.paused !== 'defeat'; i++) {
     await page.evaluate(() => window.__game.step({}, 10));
@@ -252,22 +252,22 @@ test('boss defeat, then "Rappel !" restarts the arena', async () => {
   assert.equal(s.paused, 'defeat');
   for (let i = 0; i < 5 && (await state(page)).paused === 'defeat'; i++) await page.tap('#ov [data-next]');
   s = await state(page);
-  assert.deepEqual([s.room, s.hp, s.boss.hp, s.boss.cd.join()], [7, s.maxHp, 20, '0,0,0']);
+  assert.deepEqual([s.room, s.hp, s.boss.hp, s.boss.cd.join()], [8, s.maxHp, 20, '0,0,0']);
   await page.context().close();
 });
 
 test('reload in the middle of the level resumes at the current room', async () => {
   const page = await open();
   await page.tap('#play');
-  await replay(page, { until: s => s.screen === 'play' && s.room === 5 });
+  await replay(page, { until: s => s.screen === 'play' && s.room === 6 });
   const before = await state(page);
   const save = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY));
-  assert.equal(save.cp.room, 5);
+  assert.equal(save.cp.room, 6);
   await page.reload();
   await page.waitForTimeout(300);
   await page.tap('#resume');
   const s = await panels(page);
-  assert.deepEqual([s.room, s.key, s.charges, s.hp], [5, true, before.charges, before.hp]);
+  assert.deepEqual([s.room, s.key, s.charges, s.hp], [6, true, before.charges, before.hp]);
   await page.context().close();
 });
 
@@ -303,7 +303,7 @@ test('missing media: silent fallback to the drawn title and synthesised music', 
   // Chromium itself logs one "Failed to load resource" line per missing file; no script can prevent it.
   // Exactly those lines are accepted here (and nothing else, no page error).
   const before = problems.length;
-  const page = await open(undefined, { media: { cover: 'media/nope.jpg', theme: 'media/nope.mp3', boss: 'media/nope2.mp3' } });
+  const page = await open(undefined, { media: { 'cover.jpg': 'media/nope.jpg', 'theme.mp3': 'media/nope.mp3', 'boss.mp3': 'media/nope2.mp3' } });
   await page.tap('#play');
   await panels(page);
   await touch(page, 'R');
@@ -362,7 +362,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 430, height: 932 }
     await page.tap('#ov button.pk');
     await page.tap('#ov [data-choice="serpillière"]');
     await check('riddle after a wrong answer');
-    await page.evaluate(() => window.__game.loadLevel(7));
+    await page.evaluate(() => window.__game.loadLevel(8));
     await check('boss intro');
     await page.tap('#ov [data-next]');
     await panels(page);
@@ -378,9 +378,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 430, height: 932 }
   });
 }
 
+test('every media file goes through M()', async () => {
+  const page = await open(undefined, { media: { 'cover.jpg': 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' } });
+  assert.deepEqual(await page.evaluate(() => [M('cover.jpg').slice(0, 10), M('theme.mp3')]), ['data:image', 'media/theme.mp3']);
+  assert.equal(await page.locator('#poster.has-cover').count(), 1);
+  await page.context().close();
+});
+
 test('boss skills: tap, numbered cooldown', async () => {
   const page = await open();
-  await page.evaluate(() => window.__game.loadLevel(7));
+  await page.evaluate(() => window.__game.loadLevel(8));
   await page.tap('#ov [data-next]');
   await panels(page);
   await page.tap('#skills [data-skill="1"]');
