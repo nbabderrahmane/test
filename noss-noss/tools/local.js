@@ -1,5 +1,5 @@
 'use strict';
-// Balance of the first local against the street:  node tools/noss-noss/local.js [robot|simple]
+// Balance of the first local against the street:  node noss-noss/tools/local.js [robot|simple]
 // 20 seeds play until "ready", then either stay in the street or sign. Gain of a week = takings less what
 // was used, the day's costs and (at the local) rent and power. Medians.
 const { E, start, play, act } = require('./robot');

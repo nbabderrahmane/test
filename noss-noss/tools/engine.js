@@ -3,7 +3,7 @@
 // tests play exactly the shipped rules.
 const fs = require('node:fs');
 const path = require('node:path');
-const FILE = process.env.GAME_FILE || path.join(__dirname, '..', '..', 'games', 'noss-noss', 'index.html');
+const FILE = process.env.GAME_FILE || path.join(__dirname, '..', 'index.html');
 
 function load(file = FILE) {
   const src = fs.readFileSync(file, 'utf8');

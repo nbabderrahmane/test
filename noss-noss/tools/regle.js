@@ -1,7 +1,7 @@
 'use strict';
 // The search for the rules of the second café: a fixed-seed hill climb over the constants of being away,
 // of how busy a week is and of the clients who left. The first runs also searched a rule where a full
-// week without you lost clients: the best sets put it at zero, so it was taken out of the game.   node tools/noss-noss/regle.js <worker> <minutes> [start.json]
+// week without you lost clients: the best sets put it at zero, so it was taken out of the game.   node noss-noss/tools/regle.js <worker> <minutes> [start.json]
 // Every candidate is judged on seeds 1 to 8, every first café, helper and place:
 //   1. the attentive player wins every game, 2. the passive one none, 3. the best blind plan wins as few as it can.
 const { E } = require('./robot');

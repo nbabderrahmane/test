@@ -35,6 +35,6 @@ Estimations de revue ; aucun chronométrage de débutant.
 - Après la V1 : l'international (V2). Durée : à mesurer.
 
 ## Mesurer
-- `tools/noss-noss/duree.js` : robot, débutant, lecture en diagonale.
+- `noss-noss/tools/duree.js` : robot, débutant, lecture en diagonale.
 - Annoncer la durée « lecture rapide » ; ne plus citer la durée du robot.
 - Caler sur de vrais débutants avant d'annoncer un chiffre.

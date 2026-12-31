@@ -237,7 +237,7 @@ La liste actuelle ne dit ni où l'on abandonne, ni si l'on regarde, ni si l'on d
 
 Jamais le prénom, l'âge, le genre ni le nom du café. Le quartier est celui du jeu, pas une adresse. L'hôte date la réception et calcule J1, J3, J7 avec son propre identifiant ; le jeu n'en crée aucun. Le test 10 du lot 1 (liste fermée d'événements) est à mettre à jour.
 
-**Hors de la super-app, personne ne reçoit ces messages.** Pour le test, prévoir une page hôte dans `tools/noss-noss/` qui affiche le jeu, note les événements datés sur le téléphone (sauf `save`) et propose **Copier le journal** ; le testeur l'envoie sur WhatsApp. Pas de serveur.
+**Hors de la super-app, personne ne reçoit ces messages.** Pour le test, prévoir une page hôte dans `noss-noss/tools/` qui affiche le jeu, note les événements datés sur le téléphone (sauf `save`) et propose **Copier le journal** ; le testeur l'envoie sur WhatsApp. Pas de serveur.
 
 **Au lot 2** : `share {kind}`, `challenge_open`, `challenge_done {quartier, model, share, won}`, `challenge_reply`, `model_chosen {model}`, `ambition {id}`. On suivra trois taux : partages par joueur arrivé à un résultat × défis ouverts par partage × défis finis par ouverture. **Repère pour garder le défi en tête d'affiche** [J] : 20 % des défis finis donnent un partage, et la moitié des défis ouverts sont finis.
 

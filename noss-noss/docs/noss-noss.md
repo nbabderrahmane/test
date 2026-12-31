@@ -88,5 +88,5 @@ L'international est la V2. Après l'histoire 8, le café continue et annonce « 
 | `noss-noss/systemes.md` | les systèmes codés et leurs constantes |
 | `noss-noss/parcours.md`, `parcours-10h.md` | parcours réel, durées, reste à faire |
 | `noss-noss/lot-1.md`, `lot-1-ter.md`, `lot-2.md`, `lot-3.md` | cahiers des lots |
-| `docs/qa/NOSS-NOSS-LOT-2-REVUE.md` | revues et décisions |
+| `noss-noss/docs/qa/NOSS-NOSS-LOT-2-REVUE.md` | revues et décisions |
 | `noss-noss/histoire.md`, `scenarios.md`, `carte-et-interface.md`, `strategie.md`, `casablanca.md` | conception d'origine ; en partie non construite |

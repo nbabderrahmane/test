@@ -1,5 +1,5 @@
 'use strict';
-// Every choice of the weeks against the free one:  node tools/noss-noss/choix.js [games]
+// Every choice of the weeks against the free one:  node noss-noss/tools/choix.js [games]
 // Two situations, "full" (tables and sign, machine from week 9 measured apart) and "bare". For each: the gain
 // announced on the screen (the ordinary luck) and the gain lived (the game's own luck), medians of the games.
 const { E } = require('./robot');

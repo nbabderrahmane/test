@@ -6,8 +6,8 @@ Décision du propriétaire (30 décembre) : découper en histoires indépendante
 Un seul fichier `index.html` et une seule suite de tests de 35 minutes : un seul codeur à la fois.
 
 ## Ce qui change
-1. **Sources par histoire** : `games/noss-noss/src/` (un fichier de moteur commun, un fichier par histoire, les textes par histoire). Un petit script `tools/noss-noss/build.js` assemble le fichier unique `games/noss-noss/index.html`, qui reste le seul fichier livré (règle 1 d'AGENTS.md respectée pour le jeu livré).
-2. **Tests par histoire** : `tests/noss-noss/<histoire>.spec.js`, lancés en parallèle. Une équipe ne lance que sa suite ; la session principale lance tout.
+1. **Sources par histoire** : `noss-noss/src/` (un fichier de moteur commun, un fichier par histoire, les textes par histoire). Un petit script `noss-noss/tools/build.js` assemble le fichier unique `noss-noss/index.html`, qui reste le seul fichier livré (règle 1 d'AGENTS.md respectée pour le jeu livré).
+2. **Tests par histoire** : `noss-noss/tests/<histoire>.spec.js`, lancés en parallèle. Une équipe ne lance que sa suite ; la session principale lance tout.
 3. **Une équipe par histoire**, chacune dans sa copie de travail (worktree) : rédacteur (Sonnet) → codeur (Sonnet) → relecteur (Opus). Une équipe ne touche qu'au fichier de son histoire, à ses textes et à ses tests. Tout changement du moteur commun passe par la session principale.
 4. **Contrat entre histoires** : chaque histoire reçoit l'état du café à son ouverture (caisse, local, employé, crédit, cafés) et rend le même état à sa fin. Une vieille sauvegarde de fin d'histoire N ouvre l'histoire N+1 : c'est le test d'entrée de chaque équipe.
 

@@ -1,13 +1,13 @@
 # Noss-Noss lot 1 — revue Opus (24 décembre 2026)
 
 Verdict : **livrable après corrections**. Avant livraison : n° 1 à 9 et 12. Passe rapide ensuite : n° 10, 11, 13, 14, 15.
-Vérifié par le relecteur : `node tests/noss-noss.spec.js` 10/10 ; parties au toucher voiture et carriole en 320×568 et 430×932 ; moteur saboté pour éprouver les tests ; sauvegardes abîmées champ par champ. `npm test` complet non confirmé par lui.
-Fichier visé sauf mention : `games/noss-noss/index.html`. Les numéros de ligne sont ceux du commit 912869a.
+Vérifié par le relecteur : `node noss-noss/tests/noss-noss.spec.js` 10/10 ; parties au toucher voiture et carriole en 320×568 et 430×932 ; moteur saboté pour éprouver les tests ; sauvegardes abîmées champ par champ. `npm test` complet non confirmé par lui.
+Fichier visé sauf mention : `noss-noss/index.html`. Les numéros de ligne sont ceux du commit 912869a.
 
 | # | Défaut | Cas concret | Correction demandée |
 |---|---|---|---|
 | 1 | Une sauvegarde incomplète bloque le jeu pour toujours (l.692-712) : `parseSave` ne contrôle qu'une partie des champs | sauvegarde valide sans `game.stars` : écran vide sans bouton à chaque rechargement ; idem `run.by`, `game.seen` | compléter la partie lue avec les valeurs de `newGame`, valider aussi `run` et `report`, entourer le premier `render()` d'un repli vers une partie neuve ; tester en supprimant chaque champ un par un |
-| 2 | Le test 7 ne prouve pas la règle de la commune (`tests/noss-noss.spec.js` l.238-252) | règle cassée de quatre façons (avertissements jamais effacés ; saisie au 2e ; saisie au 1er ; tournée de 2 journées) : la suite reste à 10/10 | scénario pas à pas : annonce la veille et durée de 5 ; 1er avertissement et journée finie avec ses 4 créneaux ; départ puis `warn === 0` en fin de tournée ; retour : 2e avertissement sans saisie ; 3e : saisie |
+| 2 | Le test 7 ne prouve pas la règle de la commune (`noss-noss/tests/noss-noss.spec.js` l.238-252) | règle cassée de quatre façons (avertissements jamais effacés ; saisie au 2e ; saisie au 1er ; tournée de 2 journées) : la suite reste à 10/10 | scénario pas à pas : annonce la veille et durée de 5 ; 1er avertissement et journée finie avec ses 4 créneaux ; départ puis `warn === 0` en fin de tournée ; retour : 2e avertissement sans saisie ; 3e : saisie |
 | 3 | L'ouverture contredit la décision 2 de `validation-proprietaire.md` (l.1166, l.1181) | 5 écrans d'histoire, quatre questions sur l'écran du personnage, 12 taps avant la première vente | 2 écrans d'histoire, puis prénom et genre seulement ; âge et nom du café au bilan du jour 1 ; première vente en moins de 30 s, à tester |
 | 4 | Les jetons de décision paraissent toujours vides (l.91) | `.tok i.f` utilise `var(--accent)`, jamais défini | `var(--money)`, et un test qui vérifie que plein et vide diffèrent |
 | 5 | Pendant une tournée, le matin cache les messages importants (l.1283) | commande annulée faute de stock et tournée dans un autre quartier : seule la tournée s'affiche ; échéance payée et dépannage familial masqués de même | empiler les messages ; pour une tournée ailleurs, une petite mention qui laisse l'objectif visible |
@@ -93,7 +93,7 @@ Confirmé : le rhabillage n'a pas touché au moteur (bloc identique octet pour o
 
 Périmètre : 8049e41..9818252 (trois groupes). Suite : 62/62. Poids : 202 604 octets.
 Verdict : **livrable après correction des défauts 1 à 9.** La caisse est juste (17 012 journées au hasard) ; ce sont les phrases d'effet constaté qui mentent.
-`J` = games/noss-noss/index.html (lignes au commit 9818252).
+`J` = noss-noss/index.html (lignes au commit 9818252).
 
 ## Défauts
 1. **Bloquant.** À 320×568, « Continuer » sort de l'écran au bilan quand `#loss` empile perte, effet, publicité et part (J:2685-2723, `fitReport` ne replie que `#say`). Cas : déménager pendant des prospectus ; acheter la semi-pro pendant une publicité. Deux lignes au plus dans `#loss`, le reste derrière « message » ; cas à ajouter au test 48.
@@ -106,7 +106,7 @@ Verdict : **livrable après correction des défauts 1 à 9.** La caisse est just
 8. Le prix du quartier n'est plus affiché nulle part (`priceWords` mort, J:218). Après un déménagement on vend trop bas sans indice. « Jamais essayé : sans doute plus » (J:2267) contredit la prévision dessous dans 15 cas sur 364.
 9. Règle d'apprentissage incomplète : (a) Rupture de café (A1), Vendredi midi (H11), Pluie (H9) imposent une perte sans annonce ni premier essai, et peuvent tomber le matin où l'enseigne arrive (J:685) ; (b) riposte à Hajj Larbi sans effet prévu ni constaté (J:2415) ; (c) dégustation et fidélité sans effet prévu ; dégustation vendue 90 DH pour rien à 3,5 étoiles.
 10. « 120 passent → 120 s'arrêtent » (J:739-750) : « passent » est construit à partir des arrêts. Le définir sans enseigne ni publicité, et ajouter la cause « ne t'ont pas remarqué ».
-11. Le robot utilise une information cachée (tools/noss-noss/robot.js l.39 et 58 : `refPrice` exact, table des ripostes). Sans elle : local au jour 16-17 ; joueur simple : 21-22, 27 au pire.
+11. Le robot utilise une information cachée (noss-noss/tools/robot.js l.39 et 58 : `refPrice` exact, table des ripostes). Sans elle : local au jour 16-17 ; joueur simple : 21-22, 27 au pire.
 12. Mineur. « Reviendront » par paquets de 4 (J:506).
 13. Mineur. « sans perdre de clients » validé avec 15 % de moins (J:980) ; Si Brahim « demain » pour la première commande livrée tout de suite (J:2448) ; « 1 cafés » (J:2674).
 14. Mineur. Textes et écrans morts : `U.age, years, where, settle, otherDistrict, buy, freePlay, milkGone`, `TXT.slots`, écrans `gamme` et `district` (J:2213-2223), `ART.glasses`, `ART.districtCard`.
@@ -143,7 +143,7 @@ Local : robot au jour 15 (15 à 17), joueur simple au jour 20 (21 au pire).
 ## Seconde relecture Opus (commit a04702d, 25 décembre)
 Verdict : **livrable après correction de A et B.** 15 défauts sur 17 corrigés, le 9 en partie, le 5 non. Bilan juste sur 16 972 journées ; une décision par jour incontournable sur 400 parties ; aucune impasse.
 
-Restants (`J` = games/noss-noss/index.html au commit a04702d) :
+Restants (`J` = noss-noss/index.html au commit a04702d) :
 - **A, grave.** « Sur 10 clients du coin » affiche 10 à côté d'une chaîne quand le moteur donne 5,2 (J:972, J:790-792). Correction : `10 × part × (1 − rivalLoss)` avec `part = me / (me + compFans)` (J:503) ; pas de ligne quand la première riposte est offerte ; plafond à 9 tant que Hajj Larbi prend quelqu'un.
 - **B, grave.** Dégustation et fidélité annoncent environ 2,5 fois trop (J:1026-1042) : 6,7 et 12,5 cafés par jour annoncés pour 2,7 et 4,4 réels. Correction : rejouer les N jours avec et sans publicité et afficher la moyenne par jour.
 - **C, moyen.** Californie et Ville Verte sont le même quartier à 2 % près (J:431, J:433).
@@ -157,7 +157,7 @@ Tests qui ne prouvent pas leur titre : 72 (ne vérifie pas les chiffres prévus)
 ---
 
 # Lot 1 ter : relecture Opus (commit 7bde39f, 25 décembre)
-Verdict : **livrable après corrections ; points 1 à 4 avant livraison.** Lignes = games/noss-noss/index.html au commit 7bde39f.
+Verdict : **livrable après corrections ; points 1 à 4 avant livraison.** Lignes = noss-noss/index.html au commit 7bde39f.
 
 1. **Bloquant.** Emprunter puis « Commander » donne souvent une journée sans vente (l.667 `orderLots`) : le prêt partiel (moitié) laisse la commande s'arrêter avant le sucre. Les trois tailles affichent alors le même prix. Correction : acheter d'abord un lot de chaque article indispensable, puis compléter ; afficher le vrai prix et le nombre de cafés couvert.
 2. **Bloquant.** Yassine prête sans limite (jusqu'à 7 500 DH) et le bilan devient faux après rachat puis nouvel appel le même matin (l.1374-1380, l.1307). Correction : dette seulement la première fois ; ensuite c'est sa propre machine (+600 sans dette) ; cumuler `lentBy` ; pas de rachat et revente le même jour.
@@ -194,17 +194,17 @@ Doutes : Anfa Park s'affiche comme « Bord de route » ; l'effet annoncé du dé
 Vérifié par la session principale : `npm test` 117/117, 245 210 octets. **Non relu par Opus.**
 - Choix payant payé au moment du choix, sinon bouton grisé « Il te faut X DH » (tests 110, 110b). Le 110 n'a pas été vu rouge pour la bonne raison.
 - Marge au dirham, lait perdu à part (test 92 sans tolérance).
-- Machine d'occasion : 600 → **1 100 DH** (à 900, la bouilloire ne durait que 2 jours ; à 1 100, médiane 3, de 2 à 5). Tests 95 et 96 sur 120 vraies chutes (`tools/noss-noss/falls.js`).
+- Machine d'occasion : 600 → **1 100 DH** (à 900, la bouilloire ne durait que 2 jours ; à 1 100, médiane 3, de 2 à 5). Tests 95 et 96 sur 120 vraies chutes (`noss-noss/tools/falls.js`).
 - Tests modifiés : 94, 97, 100 (préparation adaptée au nouveau prix et à la revente de la semi-pro).
 - Non vérifié : rechargement en plein emprunt ou à la bouilloire.
 
-## Mesure du temps (`node tools/noss-noss/duree.js`)
+## Mesure du temps (`node noss-noss/tools/duree.js`)
 Jusqu'à « prêt pour un local », 20 graines : robot 15 jours, **environ 10 minutes** ; joueur simple 20 jours, **environ 12 minutes** ; 2 à 3 jours creux. Barème : 32 s par journée regardée (une sur deux), 4 s sinon, 6 s par feuille, 10 s par bilan. Un humain qui lit sera plus lent : non mesuré.
 
 ---
 
 # Relecture Opus du commit 1e8982c (corrections et CFC, 25 décembre)
-Verdict : **livrable après correction des points 1 à 4. Aucun bloquant.** Bilan juste au dirham sur 76 700 journées (CFC, emprunts, demi-lots, chutes, bouilloire). Lignes = games/noss-noss/index.html au commit 1e8982c.
+Verdict : **livrable après correction des points 1 à 4. Aucun bloquant.** Bilan juste au dirham sur 76 700 journées (CFC, emprunts, demi-lots, chutes, bouilloire). Lignes = noss-noss/index.html au commit 1e8982c.
 
 1. **À corriger.** L'effet prévu d'un départ vers CFC ne compte pas la journée coupée (`predict` l.966-974, texte l.2650) : voiture nue annoncé +3, réel −8,1. Multiplier par `dayShare` (l.1235), avant et après ; même oubli pour prospectus et matériel à CFC (`adPreview` l.1251). Phrase : « Environ N cafés de moins par jour, en comptant les journées coupées (une sur trois). » Et « ≈ 66 clients si la journée est entière ».
 2. **À corriger.** Commande passée pendant la journée payée et jamais livrée si la commune chasse dans le même créneau (`chase` l.925-937) : livrer `r.coming` avant `endDay`.

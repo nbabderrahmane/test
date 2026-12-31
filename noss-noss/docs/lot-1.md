@@ -1,8 +1,8 @@
 # Noss-Noss — lot 1 « La rue » : cahier de construction (24 décembre 2026)
 
-**Statut : Lot 1 bis codé, 62 tests ; relecture en cours ; jamais essayé sur un vrai téléphone ni avec des débutants.** Ce cahier décrit le jeu après le lot 1 bis. Défauts relevés en revue du lot 1 : `docs/qa/NOSS-NOSS-LOT-1-REVUE.md`.
+**Statut : Lot 1 bis codé, 62 tests ; relecture en cours ; jamais essayé sur un vrai téléphone ni avec des débutants.** Ce cahier décrit le jeu après le lot 1 bis. Défauts relevés en revue du lot 1 : `noss-noss/docs/qa/NOSS-NOSS-LOT-1-REVUE.md`.
 
-Écrit par la session principale pour l'agent qui code. Périmètre de l'agent : `games/noss-noss/index.html`, `tests/noss-noss.spec.js`, `tools/noss-noss/` et rien d'autre.
+Écrit par la session principale pour l'agent qui code. Périmètre de l'agent : `noss-noss/index.html`, `noss-noss/tests/noss-noss.spec.js`, `noss-noss/tools/` et rien d'autre.
 
 **Question à laquelle ce lot répond** : regarder le café tourner et décider, est-ce prenant ?
 
@@ -63,12 +63,12 @@ Chaque quartier mêle des emplacements pour voiture et pour carriole. Un emplace
 Le local et les étapes 3 et plus, le choix du modèle, la part de marché, le personnel, la banque, les investisseurs, les saisons, la série, le score du jour, le partage, le défi par lien, les sons, les autres quartiers. Le lot 1 bis a ajouté un seul concurrent actif, Hajj Larbi (`systemes.md`, « Lot 1 bis »). Ne rien amorcer de tout cela, sauf le champ `v` de la sauvegarde et une table de textes séparée du code.
 
 ## Crochets de test (`window.__game`)
-`state()` (état complet, plus `screen`, `legal` = actions possibles, `run` = journée en cours) · `levels` (table des étapes : `name`, `goal`, `min`, `max`) · `loadLevel(n)` (état type de début d'étape n, graine fixe) · `seed(n)` · `act(action)` · `tick(n)` (avance le moteur de n pas, sans temps réel) · `still` et `pin` (pour les tests). Aucun robot ni solution dans le jeu : le robot vit dans `tools/noss-noss/`.
+`state()` (état complet, plus `screen`, `legal` = actions possibles, `run` = journée en cours) · `levels` (table des étapes : `name`, `goal`, `min`, `max`) · `loadLevel(n)` (état type de début d'étape n, graine fixe) · `seed(n)` · `act(action)` · `tick(n)` (avance le moteur de n pas, sans temps réel) · `still` et `pin` (pour les tests). Aucun robot ni solution dans le jeu : le robot vit dans `noss-noss/tools/`.
 
 ## Événements `postMessage`
 `ready` · `save {data}` · `day_done {day, stage}` · `stage_up {stage}` · `seizure` · `lot_end`. Rien d'autre, aucune donnée du personnage.
 
-## Tests (`tests/noss-noss.spec.js`, Playwright, viewport téléphone, tactile)
+## Tests (`noss-noss/tests/noss-noss.spec.js`, Playwright, viewport téléphone, tactile)
 62 tests, en huit familles :
 - **Écrans** : ouverture et écrans en 320×568 et 430×932, cibles de 44 px, montants en dirhams entiers, temps de dessin.
 - **Moteur** : « Regarder » et « Finir » identiques, bilan dont les comptes tombent juste, aucune impasse sur 5 000 états.

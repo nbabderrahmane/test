@@ -9,6 +9,8 @@ Petits jeux originaux, courts, à tester sur mobile puis à intégrer dans une s
 4. **Recette mobile** : `npm test` lance toutes les suites, `node tests/<jeu>.spec.js` une seule (Playwright, viewport téléphone, tactile). Rien n'est livré rouge.
 5. **Intégration** : seulement après validation du propriétaire du produit.
 
+Noss-Noss est regroupé dans `noss-noss/` (jeu, tests, outils, docs) — décision du propriétaire, 31 décembre.
+
 ## Rôles (décision du propriétaire du produit, 24 novembre)
 - **Session principale** : orchestre, conçoit (fiche et architecture du lot), supervise. Ne code pas les jeux.
 - **Sonnet** : code, un agent par lot, dans son seul périmètre.

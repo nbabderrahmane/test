@@ -1,6 +1,6 @@
 # Noss-Noss — événements et scénarios
 
-Document de conception du catalogue d'événements. Rien n'est codé. Il complète `docs/jeux/noss-noss.md` : on en garde le contenu local (sections 13 et 16), les mises en garde, le calendrier et la distinction **journée** (unité de jeu) / **jour** (jour réel). Le « service joué au doigt » est abandonné : la vente est automatique, donc la jauge de la commune monte avec les ventes de la zone et non plus avec les taps.
+Document de conception du catalogue d'événements. Rien n'est codé. Il complète `noss-noss/docs/noss-noss.md` : on en garde le contenu local (sections 13 et 16), les mises en garde, le calendrier et la distinction **journée** (unité de jeu) / **jour** (jour réel). Le « service joué au doigt » est abandonné : la vente est automatique, donc la jauge de la commune monte avec les ventes de la zone et non plus avec les taps.
 
 Tous les chiffres sont des valeurs de départ, non simulées : le robot de test les réglera.
 

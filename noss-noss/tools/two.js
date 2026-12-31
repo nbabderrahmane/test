@@ -1,6 +1,6 @@
 'use strict';
 // The players of the second café (lot 4b). They only use what the screens show: the forecast of each column.
-//   node tools/noss-noss/two.js [seeds]    prints passive against attentive, by first café and place
+//   node noss-noss/tools/two.js [seeds]    prints passive against attentive, by first café and place
 const { E } = require('./robot');
 const eq = require('./equilibre');
 const E2 = E;

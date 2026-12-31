@@ -1,6 +1,6 @@
 # Noss-Noss — l'histoire (24 décembre 2026)
 
-Complète la fiche `docs/jeux/noss-noss.md`. Le contenu local (section 13) et les interdits (section 16) restent valables. Le service joué au doigt est abandonné : la vente est automatique, le joueur décide.
+Complète la fiche `noss-noss/docs/noss-noss.md`. Le contenu local (section 13) et les interdits (section 16) restent valables. Le service joué au doigt est abandonné : la vente est automatique, le joueur décide.
 **Statut : seuls l'ouverture, une partie de l'acte 1 et la saisie sont construits. Le reste est marqué « non construit ». À relire par un Marocain.**
 Règle d'écriture : 2 lignes au plus par écran, un message façon SMS, un ou deux boutons. Les montants cités sont ceux de la fiche, à régler.
 

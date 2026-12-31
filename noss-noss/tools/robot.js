@@ -1,7 +1,7 @@
 'use strict';
 // The players of the tests. They only use what a player sees: the words of the price sheet, the forecasts and
 // past takings on the map, and the effect announced on each button. Never embedded in the game.
-//   node tools/noss-noss/robot.js [seeds]     prints the balance table
+//   node noss-noss/tools/robot.js [seeds]     prints the balance table
 // opts.simple: never touches a price and never moves (stays home while the commune is there).
 const E = require('./engine').load();
 

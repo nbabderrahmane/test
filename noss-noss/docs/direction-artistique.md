@@ -246,7 +246,7 @@ La consigne 9 remplace aussi l'astuce qui rase les blocs devant le stand. Elle n
 
 ## 14. Critique de l'état actuel
 
-`games/noss-noss/index.html`, version du 24 décembre à 14 h 03, en cours de codage. Captures en 320 × 568 et 430 × 932 dans `…/scratchpad/da/etat/` (matin, journée, carte, véhicule). Le jeu n'a pas été modifié.
+`noss-noss/index.html`, version du 24 décembre à 14 h 03, en cours de codage. Captures en 320 × 568 et 430 × 932 dans `…/scratchpad/da/etat/` (matin, journée, carte, véhicule). Le jeu n'a pas été modifié.
 
 **Ce qui tient déjà** : structure des écrans claire, chiffres gros, rien ne déborde, moteur isométrique propre avec décor en mémoire. On corrige le style, pas les fondations.
 

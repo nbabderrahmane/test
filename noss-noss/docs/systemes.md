@@ -1,6 +1,6 @@
 # Noss-Noss — les systèmes codés (état au commit cb9f3c4)
 
-Valeurs lues dans `games/noss-noss/index.html`. Le code prime. Ce qui n'est pas dans le code est en section 19, « Abandonné ».
+Valeurs lues dans `noss-noss/index.html`. Le code prime. Ce qui n'est pas dans le code est en section 19, « Abandonné ».
 Listes « a / b / c » par local : Soumaya (Derb Ghallef) / Pelvoux (Maârif) / Californie.
 
 ## 1. La vente (rue) — `CFG`

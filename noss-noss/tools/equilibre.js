@@ -1,5 +1,5 @@
 'use strict';
-// Balance of the weeks:  node tools/noss-noss/equilibre.js [games]
+// Balance of the weeks:  node noss-noss/tools/equilibre.js [games]
 // Players at the local from the signature to week 14. Passive: orders for week 1, then only launches the week.
 // Equipped: passive, buys the tables and the sign. Attentive: serves the machine, equips, learns, tunes the
 // price and takes the choice announced as the most profitable.

@@ -1,7 +1,7 @@
 # Noss-Noss, lot 2 : revues
 
 ## Lot 2a, relecture Opus (commit 6a0094b, 25 décembre)
-Verdict : **livrable après corrections 1 à 7 ; 8 et 9 sont des décisions de conception.** Lignes = games/noss-noss/index.html au commit 6a0094b. Scripts : scratchpad/revue-2a/.
+Verdict : **livrable après corrections 1 à 7 ; 8 et 9 sont des décisions de conception.** Lignes = noss-noss/index.html au commit 6a0094b. Scripts : scratchpad/revue-2a/.
 
 1. **Bloquant.** Au retour à la rue, le bilan ne tombe pas juste (3565-3581) : caution, tirelire et revente vont dans `acc.sold`, sans ligne au bilan de la rue. 166 retours faux sur 168. Correction : ligne « Repris ou rendu » dans `reportHtml`, test qui additionne les lignes affichées.
 2. **Bloquant.** Partir avant le jour 28 rend toute la tirelire, journée offerte comprise (`shopLeave`, 861) ; signer, fermer, rendre en boucle rapporte 190 DH par tour. Correction : le bailleur garde la tirelire ; on rend la caution moins le dû.
@@ -147,7 +147,7 @@ Corrections A à G de la revue faites. Mesuré par la session principale avant d
 
 ## Lot 3a « le mois de Ramadan » — recette et décisions (29 décembre)
 
-Recette de la session principale : `npm test` 215/215, 1/1 suite, sortie 0. Poids 416 854 octets. Planche regardée (`docs/jeux/noss-noss/captures/lot-3a.png`), aucun débordement vu.
+Recette de la session principale : `npm test` 215/215, 1/1 suite, sortie 0. Poids 416 854 octets. Planche regardée (`noss-noss/docs/captures/lot-3a.png`), aucun débordement vu.
 Mesure du codeur (non refaite ici) : phase Ramadan 11 min au robot, total robot 46 min.
 
 Points ouverts signalés par le codeur, et décisions :
@@ -183,7 +183,7 @@ Décisions de la session principale : tout accepté.
 
 ## Corrections 2b/3a et lot 3b « Travailler à deux » — recette et décisions (29 décembre)
 
-Recette de la session principale : `npm test` 244/244, sortie 0. Poids 480 414 octets. Planche regardée (`docs/jeux/noss-noss/captures/lot-3b.png`).
+Recette de la session principale : `npm test` 244/244, sortie 0. Poids 480 414 octets. Planche regardée (`noss-noss/docs/captures/lot-3b.png`).
 Fait : points 1, 5, 6, 7, 10, 11 de la revue 2b ; points 1-5 et 10-13 de la revue 3a ; lot 3b entier.
 Durées mesurées par `duree.js` (robot / profil débutant, min) : rue 5/8 et 10/16 ; local semaine 1 10/15 ; semaines 2-14 11/17 ; Ramadan 11/16 ; à deux 14/21 ; **total 60 / 93**.
 
@@ -334,7 +334,7 @@ Juste : argent du chapitre (50 400 semaines), total payé = total affiché (48/4
 ## Pause demandée par le propriétaire (29 décembre, vers 17 h 30)
 
 - Dernière version verte et livrée : `cb9f3c4` (333/333). C'est le fichier que le propriétaire a en main.
-- Codeur arrêté en plein travail : retouches du 4a (apport, ta part versée après le 3d, annonces) et début du 4b (tableau en deux colonnes), puis corrections de la revue 4a à peine commencées. **Non testé, non relu.** Travail gardé dans `docs/qa/en-cours/lot-4a-corrections-4b.patch` (s'applique sur `cb9f3c4` : `git apply`).
+- Codeur arrêté en plein travail : retouches du 4a (apport, ta part versée après le 3d, annonces) et début du 4b (tableau en deux colonnes), puis corrections de la revue 4a à peine commencées. **Non testé, non relu.** Travail gardé dans `noss-noss/docs/qa/en-cours/lot-4a-corrections-4b.patch` (s'applique sur `cb9f3c4` : `git apply`).
 - À reprendre, dans l'ordre : corrections de la revue 4a (points 1 à 12 du message au codeur, décisions ci-dessus) → 4b → découpage des sources et des tests par histoire (`histoires.md`) → trois équipes de code sur les histoires 10 à 12 → 13 à 15 → mode « Le Maroc ».
 - Prêt et poussé : cahiers et textes des histoires 9 à 15, fiche des neuf villes, zones (Rabat, Marrakech, Agadir validées par le propriétaire ; six autres à valider), cahier du mode « Le Maroc », docs alignées.
 
@@ -414,7 +414,7 @@ Décisions de la session principale :
 
 - Première recette : 389/390, test 18 rouge (792 ms ; seul : 727, 708, vert). Non livré. Correction : textes, règles et écrans à partir du premier local gardés dans un bloc inerte du même fichier, exécutés par `lateLoad()` (partie gardée, clic, crochets, sinon après la première image). Limite du test 18 inchangée (700 ms) ; mesures du codeur après : médiane 596 ms. **La dette « ouverture à 600 ms » peut être soldée** (remettre la limite à 600 à voir au prochain lot).
 - Recette finale de la session principale : `npm test` **391/391, EXIT 0**. Poids 747 619 octets. Planches 320 px vues avant le chargement différé ; après, ouverture et dernier niveau vus à 320 px, aucune erreur de page.
-- Corrections de la relecture (rapport du codeur) : B1–B3, I1–I5, mineurs faits. Meilleur plan fixe 5/108, attentif 108/108. Tests 390–404 ; le 390 compare à `tools/noss-noss/golden-two.json` (à régénérer avec `GOLDEN=1` à chaque texte changé).
+- Corrections de la relecture (rapport du codeur) : B1–B3, I1–I5, mineurs faits. Meilleur plan fixe 5/108, attentif 108/108. Tests 390–404 ; le 390 compare à `noss-noss/tools/golden-two.json` (à régénérer avec `GOLDEN=1` à chaque texte changé).
 - Choix du codeur acceptés : une commande par café chaque semaine (affluence annoncée, S2 à blanc) ; vente à Mouad = 1 200 + 3 dernières semaines du café 2 ; « Fermer » revend le matériel 600 DH ; « Constaté » retiré à 320 px.
 - Durée 4b (codeur) : 8–9 min débutant, sous la cible. Reste dû, avec le sarout par lieu.
 - Non fait : relecture Opus de ces corrections ; ouverture d'une ancienne sauvegarde tardive non chronométrée.
@@ -468,7 +468,7 @@ Verdict : livrable après corrections, 2 bloquants.
 
 - `npm test` de la session principale : **405/405, EXIT 0**. Planche à 320 px vue : rien ne déborde. Poids 761 505 octets.
 - Fait : bouton « Attendre, mettre de côté » (aucun refus compté) ; règle « changer » retirée ; sarout (pas-de-porte) à 40 % puis 10 parts sans frais, 2 semaines de loyer d'avance, attente ≤ 7 semaines ; essai des commandes corrigé ; choix propres en S7 et S8 ; fourchettes triées ; pertes dites sur la feuille de la semaine.
-- Équilibrage par recherche (`tools/noss-noss/regle.js`, graines 1 à 8) : attentif 216/216, passif 0, meilleur plan aveugle 100/216 (46 %). Cible 25 % non tenue, tolérance 40 % non tenue : **dette acceptée pour livrer**, à reprendre à l'histoire 10. Test 394 au seuil 46 %.
+- Équilibrage par recherche (`noss-noss/tools/regle.js`, graines 1 à 8) : attentif 216/216, passif 0, meilleur plan aveugle 100/216 (46 %). Cible 25 % non tenue, tolérance 40 % non tenue : **dette acceptée pour livrer**, à reprendre à l'histoire 10. Test 394 au seuil 46 %.
 - Le robot attentif lisait les annonces futures : corrigé (ligne `blind` réservée au robot, à faire relire).
 - Jeté compté 3,5 fois (exigé par le test 405) au lieu de 2 décidé : à faire relire.
 - Durée du chapitre : 9 / 9 / 10 min débutant. Test 18 : médiane 641 ms (HEAD 643).

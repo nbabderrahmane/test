@@ -1,5 +1,5 @@
 'use strict';
-// How long does the game last?   node tools/noss-noss/duree.js
+// How long does the game last?   node noss-noss/tools/duree.js
 // The robot and the simple player (never a price, never a move) play 20 seeds until "ready for a local",
 // then sign for rue Pelvoux and play the local to the end of the lot: seven days, then by the week up to the
 // screen "Ta porte est payée" (stage 3).

@@ -1,18 +1,18 @@
 'use strict';
 /*
- * Mobile acceptance tests for games/noss-noss, plain node + playwright + node:assert.
- *   node tests/noss-noss.spec.js          (SHOTS=<dir> also writes screenshots)
- * Balance and rule tests (4 to 8, 11) run the engine of the game file with the robot of tools/noss-noss.
+ * Mobile acceptance tests for noss-noss/index.html, plain node + playwright + node:assert.
+ *   node noss-noss/tests/noss-noss.spec.js          (SHOTS=<dir> also writes screenshots)
+ * Balance and rule tests (4 to 8, 11) run the engine of the game file with the robot of noss-noss/tools.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
-const { E, start, play, act } = require('../tools/noss-noss/robot');
-const { falls, climb } = require('../tools/noss-noss/falls');
+const { E, start, play, act } = require('../tools/robot');
+const { falls, climb } = require('../tools/falls');
 
-const FILE = require('../tools/noss-noss/engine').FILE;
+const FILE = require('../tools/engine').FILE;
 // the text tables of the bank loan and of the second café, which speak of sums due
 const LOAN_TEXTS = /\nTXT\.(bnk|two) = \{\n[\s\S]*?\n\};/g;
 const KEY = 'mj:noss-noss:v1';
@@ -2203,7 +2203,7 @@ test('74: who passes does not depend on the sign; the sign and the flyers reduce
 });
 
 test('75: with what a player sees, the robot reaches the local on days 13 to 18; a simple player by day 25 (60 seeds)', () => {
-  const src = fs.readFileSync(path.join(__dirname, '../tools/noss-noss/robot.js'), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '../tools/robot.js'), 'utf8');
   assert.ok(!/refPrice|rival\.k|CFG\.rival/.test(src), 'the robot reads hidden figures');
   for (const vehicle of ['car', 'cart']) for (const simple of [false, true]) {
     const days = (simple ? Array.from({ length: 60 }, (_, i) => i + 1) : SEEDS).map(seed => play(start(seed, vehicle), { days: 40, simple, stop: x => x.stage === 3 }).reached[3] || 99);
@@ -2363,7 +2363,7 @@ test('82: balance and places: no district far above the others; Hajj Larbi stays
 });
 
 test('83: saves of the first lot and of the three groups open and play on', async () => {
-  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8')).filter(x => !x.chapter);
+  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/old-saves.json'), 'utf8')).filter(x => !x.chapter);
   const page = await open(VIEWPORTS[0], { still: true });
   for (const { name, raw } of saves) {
     problems.length = 0;
@@ -2555,7 +2555,7 @@ test('91: the evening says who lent and who was paid back, and the till adds up;
   assert.match(read, /Rendu à Khalti Fatima−\u00a0100\u00a0DH/);
   assert.match(read, /Prêté par Rachid\+\u00a0150\u00a0DH/);
   await screen.context().close();
-  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8')).filter(x => !x.chapter);
+  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/old-saves.json'), 'utf8')).filter(x => !x.chapter);
   const old = saves.find(x => x.name === 'lot1bis debt');
   const page = await open(VIEWPORTS[0], { still: true, raw: old.raw });
   const s = await state(page);
@@ -3040,7 +3040,7 @@ test('108: CFC brings about what the best place elsewhere does, with the widest 
 });
 
 test('109: a save made before CFC opens and plays on, the stand where it was', async () => {
-  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8')).filter(x => !x.chapter);
+  const saves = JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/old-saves.json'), 'utf8')).filter(x => !x.chapter);
   const page = await open(VIEWPORTS[0], { still: true });
   for (const { name, raw } of saves) {
     await page.evaluate(([k, v]) => { localStorage.setItem(k, v); Storage.prototype.setItem = () => {}; }, [KEY, raw]);
@@ -3387,7 +3387,7 @@ test('129: the street is untouched and level 3 is the local; old saves can sign'
   await page.evaluate(() => window.__game.loadLevel(3));
   assert.equal((await state(page)).shop.id, 'pelvoux');
   await page.context().close();
-  const olds = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'noss-noss', 'old-saves.json'), 'utf8')).filter(x => !x.chapter);
+  const olds = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'old-saves.json'), 'utf8')).filter(x => !x.chapter);
   for (const { raw } of olds) {
     const p = await open(VIEWPORTS[0], { raw });
     const s = await state(p);
@@ -3856,12 +3856,12 @@ test('150: Hajj Larbi neither moves nor speaks before day 8 at the local', () =>
 });
 
 // ---- balance of the local (decisions 8, 9 and 10) ----
-const L = require('../tools/noss-noss/local');
+const L = require('../tools/local');
 // the same player on both sides (the robot); "equipped" is tables and sign; gains add up over the weeks
 const EQUIP = ['tables', 'sign'];
 const bal = {};
 const measured = (id, o = {}) => bal[id + JSON.stringify(o)] || (bal[id + JSON.stringify(o)] = L.measure(id, Object.assign({ simple: false }, o)));
-const Q = require('../tools/noss-noss/equilibre');
+const Q = require('../tools/equilibre');
 const balance = {};
 const played = (id, mode) => balance[id + mode] || (balance[id + mode] = Q.measure(id, mode, 50));
 test('151: the café is hard at first, catches the street between weeks 11 and 14, and leaves 30 000 to 45 000 DH to an attentive player', () => {
@@ -4066,7 +4066,7 @@ test('159: late rent caught up is thanked; the ladder is climbed down from each 
 });
 
 test('160: a real old save from before the local signs and plays a day at the local', async () => {
-  const olds = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'noss-noss', 'old-saves.json'), 'utf8')).filter(x => !x.chapter);
+  const olds = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'old-saves.json'), 'utf8')).filter(x => !x.chapter);
   for (const { raw } of olds) {
     const s = JSON.parse(raw);
     Object.assign(s.game, { stage: 3, phase: 'morning', cash: 9000, debt: 0, ev: null, run: null, report: null, kettle: false });
@@ -4661,7 +4661,7 @@ test('182: a purchase never takes the till under 100 DH', () => {
   }
 });
 
-const C = require('../tools/noss-noss/choix');
+const C = require('../tools/choix');
 test('183: every choice of a week pays somewhere and costs somewhere, and what is announced is what is lived within 20 %', () => {
   const bad = [];
   for (const [w, c] of C.CHOICES) {
@@ -4921,7 +4921,7 @@ test('199: a save that holds a choice or an order size that no longer exists ope
 });
 
 // ---- lot 3a: the month of Ramadan -----------------------------------------------------------------
-const month_ = require('../tools/noss-noss/equilibre');
+const month_ = require('../tools/equilibre');
 const TXT_R = () => E.TXT.ram;
 // the café on the screen that ends week 14, a till of `cash`
 function shopEnd(id = 'pelvoux', cash = 20000, seed) {
@@ -5492,7 +5492,7 @@ test('225: the fourth paid week is celebrated by touch, then the street is the s
 });
 
 test('226: "une partie" of the wedding is the best choice in one local at least', () => {
-  const choix = require('../tools/noss-noss/choix');
+  const choix = require('../tools/choix');
   const rows = SHOPS.map(id => [id, choix.choice(id, 13, 'all', true, 10).said, choix.choice(id, 13, 'part', true, 10).said]);
   console.log('     wedding, all / part: ' + rows.map(r => r.join(' ')).join(', '));
   assert.ok(rows.some(([, all, part]) => part > 0 && part > all), String(rows));
@@ -6009,7 +6009,7 @@ test('263: Moon Coffee is announced three weeks ahead, then two, then one', asyn
     assert.equal(await page.textContent('#main .poster'), E.TXT.chn.chnPoster);
     await look(page, 'c-ann' + week); await page.context().close();
   }
-  const texts = fs.readFileSync(path.join(__dirname, '..', 'docs', 'jeux', 'noss-noss', 'textes-lot-3c.md'), 'utf8');
+  const texts = fs.readFileSync(path.join(__dirname, '..', 'docs', 'textes-lot-3c.md'), 'utf8');
   for (const m of texts.matchAll(/^\| `(chn\w+)` \| [^|]+ \| ([^|]+?) \|/gm)) assert.equal(E.TXT.chn[m[1]], m[2], m[1]);
 });
 
@@ -6540,7 +6540,7 @@ function leaveBank(g) {
 const playWeek = (g, set = {}) => { for (const [k, v] of Object.entries(set)) E.apply(g, { type: 'prtset', k, v }); E.apply(g, { type: 'prtgo' }); const r = g.shop.prt.rep; E.apply(g, { type: 'prtgo' }); return r; };
 
 test('295: the line "Ta part" is right and the account adds up, every week of 90 games', async () => {
-  const texts = fs.readFileSync(path.join(__dirname, '..', 'docs', 'jeux', 'noss-noss', 'textes-lot-3d.md'), 'utf8');
+  const texts = fs.readFileSync(path.join(__dirname, '..', 'docs', 'textes-lot-3d.md'), 'utf8');
   const reviewed = ['prtOpenFloor', 'prtOpenFloorWhy', 'prtFloorOk', 'prtFloorUnder', 'prtPartGoalNote', 'prtPartBad', 'prtEndGood', 'prtEndBad', 'prtNoCost', 'prtNoPlan', 'prtYesPlan', 'prtTiredNow', 'prtTiredBadge'];
   for (const m of texts.matchAll(/^\| `(prt\w+)` \| [^|]+ \| ([^|]+?) \|/gm)) if (!reviewed.includes(m[1])) assert.equal(E.TXT.prt[m[1]], /^prt(Part(Low|Mid|High)(Opt|Cost)|PartGoalNote|OpenGoal)$/.test(m[1]) ? m[2].replace(/1 000|1 500|500/, '{p}') : m[2], m[1]);
   for (const id of SHOPS) for (const who of ['imane', 'hamza', undefined]) for (let seed = 1; seed <= 10; seed++) {
@@ -7162,7 +7162,7 @@ test('327: the attentive player keeps between 110 and 120 % of the clients of be
 });
 
 // ---- review of lot 3d --------------------------------------------------------------------------------
-const chapterSave = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/noss-noss/old-saves.json'), 'utf8')).find(x => x.name === name).raw;
+const chapterSave = name => JSON.parse(fs.readFileSync(path.join(__dirname, '../tools/old-saves.json'), 'utf8')).find(x => x.name === name).raw;
 const codeOf = raw => 'NOSS1:' + Buffer.from(raw, 'utf8').toString('base64');
 const fill_ = (t, map) => Object.entries(map).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), t);
 const txt = (key, map = {}, table = 'prt') => fill_(E.TXT[table][E.TXT[table][key + 'F'] ? key + 'F' : key], map).replace(/\s+/g, ' ');   // the tests play a woman
@@ -8220,7 +8220,7 @@ test('389: the price of a missed sum is said at 5 %, a loan given up can be take
 });
 
 // ---- lot 4b, part B: the second café ---------------------------------------------------------------------
-const two_ = require('../tools/noss-noss/two');
+const two_ = require('../tools/two');
 const wt = (key, map) => txt(key, map, 'two');
 const two = async page => (await state(page)).shop.two;
 const SPOTS2 = id => ['soumaya', 'pelvoux', 'californie', 'kiosk'].filter(x => x !== id);
@@ -8589,7 +8589,7 @@ test('377: every screen of the second café fits at 320 and 390 px, targets of 4
 
 // ---- review of lot 4b: what the player reads ------------------------------------------------------------
 // screens of scripted games, engine-driven: every figure and message is compared with what was recorded
-const GOLD = require('path').join(__dirname, '..', 'tools', 'noss-noss', 'golden-two.json');
+const GOLD = require('path').join(__dirname, '..', 'tools', 'golden-two.json');
 function scripted([id, who, spot, seed, plan, hurt]) {
   const g = two_.atTwo(seed, id, who, { cash: 40000 }), out = [];
   const keep = tag => out.push([tag, copyG(g)]);
@@ -8689,7 +8689,7 @@ test('394: a fixed place, a cycle of two, three or four weeks, a fixed order or 
   const best = Math.max(...w.plans.map(x => x.won));
   const at = w.plans.find(x => x.won === best).plan;
   console.log(`     best blind plan ${best}/${w.games.length}: ${JSON.stringify(at)}`);
-  assert.ok(best <= w.games.length * 0.46, `${best}/${w.games.length} ${JSON.stringify(at)}`);   // what tools/noss-noss/regle.js held on seeds 1 to 8 (100 of 216, 49 of 108 on seeds 1 to 4)
+  assert.ok(best <= w.games.length * 0.46, `${best}/${w.games.length} ${JSON.stringify(at)}`);   // what noss-noss/tools/regle.js held on seeds 1 to 8 (100 of 216, 49 of 108 on seeds 1 to 4)
 });
 
 test('395: running and a café left alone cost more week after week, and somebody says so the week before', async () => {
