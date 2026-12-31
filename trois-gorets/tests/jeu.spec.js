@@ -45,7 +45,7 @@ async function open(viewport = { width: 390, height: 844 }, opts = {}) {
     if (!local) problems.push('request: ' + u);
   });
   await page.goto(URL);
-  await page.waitForFunction(() => window.__game);
+  await page.waitForFunction(() => window.__game && window.__game.ready);
   await page.waitForTimeout(250);
   return page;
 }
@@ -135,6 +135,7 @@ test('single file under 250 KB, no external reference', async () => {
 test('graphics library and texts are embedded as delivered', async () => {
   const src = fs.readFileSync(FILE, 'utf8');
   assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/gfx/gfx.js'), 'utf8')), 'gfx.js pasted as is');
+  assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/gfx2/gfx2.js'), 'utf8')), 'gfx2.js pasted as is');
   assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/scenario/contenu.json'), 'utf8').trim()), 'contenu.json pasted as is');
 });
 
