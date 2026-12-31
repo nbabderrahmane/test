@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noss-Noss : bibliothèque des décors</title>
+<style>
+body{margin:0;background:#1B2547;color:#F8EFD8;font:14px/1.35 system-ui,sans-serif;padding:20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px;border-top:2px solid #F8B725;padding-top:10px}
+.g{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0;background:#F8EFD8;color:#1B2547;border-radius:2px;overflow:hidden}
+svg{display:block}figcaption{padding:5px 8px 7px;font-size:13px}figcaption b{font-size:15px}
+.v{width:320px}.v figcaption{min-height:34px}.n figcaption{display:none}p{margin:2px 0 0;max-width:900px}
+</style></head><body>
+<h1>Noss-Noss : bibliothèque des décors</h1>
+<p>Direction B simplifiée. Chaque rue s’assemble avec les mêmes modules ; un seul détail signature par quartier, toujours dans la zone libre (en haut à droite), jamais derrière la carriole ni la file.</p>
+<h2>Les rues, vides</h2><div class="g" id="rues"></div>
+<h2>Les mêmes, avec la carriole et la file (ce que voit le joueur)</h2><div class="g" id="jeu"></div>
+<h2>Le soir : cinq quartiers et le kiosque du jeu actuel</h2><div class="g" id="soir"></div>
+<h2>Immeubles</h2><div class="g" id="m0"></div>
+<h2>Rez-de-chaussée et devantures</h2><div class="g" id="m1"></div>
+<h2>Mobilier urbain</h2><div class="g" id="m2"></div>
+<h2>Végétation</h2><div class="g" id="m3"></div>
+<h2>Ciel et lointain</h2><div class="g" id="m4"></div>
+<h2>Trottoirs et bordures</h2><div class="g" id="m5"></div>
+<h2>Chaussées</h2><div class="g" id="m6"></div>
+<h2>Véhicules de passage</h2><div class="g" id="m7"></div>
+<script>
+// ---- SVG backend, for this board only. In the game: R=fill(RC()), P=fill(), O=disc(), L=trait() ----
+var out = '', lit = [];
+function n(v) { return Math.round(v * 10) / 10; }
+function pts(p) { var s = ''; for (var i = 0; i < p.length; i += 2) s += n(p[i]) + ',' + n(p[i + 1]) + ' '; return s; }
+function R(x, y, w, h, c) { if (w > 0 && h > 0) out += '<rect x="' + n(x) + '" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h) + '" fill="' + c + '"/>'; }
+function P(p, c) { out += '<polygon points="' + pts(p) + '" fill="' + c + '"/>'; }
+function O(x, y, a, c, b) { out += '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + n(a) + '" ry="' + n(b || a) + '" fill="' + c + '"/>'; }
+function L(p, w, c) { out += '<polyline points="' + pts(p) + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+function sh(c, k) { var o = '#'; for (var i = 1; i < 6; i += 2) { var v = parseInt(c.substr(i, 2), 16); v = Math.round(Math.max(0, Math.min(255, k < 0 ? v * (1 + k) : v + (255 - v) * k))); o += ('0' + v.toString(16)).slice(-2); } return o; }
+
+/* LIB START : everything below goes in the game (g = pavement line, lit = windows lit in the evening) */
+var DECOR = (function (R, P, O, L, sh, lit) {   // passed in: the game already uses R for its random numbers
+ var V = '#3F6F78', N = '#2A3352', W = '#F8F1E1', G1 = '#7F9A45', G2 = '#4E6B3A', G3 = '#36553F', T = '#8A5A3A', M = '#8D8A90', TC = '#C4744E', BO = '#C2417F', SEA = '#3B8CA3';
+ function wins(x, y, w, h, c, r, a, b, col) { for (var i = 0; i < c; i++) for (var j = 0; j < r; j++) { var u = x + (i + .5) * w / c - a / 2, v = y + j * h / r; R(u, v, a, b, col || V); if ((i * 2 + j) % 3 === 0) lit.push([u, v, a, b]); } }
+ function arch(x, g, w, h, c) { R(x, g - h + w / 2, w, h - w / 2, c); O(x + w / 2, g - h + w / 2, w / 2, c); }
+ function rep(x0, x1, s, f) { for (var i = 0, x = x0; x < x1; x += s, i++) f(x, i); }
+ // ---- buildings: (x, g, width, height, wall colour, variant) ----
+ var B = {
+  filant: function (x, g, w, h, c) { R(x, g - h, w, h, c); R(x + w - 5, g - h, 5, h, sh(c, -.12)); R(x - 1, g - h - 3, w + 2, 5, sh(c, -.18)); for (var y = g - h + 9; y < g - 46; y += 21) { wins(x + 3, y, w - 8, 1, 3, 1, 11, 11); R(x + 2, y + 10, w - 4, 5, sh(c, -.16)); } },
+  gradins: function (x, g, w, h, c, v) { var m = x + w / 2, y; R(x, g - h + 20, w, h - 20, c); R(m - w * .3, g - h + 8, w * .6, 14, c); R(m - w * .17, g - h - 3, w * .34, 14, c); for (y = g - h + 30; y < g - 48; y += 20) { wins(x + 2, y, w * .27, 1, 1, 1, 9, 10); wins(x + w * .73 - 2, y, w * .27, 1, 1, 1, 9, 10); }
+   R(m - w * .2, g - h + 12, w * .4, h - 50, sh(c, .4)); for (y = g - h + 18; y < g - 48; y += 18) { R(m - w * .17, y, w * .34, 8, V); O(m, y + 11, w * .24, sh(c, -.2), 3.6); } if (v) L([m, g - h - 3, m, g - h - 14], 2, c); R(x, g - 40, w, 4, sh(c, -.18)); rep(x + 4, x + w - 12, (w - 6) / 4, function (a) { arch(a, g, (w - 6) / 4 - 5, 31, N); }); },
+  bow: function (x, g, w, h, c, v) { R(x, g - h, w, h, c); R(x - 1, g - h - 3, w + 2, 5, sh(c, -.18)); var a = v ? x + 6 : x + w * .5, b = w * .42; for (var y = g - h + 8; y < g - 46; y += 20) wins(v ? x + w * .52 : x + 3, y, w * .44, 1, 1, 1, 13, 12, '#6E8A6A'); R(a, g - h + 5, b, h - 48, sh(c, .45)); R(a + b - 4, g - h + 5, 4, h - 48, sh(c, -.14)); for (y = g - h + 9; y < g - 50; y += 20) R(a + 3, y, b - 9, 9, V); },
+  derb: function (x, g, w, h, c, v) { R(x, g - h, w, h, c); R(x, g - h, w, 3, sh(c, -.2)); if (v & 1) R(x + w - 12, g - h - 9, 9, 9, sh(c, -.12)); for (var y = g - h + 11; y < g - 42; y += 22) wins(x, y, w, 1, 2, 1, 9, 11, '#54656A'); if (v & 2) F.parabole(x + 10, g - h); },
+  arcade: function (x, g, w, h, c) { R(x, g - h, w, h, c); P([x - 2, g - h + 7, x + 2, g - h - 5, x + w - 2, g - h - 5, x + w + 2, g - h + 7], '#2F7F5E'); rep(x + 1, x + w - 4, 7, function (a) { O(a + 3, g - h + 7, 3, '#246349'); }); wins(x, g - h + 16, w, 1, 3, 1, 7, 11, '#7A4E30'); var q = w / 3; for (var i = 0; i < 3; i++) { arch(x + i * q + 4, g, q - 8, 42, '#4A3528'); arch(x + i * q + 7, g, q - 14, 33, '#6B4A34'); } R(x, g - 46, w, 2, sh(c, -.18)); },
+  blanche: function (x, g, w, h, c, v) { R(x, g - h, w, h, c); R(x + w - 5, g - h, 5, h, sh(c, -.12)); R(x + w * .28, g - h + 13, 6, 8, '#5C7F86'); lit.push([x + w * .28, g - h + 13, 6, 8]); if (v) { R(x + w * .6, g - h + 26, 6, 8, '#5C7F86'); arch(x + w * .3, g, 13, 27, '#3E6C74'); } },
+  villa: function (x, g, w, h, c, v) { R(x + 8, g - h, w * .62, h, c); R(x + w * .5, g - h * .72, w * .46, h * .72, sh(c, -.05)); P([x + 2, g - h + 2, x + 9, g - h - 8, x + w * .62 + 7, g - h - 8, x + w * .62 + 14, g - h + 2], v || TC); wins(x + 10, g - h + 11, w * .56, 1, 2, 1, 14, 14); wins(x + w * .66, g - h * .72 + 9, w * .3, 1, 1, 1, 17, 13); },
+  paquebot: function (x, g, w, h, c) { for (var i = 0; i < 3; i++) { var y = g - h + i * h / 3, a = w - (2 - i) * w * .16; O(x + h / 6, y + h / 6, h / 6, c); R(x + h / 6, y, a - h / 6, h / 3, c); R(x + h / 6, y + 6, a - h / 6 - 5, h / 3 - 13, V); R(x + 2, y + h / 3 - 4, a, 3, sh(c, -.16)); } lit.push([x + 16, g - h + 8, w * .4, 7]); O(x + w * .8, g - h * .5, 4, N); },
+  residence: function (x, g, w, h, c) { R(x + 8, g - h - 10, w - 24, 12, sh(c, -.08)); R(x, g - h, w, h, c); for (var y = g - h + 6; y < g - 8; y += 22) { wins(x, y, w, 1, 3, 1, 13, 13); R(x - 3, y + 11, w * .46, 6, TC); R(x + w * .57, y + 11, w * .46, 6, TC); } },
+  tour: function (x, g, w, h, c, v) { P([x, g, x, g - h + (v ? 26 : 0), x + w, g - h, x + w, g], c); P([x + w * .68, g, x + w * .68, g - h + (v ? 8 : 0), x + w, g - h, x + w, g], sh(c, -.2)); for (var y = g - h + 32; y < g - 26; y += 11) R(x, y, w, 2, sh(c, .5)); L([x + w * .34, g - h + (v ? 18 : 2), x + w * .34, g - 24], 1.4, sh(c, .4)); lit.push([x + 4, g - h + 47, w * .26, 6], [x + w * .4, g - h + 69, w * .22, 6]); R(x - 2, g - 24, w + 4, 24, sh(c, -.45)); },
+  plateau: function (x, g, w, h, c) { R(x, g - h, w, h, c); for (var y = g - h + 7; y < g - 18; y += 19) { R(x, y, w, 10, V); lit.push([x + w * .1, y + 1, w * .3, 8]); } var k = ['#D98B3A', '#7FA56B', '#C9604A']; rep(x + w * .5, x + w - 5, 9, function (a, i) { R(a, g - h - 5, 5, h - 10, k[i % 3]); }); },
+  halle: function (x, g, w, h) { R(x + 7, g - h + 6, w - 14, h - 6, '#8FBDC2'); rep(x + 14, x + w - 12, 13, function (a) { L([a, g - h + 8, a, g], 1.6, W); }); L([x + 7, g - h * .5, x + w - 7, g - h * .5], 1.6, W); lit.push([x + 9, g - h * .48, w - 18, 14]); P([x - 12, g - h, x + w + 12, g - h, x + w + 5, g - h + 8, x - 5, g - h + 8], W); R(x - 12, g - h - 3, w + 24, 4, '#C9C2B4'); F.cadran(x + w * .5, g - h + 22, 10); }
+ };
+ // ---- ground floors: (x, g, width, colour) ----
+ var S = {
+  store: function (x, g, w, c) { R(x + 3, g - 30, w - 6, 30, '#3A4A58'); lit.push([x + 7, g - 25, w - 14, 17]); R(x, g - 42, w, 4, sh(c, -.25)); var q = w / 6; for (var i = 0; i < 6; i++) { R(x + i * q, g - 38, q + .3, 9, i & 1 ? W : c); O(x + (i + .5) * q, g - 29, q / 2, i & 1 ? W : c, 2.6); } },
+  rideau: function (x, g, w, c) { R(x + 4, g - 32, w - 8, 32, c); for (var y = g - 28; y < g - 2; y += 5) R(x + 4, y, w - 8, 1.4, sh(c, -.2)); R(x + 2, g - 38, w - 4, 7, sh(c, -.35)); },
+  tissus: function (x, g, w) { R(x, g - 34, w, 34, '#4A3540'); lit.push([x + 4, g - 30, w - 8, 8]); var k = ['#C9486A', '#E0A23C', '#3F8E86', '#8E6BA8', '#E9DCC0', '#D0693A']; rep(x + 2, x + w - 5, 8, function (a, i) { var b = 40 + (i * 5 % 3) * 7; R(a, g - 92 + (i % 3) * 4, 6.6, b, k[(i * 5 + (Math.abs(x) | 0)) % 6]); }); L([x, g - 93, x + w, g - 93], 1.6, T); },
+  toles: function (x, g, w, i) { var k = ['#A8ABA6', '#C08A5E', '#7FA093', '#D8C39A', '#8C99A5', '#B9694C']; [[96, 22, 3], [74, 22, 0], [50, 14, 5]].forEach(function (t, j) { rep(x - j * 13, x + w, 46, function (a, m) { var y = g - t[0] + ((m * 7 + j * 3) % 5) * 1.6; P([a, y + 3, a + 49, y - 2, a + 51, y + t[1], a - 2, y + t[1] + 3], k[(m + t[2]) % 6]); L([a + 16, y + 3, a + 16, y + t[1]], 1, sh(k[(m + t[2]) % 6], -.25)); }); }); R(x, g - 33, w, 33, '#453A44'); rep(x + 4, x + w - 8, 15, function (a, m) { R(a, g - 13 - (m % 3) * 5, 11, 13 + (m % 3) * 5, k[(m * 2 + 1) % 6]); }); lit.push([x + 6, g - 32, w - 12, 6]); },
+  mur: function (x, g, w, c) { R(x, g - 36, w, 36, c); R(x, g - 39, w, 5, sh(c, -.15)); },
+  portail: function (x, g, w, c) { R(x, g - 32, w, 32, c); L([x + w / 2, g - 32, x + w / 2, g], 1.4, sh(c, .4)); }
+ };
+ // ---- street furniture and roofs: (x, g, size) ----
+ var F = {
+  parabole: function (x, g) { L([x, g, x, g - 7], 1.6, M); O(x - 1, g - 10, 5, '#D9D5CB', 6); O(x + 1, g - 10, 1.4, M); },
+  linge: function (x, g, w) { L([x, g, x, g - 13, x + w, g - 13, x + w, g], 1.2, T); ['#D9604A', W, '#5E9A92', '#E3B15A'].forEach(function (c, i) { R(x + 3 + i * (w - 4) / 4, g - 13, w / 4 - 4, 9, c); }); },
+  cadran: function (x, y, r) { O(x, y, r, N); O(x, y, r - 1.8, W); L([x, y, x, y - r * .55], 1.5, N); L([x, y, x + r * .4, y + 1], 1.5, N); },
+  lampe: function (x, g, c) { L([x, g, x, g - 66], 2.6, c || '#4C5A5E'); L([x, g - 66, x + 11, g - 68], 2.2, c || '#4C5A5E'); R(x + 9, g - 69, 9, 4, W); lit.push([x + 9, g - 66, 9, 3]); },
+  lanterne: function (x, g) { L([x, g, x, g - 46], 3, '#2F4A40'); P([x - 5, g - 58, x + 5, g - 58, x + 3.4, g - 46, x - 3.4, g - 46], '#F3E2B0'); P([x - 6, g - 58, x, g - 64, x + 6, g - 58], '#2F4A40'); lit.push([x - 4, g - 57, 8, 9]); },
+  kiosque: function (x, g) { R(x, g - 40, 36, 40, '#2F7A6C'); R(x + 4, g - 32, 28, 16, '#F0E2BE'); lit.push([x + 4, g - 32, 28, 16]); for (var i = 0; i < 4; i++) R(x + 6 + i * 6.6, g - 29, 5, 7, ['#D9604A', '#8D8A90', '#E0A23C', '#5E9A92'][i]); P([x - 5, g - 40, x + 41, g - 40, x + 36, g - 47, x, g - 47], '#255F55'); },
+  abri: function (x, g) { R(x, g - 40, 62, 4, '#5B6470'); R(x + 5, g - 36, 52, 26, '#BBD8D8'); L([x + 4, g - 38, x + 4, g], 2.4, '#5B6470'); L([x + 58, g - 38, x + 58, g], 2.4, '#5B6470'); R(x + 14, g - 11, 34, 4, '#5B6470'); },
+  banc: function (x, g) { R(x, g - 12, 34, 4, T); R(x, g - 20, 34, 4, T); L([x + 5, g - 8, x + 5, g], 2.4, N); L([x + 29, g - 8, x + 29, g], 2.4, N); },
+  corbeille: function (x, g) { P([x, g - 16, x + 12, g - 16, x + 10, g, x + 2, g], '#3F7561'); R(x - 1, g - 18, 14, 3, '#2C5446'); },
+  bornes: function (x, g) { for (var i = 0; i < 4; i++) { R(x + i * 15, g - 11, 4, 11, '#5B6470'); O(x + 2 + i * 15, g - 12, 3, W); } },
+  balustre: function (x, g, w) { R(x, g - 27, w, 4, W); R(x, g - 7, w, 7, W); rep(x + 4, x + w, 11, function (a) { R(a, g - 23, 5, 16, '#EDE3CD'); }); },
+  caroussa: function (x, g) { P([x, g - 17, x + 46, g - 17, x + 42, g - 9, x + 4, g - 9], '#8A6A4A'); L([x + 46, g - 15, x + 60, g - 20], 2.4, '#8A6A4A'); for (var i = 0; i < 7; i++) O(x + 7 + i * 5.6, g - 19 - (i % 2) * 3, 4, i % 3 ? '#E08A35' : '#7F9A45'); O(x + 20, g - 6, 6, N); O(x + 20, g - 6, 2, W); },
+  parasol: function (x, g, c) { L([x, g, x, g - 40], 2, T); P([x - 19, g - 36, x, g - 49, x + 19, g - 36], c); P([x - 7, g - 36, x, g - 49, x + 7, g - 36], W); },
+  barriere: function (x, g) { R(x, g - 30, 14, 30, W); R(x + 2, g - 25, 10, 9, V); R(x - 2, g - 33, 18, 4, '#5B6470'); R(x + 14, g - 16, 46, 3.4, W); for (var i = 0; i < 4; i++) R(x + 18 + i * 11, g - 16, 5, 3.4, '#C9604A'); }
+ };
+ // ---- plants ----
+ var A = {
+  cube: function (x, g, h) { h = h || 74; R(x - 2.5, g - h + 24, 5, h - 24, T); R(x - 20, g - h, 40, 30, G2); R(x - 20, g - h, 40, 11, G1); },
+  rond: function (x, g, h) { h = h || 60; R(x - 2, g - h * .6, 4, h * .6, T); O(x, g - h * .72, h * .28, G2); O(x - 3, g - h * .79, h * .2, G1); },
+  palmier: function (x, g, h) { h = h || 110; L([x, g, x + 2, g - h * .5, x + 5, g - h], 4.6, '#9A7650'); for (var k = 0; k < 7; k++) { var a = -3.14 * (.02 + .96 * k / 6); L([x + 5, g - h, x + 5 + Math.cos(a) * 14, g - h + Math.sin(a) * 15 - 2, x + 5 + Math.cos(a) * 25, g - h + Math.sin(a) * 9 + 8], 4.4, k & 1 ? G1 : G2); } },
+  cypres: function (x, g, h) { h = h || 70; O(x, g - h / 2, h * .13, G3, h / 2); O(x - 2, g - h * .5, h * .06, G2, h * .4); },
+  bougain: function (x, g, w) { [[.1, 34, 13], [.26, 52, 17], [.5, 62, 21], [.74, 50, 18], [.92, 33, 13], [.4, 36, 19], [.64, 33, 17]].forEach(function (q, i) { O(x + w * q[0], g - q[1] - 8, q[2], i & 1 ? '#D6649A' : BO, q[2] * .86); }); O(x + w * .4, g - 58, 5, G1); O(x + w * .7, g - 42, 5, G1); },
+  haie: function (x, g, w) { R(x, g - 24, w, 24, G2); R(x, g - 24, w, 7, G1); }
+ };
+ // ---- horizon: (width, ground line, x) ----
+ var H = {
+  jumelles: function (W0, g, x) { [0, 30].forEach(function (d) { R(x + d, g - 122, 22, 122, '#E9E6DC'); R(x + d + 15, g - 122, 7, 122, '#C6C9C6'); R(x + d + 3, g - 117, 9, 74, '#7C9DA3'); P([x + d - 1, g - 122, x + d + 11, g - 131, x + d + 23, g - 122], '#B9BDBB'); }); },
+  phare: function (W0, g, x) { H.mer(W0, g, 48); P([x, g - 30, x + 4, g - 104, x + 18, g - 104, x + 22, g - 30], W); P([x + 14, g - 30, x + 13, g - 104, x + 18, g - 104, x + 22, g - 30], '#D9D0BC'); R(x + 1, g - 108, 20, 5, '#B5B0A2'); R(x + 5, g - 118, 12, 10, '#F0C860'); P([x + 3, g - 118, x + 11, g - 126, x + 19, g - 118], '#4C5A5E'); lit.push([x + 5, g - 118, 12, 10]); },
+  mer: function (W0, g, h) { h = h || 66; R(-4, g - h, W0 + 8, h, SEA); R(-4, g - h, W0 + 8, 3, '#2C7288'); rep(6, W0, 58, function (x, i) { R(x + (i % 2) * 14, g - h + 13 + (i % 3) * 8, 26, 2, '#A5D3D6'); }); },
+  foret: function (W0, g) { R(-4, g - 74, W0 + 8, 74, G3); rep(4, W0 + 14, 21, function (x, i) { var h = 92 + (i * 7 % 4) * 7; P([x - 15, g - h + 34, x, g - h, x + 15, g - h + 34], i & 1 ? G3 : '#456B4A'); P([x - 18, g - 50, x, g - h + 16, x + 18, g - 50], i & 1 ? G3 : '#456B4A'); }); },
+  colline: function (W0, g) { O(W0 * .74, g + 14, W0 * .62, '#6F8F52', 88); O(W0 * .98, g + 16, W0 * .4, '#5B7C48', 66); },
+  grues: function (W0, g, x) { [0, 34].forEach(function (d) { var c = '#C9604A'; L([x + d, g, x + d, g - 86, x + d + 16, g - 86, x + d + 16, g], 3, c); L([x + d - 14, g - 96, x + d + 28, g - 96], 3, c); L([x + d, g - 86, x + d + 8, g - 114, x + d + 28, g - 96], 2, c); }); },
+  horloge: function (W0, g, x) { R(x, g - 112, 26, 112, '#F1E3C2'); R(x + 19, g - 112, 7, 112, '#D4BE92'); R(x - 3, g - 114, 32, 5, '#C9A86C'); R(x + 5, g - 124, 16, 11, '#F1E3C2'); P([x + 3, g - 124, x + 13, g - 133, x + 23, g - 124], '#2F7F5E'); F.cadran(x + 12, g - 92, 11); arch(x + 8, g - 50, 8, 18, '#7A6040'); },
+  rempart: function (W0, g) { R(-4, g - 44, W0 + 8, 44, '#CFA36B'); rep(-2, W0, 15, function (x) { R(x, g - 51, 9, 8, '#CFA36B'); }); R(-4, g - 30, W0 + 8, 2, '#B4884F'); }
+ };
+ // ---- pavement: [base, joint, pattern], kerb: r red and white, c cream, b grey, 0 none ----
+ function sol(W0, g, o) {
+  var a = o[0], b = o[1], p = o[2], k = o[3]; R(-4, g - 10, W0 + 8, 21, a);
+  if (p === 'carreaux') { R(-4, g, W0 + 8, 1.2, b); rep(0, W0, 22, function (x) { L([x + 6, g - 10, x, g + 10], 1.2, b); }); }
+  if (p === 'damier') rep(-4, W0, 20, function (x) { R(x, g - 10, 10, 7, b); R(x + 10, g - 3, 10, 7, b); R(x, g + 4, 10, 7, b); });
+  if (p === 'paves') rep(-4, W0, 13, function (x) { O(x + 4, g - 5, 5, b, 2.2); O(x + 10, g + 1, 5, b, 2.2); O(x + 4, g + 7, 5, b, 2.2); });
+  if (p === 'dalles') rep(20, W0, 64, function (x) { L([x + 8, g - 10, x, g + 10], 1.4, b); });
+  if (p === 'gazon') { R(-4, g - 10, W0 + 8, 9, b); R(-4, g - 10, W0 + 8, 2.4, sh(b, -.2)); }
+  if (p === 'terre') rep(10, W0, 47, function (x, i) { O(x, g - 4 + (i % 3) * 5, 9, b, 2.4); });
+  if (k === 'r') rep(-4, W0, 36, function (x) { R(x, g + 10, 18, 5, '#C9503C'); R(x + 18, g + 10, 18, 5, W); }); else R(-4, g + 10, W0 + 8, 5.4, k === 'c' ? W : k ? '#B9B4AA' : b);
+ }
+ // ---- roadway ----
+ function route(W0, g, h, o) {
+  var c = o[0], p = o[1], y = g + 15, m = y + (h - y) * .5; R(-4, y, W0 + 8, h - y + 4, c);
+  if (p === 'tirets') rep(8, W0, 56, function (x) { R(x, m, 24, 3, W); });
+  if (p === 'usee') rep(16, W0, 92, function (x, i) { P([x, m - 7, x + 34, m - 9, x + 38, m + 3, x + 4, m + 5], sh(c, i & 1 ? -.16 : .16)); });
+  if (p === 'rails') { R(-4, y + 3, W0 + 8, h - y - 7, sh(c, .12)); [.25, .4, .62, .77].forEach(function (k) { R(-4, y + (h - y) * k, W0 + 8, 2, '#5B5A66'); }); }
+  if (p === 'pave') rep(0, W0, 15, function (x, i) { R(x, y + 5, 12, 1.6, sh(c, -.2)); R(x + 7, y + 13, 12, 1.6, sh(c, -.2)); R(x, y + 21, 12, 1.6, sh(c, -.2)); });
+  if (p === 'terreplein') { R(-4, m - 4, W0 + 8, 8, G1); R(-4, m + 3, W0 + 8, 2.4, W); }
+  if (p === 'corniche') { R(-4, m, W0 + 8, 2, W); R(-4, m + 4, W0 + 8, 2, W); }
+ }
+ // ---- the recipes. far, b: [kind, x, w, h, colour, variant], s: [shop, x, w, colour], p: small things [family, name, x, size] ----
+ // everything that signs a district sits at x 180..300 and above g-76
+ var q = {
+  maarif: { nom: 'Maârif', signe: 'les deux tours jumelles', far: ['jumelles', 226], b: [['filant', -12, 74, 104, '#F4EAD6'], ['filant', 62, 74, 116, '#EBCDBB'], ['filant', 136, 74, 98, '#F4EAD6'], ['filant', 210, 116, 56, '#E8D4AC']], s: [['store', -12, 74, '#8E7BB8'], ['store', 62, 74, '#3F8E7C'], ['store', 136, 74, '#A9663C'], ['store', 210, 58, '#8E7BB8'], ['store', 268, 58, '#3F8E7C']], sol: ['#DFC9A2', '#C9AE82', 'carreaux', 'r'], route: ['#66647A', 'tirets'] },
+  ghallef: { nom: 'Derb Ghallef', signe: 'les toits de tôle rapiécés de la joutia', b: [], s: [['toles', -8, 340, 0]], p: [['F', 'parabole', 40, 0], ['F', 'parabole', 205, 0], ['F', 'parabole', 262, 0]], py: 88, sol: ['#CDB189', '#B4966C', 'terre', 0], route: ['#7A7272', 'usee'] },
+  californie: { nom: 'Californie', signe: 'le bougainvillier qui déborde du mur', b: [['villa', -26, 118, 86, '#FBF6EA'], ['villa', 116, 112, 80, '#F7EBDA']], s: [['mur', -6, 334, '#FBF4E6'], ['portail', 118, 34, '#6B5344']], p: [['A', 'bougain', 192, 128]], sol: ['#EBDDC3', '#DCCBAC', 'dalles', 'c'], route: ['#77748A', ''] },
+  villeverte: { nom: 'Ville Verte', signe: 'la lisière de la forêt', far: ['foret'], b: [['residence', 20, 112, 78, '#FBF6EA']], s: [], p: [['A', 'haie', 0, 320], ['A', 'rond', 160, 52]], sol: ['#E9DFC8', '#8FAA5A', 'gazon', 'c'], route: ['#77748A', 'terreplein'] },
+  cfc: { nom: 'CFC', signe: 'les tours de verre qui sortent du cadre', b: [['tour', -14, 52, 112, '#7FAEBB'], ['tour', 46, 58, 150, '#5E93A8'], ['tour', 118, 50, 104, '#8FB9BF', 1], ['tour', 184, 62, 160, '#6FA3B3'], ['tour', 254, 54, 128, '#4F8298', 1]], s: [], p: [['A', 'rond', 112, 46], ['A', 'rond', 178, 46]], sol: ['#D8D6CF', '#BDBBB4', 'dalles', 'b'], route: ['#8F9A78', 'rails'] },
+  casaport: { nom: 'Casa-Port', signe: 'la grande halle vitrée de la gare', far: ['grues', 24], b: [['halle', 128, 178, 96]], s: [], p: [['F', 'bornes', 20, 0], ['F', 'lampe', 100, 0]], sol: ['#DAD3C6', '#C2B9A8', 'dalles', 'b'], route: ['#66647A', 'tirets'] },
+  medina: { nom: 'Médina', signe: 'la tour de l’Horloge', far: ['horloge', 236], b: [['blanche', -8, 50, 74, '#FBF7EC'], ['blanche', 42, 46, 90, '#F1EADA'], ['blanche', 88, 52, 70, '#FBF7EC'], ['blanche', 140, 46, 82, '#EFE4CD'], ['blanche', 186, 44, 62, '#FBF7EC'], ['blanche', 270, 54, 66, '#F1EADA']], s: [], over: ['rempart'], sol: ['#C9B08A', '#AF946B', 'paves', 0], route: ['#A8957C', 'pave'] },
+  habous: { nom: 'Habous', signe: 'les arcades sous les tuiles vertes', b: [['arcade', -10, 112, 92, '#EBD3A0'], ['arcade', 102, 112, 84, '#E3C68E'], ['arcade', 214, 112, 92, '#EBD3A0']], s: [], p: [['F', 'lanterne', 205, 0]], sol: ['#D9BE94', '#B98F63', 'damier', 'c'], route: ['#9A8878', 'pave'] },
+  derbsultan: { nom: 'Derb Sultan', signe: 'les tissus pendus aux façades', b: [['derb', -10, 62, 104, '#D9A078', 1], ['derb', 52, 56, 116, '#E6C08C', 0], ['derb', 108, 62, 102, '#CC8F6E', 3], ['derb', 170, 62, 118, '#E3B79A', 0], ['derb', 232, 92, 108, '#D9A078', 1]], s: [['tissus', -10, 62], ['rideau', 52, 56, '#6E8F8A'], ['tissus', 108, 62], ['rideau', 170, 62, '#B08A5A'], ['tissus', 232, 92]], sol: ['#CDB794', '#B39A74', 'carreaux', 'r'], route: ['#6D6872', 'usee'] },
+  aindiab: { nom: 'Aïn Diab', signe: 'l’océan plein cadre', far: ['mer'], b: [], s: [], p: [['F', 'parasol', 214, '#D9604A'], ['F', 'parasol', 262, '#3F8E7C'], ['F', 'parasol', 24, '#E0A23C'], ['F', 'balustre', -4, 330], ['A', 'palmier', 304, 104]], sol: ['#EFE5D0', '#D6C6A6', 'dalles', 'c'], route: ['#66647A', 'corniche'] },
+  bourgogne: { nom: 'Bourgogne', signe: 'le phare d’El Hank au bout de la rue', far: ['phare', 226], b: [['bow', -14, 76, 104, '#E8CFA4'], ['bow', 62, 70, 116, '#F1E4CC', 1], ['bow', 132, 74, 100, '#DDB08C'], ['bow', 276, 60, 92, '#E8CFA4', 1]], s: [['store', -14, 76, '#5E8A5A'], ['rideau', 62, 70, '#9AA6A2'], ['store', 132, 74, '#5E8A5A'], ['rideau', 276, 60, '#9AA6A2']], sol: ['#D5CBB8', '#BDB19A', 'carreaux', 'c'], route: ['#66647A', 'tirets'] },
+  anfa: { nom: 'Anfa', signe: 'la villa paquebot sur la colline', far: ['colline'], b: [], s: [], p: [['A', 'cypres', 168, 92], ['A', 'cypres', 184, 74], ['B', 'paquebot', 200, 92, 50, '#FCF8EE', 47], ['A', 'cypres', 304, 88], ['A', 'cypres', 30, 62], ['A', 'cypres', 44, 50], ['A', 'haie', -4, 330]], sol: ['#E7DCC4', '#7F9A45', 'gazon', 'c'], route: ['#77748A', ''] },
+  palmiers: { nom: 'Palmiers', signe: 'l’alignement de grands palmiers', b: [['filant', -12, 88, 78, '#EFD9BE'], ['filant', 76, 84, 70, '#F6EEDF'], ['filant', 160, 84, 78, '#E6C3A4'], ['filant', 244, 84, 68, '#F6EEDF']], s: [['mur', -12, 340, '#E9D9BC']], p: [['A', 'palmier', 18, 100], ['A', 'palmier', 80, 106], ['A', 'palmier', 142, 100], ['A', 'palmier', 200, 106], ['A', 'palmier', 254, 100], ['A', 'palmier', 308, 106]], sol: ['#DFC9A2', '#C9AE82', 'carreaux', 'c'], route: ['#66647A', 'terreplein'] },
+  cil: { nom: 'CIL', signe: 'les ficus taillés au carré', b: [['villa', -20, 92, 64, '#F3E3C4', '#A9573C'], ['villa', 70, 92, 64, '#F3E3C4', '#A9573C'], ['villa', 160, 92, 64, '#F3E3C4', '#A9573C'], ['villa', 250, 92, 64, '#F3E3C4', '#A9573C']], s: [['mur', -8, 336, '#E4CBA2']], p: [['A', 'cube', 8, 92], ['A', 'cube', 62, 92], ['A', 'cube', 116, 92], ['A', 'cube', 170, 92], ['A', 'cube', 224, 92], ['A', 'cube', 278, 92]], sol: ['#D9CDB4', '#C4B596', 'dalles', 'r'], route: ['#77748A', 'tirets'] },
+  sidimaarouf: { nom: 'Sidi Maârouf', signe: 'les bureaux longs à lames de couleur', b: [['plateau', -20, 150, 84, '#EDEBE4'], ['plateau', 142, 170, 104, '#F5F2EA']], s: [], p: [['F', 'barriere', 136, 0]], sol: ['#D3D1CB', '#8FAA5A', 'gazon', 'b'], route: ['#5F5F6E', 'corniche'] },
+  centre: { nom: 'Centre-ville', signe: 'la tour en gradins blancs, 1930', b: [['filant', -18, 74, 92, '#EFE6D2'], ['gradins', 56, 92, 104, '#F6F0E2'], ['filant', 148, 40, 84, '#EADFC8'], ['gradins', 190, 98, 130, '#FBF7EC', 1], ['filant', 288, 50, 88, '#EFE6D2']], s: [['store', -18, 74, '#8A5A3A'], ['store', 148, 40, '#8A5A3A'], ['store', 288, 50, '#8A5A3A']], sol: ['#D8CFBE', '#A99D88', 'damier', 'b'], route: ['#85808A', 'rails'] }
+ };
+ var fam = { B: B, F: F, A: A };
+ // the town, f = foot of the walls (pavement line - 9). Positions follow the width, sizes do not.
+ function town(id, W0, f) {
+  var d = q[id], k = W0 / 320, X = function (x) { return x * k; };
+  if (d.far) H[d.far[0]](W0, f, X(d.far[1] || 0) || undefined);
+  d.b.forEach(function (b) { B[b[0]](X(b[1]), f, b[2] * k, b[3], b[4], b[5]); });
+  if (d.over) H[d.over[0]](W0, f);
+  d.s.forEach(function (s) { S[s[0]](X(s[1]), f, s[2] * k, s[3]); });
+  (d.p || []).forEach(function (p) { if (p[0] === 'B') B[p[1]](X(p[2]), f - p[6], p[3], p[4], p[5]); else fam[p[0]][p[1]](X(p[2]), f - (d.py || 0), p[1] === 'haie' || p[1] === 'balustre' ? W0 + 10 : p[3]); });
+ }
+ return { q: q, B: B, S: S, F: F, A: A, H: H, sol: sol, route: route, town: town };
+})(R, P, O, L, sh, lit);
+/* LIB END */
+
+// ---- passing vehicles, board only: the taxi and the scooter exist in the game ----
+var CAR = {
+ taxi: ['Petit taxi', 'rouge, galerie de toit', function (x, y, c) { c = c || '#CB3420'; P([x, y - 8, x + 3, y - 20, x + 18, y - 22, x + 27, y - 34, x + 48, y - 34, x + 57, y - 22, x + 72, y - 19, x + 73, y - 8], c); P([x + 22, y - 22, x + 29, y - 31, x + 37, y - 31, x + 37, y - 22], '#2A3352'); P([x + 40, y - 22, x + 40, y - 31, x + 47, y - 31, x + 53, y - 22], '#2A3352'); if (c === '#CB3420') R(x + 28, y - 39, 20, 4, '#F8F1E1'); wheel(x + 17, y); wheel(x + 57, y); }],
+ grand: ['Grand taxi', 'berline blanche, à valider', function (x, y) { CAR.taxi[2](x, y, '#F3EEE2'); }],
+ scooter: ['Scooter', 'livreur, caisse à l’arrière', function (x, y) { P([x + 6, y - 9, x + 10, y - 20, x + 24, y - 20, x + 28, y - 11, x + 36, y - 11, x + 40, y - 28, x + 44, y - 28, x + 40, y - 7, x + 8, y - 7], '#6FA79E'); R(x, y - 34, 15, 14, '#D9A04A'); wheel(x + 11, y); wheel(x + 41, y); }],
+ tri: ['Triporteur', 'livraison, quartiers denses', function (x, y) { R(x, y - 30, 38, 20, '#7FA093'); R(x + 40, y - 14, 20, 5, '#5B6470'); L([x + 54, y - 12, x + 60, y - 28], 3, '#5B6470'); wheel(x + 12, y); wheel(x + 58, y); }],
+ tram: ['Tramway', 'deux caisses, blanc et vermillon', function (x, y) { R(x, y - 46, 150, 42, '#F6F1E6'); R(x, y - 14, 150, 6, '#CB3420'); for (var i = 0; i < 7; i++) R(x + 8 + i * 20, y - 38, 15, 16, '#3F6F78'); R(x + 73, y - 46, 4, 42, '#5B6470'); }],
+ navette: ['Navette de bureau', 'minibus blanc', function (x, y) { P([x, y - 6, x, y - 36, x + 62, y - 36, x + 74, y - 20, x + 74, y - 6], '#F3EEE2'); for (var i = 0; i < 4; i++) R(x + 6 + i * 14, y - 31, 11, 11, '#3F6F78'); R(x, y - 12, 74, 3, '#7FA56B'); wheel(x + 15, y); wheel(x + 58, y); }],
+ caroussa: ['Charrette à bras', 'oranges, à l’arrêt', function (x, y) { DECOR.F.caroussa(x, y); }]
+};
+function wheel(x, y) { O(x, y - 6, 6, '#2A3352'); O(x, y - 6, 2.4, '#F8F1E1'); }
+function cart(x, g) {   // stand-in for the game's cart and queue, same footprint
+ R(x - 47, g - 66, 94, 40, '#235A5C'); R(x - 38, g - 60, 32, 30, '#CB3420'); R(x - 36, g - 46, 28, 14, '#C9CCD0'); O(x + 20, g - 54, 7, '#C98A5A'); R(x + 10, g - 47, 20, 18, '#F8EFD8'); R(x - 52, g - 30, 104, 5, '#8A4B25'); R(x - 46, g - 25, 92, 19, '#CB3420');
+ for (var i = 0; i < 8; i++) P([x - 48 + i * 12, g - 92, x - 36 + i * 12, g - 92, x - 45 + (i + 1) * 13.5 - 9, g - 72, x - 45 + i * 13.5 - 9, g - 72], i & 1 ? '#F8EFD8' : '#F8B725'); L([x - 50, g - 70, x - 50, g - 28], 3, '#F8B725'); L([x + 50, g - 70, x + 50, g - 28], 3, '#F8B725');
+ [-38, 38].forEach(function (a) { O(x + a, g - 9, 11, '#1B2547'); O(x + a, g - 9, 8, '#F8EFD8'); O(x + a, g - 9, 3, '#CB3420'); });
+ [['#8A6A4A', 'J'], ['#E9DDC4', 'D'], ['#8E7BB8', 'J']].forEach(function (p, i) { var a = x + 103 + i * 38; R(a - 8, g - 26, 16, 26, p[1] === 'D' ? p[0] : '#1B2547'); R(a - 10, g - 47, 20, 25, p[0]); O(a, g - 57, 8.5, ['#C98A5A', '#EDBE92', '#9E6440'][i]); P([a - 9, g - 58, a - 7, g - 67, a + 7, g - 67, a + 9, g - 58], '#4A2414'); });
+}
+function svg(w, h, body) { return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>'; }
+function scene(id, mode) {
+ out = ''; lit.length = 0; var night = mode === 'soir';
+ [['#A4C8C6', 0], ['#BFE3DC', 45], ['#D8EFE8', 90]].forEach(function (b) { R(0, b[1], 320, 180, night ? { 0: '#2E365F', 45: '#3B4478', 90: '#5A6296' }[b[1]] : b[0]); });
+ DECOR.town(id, 320, 127); DECOR.sol(320, 136, DECOR.q[id].sol); DECOR.route(320, 136, 180, DECOR.q[id].route);
+ if (night) { out += '<rect y="0" width="320" height="180" fill="#1E2060" opacity=".45"/>'; lit.forEach(function (l) { R(l[0], l[1], l[2], l[3], '#FFD56B'); }); }
+ if (mode) cart(106, 139);
+ return svg(320, 180, out);
+}
+function put(id, html) { document.getElementById(id).insertAdjacentHTML('beforeend', html); }
+function mod(id, name, note, w, h, f, bg) { out = ''; lit.length = 0; R(0, 0, w, h, bg || '#CDE6DF'); if (!bg) R(0, h - 8, w, 8, '#DFC9A2'); f(); put(id, '<figure style="width:' + w + 'px">' + svg(w, h, out) + '<figcaption><b>' + name + '</b><br>' + note + '</figcaption></figure>'); }
+var IDS = Object.keys(DECOR.q);
+IDS.forEach(function (k) { var d = DECOR.q[k], cap = '<figcaption><b>' + d.nom + '</b><br>' + d.signe + '</figcaption></figure>';
+ put('rues', '<figure class="v">' + scene(k) + cap); put('jeu', '<figure class="v">' + scene(k, 'jeu') + cap); });
+['maarif', 'ghallef', 'californie', 'villeverte', 'cfc', 'casaport'].forEach(function (k) { put('soir', '<figure class="v">' + scene(k, 'soir') + '<figcaption><b>' + DECOR.q[k].nom + '</b></figcaption></figure>'); });
+var B = DECOR.B, S = DECOR.S, F = DECOR.F, A = DECOR.A, H = DECOR.H;
+[['filant', 'immeuble à balcons filants, R+4 à R+6', 74, 112, '#F4EAD6'], ['gradins', 'Art déco, gradins et arcades', 98, 120, '#FBF7EC', 1], ['bow', 'bow-window et volets, R+4', 74, 108, '#E8CFA4'], ['derb', 'maison de derb, R+2 à R+3', 62, 100, '#D9A078', 3], ['arcade', 'pierre, arcs, tuiles vertes', 112, 92, '#EBD3A0'], ['blanche', 'maison blanche presque aveugle', 60, 80, '#FBF7EC', 1], ['villa', 'villa à toit de tuiles, R+1', 112, 80, '#FBF6EA'], ['paquebot', 'villa blanche à bouts ronds', 104, 60, '#FCF8EE'], ['residence', 'garde-corps terre cuite, attique', 112, 90, '#FBF6EA'], ['tour', 'verre, droite ou biseautée', 60, 128, '#6FA3B3', 1], ['plateau', 'bureaux longs, lames de couleur', 150, 94, '#F5F2EA'], ['halle', 'verrière, auvent plat, horloge', 150, 96, '']].forEach(function (b) { var w = Math.max(130, b[2] + 30); mod('m0', b[0], b[1], w, 150, function () { B[b[0]]((w - b[2]) / 2, 142, b[2], b[3], b[4], b[5]); }); });
+[['store', 'store rayé, 5 couleurs', '#3F8E7C'], ['rideau', 'rideau de fer baissé', '#9AA6A2'], ['tissus', 'kissaria : tissus pendus', 0], ['toles', 'joutia : tôles et bâches', 0], ['mur', 'mur bas, 3 teintes', '#FBF4E6'], ['portail', 'portail plein', '#6B5344']].forEach(function (s) { mod('m1', s[0], s[1], 150, 112, function () { S[s[0]](20, 104, s[0] === 'portail' ? 40 : 110, s[2]); }); });
+[['lampe', 'lampadaire'], ['lanterne', 'lanterne, centre et Habous'], ['kiosque', 'kiosque à journaux'], ['abri', 'abri de tram'], ['banc', 'banc'], ['corbeille', 'corbeille'], ['bornes', 'potelets'], ['balustre', 'balustrade de corniche', 90], ['caroussa', 'charrette d’oranges'], ['parasol', 'parasol de plage', '#D9604A'], ['barriere', 'guérite et barrière'], ['parabole', 'parabole, toits'], ['linge', 'linge, toits', 60]].forEach(function (s) { mod('m2', s[0], s[1], 124, 86, function () { F[s[0]](s[0] === 'parasol' || s[0] === 'lampe' || s[0] === 'lanterne' || s[0] === 'parabole' ? 58 : 30, 78, s[2]); }); });
+[['cube', 'ficus taillé au carré', 92], ['rond', 'jeune arbre rond', 60], ['palmier', 'palmier, 100 à 106', 104], ['cypres', 'cyprès', 88], ['bougain', 'bougainvillier', 100], ['haie', 'haie', 100]].forEach(function (s) { mod('m3', s[0], s[1], 140, 130, function () { A[s[0]](s[0] === 'bougain' || s[0] === 'haie' ? 20 : 68, 122, s[2]); }); });
+[['jumelles', 'tours jumelles', 50], ['phare', 'mer et phare', 66], ['mer', 'océan', 66], ['foret', 'lisière'], ['colline', 'colline'], ['grues', 'grues du port', 40], ['horloge', 'tour de l’Horloge', 60], ['rempart', 'rempart']].forEach(function (s) { mod('m4', s[0], s[1], 150, 145, function () { H[s[0]](150, 137, s[2]); }); });
+[['carreaux', '#DFC9A2', '#C9AE82', 'r', 'carreaux, bordure rouge et blanche'], ['damier', '#D9BE94', '#B98F63', 'c', 'damier, bordure crème'], ['dalles', '#D8D6CF', '#BDBBB4', 'b', 'dalles, bordure grise'], ['paves', '#C9B08A', '#AF946B', 0, 'pavés, sans bordure'], ['terre', '#CDB189', '#B4966C', 0, 'terre battue, sans bordure'], ['gazon', '#E9DFC8', '#8FAA5A', 'c', 'bande de gazon']].forEach(function (s) { mod('m5', s[0], s[4], 200, 28, function () { DECOR.sol(200, 11, [s[1], s[2], s[0], s[3]]); }, '#66647A'); });
+[['tirets', '#66647A', 'rue ordinaire'], ['usee', '#7A7272', 'rapiécée'], ['rails', '#8F9A78', 'plateforme du tram, gazon ou pavé'], ['pave', '#A8957C', 'pavée'], ['terreplein', '#66647A', 'avenue à terre-plein vert'], ['corniche', '#66647A', 'double bande continue'], ['', '#77748A', 'neuve et vide']].forEach(function (s) { mod('m6', s[0] || 'nue', s[2], 200, 40, function () { DECOR.route(200, -15, 40, [s[1], s[0]]); }, '#66647A'); });
+Object.keys(CAR).forEach(function (k) { mod('m7', CAR[k][0], CAR[k][1], k === 'tram' ? 176 : 124, 62, function () { CAR[k][2](14, 54); }, '#8D8AA0'); });
+</script></body></html>
