@@ -390,7 +390,8 @@ function bnkBest(g) {
     set('fix', Object.keys(cost).filter(v => can(g, { type: 'bnkset', k: 'fix', v })).sort((a, b) => cost[a] - cost[b])[0]);
   }
   // the share waits while a poor week could not pay the next sum
-  if (g.shop.prt) { if (g._part === undefined) g._part = g.shop.prt.part; const v = E.bnkRange(g).till[0] < E.bnkFloor(g) + P.e ? 0 : g._part; if (E.isLegal(g, { type: 'share', v })) g.shop.prt.part = v; }
+  // the goal asks for six weeks with a share: the smallest one, whenever the next sum stays safe
+  if (g.shop.prt && g.shop.prt.step === 'done') { const min = g.shop.prt.parts[0]; g.shop.prt.part = 0; if (E.bnkRange(g).till[0] >= min + Math.min(P.e, P.left) / 2) g.shop.prt.part = min; }
   if (P.week === 7 && can(g, { type: 'bnkset', k: 'ext', v: 'no' })) set('ext', g.cash + E.bnkRange(g, 'ext', 'no').till[0] * 0 >= 0 && E.bnkRange(g, 'ext', 'no').till[0] >= E.bnkFloor(g) ? 'no' : 'yes');
   set('cash', 'keep');
   const safe = E.bnkRange(g).till[0], floor = E.bnkFloor(g);

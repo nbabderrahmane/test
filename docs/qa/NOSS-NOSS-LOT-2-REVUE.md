@@ -374,3 +374,13 @@ Points 1–12 : corrigés 1, 2, 4, 5, 9, 10 ; partiels 3, 6, 7, 8, 11, 12. Équi
 - I5 : le coût d'un report est plafonné à la somme reportée.
 - I4 : un test par casse inaperçue.
 - Gros crédit intenable seul à Soumaya et Pelvoux : l'essai à blanc doit dire « manquera », pas « peut manquer ».
+
+## Lot 4b — « Un deuxième café » + corrections de la clôture 4a (31 décembre)
+
+- Recette de la session principale : `npm test` **376/376, EXIT 0**. Poids 738 044 octets. Planches 390 et 320 px vues, rien ne déborde.
+- Corrections Opus de la clôture 4a (rapport du codeur) : B1, B2, I1, I2, I3, I5, mineurs faits ; I4 : tests 378–389, une casse équivalente (B1_share_before_due).
+- Durée (codeur) : 4b = 7 min débutant (cible 10–12) ; jeu entier 79–80 min. **Dette** : allonger le 4b.
+- Constantes 4b changées : sarout 2 000 DH, matériel 1 500, avance = 4 semaines de loyer ; loyers 1 100 / 1 500 / 2 000 / kiosque 900.
+- Décisions de la session principale : part 6 semaines sur 10 quasi impossible avec la part par défaut → dire la règle au joueur et mettre la plus petite part par défaut (prochain lot). Second café non joué après le chapitre → repris dans « Une marque ».
+- Question posée au propriétaire : sarout du second local à 2 000 DH, bas pour Casablanca.
+- À faire : relecture Opus du 4b ; textes neufs à relire (bnkSharedCount, bnkEndNoShare, bnkEndRefused, bnkRefuseOpt, bnkRefused, bnkDryPart ; clés 4b hors textes-lot-4b.md).
