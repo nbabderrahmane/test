@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Les Trois Gorets - planche v2</title><link rel="icon" href="data:,">
+<style>body{margin:0;padding:8px;background:#2a2b33;color:#FFF6E0;font:12px sans-serif;width:1040px}
+h2{color:#FFE600;font-size:15px;margin:14px 0 6px}section{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+figure{margin:0;text-align:center}canvas{display:block}</style></head>
+<body><main id="out"></main>
+<script>window.TG_MEDIA={atlasChars:'../../media/atlas-chars.webp',atlasProps:'../../media/atlas-props.webp',atlasPortraits:'../../media/atlas-portraits.webp',bgCave:'../../media/bg-cave.webp',bgCave2:'../../media/bg-cave2.webp',bgPoubelles:'../../media/bg-poubelles.webp',bgChaufferie:'../../media/bg-chaufferie.webp',bgArene:'../../media/bg-arene.webp'};</script>
+<script src="../gfx/gfx.js"></script><script src="gfx2.js"></script>
+<script>
+(function(){
+'use strict';
+var S=2,out=document.getElementById('out');
+GFX.init(S);
+function sec(title){var h=document.createElement('h2');h.textContent=title;var s=document.createElement('section');out.appendChild(h);out.appendChild(s);return s;}
+function cell(parent,w,h,label,draw,id){
+	var f=document.createElement('figure'),c=document.createElement('canvas'),g=c.getContext('2d');
+	c.width=w*S;c.height=h*S;c.style.width=w+'px';c.style.height=h+'px';if(id)c.id=id;
+	g.scale(S,S);draw(g);f.appendChild(c);f.appendChild(document.createTextNode(label));parent.appendChild(f);return g;
+}
+var bg='#2b1c5c';
+function sprites(){
+	Object.keys(GFX.manifest).forEach(function(who){
+		var s=sec('sprite '+who),W=who==='huissier'?120:who==='rat'?48:84,H=who==='huissier'?112:who==='rat'?30:92;
+		Object.keys(GFX.manifest[who]).forEach(function(an){
+			for(var i=0;i<GFX.manifest[who][an].frames;i++)cell(s,W,H,an+' '+i,function(g){
+				g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle='#E8C98F';g.fillRect(0,H-6,W,6);
+				g.fillStyle='#00D4FF';g.fillRect(W/2-.25,H-6,.5,6);
+				GFX.sprite(g,who+'.'+an,i,W/2,H-6,false);
+			});
+		});
+	});
+}
+var VARIANTS={floor:3,ledge:2,spikes:2,loose:3,plate:2,pillar:1,wall:3,gate:4,lever:2,'door-rebus':2,exit:1,torch:2,chest:2,potion:1,key:1,poster:3,pipe:2,bin:1};
+var UNDER=['gate','lever','door-rebus','exit','chest','potion','key','poster','bin','torch','pipe'];
+function tiles(){
+	var s=sec('tuiles (nom variante)');
+	Object.keys(VARIANTS).forEach(function(n){
+		for(var v=0;v<VARIANTS[n];v++)cell(s,48,84,n+' '+v,function(g){
+			g.fillStyle=bg;g.fillRect(0,0,48,84);g.translate(4,2);
+			if(UNDER.indexOf(n)>=0)GFX.tile(g,'floor',0,0,0);
+			GFX.tile(g,n,0,0,v);
+		});
+	});
+}
+var FACES=['buche','paille','brique','coach','syndic','huissier','leloup'];
+function portraits(){
+	var s=sec('portraits (repos / parle) + 64px');
+	[[128,false],[128,true],[64,false]].forEach(function(p){
+		FACES.forEach(function(w){cell(s,p[0],p[0],w,function(g){GFX.portrait(g,w,0,0,p[0],p[1]);});});
+	});
+}
+function backs(){
+	var s=sec('fonds');
+	['cave','cave2','poubelles','chaufferie','arene'].forEach(function(t){cell(s,200,200,t,function(g){g.scale(200/320,200/320);GFX.backdrop(g,t);});});
+}
+// same composition as docs/gfx/salle.png
+function room(g,t,theme){
+	var T=function(n,c,r,v){GFX.tile(g,n,c,r,v||0);},x,r;
+	GFX.backdrop(g,theme||'cave');
+	for(x=0;x<8;x++){
+		if(x!==3)T('floor',x,0,x%3);
+		if(x!==4&&x!==5)T('floor',x,1,(x+1)%3);
+		if(x>0&&x<7)T('floor',x,2,(x+2)%3);
+		if(x>0)T('floor',x,3,x%3);
+	}
+	T('ledge',2,0,0);T('ledge',4,0,1);
+	T('potion',0,0);T('poster',1,0,0);T('torch',3,0,1);T('pipe',5,0,0);T('pipe',6,0,0);T('key',5,0);T('exit',7,0);
+	T('lever',1,1,0);T('plate',2,1,0);T('gate',3,1,1);T('loose',4,1,1);T('loose',5,1,0);T('poster',6,1,1);T('door-rebus',7,1,0);
+	T('wall',0,2,0);T('wall',0,3,1);T('wall',7,2,2);
+	T('torch',1,2,0);T('poster',3,2,2);T('spikes',4,2,1);T('spikes',5,2,0);T('chest',6,2,0);
+	T('bin',1,3);T('pillar',3,3);T('chest',7,3,1);
+	GFX.sprite(g,'paille.idle',Math.floor(t*2),100,68,false);
+	GFX.sprite(g,'rat.walk',Math.floor(t*8),232,228,true);
+	GFX.sprite(g,'brique.idle',Math.floor(t*2),100,308,false);
+	GFX.sprite(g,'buche.walk',Math.floor(t*8),180,308,false);
+	GFX.sprite(g,'huissier.idle',Math.floor(t*2),248,308,true);
+}
+window.drawRoom=room;
+GFX.ready.then(function(){
+	sprites();tiles();portraits();backs();
+	var s=sec('salle de demonstration + buche animee');
+	var rg=cell(s,320,320,'salle 320x320',function(g){room(g,0);},'room');
+	var ag=cell(s,320,320,'animation',function(){});
+	var t0=performance.now();
+	(function loop(){
+		var t=(performance.now()-t0)/1000;
+		ag.clearRect(0,0,320,320);GFX.backdrop(ag,'poubelles');
+		var names=['walk','run','jump','strike','fall'],n=names[Math.floor(t/2)%names.length];
+		for(var c=0;c<8;c++)GFX.tile(ag,'floor',c,1,c%3);
+		GFX.sprite(ag,'buche.'+n,Math.floor(t*GFX.manifest.buche[n].fps),160,148,false);
+		for(c=0;c<8;c++)GFX.tile(ag,'floor',c,3,c%3);
+		GFX.sprite(ag,'huissier.walk',Math.floor(t*6),230,308,true);GFX.sprite(ag,'buche.idle',Math.floor(t*2),100,308,false);
+		requestAnimationFrame(loop);
+	})();
+	window.planchePrete=true;
+});
+})();
+</script></body></html>
