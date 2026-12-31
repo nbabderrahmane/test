@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Trois Gorets - planche graphique</title>
+<style>
+body{margin:0;padding:8px;background:#2b2b33;color:#FFF6E0;font:11px sans-serif;width:944px}
+h2{margin:10px 0 4px;font-size:13px;color:#FFE600}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+figure{margin:0;text-align:center}
+canvas{display:block}
+</style></head><body>
+<div id="out"></div>
+<script src="gfx.js"></script>
+<script>
+'use strict';
+var dpr = window.devicePixelRatio || 1;
+GFX.init(dpr);
+var out = document.getElementById('out');
+function sec(t) { var h = document.createElement('h2'); h.textContent = t; out.appendChild(h); var d = document.createElement('div'); d.className = 'row'; out.appendChild(d); return d; }
+function cell(row, w, h, label, draw, id) {
+  var f = document.createElement('figure'), c = document.createElement('canvas');
+  c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px';
+  if (id) c.id = id;
+  var g = c.getContext('2d'); g.scale(dpr, dpr);
+  if (draw) draw(g);
+  f.appendChild(c);
+  if (label) { var l = document.createElement('figcaption'); l.textContent = label; f.appendChild(l); }
+  row.appendChild(f); return g;
+}
+var SIZE = { buche: [72, 96, 36, 90], paille: [72, 88, 34, 82], brique: [96, 84, 46, 78], huissier: [120, 112, 56, 106], rat: [46, 30, 23, 26] };
+Object.keys(GFX.manifest).forEach(function (who) {
+  var r = sec('sprite ' + who), s = SIZE[who];
+  Object.keys(GFX.manifest[who]).forEach(function (an) {
+    for (var i = 0; i < GFX.manifest[who][an].frames; i++) cell(r, s[0], s[1], an + ' ' + i, function (g) {
+      g.fillStyle = '#4b2e83'; g.fillRect(0, 0, s[0], s[1]);
+      g.fillStyle = '#E9C98F'; g.fillRect(0, s[3], s[0], s[1] - s[3]);
+      GFX.sprite(g, who + '.' + an, i, s[2], s[3], false);
+    });
+  });
+});
+var TL = { floor: 3, wall: 3, pillar: 1, ledge: 2, spikes: 2, loose: 3, plate: 2, gate: 4, lever: 2, 'door-rebus': 2, exit: 1, torch: 2, chest: 2, potion: 1, key: 1, poster: 3, pipe: 2, bin: 1 };
+var OVER = ['gate', 'lever', 'door-rebus', 'exit', 'torch', 'chest', 'potion', 'key', 'poster', 'pipe', 'bin'];
+var tr = sec('tuiles (nom variante)');
+Object.keys(TL).forEach(function (n) {
+  for (var v = 0; v < TL[n]; v++) cell(tr, 52, 86, n + ' ' + v, function (g) {
+    g.fillStyle = '#4b2e83'; g.fillRect(0, 0, 52, 86);
+    g.translate(6, 3);
+    if (OVER.indexOf(n) >= 0) GFX.tile(g, 'floor', 0, 0, 0);
+    GFX.tile(g, n, 0, 0, v);
+  });
+});
+var pr = sec('portraits (repos / parle) + 64px');
+['buche', 'paille', 'brique', 'coach', 'syndic', 'huissier', 'leloup'].forEach(function (w) {
+  cell(pr, 128, 128, w, function (g) { GFX.portrait(g, w, 0, 0, 128, false); });
+});
+['buche', 'paille', 'brique', 'coach', 'syndic', 'huissier', 'leloup'].forEach(function (w) {
+  var real = performance.now; performance.now = function () { return 130; };
+  cell(pr, 128, 128, w + ' parle', function (g) { GFX.portrait(g, w, 0, 0, 128, true); });
+  performance.now = real;
+});
+['buche', 'paille', 'brique', 'coach', 'syndic', 'huissier', 'leloup'].forEach(function (w) {
+  cell(pr, 64, 64, '', function (g) { GFX.portrait(g, w, 0, 0, 64, false); });
+});
+var fr = sec('effets');
+[['bam', 0.2], ['crac', 0.2], ['aie', 0.2], ['dust', 0.08], ['spark', 0.1], ['damage', 0.3, 12], ['damage', 0.3, -1]].forEach(function (e) {
+  cell(fr, 96, 80, e[0], function (g) { g.fillStyle = '#4b2e83'; g.fillRect(0, 0, 96, 80); GFX.fx(g, e[0], 48, 44, e[1], e[2]); });
+});
+cell(fr, 96, 96, 'scan', function (g) { GFX.portrait(g, 'buche', 0, 0, 96); GFX.fx(g, 'scan', 48, 48, 0.3, 96); });
+var br = sec('fonds');
+['cave', 'poubelles', 'chaufferie', 'arene'].forEach(function (t) { cell(br, 232, 232, t, function (g) { g.scale(232 / 320, 232 / 320); GFX.backdrop(g, t); }); });
+
+// demo room: 8 columns x 4 floors
+function room(g, t) {
+  GFX.backdrop(g, 'cave');
+  var T = function (n, c, r, v) { GFX.tile(g, n, c, r, v || 0); };
+  var blink = Math.floor(t * 3) % 5 === 0 ? 1 : 0;
+  T('poster', 1, 0, 0); T('pipe', 5, 0, 0); T('pipe', 6, 0, 0); T('neon', 3, 0, blink); T('poster', 6, 1, 1); T('neon', 1, 2, 1 - blink); T('poster', 3, 2, 2);
+  // floor 0
+  T('floor', 0, 0); T('floor', 1, 0, 1); T('ledge', 2, 0, 0); T('ledge', 4, 0, 1); T('floor', 5, 0, 2); T('floor', 6, 0); T('floor', 7, 0); T('potion', 0, 0); T('exit', 7, 0); T('key', 5, 0);
+  // floor 1
+  T('floor', 0, 1); T('floor', 1, 1, 1); T('lever', 1, 1, 0); T('plate', 2, 1, 0); T('floor', 3, 1); T('gate', 3, 1, 1); T('loose', 4, 1, 1); T('loose', 5, 1, 0); T('floor', 6, 1, 2); T('door-rebus', 7, 1, 0); T('floor', 7, 1);
+  // floor 2
+  T('wall', 0, 2, 1); T('floor', 1, 2); T('floor', 2, 2, 1); T('floor', 3, 2); T('spikes', 4, 2, 1); T('spikes', 5, 2, 0); T('floor', 6, 2); T('chest', 6, 2, 0); T('wall', 7, 2, 2);
+  // floor 3
+  T('wall', 0, 3, 0); T('floor', 1, 3); T('bin', 1, 3); T('floor', 2, 3, 2); T('pillar', 3, 3); T('floor', 4, 3); T('floor', 5, 3, 1); T('floor', 6, 3); T('floor', 7, 3, 2); T('chest', 7, 3, 1);
+  var Y = function (r) { return r * 80 + 68; };
+  GFX.sprite(g, 'paille.idle', Math.floor(t * 2), 100, Y(1) - 80, false);
+  GFX.sprite(g, 'rat.walk', Math.floor(t * 8), 232, Y(2), true);
+  GFX.sprite(g, 'brique.idle', Math.floor(t * 2), 100, Y(3), false);
+  GFX.sprite(g, 'buche.walk', Math.floor(t * 8), 180, Y(3), false);
+  GFX.sprite(g, 'huissier.idle', Math.floor(t * 2), 248, Y(3), true);
+}
+var dr = sec('salle de demonstration + buche en boucle');
+cell(dr, 320, 320, 'salle 320x320', function (g) { room(g, 0); }, 'room');
+var ag = cell(dr, 320, 100, 'animation', null, 'anim');
+function loop(ms) {
+  var t = (ms / 1000) % 5, x = t * 64, air = t > 2 && t < 2.9;
+  ag.fillStyle = '#17706a'; ag.fillRect(0, 0, 320, 100);
+  for (var c = 0; c < 8; c++) GFX.tile(ag, 'floor', c, 0.25, c % 3);
+  if (air) GFX.sprite(ag, 'buche.jump', 1, x, 88 - Math.sin((t - 2) / 0.9 * Math.PI) * 14, false);
+  else GFX.sprite(ag, 'buche.walk', Math.floor(t * 8), x, 88, false);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__room = room;
+</script>
+</body></html>
