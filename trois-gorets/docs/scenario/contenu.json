@@ -1,5 +1,5 @@
 {
-"meta":{"version":1,"placeholders":["{charges}","{n}","{dmg}","{who}"],"who":["narr","buche","paille","brique","coach","syndic","loup","huissier"]},
+"meta":{"version":1,"placeholders":["{charges}","{n}","{dmg}","{who}","{answer}"],"who":["narr","buche","paille","brique","coach","syndic","loup","huissier","kunoichi","oni","bunny","mecano","host","biker"]},
 "intro":[
 {"who":"narr","text":"Un squat. Trois potes. Quatorze loyers de retard."},
 {"who":"paille","text":"On est Les Trois Gorets. Meilleur groupe de l'immeuble."},
@@ -32,7 +32,9 @@
 {"id":"r19","trigger":"see:zombie","lines":[{"who":"coach","text":"Zombie racoleuse. La touche pas : -1 PV. Deux coups de ✊ et elle se démonte."},{"who":"buche","text":"Tu la connais ?"},{"who":"coach","text":"On a été fiancés. Elle a gardé la bague. Et mon doigt."}]},
 {"id":"r20","trigger":"see:rat-m","lines":[{"who":"coach","text":"Le danseur bloque le passage. Queue levée ? Recule. Ensuite, cogne."},{"who":"coach","text":"Je l'ai managé. Il me doit 15 % de ses pourboires."},{"who":"buche","text":"Ça fait combien ?"},{"who":"coach","text":"Demande pas. C'est en petites coupures."}]},
 {"id":"r21","trigger":"see:rat-f","lines":[{"who":"coach","text":"Elle, c'est le talon. Jambe en l'air ? Recule. Deux coups, et rideau."},{"who":"paille","text":"Je peux lui parler ? Juste parler."},{"who":"brique","text":"Paille. Non."},{"who":"coach","text":"J'ai essayé avant toi. J'ai encore la marque."}]},
-{"id":"r22","trigger":"see:limace","lines":[{"who":"coach","text":"Limace de charme. De côté, elle englue. Saute-lui dessus : SPLOTCH."},{"who":"coach","text":"Ou fais-lui tomber une dalle dessus. Ça marche aussi."},{"who":"buche","text":"T'as une histoire avec elle aussi ?"},{"who":"coach","text":"Un slow, en 87. Il est toujours pas fini."}]}
+{"id":"r22","trigger":"see:limace","lines":[{"who":"coach","text":"Limace de charme. De côté, elle englue. Saute-lui dessus : SPLOTCH."},{"who":"coach","text":"Ou fais-lui tomber une dalle dessus. Ça marche aussi."},{"who":"buche","text":"T'as une histoire avec elle aussi ?"},{"who":"coach","text":"Un slow, en 87. Il est toujours pas fini."}]},
+{"id":"r23","trigger":"see:tenant","lines":[{"who":"coach","text":"Un locataire. Approche, puis ✊ pour parler. Ils rendent tous un service."},{"who":"paille","text":"Je m'en occupe."},{"who":"coach","text":"Non. Toi, tu regardes. De loin."}]},
+{"id":"r24","trigger":"see:biker","lines":[{"who":"coach","text":"Capitaine Gomina ! Je l'ai managé. Enfin, sa banane. Elle avait son contrat."},{"who":"buche","text":"Il sert à quoi ?"},{"who":"coach","text":"Il prend un coup de tampon à ta place. Par honneur. Profite, c'est gratuit."}]}
 ],
 "syndic":[
 {"id":"s01","trigger":"room1:enter","title":"Bienvenue en copropriété","text":"Statut : Occupante sans titre, niveau 1. Frais de dossier : 40 €.","fee":40},
@@ -88,7 +90,15 @@
 {"id":"s41","trigger":"zombie:hit","title":"Pénalité : Racolage subi","text":"-1 PV. Vous n'aviez rien demandé. Elle non plus, au fond."},
 {"id":"s42","trigger":"zombie:ko","title":"Succès : Pièces détachées","text":"Zombie démontée en deux coups. Remontage à sa charge."},
 {"id":"s43","trigger":"cabaret:idle","title":"Succès : Fidèle cliente","text":"20 s devant le spectacle. Bouteille d'office : 15 €.","fee":15},
-{"id":"s44","trigger":"boss:squash","title":"Dommage collatéral","text":"L'Huissier a tamponné une limace. Elle est désormais « classée »."}
+{"id":"s44","trigger":"boss:squash","title":"Dommage collatéral","text":"L'Huissier a tamponné une limace. Elle est désormais « classée »."},
+{"id":"s45","trigger":"svc:heal","title":"Livraison reçue","text":"+2 PV. Délai dépassé, donc gratuit. Le Syndic déteste ce mot."},
+{"id":"s46","trigger":"svc:beer","title":"Consommation au bar","text":"Une bière : +1 PV. Tarif démon : 7 €. La mousse est en option.","fee":7},
+{"id":"s47","trigger":"svc:gamble","title":"Jeu d'argent non déclaré","text":"Quitte ou double sur vos charges. Le Syndic se sert des deux côtés."},
+{"id":"s48","trigger":"svc:gamble:win","title":"Charges effacées","text":"Vous êtes quitte. Le Syndic exige un recomptage. Refusé."},
+{"id":"s49","trigger":"svc:gamble:lose","title":"Charges doublées","text":"Total dû : {charges} €. Le hasard fait bien les choses."},
+{"id":"s50","trigger":"svc:dmg","title":"Modification non homologuée","text":"Baguettes au titane : +1 dégât. Contrôle technique : 25 €.","fee":25},
+{"id":"s51","trigger":"svc:hint","title":"Assistance à la lecture","text":"Réponse soufflée, flatterie incluse. Honoraires : 15 €.","fee":15},
+{"id":"s52","trigger":"svc:shield","title":"Garde du corps déclaré","text":"Il encaissera un coup à votre place. Mutuelle : la sienne."}
 ],
 "rebus":[
 {"id":"balai","parts":[{"emoji":"🎾","label":"balle"},{"emoji":"🥛","label":"lait"}],"answer":"balai","choices":["balai","serpillière","match nul","lait de coco"],"hint":"Range-le avec la serpillière."},
@@ -182,13 +192,49 @@
 {"who":"paille","on":"squash","text":"SPLOTCH. J'ai ressenti quelque chose. Du dégoût, je crois."},
 {"who":"brique","on":"squash","text":"Essuie tes pieds avant de remonter."},
 {"who":"paille","on":"cabaret","text":"Si on me cherche, je suis au premier rang."},
-{"who":"brique","on":"tip","text":"Vingt balles le frôlement. J'aurais dû danser."}
+{"who":"brique","on":"tip","text":"Vingt balles le frôlement. J'aurais dû danser."},
+{"who":"paille","on":"kunoichi","text":"Elle a disparu avant la fin de ma phrase. Classique."},
+{"who":"brique","on":"oni","text":"Elle a des cornes. Toi, t'as juste l'air bête."},
+{"who":"brique","on":"bunny","text":"Ne joue pas. On doit déjà tout à tout le monde."},
+{"who":"paille","on":"mecano","text":"Elle m'a traité de pièce détachée. C'est affectueux, non ?"},
+{"who":"paille","on":"host","text":"Il est plus beau que moi. Je demande une contre-expertise."},
+{"who":"brique","on":"biker","text":"Belle banane. Je le dis sans arrière-pensée."}
 ],
 "bestiaire":[
 {"id":"zombie","name":"Zombie racoleuse","level":2,"hp":2,"desc":"Morte-vivante, tarifs bien vivants. Contact : -1 PV. Se démonte en 2 coups.","taunts":["Tu montes, chérie ? Enfin… ici, tu descends.","Pour toi, je fais un prix. J'ai perdu le sens des prix.","Reste ! J'ai perdu un bras, pas mon charme.","Je prends les tickets resto. Et les restes.","Jolis yeux. Tu t'en sers encore ?","Le Syndic me prend 30 %. Le vrai monstre, c'est lui."],"death":["Démontée. Ça me rappelle un samedi.","Je me remonte et je reviens.","Garde le bras. Cadeau de la maison."],"loot":{"name":"Jarretière d'outre-tombe","desc":"Tient toute seule. Le reste, moins."}},
 {"id":"rat-m","name":"Rongeur Fatal","level":3,"hp":2,"desc":"Danseur à tête de rat. Coup de queue annoncé. Pourboire exigé.","taunts":["On regarde avec les yeux. Et le portefeuille.","Et un, et deux, et coup de queue !","J'ai fait mes classes dans les égouts.","Pas de photo. Mon profil gauche est en procès.","Le costume est en poil véritable. Le mien.","Tu passes pas sans pourboire, poulette."],"death":["Dites à ma mère que je suis comptable.","Rideau.","Je garde les paillettes."],"loot":{"name":"Nœud papillon à pression","desc":"S'arrache d'un geste. Se remet en douze."}},
 {"id":"rat-f","name":"Miss Mimolette","level":3,"hp":2,"desc":"Danseuse à tête de rat. Coup de talon annoncé. Ne rend pas la monnaie.","taunts":["Les moustaches, c'est en supplément.","Et hop, grand écart… et talon !","Je danse pour payer mon école de labo.","Touche pas la scène. Elle colle déjà.","Applaudis. Avec les deux mains, chérie.","Le spectacle est gratuit. La sortie, non."],"death":["Mes cils ! … C'est bon, ils tiennent.","Je sors côté jardin.","Enfin une ovation. Couchée, mais bon."],"loot":{"name":"Boa en plumes de pigeon","desc":"Authentique. Le pigeon n'était pas d'accord."}},
 {"id":"limace","name":"Limace de charme","level":1,"hp":1,"desc":"Courbes généreuses, allure modeste. Englue : -1 PV. S'écrase par le dessus.","taunts":["Viens plus près… J'arrive dans une heure.","Je laisse toujours une trace, mon chou.","Glisse-toi contre moi. Littéralement.","Attention où tu mets les p…","Tout est naturel. Même la bave.","On m'a dit : tu iras loin. Lentement."],"death":["SPLOTCH.","Mon brushing…","Aplatie, mais digne."],"loot":{"name":"Bave de charme","desc":"Soin capillaire ou colle forte. La notice hésite."}}
+],
+"locataires":[
+{"id":"kunoichi","name":"Miso Kagé","title":"Ninja livreuse, 30 min ou gratuit","room":"room6","service":"heal","price":0,"greet":["Livraison ! … Ah non. Vous n'êtes pas le 4e gauche.","Je suis en retard de trois jours. Chut.","On ne me voit jamais. Sauf quand je porte du bouillon."],"talk":[{"who":"paille","text":"Une ninja. Vous disparaissez souvent ?"},{"who":"kunoichi","text":"Dès qu'on me drague. Regarde."},{"who":"paille","text":"… Elle est où ?"},{"who":"brique","text":"Derrière toi. Elle t'a pris ton portefeuille. Elle le repose : il est vide."}],"offer":"Ramen tiède, délai dépassé : c'est gratuit. +2 PV. Tu prends ?","accept":"Mange vite. Je dois disparaître avec le bol.","decline":"Tant mieux. Je le mangerai dans l'ombre.","done":"Un bol par personne. Code d'honneur. Et rupture de stock."},
+{"id":"oni","name":"Dame Braise","title":"Barmaid démone du Gruyère Palace","room":"cabaret","service":"beer","price":7,"greet":["Bienvenue au bar. On paie d'abord, on regrette ensuite.","Mes cornes ? D'origine. Comme mon mauvais caractère.","Ici, la bière est tiède. Pas la patronne."],"talk":[{"who":"paille","text":"Une démone… J'adore jouer avec le feu."},{"who":"oni","text":"Tu joues surtout avec ma patience, mon grand."},{"who":"brique","text":"Une bière. Sans conversation."},{"who":"oni","text":"Lui, je l'épouse."}],"offer":"Une bière, 7 €. +1 PV. Le sourire est en supplément.","accept":"Santé. Ne renverse rien : le comptoir mord.","decline":"Alors ne t'accoude pas. C'est payant aussi.","done":"Une par cliente. Tu crois que ça se brasse tout seul, l'enfer ?"},
+{"id":"bunny","name":"Mademoiselle Banco","title":"Croupière. La maison gagne toujours.","room":"alley","service":"gamble","price":0,"greet":["Faites vos jeux. Rien ne va plus, surtout chez vous.","Les oreilles sont fausses. Les dettes, non.","Approche. Je ne mords pas. Je plume."],"talk":[{"who":"paille","text":"Si je gagne, on dîne ensemble ?"},{"who":"bunny","text":"Si tu gagnes, tu pourras t'offrir un dîner. Seul."},{"who":"buche","text":"C'est truqué ?"},{"who":"bunny","text":"Évidemment. Mais avec élégance."}],"offer":"Quitte ou double sur tes charges. Tu lances le dé ?","accept":"Les jeux sont faits. Ne respire plus.","decline":"Sage. Ennuyeuse, mais sage.","done":"Une mise par soirée. La maison a une réputation."},
+{"id":"mecano","name":"Clé-de-Douze","title":"Mécano de robots géants (sans robot)","room":"room5","service":"dmg","price":25,"greet":["Touche à rien. Surtout pas à ce qui clignote.","Je répare des robots de quinze mètres. Le plafond en fait deux.","Des mains de batteuse. Respect."],"talk":[{"who":"paille","text":"J'ai toujours eu un faible pour le cambouis."},{"who":"mecano","text":"Et moi pour les pièces qui servent à quelque chose."},{"who":"brique","text":"Ton robot, il est où ?"},{"who":"mecano","text":"À la fourrière. Remue pas le couteau."}],"offer":"Je te cloute les baguettes au titane. +1 dégât, 25 €.","accept":"Voilà. Si ça casse, c'est que t'as tapé trop mou.","decline":"Reviens quand tu voudras gagner.","done":"Déjà réglées. Je retouche pas un chef-d'œuvre."},
+{"id":"host","name":"Monsieur Velours","title":"Hôte de charme, compliments au mètre","room":"room4","service":"hint","price":15,"greet":["Enfin un visage qui mérite l'éclairage.","Je facture au compliment. Vous en êtes déjà à trois.","Cheveux d'argent, cœur d'argent : tout se négocie."],"talk":[{"who":"paille","text":"Entre beaux gosses, on peut se parler."},{"who":"host","text":"Certainement. Prévenez-moi quand l'autre arrive."},{"who":"buche","text":"Tu fais quoi, au juste ?"},{"who":"host","text":"J'écoute. C'est rare, donc c'est cher."}],"offer":"Pour 15 €, je vous souffle le prochain rébus. Avec la manière.","accept":"La réponse est « {answer} ». Vous l'auriez trouvée. Un jour.","decline":"Fière et fauchée. Tout ce que j'aime.","done":"Je ne flatte qu'une fois. Après, ce serait sincère."},
+{"id":"biker","name":"Capitaine Gomina","title":"Chef du gang des Mobylettes Fantômes","room":"room2","service":"shield","price":0,"greet":["Hé. On regarde pas ma banane de travers.","Le gang des Mobylettes Fantômes te salue. Je suis seul aujourd'hui.","Ce bandage ? Blessure d'honneur. J'ai éternué."],"talk":[{"who":"paille","text":"Joli torse. Le bandage, c'est décoratif ?"},{"who":"biker","text":"Encore un mot et t'auras le même. Pas décoratif."},{"who":"brique","text":"T'as fait de la porte, toi."},{"who":"biker","text":"Dix ans. Respect, frère de trottoir."}],"offer":"L'Huissier a tamponné ma mobylette. Je prends un coup pour toi. Gratuit.","accept":"Parole de Gomina. Mon torse est ton bouclier.","decline":"T'as du cran. Ou pas de cervelle. J'aime les deux.","done":"J'ai promis. Un homme n'a qu'une banane."}
+],
+"fouillis":[
+{"id":"pizza","label":"Tour de cartons de pizza","who":"paille","quip":"Notre garde-manger. Ne regarde pas les dates."},
+{"id":"cans","label":"Canettes écrasées","who":"brique","quip":"Écrasées au front. Chacun son art."},
+{"id":"mattress","label":"Matelas à ressorts apparents","who":"paille","quip":"Si ce matelas parlait, je nierais tout."},
+{"id":"amp","label":"Ampli qui grésille","who":"buche","quip":"Il marche. Faut juste taper dessus."},
+{"id":"laundry","label":"Corde à linge douteuse","who":"brique","quip":"Le léopard, c'est à Paille. Tout le léopard."},
+{"id":"trolley","label":"Caddie de tournée","who":"buche","quip":"Notre tour-bus. Trois roues sur quatre."},
+{"id":"cone","label":"Cône de chantier à perruque","who":"paille","quip":"Je vous présente notre ancien guitariste."},
+{"id":"ramen","label":"Tour de nouilles instantanées","who":"brique","quip":"Structure porteuse. On n'y touche pas."},
+{"id":"neonheart","label":"Néon cœur cassé","who":"paille","quip":"Il clignote comme mes sentiments. Par intermittence."},
+{"id":"lavalamp","label":"Lampe à lave","who":"brique","quip":"Le seul truc chaud de l'immeuble. Paille, tais-toi."},
+{"id":"gacha","label":"Distributeur de capsules","who":"buche","quip":"Deux euros la surprise. C'est toujours une limace."},
+{"id":"vending","label":"Distributeur de boissons","who":"brique","quip":"Il rend pas la monnaie. Je l'ai déjà secoué."},
+{"id":"lantern","label":"Lanterne rouge","who":"paille","quip":"Lumière flatteuse. Je reste dessous."},
+{"id":"luckycat","label":"Chat porte-bonheur à lunettes","who":"buche","quip":"Il salue depuis 2009. Personne lui répond."},
+{"id":"ashtray","label":"Cendrier plein","who":"brique","quip":"De l'archéologie. Couche du haut : mardi."},
+{"id":"disco","label":"Boule à facettes cabossée","who":"paille","quip":"Elle a vu des choses. Elle tourne plus pareil."},
+{"id":"vinyls","label":"Carton de vinyles","who":"brique","quip":"Tous rayés. Sauf celui qu'on déteste."},
+{"id":"spray","label":"Bombe de peinture","who":"buche","quip":"Vide. Le mur, lui, est plein."},
+{"id":"duck","label":"Canard en collier clouté","who":"paille","quip":"Lui, au moins, il a un public."},
+{"id":"cactus","label":"Cactus dans une botte","who":"brique","quip":"On cherche encore l'autre botte. Et le pied."}
 ],
 "ui":{
 "title":"LES TROIS GORETS",
@@ -227,6 +273,11 @@
 "shareText":"Les Trois Gorets : Sous-Sol libéré. {charges} € de charges, {n} décès. Fais pire.",
 "copied":"Copié !",
 "cabaretName":"Le Gruyère Palace",
-"cabaretSub":"Cabaret non déclaré"
+"cabaretSub":"Cabaret non déclaré",
+"talk":"Parler",
+"yes":"Oui",
+"no":"Non",
+"alleyName":"Ruelle du Sous-Sol Levant",
+"alleySub":"Marché de nuit, ouvert le jour"
 }
 }

@@ -1,7 +1,7 @@
 # Niveau 1 — « Le Sous-Sol »
 
 Héroïne jouée : **Bûche**. Paille et Brique commentent (`barks`), puis deviennent des compétences au boss.
-Huit salles (sept numérotées et la 5 bis) de 8 colonnes × 4 étages, de gauche à droite. Durée visée : 3 minutes, boss compris.
+Neuf salles (sept numérotées, la 4 bis et la 5 bis) de 8 colonnes × 4 étages, de gauche à droite. Durée visée : 3 minutes, boss compris.
 Tous les textes cités sont dans `contenu.json` ; les identifiants entre parenthèses y renvoient.
 
 ## Règles du niveau (décisions de scénario)
@@ -13,7 +13,8 @@ Tous les textes cités sont dans `contenu.json` ; les identifiants entre parenth
   à la porte de l'arène ; niveau 3 à la mort du boss. Chaque montée : PV max +1 et PV remis au maximum.
 - **Rébus** : une mauvaise réponse grise ce choix, coûte 10 € de charges, jamais de PV. On réessaie tout de suite.
   Le bouton « Indice » affiche `hint` et les `label` sous les dessins. Pas de limite d'essais.
-- **Aucun hasard** dans ce niveau : rébus fixes, boss à cycle fixe, critique au 4e coup.
+- **Aucun hasard** dans ce niveau : rébus fixes, boss à cycle fixe, critique au 4e coup. Seule exception, facultative :
+  le quitte ou double de la croupière, tiré du générateur à graine.
 
 ## Déclencheurs (`trigger`)
 `roomN:enter` à l'entrée ; `roomN:<élément>` quand l'élément devient visible à 2 cases (une seule fois) ;
@@ -23,7 +24,7 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 
 ## Légende des plans (indicatifs, étage 4 en haut)
 `=` sol · `.` vide · `B` départ (les salles 2 à 7 s'ouvrent à gauche, étage 1) · `>` sortie · `^` tessons · `~` dalle fissurée · `o` plaque · `#` grille
-`T` tuyau bas · `b` bière · `Z` zombie · `S` limace · `M` / `F` rats de cabaret · `k` clé · `R` porte à rébus · `L` levier · `v` jet de vapeur · `C` coffre
+`T` tuyau bas · `b` bière · `Z` zombie · `S` limace · `M` / `F` rats de cabaret · `N` locataire · `k` clé · `R` porte à rébus · `L` levier · `v` jet de vapeur · `C` coffre
 
 ---
 
@@ -43,7 +44,7 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 ## Salle 2 — Les casiers des locataires
 ```
 4  . . . . . . . .
-3  . . . . . b = .
+3  . . . . . b N .
 2  . = = . = = . .
 1  = = = = = = = >
 ```
@@ -72,7 +73,7 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 ```
 4  . . . . . . . .
 3  . . . . . . . .
-2  . = ~ ~ = k = .
+2  . = ~ ~ = k N .
 1  = = = S = = = R>
 ```
 - **On apprend** : la dalle qui s'effondre, ramasser avec ✊, la porte à rébus.
@@ -87,11 +88,27 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 - **Radio** : `r08` (dalle), `r09` (clé, ✊), `r10` (rébus).
 - **Syndic** : `s12`, `s13` clé (12 €), `s15` / `s16` selon la réponse.
 
+## Salle 4 bis — La Ruelle du Sous-Sol Levant (marché de nuit, ouvert le jour)
+```
+4  . . . . . . . .
+3  . . . . . . . .
+2  . . . = N = . .
+1  = = = = = = = >
+```
+Libellés : `ui.alleyName`, `ui.alleySub`. Déclencheurs préfixés `alley:`. Salle de passage, **sans aucun danger** :
+une respiration entre la première porte à rébus et la chaufferie.
+- **On apprend** : parler à un locataire (✊ à côté de lui, bouton `ui.talk`). Appel `r23` au premier locataire croisé.
+- **Décor** : un couloir de cave déguisé en ruelle. Lanternes rouges sur les tuyaux, étals en cagettes, câbles partout.
+  Objets de `fouillis` conseillés ici : `lantern`, `gacha`, `vending`, `luckycat`, `ramen`, `neonheart`.
+- **Locataire** : Mademoiselle Banco (`bunny`) tient une table de jeu sur l'estrade de l'étage 2, hors du chemin.
+- **Gag** : le distributeur de capsules ne donne que des limaces. Le chat porte-bonheur salue ; personne ne répond.
+- On traverse à plat, de gauche à droite. Rien n'oblige à monter sur l'estrade.
+
 ## Salle 5 — La chaufferie
 ```
 4  . . . . . . . .
 3  . . . . . . . .
-2  . L = . . = C .
+2  . L N . . = C .
 1  = = = v = Z = R>
 ```
 - **On apprend** : le levier (✊), le saut de deux cases avec élan, le coffre.
@@ -112,7 +129,7 @@ Un appel radio met le jeu en pause et se passe avec « Passer ». Chaque appel n
 ```
 4  . . . . . . . .
 3  . . . . . . . .
-2  . . . . . . . .
+2  N = . . . . . .
 1  = = = M = F = >
 ```
 Libellés : `ui.cabaretName`, `ui.cabaretSub`. Déclencheurs préfixés `cabaret:` ; la numérotation des autres salles
@@ -137,7 +154,7 @@ ne change pas (`room6:*` reste le couloir des compteurs).
 ```
 4  . . . . . . . .
 3  . . . . . . . .
-2  . = ~ = b . . .
+2  . = ~ N b . . .
 1  = = ^ = ^ S = R>
 ```
 - **On apprend** : rien de neuf. On enchaîne dalle, tessons et saut, sans aide.
@@ -164,6 +181,37 @@ en phases 2 et 3 : décor vivant, elles n'engluent pas. Quand le tampon s'abat s
 `s24`, `s25`, puis `r16` (les trois compétences).
 
 ---
+
+## Les locataires (fiches dans `contenu.json` → `locataires`)
+Six adultes, la trentaine, dessinés façon manga. Ils sont glamour par l'attitude et la repartie, jamais par ce qu'on montre.
+Ce sont eux qui mènent : Paille drague et se prend un râteau à chaque fois, Brique reste de marbre, Bûche va droit au but.
+
+| Locataire | Salle | Où (hors chemin obligatoire) | Service | Prix |
+|---|---|---|---|---|
+| Capitaine Gomina (`biker`) | 2 | étage 3, à côté de la bière | `shield` : encaisse le premier coup reçu au boss | 0 € |
+| Monsieur Velours (`host`) | 4 | étage 2, au fond après la clé | `hint` : donne la réponse de la prochaine porte à rébus | 15 € |
+| Mademoiselle Banco (`bunny`) | 4 bis | estrade de l'étage 2 | `gamble` : quitte ou double sur les charges | 0 € |
+| Clé-de-Douze (`mecano`) | 5 | étage 2, à droite du levier | `dmg` : +1 dégât, cumulable avec le coffre | 25 € |
+| Dame Braise (`oni`) | 5 bis | bar de l'étage 2, à gauche | `beer` : +1 PV | 7 € |
+| Miso Kagé (`kunoichi`) | 6 | étage 2, accrochée au plafond près de la bière | `heal` : +2 PV | 0 € |
+
+**Règles communes**
+- Un locataire ne bloque jamais : on passe à travers, et aucun n'est sur le chemin obligatoire. Tous sont facultatifs.
+- ✊ à côté de lui ouvre le dialogue plein écran, grand portrait : une réplique de `greet` (dans l'ordre, en boucle),
+  les quatre répliques de `talk` la première fois seulement, puis `offer` avec les boutons `ui.yes` / `ui.no`.
+- Oui : `accept`, effet, encadré du Syndic (`s45` à `s52`), prix ajouté aux charges. Non : `decline`, on peut revenir.
+- Chaque service ne sert qu'une fois par partie ; ensuite le locataire répond `done`.
+- Les charges ne bloquent rien : on peut toujours accepter, on s'endette seulement.
+- `hint` : `{answer}` est remplacé par la réponse de la prochaine porte non ouverte ; le bon choix est ensuite surligné.
+- `gamble` : seul tirage du niveau, tiré du générateur à graine de la partie. Gagné : charges remises à 0 (`s48`).
+  Perdu : charges doublées (`s49`). Le test de gain du niveau n'en dépend pas : il peut refuser ou fixer la graine.
+- `shield` : au premier coup qui toucherait Bûche dans l'arène, Gomina surgit, prend le tampon, repart en boitant.
+- Le Coach a managé Gomina, « enfin, sa banane » (`r24`, à sa vue).
+
+## Le fouillis (`contenu.json` → `fouillis`)
+Vingt objets de décor, sans effet de jeu, à semer partout : le squat a débordé dans la cave. Quand Bûche passe devant
+un objet pour la première fois, le goret indiqué par `who` lâche le `quip` en bulle courte, sans arrêter le jeu.
+Trois ou quatre objets par salle au plus ; jamais deux bulles à la fois ; une bulle ne recouvre ni piège ni télégraphe.
 
 ## Bestiaire du niveau (fiches dans `contenu.json` → `bestiaire`)
 | Ennemi | PV | Danger | Comment s'en défaire | XP |
