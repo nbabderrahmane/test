@@ -192,6 +192,7 @@ function second(g) {
     if (step === 'week') {
       s.days++; s.weeks++; see('r:notes');
       for (const k of ['here', 'mgr'].concat(week === 3 ? ['rule'] : [], week === 5 ? ['stock'] : [], week === 6 && P.gone0 ? ['d6'] : [], E.twoOfferOpen(g) ? ['offer'] : [])) { see('t:d:' + k); s.sheets++; s.decisions++; }
+      if (week >= 2) { see('t:d:ord'); s.sheets++; s.decisions += 2; }
       two_.weekOf(g, 'attentif');
     }
     if (step === 'rep') { see('r:notes'); s.sheets++; }

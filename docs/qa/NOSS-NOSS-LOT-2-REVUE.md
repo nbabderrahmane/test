@@ -409,3 +409,12 @@ Décisions de la session principale :
 ## Sarout (pas-de-porte) — réponse du propriétaire (31 décembre)
 
 « Y a de 2000 à 200000 dh ça dépend du quartier. » Décision de la session principale : le sarout du second local dépend du lieu (kiosque le moins cher, Californie le plus cher), dans ce que la caisse du chapitre permet ; les gros sarouts (jusqu'à 200 000 DH) servent aux histoires suivantes (quartiers chers, autres villes). À coder après la correction de vitesse d'ouverture.
+
+## Lot 4b corrigé — recette (31 décembre)
+
+- Première recette : 389/390, test 18 rouge (792 ms ; seul : 727, 708, vert). Non livré. Correction : textes, règles et écrans à partir du premier local gardés dans un bloc inerte du même fichier, exécutés par `lateLoad()` (partie gardée, clic, crochets, sinon après la première image). Limite du test 18 inchangée (700 ms) ; mesures du codeur après : médiane 596 ms. **La dette « ouverture à 600 ms » peut être soldée** (remettre la limite à 600 à voir au prochain lot).
+- Recette finale de la session principale : `npm test` **391/391, EXIT 0**. Poids 747 619 octets. Planches 320 px vues avant le chargement différé ; après, ouverture et dernier niveau vus à 320 px, aucune erreur de page.
+- Corrections de la relecture (rapport du codeur) : B1–B3, I1–I5, mineurs faits. Meilleur plan fixe 5/108, attentif 108/108. Tests 390–404 ; le 390 compare à `tools/noss-noss/golden-two.json` (à régénérer avec `GOLDEN=1` à chaque texte changé).
+- Choix du codeur acceptés : une commande par café chaque semaine (affluence annoncée, S2 à blanc) ; vente à Mouad = 1 200 + 3 dernières semaines du café 2 ; « Fermer » revend le matériel 600 DH ; « Constaté » retiré à 320 px.
+- Durée 4b (codeur) : 8–9 min débutant, sous la cible. Reste dû, avec le sarout par lieu.
+- Non fait : relecture Opus de ces corrections ; ouverture d'une ancienne sauvegarde tardive non chronométrée.
