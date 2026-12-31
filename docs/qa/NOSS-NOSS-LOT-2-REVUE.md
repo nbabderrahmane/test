@@ -405,3 +405,7 @@ Décisions de la session principale :
 - I2 : l'offre revient dès que la caisse suffit, annoncée par un personnage ; texte de fin propre ; tests d'équilibre avec la vraie caisse.
 - I3, I4, I5, mineurs : corriger ; un test par mutation inaperçue.
 - En plus : 4b porté vers 10–12 min ; crédit : plus petite part par défaut et règle des six semaines dite au joueur.
+
+## Sarout (pas-de-porte) — réponse du propriétaire (31 décembre)
+
+« Y a de 2000 à 200000 dh ça dépend du quartier. » Décision de la session principale : le sarout du second local dépend du lieu (kiosque le moins cher, Californie le plus cher), dans ce que la caisse du chapitre permet ; les gros sarouts (jusqu'à 200 000 DH) servent aux histoires suivantes (quartiers chers, autres villes). À coder après la correction de vitesse d'ouverture.
