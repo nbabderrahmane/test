@@ -1,30 +1,38 @@
-// Serve trois-gorets/ over HTTP first: node art/tools/shoot.js [port]
+// Captures of docs/gfx3. Serve trois-gorets/ over HTTP first: node art/tools/shoot.js [port]
 const { chromium } = require('playwright');
+const fs = require('fs');
 const path = require('path');
-const out = path.join(__dirname, '..', '..', 'docs', 'gfx2');
+const out = path.join(__dirname, '..', '..', 'docs', 'gfx3');
 (async () => {
-	const port = process.argv[2] || 8765;
+	const base = `http://127.0.0.1:${process.argv[2] || 8765}/docs/gfx3/`;
 	const b = await chromium.launch();
-	const p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: 1060, height: 900 } });
 	const errors = [];
-	p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
-	p.on('pageerror', (e) => errors.push(e.message));
-	await p.goto(`http://127.0.0.1:${port}/docs/gfx2/planche.html`);
-	await p.waitForFunction('window.planchePrete');
-	await p.waitForTimeout(300);
+	const open = async (file, opt) => {
+		const p = await b.newPage(opt);
+		p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text()); });
+		p.on('pageerror', (e) => errors.push(e.message));
+		p.on('requestfailed', (r) => errors.push('failed ' + r.url()));
+		await p.goto(base + file);
+		await p.waitForFunction('window.planchePrete');
+		await p.evaluate(() => document.fonts.ready);
+		await p.waitForTimeout(500);
+		return p;
+	};
+	const p = await open('planche.html', { viewport: { width: 1120, height: 900 } });
 	await p.screenshot({ path: path.join(out, 'planche.png'), fullPage: true });
-	const url = await p.evaluate(() => {
-		const c = document.createElement('canvas'); c.width = c.height = 960;
-		const g = c.getContext('2d'); g.scale(3, 3); window.drawRoom(g, 0); return c.toDataURL();
-	});
-	require('fs').writeFileSync(path.join(out, 'salle.png'), Buffer.from(url.split(',')[1], 'base64'));
-	// fallback check: atlases missing -> v1 drawing, no exception
-	const q = await b.newPage();
-	const fb = [];
-	q.on('pageerror', (e) => fb.push(e.message));
-	await q.route('**/media/*.webp', (r) => r.abort());
-	await q.goto(`http://127.0.0.1:${port}/docs/gfx2/planche.html`);
-	await q.waitForFunction('window.planchePrete');
-	console.log('errors:', errors, 'fallback page errors:', fb);
+	for (const [fn, file] of [['room', 'salle.png'], ['arena', 'arene.png'], ['cabaret', 'cabaret.png']]) {
+		const url = await p.evaluate((fn) => {
+			const c = document.createElement('canvas'); c.width = 900; c.height = 1050;
+			const g = c.getContext('2d'); g.scale(2.5, 2.5); Scenes[fn](g, 0); return c.toDataURL();
+		}, fn);
+		fs.writeFileSync(path.join(out, file), Buffer.from(url.split(',')[1], 'base64'));
+	}
+	if (fs.existsSync(path.join(out, 'ui.html'))) {
+		const u = await open('ui.html', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+		await u.screenshot({ path: path.join(out, 'ui.png') });
+	}
+	const d = await open('dialogue.html', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+	await d.screenshot({ path: path.join(out, 'dialogue.png') });
+	console.log('errors:', errors);
 	await b.close();
 })();

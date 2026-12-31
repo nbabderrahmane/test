@@ -6,11 +6,11 @@ from scipy import ndimage as ndi
 def load(path):
     return np.asarray(Image.open(path).convert('RGB')).astype(np.int16)
 
-def alpha_mask(rgb, hole_min=None, erode=2):
+def alpha_mask(rgb, hole_min=None, erode=2, floor=230):
     """Foreground mask. Background = near-white reachable from the border, plus
     (if hole_min) large pure-white pockets enclosed by limbs or props."""
     lo, hi = rgb.min(2), rgb.max(2)
-    cand = (lo >= 230) & (hi - lo <= 18)
+    cand = (lo >= floor) & (hi - lo <= 18)
     lab, n = ndi.label(cand)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     bg = np.isin(lab, border[border > 0])
@@ -30,10 +30,10 @@ def rgba(rgb, fg):
     out = np.dstack([rgb.astype(np.uint8), (np.clip(a * 1.15, 0, 1) * 255).astype(np.uint8)])
     return Image.fromarray(out, 'RGBA')
 
-def slice_grid(path, cols, rows, hole_min=600, keep=0.015, keep_px=None, erase=None):
+def slice_grid(path, cols, rows, hole_min=600, keep=0.015, keep_px=None, erase=None, floor=230):
     """One RGBA cut-out per grid cell; components are assigned by centroid."""
     rgb = load(path)
-    fg = alpha_mask(rgb, hole_min)
+    fg = alpha_mask(rgb, hole_min, floor=floor)
     for cell, (x0, y0, x1, y1) in (erase or {}).items():
         fg[y0:y1, x0:x1] = False
     lab, n = ndi.label(ndi.binary_dilation(fg, iterations=4))

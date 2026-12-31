@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Trois Gorets - maquette</title><link rel="icon" href="data:,"><link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:390px;height:844px;overflow:hidden;position:relative;background:#120a1c;color:#FFF6E0;font-family:'Special Elite',monospace}
+.a{position:absolute}
+h1,.t{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px}
+.frame{border-style:solid;border-color:transparent}
+.plaque{border-width:22px 26px;border-image:url(../../media/ui/plaque.webp) 70 80 fill stretch}
+.paper{border-width:42px 40px;border-image:url(../../media/ui/panel-paper.webp) 112 108 fill stretch;color:#111}
+.strip{border-width:18px 24px;border-image:url(../../media/ui/strip-paper.webp) 46 56 fill stretch;color:#111}
+.form{border-width:30px 26px;border-image:url(../../media/ui/form-syndic.webp) 84 72 90 fill stretch;color:#7CFF00}
+.label{border-width:16px 22px;border-image:url(../../media/ui/label-pink.webp) 56 66 fill stretch;color:#FFF6E0}
+img{display:block}
+</style></head>
+<body>
+<canvas id="scene" class="a" width="780" height="910" style="left:0;top:56px;width:390px;height:455px"></canvas>
+<div class="a frame plaque" style="left:-4px;top:-4px;width:398px;height:70px"></div>
+<div class="a" style="left:14px;top:12px;display:flex;gap:4px">
+	<img src="../../media/ui/heart.webp" width="28" alt="PV"><img src="../../media/ui/heart.webp" width="28" alt="PV"><img src="../../media/ui/heart-empty.webp" width="28" alt="vide">
+</div>
+<div class="a t" style="left:128px;top:17px;width:150px;text-align:center;font-size:25px;color:#FFE600">La Ruelle</div>
+<img class="a" src="../../media/ui/coin.webp" style="left:288px;top:17px" width="30" alt=""><div class="a t" style="left:322px;top:19px;font-size:23px">12</div>
+<img class="a" src="../../media/ui/skull.webp" style="left:350px;top:13px" width="30" alt="">
+
+<div class="a frame label t" style="left:104px;top:54px;width:152px;font-size:23px;line-height:22px;text-align:center;transform:rotate(3deg)">NIVEAU 2 !</div>
+<div class="a frame form" style="left:58px;top:368px;width:328px;font-size:13px;line-height:17px;transform:rotate(-1.5deg)">
+	<div class="t" style="font-size:21px;line-height:22px">SYNDIC - AVIS N°7</div>
+	Succès : « Entrée sans sonner ».<br>Pénalité : 4 € de charges.
+</div>
+
+<div class="a frame paper" style="left:0;top:494px;width:390px;height:142px">
+	<h1 style="font-size:29px;line-height:30px;color:#E8112D;margin:-10px 0 0">BÛCHE, T'ES EN FEU</h1>
+	<div style="font-size:13px;line-height:17px;margin-top:2px">La porte au « ? » veut un mot de passe. Le rat, lui, veut un pourboire.</div>
+</div>
+
+<div class="a" style="left:0;top:596px;width:200px">
+	<img src="../../media/ui/radio.webp" width="200" alt="radio">
+	<canvas id="coach" class="a" width="208" height="156" style="left:12.6%;top:47.2%;width:48.6%;height:36.6%;border-radius:8px"></canvas>
+</div>
+<div class="a frame strip" style="left:194px;top:650px;width:194px;height:98px;font-size:12.5px;line-height:15px">
+	<div class="t" style="font-size:17px;color:#c3125f;line-height:17px">COACH RILLETTE</div>
+	« Tape d'abord. Lis la notice en prison. »
+</div>
+<canvas id="hero" class="a" width="128" height="128" style="left:320px;top:600px;width:62px;height:62px;transform:rotate(5deg)"></canvas>
+
+<img class="a" src="../../media/ui/btn-left.webp" style="left:8px;top:756px" width="76" alt="gauche">
+<img class="a" src="../../media/ui/btn-right.webp" style="left:90px;top:756px" width="76" alt="droite">
+<img class="a" src="../../media/ui/btn-up.webp" style="left:184px;top:744px" width="58" alt="haut">
+<img class="a" src="../../media/ui/btn-down.webp" style="left:216px;top:790px" width="52" alt="bas">
+<img class="a" src="../../media/ui/btn-fist.webp" style="left:288px;top:750px" width="90" alt="action">
+<script src="lib.js"></script><script src="gfx.js"></script><script src="scenes.js"></script>
+<script>
+GFX.ready.then(function () {
+	var g = document.getElementById('scene').getContext('2d');
+	g.scale(780 / 360, 910 / 420); Scenes.room(g, 0);
+	g = document.getElementById('coach').getContext('2d');
+	GFX.portrait(g, 'coach', 0, -26, 208, false);
+	GFX.portrait(document.getElementById('hero').getContext('2d'), 'buche', 0, 0, 128, false);
+	window.planchePrete = true;
+});
+</script>
+</body></html>

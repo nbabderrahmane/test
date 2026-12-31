@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Les Trois Gorets - planche v3</title><link rel="icon" href="data:,"><link rel="stylesheet" href="fonts.css">
+<style>body{margin:0;padding:8px;background:#17101f;color:#FFF6E0;font:12px sans-serif;width:1100px}
+h2{color:#FFE600;font:22px Bangers,sans-serif;margin:14px 0 6px}section{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+figure{margin:0;text-align:center}canvas,img{display:block}</style></head>
+<body><main id="out"></main>
+<script src="lib.js"></script><script src="gfx.js"></script><script src="scenes.js"></script>
+<script>
+(function(){
+'use strict';
+var S=2,out=document.getElementById('out');
+function sec(title){var h=document.createElement('h2');h.textContent=title;var s=document.createElement('section');out.appendChild(h);out.appendChild(s);return s;}
+function cell(parent,w,h,label,draw){
+	var f=document.createElement('figure'),c=document.createElement('canvas'),g=c.getContext('2d');
+	c.width=w*S;c.height=h*S;c.style.width=w+'px';c.style.height=h+'px';
+	g.scale(S,S);draw(g);f.appendChild(c);f.appendChild(document.createTextNode(label));parent.appendChild(f);return g;
+}
+var VARIANTS={floor:3,ledge:2,spikes:2,loose:3,plate:2,pillar:1,wall:3,gate:4,lever:2,'door-rebus':2,exit:1,torch:2,chest:2,potion:1,key:1,poster:3,pipe:2,bin:1};
+var SIZE={buche:[130,150],paille:[120,132],brique:[120,128],huissier:[230,230],rat:[80,44],zombie:[140,130],ratm:[150,136],ratf:[140,132],limace:[150,104],kunoichi:[120,132],oni:[120,132],bunny:[120,132],mecano:[120,132],host:[120,132],biker:[120,132]};
+GFX.ready.then(function(){
+	Object.keys(GFX.manifest).forEach(function(who){
+		var s=sec('sprite '+who),W=SIZE[who][0],H=SIZE[who][1];
+		Object.keys(GFX.manifest[who]).forEach(function(an){
+			for(var i=0;i<GFX.manifest[who][an].frames;i++)cell(s,W,H,an+' '+i,function(g){
+				var fy=H-8;g.fillStyle='#2b1c5c';g.fillRect(0,0,W,H);g.fillStyle='#8a8578';g.fillRect(0,fy,W,8);
+				g.fillStyle='#00D4FF';g.fillRect(W/2-.5,fy+2,1,6);
+				// the ground shadow snaps to y = row*140+124
+				g.translate(0,fy-124);GFX.sprite(g,who+'.'+an,i,W/2,124,false);
+			});
+		});
+	});
+	var s=sec('tuiles (nom variante)');
+	Object.keys(VARIANTS).forEach(function(n){
+		for(var v=0;v<VARIANTS[n];v++)cell(s,68,148,n+' '+v,function(g){
+			g.fillStyle='#2b1c5c';g.fillRect(0,0,68,148);g.translate(4,4);
+			if(['floor','ledge','spikes','loose','plate','pillar','wall'].indexOf(n)<0)GFX.tile(g,'floor',0,0,0);
+			GFX.tile(g,n,0,0,v);
+		});
+	});
+	s=sec('fouillis (GFX.deco)');
+	GFX.decoIds.forEach(function(id){cell(s,120,124,id,function(g){
+		var hang=id==='laundry'||id==='lantern';g.fillStyle='#2b1c5c';g.fillRect(0,0,120,124);GFX.deco(g,id,60,hang?4:120,1);
+	});});
+	s=sec('bustes (media/busts)');
+	['kunoichi','oni','bunny','mecano','host','biker'].forEach(function(n){
+		var f=document.createElement('figure'),i=new Image();i.src='../../media/busts/'+n+'.webp';i.style.height='260px';
+		f.appendChild(i);f.appendChild(document.createTextNode(n));s.appendChild(f);
+	});
+	s=sec('portraits / effets');
+	['buche','paille','brique','coach','syndic','huissier','leloup'].forEach(function(w){cell(s,96,96,w,function(g){GFX.portrait(g,w,0,0,96,false);});});
+	['bam','crac','aie','splotch','dust','spark','damage','scan'].forEach(function(n){cell(s,120,100,n,function(g){
+		g.fillStyle='#2b1c5c';g.fillRect(0,0,120,100);GFX.fx(g,n,60,n==='damage'?60:50,0.12,n==='scan'?90:12);
+	});});
+	s=sec('fonds 360x420');
+	['cave','cave2','poubelles','chaufferie','arene','cabaret','ruelle'].forEach(function(t){cell(s,180,210,t,function(g){g.scale(.5,.5);GFX.backdrop(g,t);});});
+	s=sec('salle / cabaret / arene');
+	cell(s,360,420,'salle 6x3',function(g){Scenes.room(g,0);});
+	cell(s,360,420,'cabaret',function(g){Scenes.cabaret(g,0);});
+	cell(s,360,420,'arene',function(g){Scenes.arena(g,0);});
+	window.planchePrete=true;
+});
+})();
+</script></body></html>
