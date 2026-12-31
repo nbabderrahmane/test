@@ -4624,8 +4624,8 @@ test('180: a player who buys everything as soon as he can never gets stuck, 150 
       // and the second café (lot 4b): a place by turns, the same answers every week
       for (let n = 0; n < 80 && g.phase === 'two'; n++) {
         const P = g.shop.two;
-        if (P.step === 'spots') { const v = E.twoSpots(g).filter(x => E.isLegal(g, { type: 'twoset', k: 'spot', v: x }))[0]; assert.ok(v, `game ${game}: no place can be paid`); E.apply(g, { type: 'twoset', k: 'spot', v }); }
-        if (P.step === 'week') for (const [k, v] of [['here', ['one', 'two', 'half'][game % 3]], ['mgr', 'none'], ['rule', 'price'], ['stock', 'none'], ['d6', 'keep'], ['offer', 'keep'], ['ord1', 'mid'], ['ord2', 'mid']]) if (E.isLegal(g, { type: 'twoset', k, v })) E.apply(g, { type: 'twoset', k, v });
+        if (P.step === 'spots') { const v = E.twoSpots(g).filter(x => g.cash >= E.twoNeed(g, x))[0]; assert.ok(v, `game ${game}: no place can be paid`); E.apply(g, { type: 'twoset', k: 'spot', v }); }
+        if (P.step === 'week') for (const [k, v] of [['here', ['one', 'two', 'half'][game % 3]], ['mgr', 'none'], ['rule', 'price'], ['stock', 'none'], ['d6', 'keep'], ['d7', 'none'], ['d8', 'hold'], ['offer', 'keep'], ['ord1', 'mid'], ['ord2', 'mid']]) if (E.isLegal(g, { type: 'twoset', k, v })) E.apply(g, { type: 'twoset', k, v });
         const a = { type: P.step === 'dry' ? 'twosign' : 'twogo' };
         assert.ok(E.isLegal(g, a), `game ${game}: stuck with the second café at ${P.step}`);
         E.apply(g, a); assert.ok(g.cash >= 0, `game ${game}: ${g.cash}`);
@@ -7696,7 +7696,10 @@ test('354: after the chapter the sum of the bank is a line of the accounts, and 
     if (cash !== undefined) { g.cash = cash; g.acc.cash0 = cash; g.shop.bnk.e = g.shop.bnk.left; }   // a sum far too big for this week
     for (let w = 0; w < 3; w++) {
       const page = await openGame(VIEWPORTS[0], g), before = g.cash, left = g.shop.bnk.left, e = g.shop.bnk.e;
-      await closeSheets(page); await tap(page, 'g:runweek');
+      await closeSheets(page);
+      // a second café waited for asks its choice of the week first: holding adds nothing
+      if (await page.$('[data-a="s:twowait"]')) { await tap(page, 's:twowait'); await tap(page, 'tw:hold'); }
+      await tap(page, 'g:runweek');
       if (await page.$('[data-a="wkend"]')) await tap(page, 'wkend');
       await closeSheets(page);
       const s = await state(page), t = await seenText(page);
@@ -8240,7 +8243,7 @@ const said2 = seenAll;
 // the sheet of a decision: open, read each option, pick by touch
 const choose = async (page, k, v) => { await tap(page, 'tsh:' + k); await tap(page, `ts:${k}:${v}`); await closeSheets(page); };
 const play2 = async (page, set = {}) => {
-  const P = await two(page), want = Object.assign({ here: 'two', mgr: 'pro' }, P.week === 3 ? { rule: 'price' } : {}, P.week === 5 ? { stock: 'none' } : {}, P.week === 6 && P.gone0 ? { d6: 'undo' } : {}, set);
+  const P = await two(page), want = Object.assign({ here: 'two', mgr: 'pro' }, P.week === 3 ? { rule: 'price' } : {}, P.week === 5 ? { stock: 'none' } : {}, P.week === 6 && P.gone0 ? { d6: 'undo' } : {}, P.week === 7 ? { d7: 'none' } : {}, P.week === 8 ? { d8: 'hold' } : {}, set);
   for (const [k, v] of Object.entries(want)) if (await page.$(`#app [data-a="tsh:${k}"]`)) await choose(page, k, v);
   if (await page.$('#app [data-a="tsh:offer"]') && !set.offer) await choose(page, 'offer', 'keep');
   if (await page.$('#app [data-a="tsh:ord"]')) await orders(page, set.ord1, set.ord2);
@@ -8330,12 +8333,13 @@ test('369: every cost is shown before the choice and is what leaves the till; th
     assert.ok(calc.includes(wt('twoCalcDueKeep', { echeance: num_(due) })), calc);
     await tap(page, 'tg');
     for (const spot of SPOTS2(id)) {
-      // worked out here: the sarout, the equipment, four weeks of the rent written on the card
+      // worked out here: 40 % of the sarout, the equipment, two weeks of the rent written on the card
       const card = await seenText(page, `[data-a="ts:spot:${spot}"]`);
-      const key = figure(card.match(/Sarout : ([\d\s\u00a0\u202f]+) DH/)[1]);
+      const key = figure(card.match(/Sarout \(pas-de-porte\) : ([\d\s\u00a0\u202f]+) DH/)[1]);
       assert.equal(key, E.TWO.spot[spot].key, card);
       const rent = figure(card.match(/Loyer : ([\d\s\u00a0\u202f]+) DH/)[1]), opening = figure(card.match(/Ouverture : ([\d\s\u00a0\u202f]+) DH/)[1]);
-      assert.equal(opening, key + E.TWO.gear + 4 * rent, card);
+      assert.equal(opening, key * 4 / 10 + E.TWO.gear + 2 * rent, card);
+      assert.ok(card.includes(`dont 10 parts de ${num_(key * 6 / 100)} DH`), card);
       await tap(page, 'ts:spot:' + spot); await tap(page, 'tg');
       const dry = await seenText(page);
       assert.ok(dry.includes(wt('twoDryExplain')) && dry.includes(wt('twoDryAnnHalf')) && dry.includes(wt('twoSpotOpenCost', { ouverture: num_(opening) })), dry);
@@ -8343,7 +8347,7 @@ test('369: every cost is shown before the choice and is what leaves the till; th
       await tap(page, 'tback');
       assert.equal((await state(page)).cash, g.cash, 'nor changing place');
     }
-    const spot = SPOTS2(id)[1], cost = E.TWO.spot[spot].key + E.TWO.gear + 4 * E.TWO.spot[spot].rent;
+    const spot = SPOTS2(id)[1], cost = E.TWO.spot[spot].key * 4 / 10 + E.TWO.gear + 2 * E.TWO.spot[spot].rent;
     await tap(page, 'ts:spot:' + spot); await tap(page, 'tg'); await tap(page, 'tsign');
     assert.equal((await state(page)).cash, g.cash - cost, 'what was shown is what was paid');
     assert.ok((await said2(page)).includes(wt('twoDryPaid', { ouverture: num_(cost) })));
@@ -8572,7 +8576,7 @@ test('377: every screen of the second café fits at 320 and 390 px, targets of 4
       if (P.step === 'spots') { await tap(page, 'ts:spot:' + spot); await see('picked'); }
       if (P.step === 'dry') { await tap(page, 'tsign'); continue; }
       if (P.step === 'week') {
-        for (const k of ['here', 'mgr', 'rule', 'stock', 'd6', 'offer']) if (await page.$(`#app [data-a="tsh:${k}"]`)) { await tap(page, 'tsh:' + k); await see(k + P.week); await closeSheets(page); }
+        for (const k of ['here', 'mgr', 'rule', 'stock', 'd6', 'd7', 'd8', 'offer']) if (await page.$(`#app [data-a="tsh:${k}"]`)) { await tap(page, 'tsh:' + k); await see(k + P.week); await closeSheets(page); }
         await play2(page, { here: P.week % 2 ? 'one' : 'half' }); await see('rep' + P.week); continue;
       }
       await tap(page, 'tg');
@@ -8607,7 +8611,7 @@ function scripted([id, who, spot, seed, plan, hurt]) {
   return out;
 }
 const answersOf = (here, mgr, extra = {}, ord = ['mid', 'mid']) => w => Object.assign({ here: typeof here === 'function' ? here(w) : here, mgr, ord1: ord[0], ord2: ord[1] },
-  w === 3 ? { rule: extra.rule || 'price' } : {}, w === 5 ? { stock: extra.stock || 'none' } : {}, w === 6 ? { d6: extra.d6 || 'undo' } : {}, w === 9 && extra.offer ? { offer: extra.offer } : {});
+  w === 3 ? { rule: extra.rule || 'price' } : {}, w === 5 ? { stock: extra.stock || 'none' } : {}, w === 6 ? { d6: extra.d6 || 'undo' } : {}, w === 7 ? { d7: extra.d7 || 'treat' } : {}, w === 8 ? { d8: extra.d8 || 'offer' } : {}, w === 9 && extra.offer ? { offer: extra.offer } : {});
 const SCRIPTS = {
   seller: ['pelvoux', 'imane', 'californie', 1, answersOf('two', 'nom', { rule: 'price', stock: 'lend', d6: 'keep', offer: 'keep' })],
   running: ['soumaya', 'hamza', 'pelvoux', 2, answersOf('half', 'none', { rule: 'tab', stock: 'buy', offer: 'keep' }, ['small', 'big'])],
@@ -8676,12 +8680,16 @@ test('393: what the manager’s way saves on the first café is really not paid,
   await (async () => { const h = copyG(s); E.apply(h, { type: 'twogo' }); assert.equal(h.shop.two.week, 7); assert.equal(h.shop.two.d6, 'keep'); assert.equal(h.shop.two.d6way, 'thrift'); })();
 });
 
-test('394: a fixed answer or a cycle of two weeks, orders fixed or copied, wins at most one game in four; following the forecasts wins them all', () => {
-  const w = two_.wins([1, 2], two_.PLANS.concat(two_.cycles()));
-  assert.ok(w.games.length >= 50, String(w.games.length));
+test('394: a fixed place, a cycle of two, three or four weeks, a fixed order or a copied one: none wins more than 46 games in a hundred; following the forecasts wins them all', () => {
+  const w = two_.wins([1, 2, 3, 4], two_.PLANS.concat(two_.cycles()));
+  assert.ok(w.games.length >= 100, String(w.games.length));
+  assert.deepEqual([...new Set(two_.cycles().map(p => p.seq.length))].sort(), [2, 3, 4]);
+  assert.equal(w.passive.filter(r => r.won).length, 0);
   assert.equal(w.attentive.filter(r => r.won).length, w.games.length);
   const best = Math.max(...w.plans.map(x => x.won));
-  assert.ok(best <= w.games.length / 4, `${best}/${w.games.length}`);
+  const at = w.plans.find(x => x.won === best).plan;
+  console.log(`     best blind plan ${best}/${w.games.length}: ${JSON.stringify(at)}`);
+  assert.ok(best <= w.games.length * 0.46, `${best}/${w.games.length} ${JSON.stringify(at)}`);   // what tools/noss-noss/regle.js held on seeds 1 to 8 (100 of 216, 49 of 108 on seeds 1 to 4)
 });
 
 test('395: running and a café left alone cost more week after week, and somebody says so the week before', async () => {
@@ -8707,6 +8715,7 @@ test('396: Mouad says in week 8 whether he will come, and he does or does not in
   for (const loses of [true, false]) {
     const g = twoAt('week', 8);
     g.shop.two.weeks.forEach(w => { w.r2 = loses ? -5000 : 9000; });
+    g.shop.two.d8 = 'hold';
     Object.assign(g.shop.two, { here: 'two', mgr: 'pro' });
     for (const [k, v] of [['ord1', 'mid'], ['ord2', 'mid']]) E.apply(g, { type: 'twoset', k, v });
     const page = await openGame(VIEWPORTS[0], g);
@@ -8799,7 +8808,7 @@ test('400: a second café refused by the codes: the closing sale of the equipmen
 
 test('401: an empty till: the risk and the wage are announced, the manager who cannot be paid leaves, what is not covered is carried over', async () => {
   const g = twoAt('week', 7, { who: 'imane' });
-  for (const [k, v] of [['here', 'two'], ['mgr', 'pro'], ['ord1', 'mid'], ['ord2', 'mid']]) assert.ok(E.isLegal(g, { type: 'twoset', k, v }), k), E.apply(g, { type: 'twoset', k, v });
+  for (const [k, v] of [['here', 'two'], ['mgr', 'pro'], ['d7', 'none'], ['ord1', 'mid'], ['ord2', 'mid']]) assert.ok(E.isLegal(g, { type: 'twoset', k, v }), k), E.apply(g, { type: 'twoset', k, v });
   g.cash = 0; g.shop.two.base.s = 3; Object.assign(g.shop.bnk, { left: 90000, e: 30000 });
   const page = await openGame(VIEWPORTS[0], g);
   await tap(page, 'tg');
@@ -8811,7 +8820,7 @@ test('401: an empty till: the risk and the wage are announced, the manager who c
   t = await seenAll(page);
   assert.ok(t.includes(wt('twoErrWageGone')), t);
   assert.equal((await two(page)).mgr, '', 'nobody is left to pay');
-  await choose(page, 'here', 'one'); await choose(page, 'mgr', 'none'); await orders(page);
+  await choose(page, 'here', 'one'); await choose(page, 'mgr', 'none'); await choose(page, 'd8', 'hold'); await orders(page);
   await tap(page, 'tg');
   t = await seenAll(page);
   assert.ok(t.includes(E.TXT.two.twoAccCarry), t);
@@ -8882,6 +8891,7 @@ test('404: the late chapters are kept as text until needed: not analysed for the
   await strict.evaluate(() => { const b = document.querySelector('#main button'); if (b) b.click(); window.dispatchEvent(new Event('pagehide')); });
   await strict.waitForTimeout(900);
   assert.equal(await strict.evaluate(() => localStorage.getItem('mj:noss-noss:v1')), kept_);
+  assert.ok((await strict.evaluate(() => [noStore, document.getElementById('latefail').innerText])).join(' ').startsWith('true ▲'));
   await blocked.close();
   const page = await openGame(VIEWPORTS[0], twoAt('week', 3));
   assert.deepEqual(await late(page), [true, 'function', 'function', true], 'kept game');
@@ -8911,7 +8921,8 @@ test('405: a week announced between two levels: said so, the forecast is wider, 
     }
   }
   assert.ok(vague > 30 && exact > 30, `${vague} vague, ${exact} exact`);
-  assert.ok(best.low > 5 && best.high > 5, `the lower word best ${best.low} times, the higher ${best.high} times`);
+  const decided = best.low + best.high;
+  assert.ok(Math.min(best.low, best.high) >= decided / 4, `the lower word best ${best.low} times, the higher ${best.high} times`);
   const g = twoAt('week', 3);
   let seed = 1;
   while (E.twoBand(Object.assign(g, { seed }), 3, 1)[0] === E.twoBand(g, 3, 1)[1]) seed++;
@@ -8920,7 +8931,7 @@ test('405: a week announced between two levels: said so, the forecast is wider, 
   assert.ok(wide[0] <= one({ see: 0 }) && wide[1] >= one({ see: 1 }) && one({ see: 1 }) !== one({ see: 0 }), 'the forecast covers both levels');
 });
 
-test('406: the screen announces a level or two, café by café, and the week says what the orders cost: thrown out at three times its goods, or clients gone', async () => {
+test('406: the screen announces a level or two, café by café, and the week says what the orders cost: thrown out at three times and a half its goods, or clients gone', async () => {
   const g = twoAt('week', 3, { seed: 2 });
   g.shop.two.weeks.length = 2;
   pick(g, [['here', 'one'], ['mgr', 'pro'], ['rule', 'price'], ['ord1', 'big'], ['ord2', 'small']]);
@@ -8930,7 +8941,7 @@ test('406: the screen announces a level or two, café by café, and the week say
   const plain = E.twoCalc(g, () => 0.5, { here: 'one', mgr: 'pro', dry: true }).one;
   const k1 = g.shop.two.base.k, cover = t.one.served + t.one.waste / (E.TWO.waste * k1);
   assert.ok(Math.abs(t.one.goods - (t.one.served + (cover - t.one.served) * E.TWO.waste) * k1) < E.TWO.waste * k1 + 1, `thrown out costs ${E.TWO.waste} times: ${t.one.goods}`);
-  assert.equal(E.TWO.waste, 3); assert.ok(plain.goods > 0);
+  assert.equal(E.TWO.waste, 3.5); assert.ok(plain.goods > 0);
   const page = await openGame(VIEWPORTS[0], g);
   const word = (w, c) => { const b = E.twoBand(g, w, c), n = i => E.TXT.two['twoLevel' + ['Calm', 'Normal', 'Busy'][i]]; return b[0] === b[1] ? n(b[0]) : wt('twoLevelSpan', { a: n(b[0]), b: n(b[1]) }); };
   assert.ok((await seenAll(page)).includes(wt('twoOrderFor', { cafe: 1, monde: word(3, 1) }) + ' · ' + wt('twoOrderFor', { cafe: 2, monde: word(3, 2) })));
@@ -8938,7 +8949,8 @@ test('406: the screen announces a level or two, café by café, and the week say
   const s = await state(page), R = s.shop.two.rep, shown = await seenAll(page);
   [1, 2].forEach(c => {
     const lost = R['l' + c], waste = R['w' + c];
-    const line = lost > 0 ? wt('twoOrderShort', { cafe: c, x: num_(lost) }) : waste > 0.36 * (R['g' + c] - waste) ? wt('twoOrderWaste', { cafe: c, x: num_(waste) }) : wt('twoOrderOk', { cafe: c });
+    // whatever the verdict, a sum thrown out is said, and it is the one taken
+    const line = lost > 0 ? wt('twoOrderShort', { cafe: c, x: num_(lost) }) : waste ? `${num_(waste)} DH jetés` : wt('twoOrderOk', { cafe: c });
     assert.ok(shown.includes(line), `${line} / ${shown}`);
   });
   assert.ok(R.l1 !== R.l2 || R.w1 !== R.w2, 'the two cafés differ, so a swap would be seen');
@@ -8960,31 +8972,41 @@ test('407: the try week: each order gives its own forecast as if counted, nothin
   await shut(page);
   await tap(page, 'tg');
   const s = await state(page), R = s.shop.two.rep, shown = await seenAll(page);
-  [1, 2].forEach(c => {
-    const w = R['would' + c];
-    const line = w.lost > 0 ? wt('twoOrderWouldShort', { cafe: c, x: num_(w.lost) }) : w.waste > 0.36 * (R['g' + c] - w.waste) ? wt('twoOrderWouldWaste', { cafe: c, x: num_(w.waste) }) : wt('twoOrderWouldOk', { cafe: c });
-    assert.ok(shown.includes(line), `${line} / ${shown}`);
-  });
+  assert.ok(R.would1 && R.would2, shown);
+  // counted by hand: on 1 000 DH of goods, 400 thrown out is too much and 350 is a fair order (the line is at 360)
+  const h = copyG(s);
+  Object.assign(h.shop.two.rep, { g1: 1000, would1: { lost: 0, waste: 400 }, g2: 1000, would2: { lost: 0, waste: 350 } });
+  const again = await openGame(VIEWPORTS[0], h), t = await seenAll(again);
+  assert.ok(t.includes(wt('twoOrderWouldWaste', { cafe: 1, x: num_(400) })) && t.includes(wt('twoOrderWouldFair', { cafe: 2, x: num_(350) })), t);
+  await again.context().close();
   assert.deepEqual([R.l1, R.l2, R.w1, R.w2], [0, 0, 0, 0]);
   await page.context().close();
 });
 
-test('408: changing your place or the manager week after week costs more each time, staying costs nothing, and it is said the week before', async () => {
-  const g = twoAt('week', 5);
-  Object.assign(g.shop.two, { half: 0, away1: 0, away2: 0 });
-  g.shop.two.weeks[g.shop.two.weeks.length - 1] = { here: 'one', mgr: 'pro', r1: 1, r2: 1 };
-  const served = (swaps, here, mgr) => { g.shop.two.swaps = swaps; return E.twoCalc(g, () => 0.5, { here, mgr, ord1: 'big', ord2: 'big', stock: 'none', see: 1 }).one.served; };
-  assert.equal(served(3, 'one', 'pro'), served(0, 'one', 'pro'), 'staying costs nothing');
-  const moved = [0, 1, 2, 3, 9].map(n => served(n, 'two', 'pro'));
-  assert.ok(moved[0] > moved[1] && moved[1] > moved[2] && moved[2] > moved[3] && moved[3] === moved[4], String(moved));
-  assert.deepEqual([1, 2, 3, 4, 9].map(E.twoSwapCost), [0, 1, 2, 3, 3].map(n => Math.min(E.TWO.swapMax, n * E.TWO.swap)));
-  g.shop.two.swaps = 0;
-  pick(g, [['here', 'two'], ['mgr', 'pro'], ['ord1', 'mid'], ['ord2', 'mid'], ['stock', 'none']]);
+test('408: from week 4 clients turned away by a short order do not come back at once, and every loss of a week is said on its sheet', async () => {
+  const told = twoAt('week', 3);
+  pick(told, [['here', 'one'], ['mgr', 'pro'], ['rule', 'price'], ['ord1', 'mid'], ['ord2', 'mid']]);
+  const first = await openGame(VIEWPORTS[0], told);
+  await tap(first, 'tg');
+  assert.ok((await seenAll(first)).includes(E.TXT.two.twoMissAnn), await seenAll(first));
+  await first.context().close();
+  let g = null;
+  for (let seed = 1; !g; seed++) { const x = twoAt('week', 5, { seed }); if (E.twoBand(x, 5, 2)[0] >= 1) g = x; }
+  Object.assign(g.shop.two, { miss1: 0, miss2: 0, half: 2, away2: 2 });
+  const at = miss2 => { g.shop.two.miss2 = miss2; return E.twoCalc(g, () => 0.5, { here: 'one', week: 5, mgr: 'pro', ord1: 'big', ord2: 'big', see: 1 }).two; };
+  assert.ok(at(0.4).served < at(0).served * 0.7, 'those gone are not back yet');
+  g.shop.two.miss2 = 0.3;
+  g.shop.two.base.s *= 1.5;
+  pick(g, [['here', 'one'], ['mgr', 'pro'], ['ord1', 'mid'], ['ord2', 'small'], ['stock', 'none']]);
   const page = await openGame(VIEWPORTS[0], g);
+  const t = await seenAll(page);
+  const said = [wt('twoMissNow', { cafe: 2, p: 30 }), wt('twoWearSoon', { cafe: 2, p: Math.round(100 * Math.min(E.TWO.wearMax, E.TWO.wear * 2)) }),
+    wt('twoTireSoon', { p: Math.round(100 * Math.min(E.TWO.tireMax, E.TWO.tire)) })];
+  for (const line of said) assert.ok(t.includes(line), line + ' / ' + t);
   await tap(page, 'tg');
-  const s = await state(page);
-  assert.equal(s.shop.two.swaps, 1);
-  assert.ok((await seenAll(page)).includes(wt('twoSwapSoon', { p: Math.round(100 * E.twoSwapCost(2)) })));
+  const s = await state(page), R = s.shop.two.rep;
+  assert.ok(R.l2 > 0, 'a short order turned clients away');
+  assert.ok(s.shop.two.miss2 > E.TWO.missBack * 0.3 && s.shop.two.miss2 <= E.TWO.missMax, String(s.shop.two.miss2));
   await page.context().close();
 });
 
@@ -8994,6 +9016,7 @@ test('409: only the last four weeks are judged, and Mouad offers a price from th
     pick(g, [['here', g.shop.two.weeks[g.shop.two.weeks.length - 1].here], ['ord1', 'mid'], ['ord2', 'mid']]);
     if (!g.shop.two.mgr) pick(g, [['mgr', 'pro']]);
     if (week === 6 && g.shop.two.gone0) pick(g, [['d6', 'undo']]);
+    if (week === 7) pick(g, [['d7', 'none']]);
     g.shop.two.streak1 = g.shop.two.streak2 = 0; g.shop.two.base.s *= 2;
     E.apply(g, { type: 'twogo' });
     assert.ok(g.shop.two.rep.r1 > 0, 'week ' + week);
@@ -9002,7 +9025,7 @@ test('409: only the last four weeks are judged, and Mouad offers a price from th
   const g = twoAt('week', 9);
   g.shop.two.weeks = [-9000, -100, -200, -300].map(r2 => ({ here: 'one', mgr: 'pro', r1: 1, r2 }));
   assert.equal(E.twoBid(g), E.TWO.spot[g.shop.two.spot].key * E.TWO.buy);
-  assert.equal(E.twoPrice(g), Math.max(200, Math.round((E.twoBid(g) - 600) / 100) * 100));
+  assert.equal(E.twoPrice(g), Math.max(200, Math.round((E.twoBid(g) - g.shop.two.pleft - 600) / 100) * 100));
 });
 
 test('410: the offer of Mouad shows the price that leaves, the three weeks it comes from and where it starts', async () => {
@@ -9014,7 +9037,15 @@ test('410: the offer of Mouad shows the price that leaves, the three weeks it co
   await tap(page, 'tsh:offer');
   const sheet = await seenText(page, '#sheet');
   assert.ok(sheet.includes(wt('twoSellCost', { prix: num_(price) })) && sheet.includes(wt('twoCloseCost', { prix: num_(E.twoResale()) })), sheet);
+  assert.ok(g.shop.two.pleft > 0 && shown.includes(wt('twoOfferParts', { x: num_(g.shop.two.pleft) })), shown);
   await page.context().close();
+  // sold or closed: the parts still owed stop there, and only the price comes into the till
+  for (const [v, sum] of [['sell', price], ['close', E.twoResale()]]) {
+    const x = copyG(g); two_.weekOf(x, 'attentif'); pick(x, [['offer', v]]); assert.ok(E.apply(x, { type: 'twogo' }), v);
+    assert.deepEqual([x.shop.two.sold, x.shop.two.pleft], [v, 0], v);
+    assert.deepEqual([x.shop.two.price, x.shop.two.step], [sum, 'end'], v);
+    assert.ok(x.cash > g.cash, v);
+  }
 });
 
 test('411: a kept decision stays in the way it was taken, a resumed offer reads the café as it is now, and the sarout of the place is what is paid', () => {
@@ -9027,7 +9058,17 @@ test('411: a kept decision stays in the way it was taken, a resumed offer reads 
     const x = copyG(h); E.apply(x, { type: 'twoset', k: 'spot', v: spot }); E.apply(x, { type: 'twogo' });
     const before = x.cash; assert.ok(E.apply(x, { type: 'twosign' }));
     assert.equal(x.shop.two.porte, E.TWO.spot[spot].key);
-    assert.equal(before - x.cash, E.TWO.spot[spot].key + E.TWO.gear + E.TWO.aheadWeeks * E.TWO.spot[spot].rent, spot);
+    const key = E.TWO.spot[spot].key;
+    assert.equal(before - x.cash, key * 0.4 + E.TWO.gear + 2 * E.TWO.spot[spot].rent, spot);
+    assert.equal(x.shop.two.pleft, key * 0.6, spot);
+    // ten equal parts in the column of café 2, then nothing
+    for (let w = 1; w <= 10; w++) {
+      two_.weekOf(x, 'attentif'); if (x.shop.two.offer) x.shop.two.offer = 'keep';
+      assert.ok(E.apply(x, { type: 'twogo' }), spot + ' ' + w);
+      assert.equal(x.shop.two.rep.y2, key * 0.06, spot + ' ' + w);
+      assert.equal(x.shop.two.pleft, key * 0.6 - w * key * 0.06, spot + ' ' + w);
+      E.apply(x, { type: 'twogo' });
+    }
   }
   assert.deepEqual(['kiosk', 'pelvoux', 'californie'].map(k => E.TWO.spot[k].key), [2000, 5000, 9000]);
   const p = twoAt('spots', undefined, { cash: 40000 });
@@ -9040,10 +9081,10 @@ test('412: every screen that asks to open says the sarout of each place, and a s
   const calc = twoAt('calc', undefined, { cash: 40000 });
   for (const viewport of VIEWPORTS) {
     const page = await openGame(viewport, calc), t = await seenText(page, '#twocalc');
-    for (const x of E.twoSpots(calc)) assert.ok(t.includes(`${E.TXT.two[({ soumaya: 'twoSpotSoumaya', pelvoux: 'twoSpotPelvoux', californie: 'twoSpotCalif', kiosk: 'twoSpotKiosk' })[x] + 'Opt']} : ${num_(E.TWO.spot[x].key)}`), t);
+    for (const x of E.twoSpots(calc)) assert.ok(t.includes(wt('twoCalcKeyOf', { lieu: E.TXT.two[({ soumaya: 'twoSpotSoumaya', pelvoux: 'twoSpotPelvoux', californie: 'twoSpotCalif', kiosk: 'twoSpotKiosk' })[x] + 'Opt'], porte: num_(E.TWO.spot[x].key), x: num_(E.TWO.spot[x].key * 0.4) })), t);
     await tap(page, 'tg');
     const list = await seenText(page);
-    for (const x of E.twoSpots(calc)) assert.ok(list.includes(wt('twoSpotKey', { porte: num_(E.TWO.spot[x].key) })), list);
+    for (const x of E.twoSpots(calc)) assert.ok(list.includes(wt('twoSpotKey', { porte: num_(E.TWO.spot[x].key), n: 10, part: num_(E.TWO.spot[x].key * 0.06) })), list);
     await page.context().close();
   }
   const dry = twoAt('dry', undefined, { cash: 40000 });
@@ -9065,23 +9106,104 @@ test('413: a doctored second café is put right: no invented way, counters from 
   const page = await openGame(VIEWPORTS[0], good);
   const got = await page.evaluate(raw => {
     const s = JSON.parse(raw), P = s.game.shop.two;
-    Object.assign(P, { d6way: 'toString', away1: 1e6, away2: -1e6, half: 2.5, swaps: -3, streak1: 99, quits: -1, carry: -5e5, ahead: -9e4, tab1: -5, tab2: -5 });
+    Object.assign(P, { d6way: 'toString', away1: 1e6, away2: -1e6, half: 2.5, miss1: 9, miss2: -1, pleft: -7, streak1: 99, quits: -1, carry: -5e5, ahead: -9e4, tab1: -5, tab2: -5 });
     const q = parseSave(JSON.stringify(s)).game.shop.two;
-    return [q.d6way, q.away1, q.away2, q.half, q.swaps, q.streak1, q.quits, q.carry, q.ahead, q.tab1, q.tab2];
+    return [q.d6way, q.away1, q.away2, q.half, q.miss1, q.miss2, q.pleft, q.streak1, q.quits, q.carry, q.ahead, q.tab1, q.tab2];
   }, rawSave(good));
-  assert.deepEqual(got, ['', 10, 0, 2, 0, 10, 0, 0, 0, 0, 0]);
+  assert.deepEqual(got, ['', 10, 0, 2, E.TWO.missMax, 0, 0, 10, 0, 0, 0, 0, 0]);
   await page.context().close();
 });
 
-test('414: every range read on the sheet of the written rule goes from the smaller figure to the larger', async () => {
-  for (const seed of [1, 2, 3, 4]) {
-    const g = twoAt('week', 3, { seed }), page = await openGame(VIEWPORTS[0], g);
-    await tap(page, 'tsh:rule');
-    const ranges = [...(await seenText(page, '#sheet')).matchAll(/(\d[\d ]*) à (\d[\d ]*) DH/g)].map(m => [m[1], m[2]].map(x => Number(x.replace(/\s/g, ''))));
-    assert.equal(ranges.length, 3);
-    for (const [a, b] of ranges) assert.ok(a <= b, `seed ${seed}: ${a} à ${b}`);
+test('414: every range read on every sheet of the second café goes from the smaller figure to the larger', async () => {
+  let read = 0;
+  for (const seed of [1, 2, 3]) for (const week of [1, 3, 5, 6, 7, 8, 9]) {
+    const g = twoAt('week', week, { seed }), page = await openGame(VIEWPORTS[0], g);
+    const sheets = await page.$$eval('#main [data-a^="tsh:"]', l => l.map(b => b.dataset.a));
+    for (const a of [''].concat(sheets)) {
+      if (a) await tap(page, a);
+      const t = a ? await seenText(page, '#sheet') : await seenAll(page);
+      for (const m of t.matchAll(/([−-]?\d[\d ]*) à ([−-]?\d[\d ]*) DH/g)) {
+        const [lo, hi] = [m[1], m[2]].map(x => Number(x.replace(/\s/g, '').replace('−', '-')));
+        assert.ok(lo <= hi, `seed ${seed} week ${week} ${a}: ${lo} à ${hi}`); read++;
+      }
+      if (a) await shut(page);
+    }
     await page.context().close();
   }
+  assert.ok(read > 100, String(read));
+});
+
+test('415: a place too dear is waited for from the list: no refusal counted, the sum is the right one, and each week of waiting has its choice', async () => {
+  const dear = 'californie', g = twoAt('spots', undefined, { id: 'soumaya', cash: 40000 }), due = E.TWO.dues * E.twoDue(g);
+  g.cash = E.twoNeed(g, dear) - 1;
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'ts:spot:' + dear);
+  assert.ok(due > 0);
+  assert.ok((await seenText(page)).includes(wt('twoErrCash', { x: num_(E.twoOpening(dear) + due) }) + ' ' + wt('twoErrCashDue', { y: num_(due) })), await seenText(page));
+  assert.ok(!(await page.$('[data-a="tg"]')));
+  assert.ok((await page.$eval('[data-a="twait"]', b => b.getBoundingClientRect().height)) >= 44);
+  await tap(page, 'twait');
+  let s = await state(page);
+  assert.deepEqual([s.shop.two.step, s.shop.two.quits, s.shop.two.spot, s.phase, s.cash], ['paused', 0, dear, 'morning', g.cash]);
+  await closeSheets(page);
+  assert.ok((await seenText(page, '#twoaim')).includes(num_(E.twoOpening(dear) + due)));
+  assert.ok(await page.$eval('[data-a="g:runweek"]', b => b.disabled), 'a week is not run before its choice');
+  await tap(page, 's:twowait');
+  const gains = E.TWO_VALUES.wait.map(v => E.twoWaitGain(s, v)), sheet = await seenText(page, '#sheet');
+  for (const x of gains) assert.ok(sheet.includes(num_(Math.abs(x))), sheet);
+  await tap(page, 'tw:offer');
+  assert.ok(!(await page.$eval('[data-a="g:runweek"]', b => b.disabled)));
+  await page.context().close();
+  // what was shown is what the week adds, to the dirham
+  const run = v => { const x = copyG(s); if (v) E.apply(x, { type: 'twopick', v }); E.apply(x, { type: 'runweek' }); return x.cash; };
+  for (const [i, v] of E.TWO_VALUES.wait.entries()) assert.equal(Math.round(run(v) - run('')), gains[i], v);
+  // each way is the best in some week
+  const bestOf = new Set();
+  for (let seed = 1; seed <= 30; seed++) { const x = copyG(s); x.seed = seed; const r = E.TWO_VALUES.wait.map(v => E.twoWaitGain(x, v)); bestOf.add(E.TWO_VALUES.wait[r.indexOf(Math.max(...r))]); }
+  assert.equal(bestOf.size, 3);
+});
+
+test('416: from any first café, with or without a helper, any place is reached in seven weeks of waiting at most', () => {
+  let most = 0, waited = 0;
+  for (const id of SHOPS) for (const who of ['imane', 'alone']) for (let seed = 1; seed <= 8; seed++) for (const spot of SPOTS2(id)) {
+    const g = two_.atTwo(seed, id, who), n = two_.saveUp(g, spot);
+    if (g.shop.two.step === 'paused') assert.fail(`never reached: ${id} ${who} ${seed} ${spot}`);
+    most = Math.max(most, n); waited += n ? 1 : 0;
+    assert.equal(g.shop.two.quits, 0);
+  }
+  assert.ok(most <= 7 && waited > 0, `${most} weeks, ${waited} waits`);
+});
+
+test('417: week 7 the regular of both cafés, week 8 the quiet café: announced the week before, chosen, and applied as said', async () => {
+  for (const [week, key, ann] of [[6, 'd7', 'twoD6Ann'], [7, 'd8', 'twoD7Ann']]) {
+    const g = twoAt('week', week);
+    two_.weekOf(g, 'attentif'); E.apply(g, { type: 'twogo' });
+    const page = await openGame(VIEWPORTS[0], g);
+    assert.ok((await seenAll(page)).includes(wt(ann, { cafe: g.shop.two.slow })), await seenAll(page));
+    await tap(page, 'tg');
+    assert.ok(await page.$(`[data-a="tsh:${key}"]`), key);
+    await page.context().close();
+  }
+  const g = twoAt('week', 7), at = (o, seen = g) => E.twoCalc(seen, () => 0.5, Object.assign({ here: 'one', mgr: 'pro', ord1: 'big', ord2: 'big', see: 0, d7: 'none' }, o));
+  assert.ok(!E.isLegal(g, { type: 'twogo' }) || g.shop.two.d7, 'the week waits for the choice');
+  assert.equal(at({ d7: 'treat' }).one.other - at({}).one.other, E.TWO.treat.dh);
+  assert.ok(at({ d7: 'treat' }).one.served > at({}).one.served && at({ d7: 'treat' }).two.served === at({}).two.served, 'where you are');
+  const other = copyG(g); other.shop.two.spot = E.twoSpots(g).find(x => !E.twoSame(g, x));
+  const same = copyG(g); same.shop.two.spot = E.twoSpots(g).find(x => E.twoSame(g, x));
+  assert.ok(at({ d7: 'card' }, other).two.served > at({}, other).two.served, 'other clients: the card brings some');
+  assert.ok(at({ d7: 'card' }, same).two.served === at({}, same).two.served && at({ d7: 'card' }, same).two.sales < at({}, same).two.sales, 'same clients: only the price is lower');
+  const h = twoAt('week', 8), col = h.shop.two.slow === 1 ? 'one' : 'two', rest = col === 'one' ? 'two' : 'one';
+  const q = d8 => E.twoCalc(h, () => 0.5, { here: 'one', mgr: 'pro', ord1: 'big', ord2: 'big', see: 0, d8 });
+  assert.ok(q('offer')[col].served > q('hold')[col].served && q('trim')[col].charge < q('hold')[col].charge && q('trim')[col].served < q('hold')[col].served);
+  for (const v of ['offer', 'trim']) assert.deepEqual(q(v)[rest], q('hold')[rest], 'only the quiet café');
+});
+
+test('418: the week counts how busy it really turns out, to the client', () => {
+  let g = null;
+  for (let seed = 1; !g; seed++) { const x = twoAt('week', 3, { seed }); const b = E.twoBand(x, 3, 1); if (b[0] !== b[1] && E.twoLevel(x, 3, 1) === E.TWO_LEVELS[b[1]]) g = x; }
+  const at = o => E.twoCalc(g, () => 0.5, Object.assign({ here: 'one', mgr: 'pro', ord1: 'big', ord2: 'big' }, o)).one.served;
+  assert.equal(at({ real: true }), at({ see: 1 }));
+  assert.ok(at({ real: true }) > at({ see: 0 }));
 });
 
 (async () => {

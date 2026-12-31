@@ -24,7 +24,7 @@ function atTwo(seed, id, who = 'imane', { offer = 'small', cash } = {}) {
 const mid = r => (r[0] + r[1]) / 2;
 // every way to answer a week, as the sheets offer it
 function answers(g) {
-  const P = g.shop.two, extra = P.week === 3 ? 'rule' : P.week === 5 ? 'stock' : P.week === 6 && P.gone0 ? 'd6' : '';
+  const P = g.shop.two, extra = P.week === 3 ? 'rule' : P.week === 5 ? 'stock' : P.week === 6 && P.gone0 ? 'd6' : P.week === 7 ? 'd7' : P.week === 8 ? 'd8' : '';
   const out = [];
   for (const here of E2.TWO_VALUES.here) for (const mgr of E2.TWO_VALUES.mgr) {
     if (!can(g, { type: 'twoset', k: 'mgr', v: mgr })) continue;
@@ -56,11 +56,12 @@ function bestOrders(g) {
 }
 // what the forecasts promise for an answer: the two columns, and a café in the red counts for more
 function score(g, a) {
-  const P = g.shop.two, w = P.week >= 7 ? 40 : P.week === 6 ? 3 : 0.5;   // the goal is judged from week 7 on
+  const P = g.shop.two, w = P.week >= 7 ? 100 : P.week === 6 ? 3 : 0.5;   // the goal is judged from week 7 on
   // a rule or a decision kept goes on: it is read on an ordinary week to come too
   const weeks = a.rule ? [4, 7] : a.d6 ? [P.week, 7] : [P.week];
   return weeks.reduce((total, week) => {
-    const t = copy(g); apply_(t, a); t.shop.two.week = week;
+    // a week to come is read as an ordinary one: its announcement is not on screen yet
+    const t = copy(g); apply_(t, a); t.shop.two.week = week; t.shop.two.blind = week !== P.week;
     // what a limited credit holds back one week comes back the next: a player knows it
     if ((a.rule || P.rule) === 'tab') { const s = E2.twoRange(t).sales; t.shop.two.tab2 = Math.round(E2.TWO.tab * mid(s)); }
     const r = E2.twoRange(t);
@@ -72,9 +73,10 @@ function ahead(g, a) {
   const t = copy(g); apply_(t, a);
   const P = t.shop.two;
   P.away1 = a.here === 'two' ? P.away1 + 1 : 0; P.away2 = a.here === 'one' ? P.away2 + 1 : 0; P.half = a.here === 'half' ? P.half + 1 : 0;
-  P.week = Math.min(10, P.week + 1);
-  // staying as you are costs no change the week after
-  P.weeks = P.weeks.concat({ here: a.here, mgr: a.mgr, r1: 0, r2: 0 }); P.swaps = E2.twoSwaps(g.shop.two, a);
+  P.week = Math.min(10, P.week + 1); P.blind = true;
+  // clients turned away by a short order do not come back at once
+  const now = E2.twoCalc(g, () => 0.5, Object.assign({}, P, a));
+  [1, 2].forEach(c => { const x = c === 1 ? now.one : now.two, gone = x.lost / Math.max(1, x.lost + x.served); P['miss' + c] = P.week > 4 ? Math.min(E2.TWO.missMax, E2.TWO.missShare * gone + E2.TWO.missBack * P['miss' + c]) : 0; });
   return Math.max(...E2.TWO_VALUES.here.flatMap(here => [...new Set([a.mgr, 'none'])].map(mgr => ({ here, mgr }))).map(({ here, mgr }) => {
     const u = copy(t); u.shop.two.here = here; u.shop.two.mgr = mgr; bestOrders(u);
     const r = E2.twoRange(u);
@@ -90,15 +92,17 @@ function weekOf(g, mode, plan) {
     for (let a of answers(g)) {
       // each answer is read with the orders its forecasts favour
       if (P.week >= 3) { const t = copy(g); apply_(t, a); bestOrders(t); a = Object.assign({ ord1: t.shop.two.ord1, ord2: t.shop.two.ord2 }, a); }
-      const v = score(g, a) + (P.week >= 6 && P.week < 10 ? 0.7 * ahead(g, a) : 0); if (!best || v > best.v) best = { a, v };
+      const v = score(g, a) + (P.week >= 3 && P.week < 10 ? 0.7 * ahead(g, a) : 0); if (!best || v > best.v) best = { a, v };
     }
     apply_(g, best.a);
   } else {
-    // a cycle of two weeks: `plan.then` answers the even weeks
-    const want = mode === 'passif' ? { here: 'one', mgr: 'none', rule: 'price', stock: 'none', d6: 'keep' } : plan.then && P.week % 2 === 0 ? Object.assign({}, plan, plan.then) : plan;
+    // a cycle: `plan.seq` answers the weeks in turn
+    const want = mode === 'passif' ? { here: 'one', mgr: 'none', rule: 'price', stock: 'none', d6: 'keep', d7: 'none', d8: 'hold' } : plan.seq ? Object.assign({}, plan, plan.seq[(P.week - 1) % plan.seq.length]) : plan;
     if (mode === 'passif') order(g, 'mid'); else for (const c of [1, 2]) { const how = want['ord' + c] || 'mid'; set(g, 'ord' + c, /^copy/.test(how) ? copied(g, c, how) : how); }
-    for (const k of ['here', 'mgr', 'rule', 'stock', 'd6']) if (want[k] && !set(g, k, want[k]) && k === 'mgr') set(g, 'mgr', 'none');
+    for (const k of ['here', 'mgr', 'rule', 'stock', 'd6', 'd7', 'd8']) if (want[k] && !set(g, k, want[k]) && k === 'mgr') set(g, 'mgr', 'none');
     if (P.week === 5 && !P.stock) set(g, 'stock', 'none');
+    if (P.week === 7 && !P.d7) set(g, 'd7', 'treat');
+    if (P.week === 8 && !P.d8) set(g, 'd8', 'offer');
   }
   if (E2.twoOfferOpen(g)) set(g, 'offer', 'keep');
 }
@@ -106,21 +110,30 @@ function weekOf(g, mode, plan) {
 function pickSpot(g) {
   let best = null;
   for (const v of E2.twoSpots(g)) {
-    if (!can(g, { type: 'twoset', k: 'spot', v })) continue;
+    if (g.cash < E2.twoNeed(g, v)) continue;
     const t = copy(g); set(t, 'spot', v); go(t);
     const d = E2.twoDry(t), w = mid(d.one) + mid(d.two);
     if (!best || w > best.w) best = { v, w };
   }
   return best && best.v;
 }
-// somebody who wants a dearer place than the till allows leaves the offer and lives ordinary weeks first
-function saveUp(g, spot) {
-  g.shop.two.step = 'paused'; g.phase = 'morning';
-  for (let n = 0; n < 60 && g.phase !== 'two'; n++) {
-    if (g.cash >= E2.twoNeed(g, spot) && can(g, { type: 'tworesume' })) E2.apply(g, { type: 'tworesume' });
-    else if (g.phase === 'morning') E2.apply(g, { type: 'runweek' });
-    else E2.apply(g, { type: 'continue' });
+// the weeks of waiting: an ordinary week each, with the way of running it that adds most (or `plain`: nothing added)
+function waitWeeks(g, plain) {
+  let weeks = 0;
+  for (let n = 0; n < 200 && g.phase !== 'two' && g.shop.two.step === 'paused'; n++) {
+    if (can(g, { type: 'tworesume' })) E2.apply(g, { type: 'tworesume' });
+    else if (g.phase === 'morning') {
+      const best = E2.TWO_VALUES.wait.slice().sort((x, y) => E2.twoWaitGain(g, y) - E2.twoWaitGain(g, x))[0];
+      E2.apply(g, { type: 'twopick', v: plain ? 'hold' : best }); E2.apply(g, { type: 'runweek' }); weeks++;
+    } else E2.apply(g, { type: 'continue' });
   }
+  return weeks;
+}
+// a place the till does not allow yet: aimed at on the list, waited for with its button
+function saveUp(g, spot, plain) {
+  for (let n = 0; n < 6 && g.shop.two.step !== 'spots' && g.phase === 'two'; n++) go(g);
+  if (g.shop.two.step === 'spots') { set(g, 'spot', spot || E2.twoSpots(g).sort((x, y) => E2.twoNeed(g, x) - E2.twoNeed(g, y))[0]); E2.apply(g, { type: 'twowait' }); }
+  return waitWeeks(g, plain);
 }
 function openReal(g, spot) {
   for (let n = 0; n < 4; n++) {
@@ -134,7 +147,7 @@ function openTwo(g, spot) {
   for (let n = 0; n < 6 && g.shop.two.step !== 'spots' && g.phase === 'two'; n++) go(g);
   if (g.shop.two.step !== 'spots') return false;
   const s = spot || pickSpot(g);
-  if (!s || !set(g, 'spot', s)) return false;
+  if (!s || g.cash < E2.twoNeed(g, s) || !set(g, 'spot', s)) return false;
   go(g);
   return !!E2.apply(g, { type: 'twosign' }) && g.shop.two.signed;
 }
@@ -155,15 +168,21 @@ function one(seed, id, who, spot, mode, plan, opts) {
   if (!openReal(g, spot)) return null;
   return result(playTwo(g, mode, plan));
 }
-// cycles of two weeks, and orders fixed or copied from the announcement
-const HOW = ['small', 'mid', 'big', 'copy', 'copyhi'];
-function cycles({ rules = ['price', 'tab'], stocks = ['lend', 'buy'], d6s = ['undo'], hows = HOW } = {}) {
+// cycles of two, three and four weeks (place and manager), with a fixed order or the announcement copied
+const HOW = ['small', 'mid', 'big'];
+const PATTERNS = ['AB', 'AABB', 'ABBA', 'AAB', 'ABB', 'AAAB', 'ABBB', 'ABC'];
+function cycles({ rules = ['price', 'tab'], hows = HOW, patterns = PATTERNS } = {}) {
   const pairs = [], out = [];
   for (const here of E2.TWO_VALUES.here) for (const mgr of E2.TWO_VALUES.mgr) pairs.push({ here, mgr });
-  for (const a of pairs) for (const b of pairs) for (const rule of rules) for (const stock of stocks) for (const d6 of d6s) for (const h of hows) out.push(Object.assign({ rule, stock, d6, ord1: h, ord2: h, then: b }, a));
+  let i = 0;
+  for (const pattern of patterns) pairs.forEach((a, x) => pairs.forEach((b, y) => {
+    if (x === y) return;
+    const c = pairs[(x + y) % pairs.length];
+    for (const h of hows) { i++; out.push({ pattern, seq: pattern.split('').map(l => ({ A: a, B: b, C: c })[l]), rule: rules[i % rules.length], stock: i % 2 ? 'lend' : 'buy', d6: 'undo', d7: i % 3 ? 'treat' : 'card', d8: i % 5 ? 'offer' : 'hold', ord1: h, ord2: h }); }
+  }));
   return out;
 }
-module.exports = { cycles, bandOf, bestOrders, atTwo, openReal, saveUp, order, openTwo, playTwo, weekOf, pickSpot, answers, result, one, PLANS };
+module.exports = { waitWeeks, cycles, bandOf, bestOrders, atTwo, openReal, saveUp, order, openTwo, playTwo, weekOf, pickSpot, answers, result, one, PLANS };
 
 // how often each fixed plan and the attentive player reach the goal, over games of every first café, helper and place
 function wins(seeds, plans) {

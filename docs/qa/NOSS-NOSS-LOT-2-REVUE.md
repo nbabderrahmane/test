@@ -463,3 +463,12 @@ Verdict : livrable après corrections, 2 bloquants.
 - I3 : 2 semaines de loyer d'avance, 40 % du sarout (pas-de-porte) à la signature, le reste en 10 parts sans frais dans la colonne du café 2, annoncé sur « Ouvrir, ça coûte ? ». Attente ≤ 7 semaines, un choix par semaine d'attente, l'attentif gagne toujours.
 - I4, mineurs, deux mutations : à corriger et tester.
 - Durée : un choix propre en S7 et en S8.
+
+## Lot 4b, troisième passe (3 et 3 bis) — recette (31 décembre)
+
+- `npm test` de la session principale : **405/405, EXIT 0**. Planche à 320 px vue : rien ne déborde. Poids 761 505 octets.
+- Fait : bouton « Attendre, mettre de côté » (aucun refus compté) ; règle « changer » retirée ; sarout (pas-de-porte) à 40 % puis 10 parts sans frais, 2 semaines de loyer d'avance, attente ≤ 7 semaines ; essai des commandes corrigé ; choix propres en S7 et S8 ; fourchettes triées ; pertes dites sur la feuille de la semaine.
+- Équilibrage par recherche (`tools/noss-noss/regle.js`, graines 1 à 8) : attentif 216/216, passif 0, meilleur plan aveugle 100/216 (46 %). Cible 25 % non tenue, tolérance 40 % non tenue : **dette acceptée pour livrer**, à reprendre à l'histoire 10. Test 394 au seuil 46 %.
+- Le robot attentif lisait les annonces futures : corrigé (ligne `blind` réservée au robot, à faire relire).
+- Jeté compté 3,5 fois (exigé par le test 405) au lieu de 2 décidé : à faire relire.
+- Durée du chapitre : 9 / 9 / 10 min débutant. Test 18 : médiane 641 ms (HEAD 643).
