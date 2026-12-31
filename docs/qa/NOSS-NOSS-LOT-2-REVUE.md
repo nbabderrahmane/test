@@ -384,3 +384,24 @@ Points 1–12 : corrigés 1, 2, 4, 5, 9, 10 ; partiels 3, 6, 7, 8, 11, 12. Équi
 - Décisions de la session principale : part 6 semaines sur 10 quasi impossible avec la part par défaut → dire la règle au joueur et mettre la plus petite part par défaut (prochain lot). Second café non joué après le chapitre → repris dans « Une marque ».
 - Question posée au propriétaire : sarout du second local à 2 000 DH, bas pour Casablanca.
 - À faire : relecture Opus du 4b ; textes neufs à relire (bnkSharedCount, bnkEndNoShare, bnkEndRefused, bnkRefuseOpt, bnkRefused, bnkDryPart ; clés 4b hors textes-lot-4b.md).
+
+## Relecture Opus du lot 4b (c573272) — livrable après corrections (31 décembre)
+
+Bloquants :
+- **B1** but affiché (« 4 semaines de suite », compteur dès S4) ≠ but jugé (`twoWon` l. 4448 : S7–S10). 309 parties sur 1 458 trompées.
+- **B2** crédit limité : l'argent du café 1 revient dans la colonne du café 2 (l. 4340). Total juste, colonnes fausses.
+- **B3** décision du responsable (S6) : économie annoncée jamais appliquée (l. 4414) ; « la décision reste » mais `d6` vidé en S7 (l. 4451).
+
+Importants : **I1** un réglage unique gagne (71 % des plans fixes) ; **I2** chapitre perdu pour toujours faute de caisse, texte « Tu as renoncé sans frais » faux (l. 4468), tests d'équilibre à 40 000 DH ; **I3** annonce de Mouad en S8 sans suite ; **I4** codes collés hostiles (`short: 0`, `base` incomplet → NaN, étape done/paused, `redo` sans contrôle de caisse) ; **I5** une quarantaine de mutations inaperçues, aucun test du code ouvrant un état interdit.
+
+Mineurs : « Prendre à côté » valable après un choix qui le grise ; fin sans ligne « Ouverture » ; « charges d'avance … salaires » faux ; employé parti encore compté ; « Fermer » toujours pire que « Vendre » ; `twoErrSave` jamais affiché ; bouton de S10.
+
+Corrections 4a : B1, B2, I1, I2, I3, I5 confirmées ; `redo` partiel. Sans défaut : 1 110 semaines (total = caisse), reprises, anciennes sauvegardes, 320 et 430 px, réseau, postMessage, vocabulaire.
+
+Décisions de la session principale :
+- B1 : le but reste les **4 dernières semaines (7 à 10)** ; le texte et le compteur le disent, le compteur ne s'affiche qu'à partir de S7.
+- B2, B3 : corriger (économie appliquée au compte réel, `d6` conservé).
+- I1 : fatigue et usure qui s'aggravent, annoncées ; test « aucun plan fixe ne gagne plus de 25 % des parties ».
+- I2 : l'offre revient dès que la caisse suffit, annoncée par un personnage ; texte de fin propre ; tests d'équilibre avec la vraie caisse.
+- I3, I4, I5, mineurs : corriger ; un test par mutation inaperçue.
+- En plus : 4b porté vers 10–12 min ; crédit : plus petite part par défaut et règle des six semaines dite au joueur.
