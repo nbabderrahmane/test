@@ -36,6 +36,10 @@ async function open(viewport = SMALL ? { width: 320, height: 568 } : { width: 39
     window.__msgs = []; window.__shared = [];
     window.addEventListener('message', e => { if (e.data && e.data.source === 'mini-jeu') window.__msgs.push(e.data); });
     if (media) window.TG_MEDIA = media;
+    if (share === 'manual') {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } });
+    }
     if (share === 'capture') Object.defineProperty(navigator, 'share', { configurable: true, value: t => { window.__shared.push(t.text); return Promise.resolve(); } });
     if (share === 'clipboard') {
       Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
@@ -46,18 +50,35 @@ async function open(viewport = SMALL ? { width: 320, height: 568 } : { width: 39
       Storage.prototype.getItem = boom; Storage.prototype.setItem = boom; Storage.prototype.removeItem = boom;
     }
   }, { noStorage: !!opts.noStorage, media: opts.media || stubs(), share: opts.share || null });
+  if (opts.init) await context.addInitScript(opts.init);
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') problems.push('console: ' + m.text()); });
   page.on('pageerror', e => problems.push('page: ' + e.message));
   page.on('request', r => {
     const u = r.url();
-    const local = u === URL || u.startsWith(pathToFileURL(path.join(ROOT, 'media')).href + '/') || u.startsWith('data:');
+    const local = u === URL || u.startsWith(pathToFileURL(path.join(ROOT, 'media')).href + '/') || u.startsWith('data:') || !!(opts.allow && u.startsWith(opts.allow));
     if (!local) problems.push('request: ' + u);
   });
-  await page.goto(URL);
+  await page.goto(URL, { waitUntil: opts.allow ? 'domcontentloaded' : 'load' }); // a hanging picture holds 'load' back
   await page.waitForFunction(() => window.__game && window.__game.ready);
   await page.waitForTimeout(250);
   return page;
+}
+
+// "Recommencer" asks for a second tap
+async function restart(page, label = 'Recommencer le niveau') {
+  await page.getByText(label).tap();
+  await page.getByText('Effacer la partie ?').tap();
+}
+// reload on a hand-written checkpoint and resume it
+async function resumeAt(page, cp) {
+  await page.evaluate(([k, cp]) => localStorage.setItem(k, JSON.stringify({ v: 3, perks: { used: {} }, squash: 0, cp, charges: 0, deaths: 0, ticks: 0, seen: {} })), [KEY, Object.assign({ room: 1, level: 2, maxHp: 6, hp: 6, key: false, sticks: true, xp: 0 }, cp)]);
+  await page.evaluate(() => { Storage.prototype.setItem = () => {}; }); // or leaving the page would overwrite it
+  await page.reload();
+  await page.waitForFunction(() => window.__game.ready);
+  await page.tap('#resume');
+  await page.evaluate(() => window.__game.setAuto(false));
+  await settle(page, 2);
 }
 
 const state = p => p.evaluate(() => window.__game.state());
@@ -312,7 +333,7 @@ test('pause stops the game; retry room, restart and sound work', async () => {
   await page.getByText('Refaire la salle').tap();
   assert.equal((await panels(page)).paused, null);
   await page.tap('#pauseb');
-  await page.getByText('Recommencer le niveau').tap();
+  await restart(page);
   await page.waitForTimeout(100);
   assert.equal((await state(page)).screen, 'intro');
   await page.context().close();
@@ -345,6 +366,220 @@ test('missing media: silent fallback to the drawn title and synthesised music', 
   assert.ok(await page.locator('#drawn canvas').first().isVisible(), 'drawn title shown');
   await shot(page, 'titre-sans-media');
   problems.splice(before);
+  await page.context().close();
+});
+
+test('every media file in 404: controls keep a glyph and a plain fill, the level can be finished', async () => {
+  const before = problems.length;
+  const page = await open(undefined, { init: () => { window.TG_MEDIA = new Proxy({}, { get: (_, k) => 'media/nope/' + String(k) }); } });
+  await page.tap('#play');
+  await panels(page);
+  const look = () => page.evaluate(() => [...document.querySelectorAll('#pad button, #pauseb')].map(b => {
+    const c = getComputedStyle(b), r = b.getBoundingClientRect();
+    const glyph = getComputedStyle(b, '::before').content.replace(/["\uFE0E]|none|normal/g, '') || b.textContent.replace(/\uFE0E/g, '').trim();
+    return [glyph, parseFloat(c.fontSize) > 0 || getComputedStyle(b, '::before').content !== 'none', c.backgroundColor !== 'rgba(0, 0, 0, 0)', r.width >= 44 && b.checkVisibility()];
+  }));
+  const buttons = await look();
+  assert.deepEqual(buttons.map(b => b[0]), ['\u23F8', '\u25C0', '\u25B6', '\u25B2', '\u25BC', '\u270A']);
+  assert.ok(buttons.every(b => b[1] && b[2] && b[3]), JSON.stringify(buttons));
+  await shot(page, 'sans-media');
+  await touch(page, 'R');
+  assert.equal((await state(page)).hero.x, 1);
+  await page.tap('#pauseb');
+  await restart(page);
+  const s = await replay(page);
+  assert.equal(s.screen, 'end');
+  const logged = problems.splice(before);
+  assert.deepEqual(logged.filter(l => l !== 'console: Failed to load resource: net::ERR_FILE_NOT_FOUND'), []);
+  await page.context().close();
+});
+
+test('a picture that never answers cannot hold the loading screen', async () => {
+  const server = require('node:http').createServer(() => { /* never answers */ });
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const started = Date.now();
+  const page = await open(undefined, { media: { 'atlas-deco.webp': base + 'a.webp', 'ui/btn-left.webp': base + 'b.webp' }, allow: base });
+  const ms = Date.now() - started;
+  assert.ok(ms > 5000 && ms < 12000, 'ready after ' + ms + ' ms');
+  assert.ok(await page.locator('#load').isHidden());
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('noimg-left')));
+  await page.context().close();
+  server.closeAllConnections(); server.close();
+});
+
+test('start-up waits for one backdrop only; music is asked for once ready', async () => {
+  const page = await open(undefined, { init: () => {
+    window.__asked = [];
+    const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', { configurable: true, get: d.get, set(v) { window.__asked.push([String(v).split('media/')[1] || v, !!(window.__game && window.__game.ready)]); d.set.call(this, v); } });
+    const A = window.Audio;
+    window.Audio = function () { window.__asked.push(['audio', !!(window.__game && window.__game.ready)]); return new A(); };
+  } });
+  await page.waitForTimeout(500);
+  const asked = await page.evaluate(() => window.__asked);
+  const bg = asked.filter(a => /^bg-/.test(a[0]));
+  assert.deepEqual(bg.filter(a => !a[1]).map(a => a[0]), ['bg-cave.webp']);
+  assert.equal(bg[1][0], 'bg-cave2.webp', 'next backdrop first');
+  assert.equal(new Set(bg.map(a => a[0])).size, 7);
+  assert.ok(asked.filter(a => a[0] === 'audio').every(a => a[1]));
+  await page.context().close();
+});
+
+test('a key tapped at the start of a long move is not lost', async () => {
+  const page = await roomAt(1);
+  await run(page, 'R', 20);
+  await page.evaluate(() => { window.__game.step({ U: true }, 1); window.__game.step({ R: true }, 1); window.__game.step({}, 30); });
+  const s = await state(page);
+  assert.deepEqual([s.hero.floor, s.hero.x], [2, 3], 'climbed, then walked: ' + JSON.stringify(s.hero));
+  await page.context().close();
+});
+
+test('the key room cannot be left without the key', async () => {
+  const page = await open();
+  await page.tap('#play');
+  await replay(page, { until: s => s.screen === 'play' && s.room === 5 });
+  await answerKeyless(page);
+  await page.context().close();
+});
+
+test('a bought service survives death and retry', async () => {
+  const page = await roomAt(2);
+  await run(page, 'R', 20);
+  await page.evaluate(() => window.__game.step({ A: true }, 1));
+  await answerTalk(page, true);
+  assert.equal((await state(page)).perks.shield, true);
+  await page.tap('#pauseb');
+  await page.getByText('Refaire la salle').tap();
+  assert.equal((await panels(page)).perks.shield, true, 'after a retry');
+  // the shield taken into the arena is given back after a defeat
+  await resumeAt(page, { room: 10, perks: { shield: true } });
+  let s = await panels(page);
+  let used = false;
+  for (let i = 0; i < 600 && s.paused !== 'defeat'; i++) {
+    await page.evaluate(() => window.__game.step({}, 10));
+    s = await state(page);
+    if (s.paused === 'radio') s = await panels(page);
+    used = used || !s.perks.shield;
+  }
+  assert.ok(used, 'the shield was used');
+  for (let i = 0; i < 5 && (await state(page)).paused === 'defeat'; i++) await page.tap('#ov [data-next]');
+  assert.equal((await state(page)).perks.shield, true);
+  await page.context().close();
+});
+
+test('healing at full health is neither consumed nor billed', async () => {
+  const page = await roomAt(9);
+  await run(page, 'R', 20);
+  await page.evaluate(() => window.__game.step({ A: true }, 1));
+  let s = await state(page);
+  assert.equal(s.block, 'kunoichi');
+  const charges = s.charges;
+  await answerTalk(page, true);
+  s = await state(page);
+  assert.deepEqual([s.charges, s.perks.used.kunoichi], [charges, undefined]);
+  // hurt, the same offer works
+  await resumeAt(page, { room: 9, hp: 3 });
+  await run(page, 'R', 20);
+  await page.evaluate(() => window.__game.step({ A: true }, 1));
+  await answerTalk(page, true);
+  s = await state(page);
+  assert.deepEqual([s.hp, s.perks.used.kunoichi], [5, 1]);
+  await page.context().close();
+});
+
+test('the share text can be copied by hand', async () => {
+  const page = await open(undefined, { share: 'manual' });
+  await page.tap('#play');
+  await replay(page);
+  await page.tap('#share');
+  const box = page.locator('#ov textarea[readonly]');
+  await box.waitFor();
+  const r = await box.evaluate(t => {
+    const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    t.dispatchEvent(e);
+    return [t.value.includes('Fais pire'), t.selectionStart === 0 && t.selectionEnd === t.value.length, e.defaultPrevented];
+  });
+  assert.deepEqual(r, [true, true, false]);
+  await page.context().close();
+});
+
+test('erasing a game takes a second tap', async () => {
+  const page = await roomAt(3);
+  await page.tap('#pauseb');
+  await page.getByText('Recommencer le niveau').tap();
+  assert.equal((await state(page)).room, 3);
+  await page.getByText('Effacer la partie ?').waitFor();
+  await page.reload();
+  await page.waitForFunction(() => window.__game.ready);
+  await page.tap('#play');
+  assert.equal((await state(page)).screen, 'title', 'title screen too');
+  await page.tap('#play');
+  assert.equal((await state(page)).screen, 'intro');
+  await page.context().close();
+});
+
+test('music: a refused file falls back to the synth, a late refusal is ignored, audio resumes', async () => {
+  const refuse = () => {
+    const A = window.AudioContext;
+    window.AudioContext = function () { return (window.__ac = new A()); };
+    HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException('no', 'NotAllowedError')); };
+  };
+  let page = await open(undefined, { init: refuse });
+  await page.waitForTimeout(400);
+  await page.tap('#play');
+  await panels(page);
+  await page.waitForTimeout(200);
+  assert.equal((await page.evaluate(() => window.__game.audio)).mode, 'synth:theme');
+  await page.evaluate(() => window.__ac.suspend());
+  await page.tap('#pauseb');
+  await page.waitForTimeout(200);
+  assert.equal((await page.evaluate(() => window.__game.audio)).ac, 'running');
+  await page.context().close();
+  page = await open(undefined, { init: () => {
+    HTMLMediaElement.prototype.play = function () {
+      return /theme/.test(this.src) ? new Promise((_, no) => setTimeout(() => no(new DOMException('x', 'AbortError')), 600)) : Promise.resolve();
+    };
+  } });
+  await page.waitForTimeout(400);
+  await page.tap('#play');
+  await panels(page);
+  await page.evaluate(() => window.__game.loadLevel(10));
+  await page.tap('#ov [data-next]');
+  await page.waitForTimeout(900);
+  assert.equal((await page.evaluate(() => window.__game.audio)).mode, 'file:boss');
+  await page.context().close();
+});
+
+test('nothing is redrawn behind a panel; the radio runs at about 10 pictures a second', async () => {
+  const page = await open();
+  const drawn = async ms => {
+    const a = await page.evaluate(() => window.__game.draws);
+    await page.waitForTimeout(ms);
+    return (await page.evaluate(() => window.__game.draws)) - a;
+  };
+  await page.tap('#play');
+  await page.tap('#ov button.alt');
+  await page.tap('#ov [data-next]');
+  assert.equal((await state(page)).paused, 'radio');
+  const radio = await drawn(1000);
+  assert.ok(radio >= 3 && radio <= 12, 'radio: ' + radio);
+  await panels(page);
+  assert.ok(await drawn(600) > 15, 'play animates');
+  await page.tap('#pauseb');
+  await page.waitForTimeout(100);
+  assert.equal(await drawn(500), 0);
+  await page.context().close();
+});
+
+test('the pause sheet shows the real strength', async () => {
+  const page = await roomAt(6);
+  await run(page, '', 0).catch(() => {});
+  await page.evaluate(() => window.__game.step({ A: true }, 1));
+  assert.equal((await state(page)).block, 'mecano');
+  await answerTalk(page, true);
+  await page.tap('#pauseb');
+  assert.match(await page.locator('#ov .card').textContent(), /Force 2/);
   await page.context().close();
 });
 
@@ -382,7 +617,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 430, height: 932 }
     await check('pause');
     await page.tap('#ov [data-next]');
     await page.tap('#pauseb');
-    await page.getByText('Recommencer le niveau').tap();
+    await restart(page);
     const s = await replay(page, { until: st => st.paused === 'rebus' });
     assert.equal(s.paused, 'rebus');
     await check('riddle');
@@ -408,7 +643,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 430, height: 932 }
     await page.evaluate(() => window.__game.loadLevel(1));
     await panels(page);
     await page.tap('#pauseb');
-    await page.getByText('Recommencer le niveau').tap();
+    await restart(page);
     await replay(page, { until: st => st.paused === 'loot' });
     await page.context().close();
   });
@@ -420,6 +655,28 @@ test('every media file goes through M()', async () => {
   assert.equal(await page.locator('#poster.has-cover').count(), 1);
   await page.context().close();
 });
+
+// from the entrance of the key room: skip the key, try to leave, come back for it
+async function answerKeyless(page) {
+  await page.evaluate(() => window.__game.setAuto(false));
+  const i = SOLUTION.seq.findIndex(e => e.rebus);
+  await panels(page);
+  await settle(page, 2);
+  let s = await run(page, 'U R R', 16);
+  s = await wait(page, st => st.hero.floor === 1 || st.hero.x === 3);
+  await run(page, 'R R', 20);
+  s = await run(page, 'R', 20);
+  assert.equal(s.paused, 'rebus', 'at the door without the key: ' + JSON.stringify(s.hero));
+  await page.tap('#ov [data-choice="balai"]');
+  s = await run(page, 'R', 24);
+  assert.deepEqual([s.room, s.key, s.hero.x, s.hero.floor], [5, false, 5, 1], 'refused');
+  s = await run(page, 'L U', 24);
+  s = await run(page, 'A', 16);
+  assert.equal(s.key, true, 'back for the key: ' + JSON.stringify(s.hero));
+  s = await run(page, 'R R R', 24);
+  s = await settle(page, 30);
+  assert.equal(s.room, 6, 'and out: ' + JSON.stringify(s.hero));
+}
 
 // a room driven by hand: fixed ticks, panels closed through the interface
 async function roomAt(n) {
@@ -540,18 +797,18 @@ test('tenants: six visual-novel talks, each service once', async () => {
     await shot(page, 'locataire-' + id);
     await answerTalk(page, true);
     s = await state(page);
-    assert.equal(s.perks.used[id], 1, id);
+    assert.equal(s.perks.used[id], id === 'kunoichi' || id === 'oni' ? undefined : 1, id);
     if (id === 'biker') assert.equal(s.perks.shield, true);
     if (id === 'host') assert.deepEqual([s.perks.hint, s.charges], [true, before.charges + 15]);
     if (id === 'mecano') assert.deepEqual([s.perks.dmg, s.charges], [1, before.charges + 25]);
-    if (id === 'oni') assert.equal(s.charges, before.charges + 7);
+    if (id === 'oni') assert.equal(s.charges, before.charges, 'full health: nothing sold');
     if (id === 'bunny') assert.ok(s.charges === 0 || s.charges === before.charges * 2, 'double or nothing');
     await panels(page);
     await settle(page, 20);
     await page.evaluate(() => window.__game.step({ A: true }, 1));
     s = await state(page);
     assert.equal(s.paused, 'talk');
-    assert.equal(await page.locator('#ov [data-yes]').count(), 0, 'once only');
+    if (id !== 'kunoichi' && id !== 'oni') assert.equal(await page.locator('#ov [data-yes]').count(), 0, 'once only');
     await page.context().close();
   }
 });
