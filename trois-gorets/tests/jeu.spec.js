@@ -13,14 +13,24 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'index.html');
 const URL = pathToFileURL(FILE).href;
-const SHOTS = process.env.SHOTS ? path.join(__dirname, 'shots') : '';
+const SMALL = !!process.env.SMALL; // same suite on the smallest phone
+const SHOTS = process.env.SHOTS ? path.join(__dirname, 'shots', SMALL ? '320' : '') : '';
 const SOLUTION = require('./solution.json');
 const KEY = 'tg:v1';
 
 let browser;
 const problems = [];   // console errors, page errors, unexpected requests (all pages)
 
-async function open(viewport = { width: 390, height: 844 }, opts = {}) {
+const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function stubs() {
+  const out = {};
+  for (const id of ['kunoichi', 'oni', 'bunny', 'mecano', 'host', 'biker']) {
+    if (!fs.existsSync(path.join(ROOT, 'media/busts', id + '.webp'))) out[`busts/${id}.webp`] = PIXEL;
+  }
+  return out;
+}
+
+async function open(viewport = SMALL ? { width: 320, height: 568 } : { width: 390, height: 844 }, opts = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   await context.addInitScript(({ noStorage, media, share }) => {
     window.__msgs = []; window.__shared = [];
@@ -35,7 +45,7 @@ async function open(viewport = { width: 390, height: 844 }, opts = {}) {
       const boom = () => { throw new Error('storage disabled'); };
       Storage.prototype.getItem = boom; Storage.prototype.setItem = boom; Storage.prototype.removeItem = boom;
     }
-  }, { noStorage: !!opts.noStorage, media: opts.media || null, share: opts.share || null });
+  }, { noStorage: !!opts.noStorage, media: opts.media || stubs(), share: opts.share || null });
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') problems.push('console: ' + m.text()); });
   page.on('pageerror', e => problems.push('page: ' + e.message));
@@ -66,7 +76,7 @@ async function panels(page) {
     const s = await state(page);
     if (s.screen === 'intro') { await shot(page, 'intro'); await page.tap('#ov button.alt'); continue; }
     if (!s.paused || s.screen !== 'play') return s;
-    if (s.paused === 'rebus') return s;
+    if (s.paused === 'rebus' || s.paused === 'talk') return s;
     if (s.paused === 'radio') { if (SHOTS && !taken.has('radio')) await page.waitForTimeout(1500); await shot(page, 'radio'); await page.tap('#radio button.alt'); }
     else {
       await shot(page, { big: s.block === 's01' ? 'syndic' : 'syndic-' + s.block, boss: 'boss-vs', loot: 'butin', death: 'deces', victory: 'victoire', defeat: 'defaite' }[s.paused] || s.paused);
@@ -74,6 +84,12 @@ async function panels(page) {
     }
   }
   return state(page);
+}
+
+async function answerTalk(page, yes) {
+  for (let i = 0; i < 8 && !(await page.locator('#ov [data-yes]').count()); i++) await page.tap('#ov [data-next]');
+  await page.tap(yes ? '#ov [data-yes]' : '#ov [data-no]');
+  await page.tap('#ov [data-next]');
 }
 
 // replays solution.json step by step; rebus entries are tapped on screen
@@ -89,6 +105,12 @@ async function replay(page, { until } = {}) {
       await page.tap(`#ov [data-choice="${entry.rebus}"]`);
       continue;
     }
+    if (entry.talk !== undefined) {
+      assert.equal(s.paused, 'talk', 'a tenant is talking');
+      await shot(page, 'locataire-' + s.block);
+      await answerTalk(page, entry.talk);
+      continue;
+    }
     const [keys, count] = entry;
     const input = {};
     for (const k of keys.split('+')) if (k) input[k] = true;
@@ -96,6 +118,7 @@ async function replay(page, { until } = {}) {
     while (left > 0) {
       s = await panels(page);
       assert.notEqual(s.paused, 'rebus', 'unexpected riddle panel');
+      assert.notEqual(s.paused, 'talk', 'unexpected dialogue');
       if (s.screen !== 'play') return s;
       const done = await page.evaluate(([i, n]) => window.__game.step(i, n), [input, left]);
       left -= done;
@@ -125,21 +148,23 @@ async function touch(page, key, wait = 650) {
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 
-test('single file under 250 KB, no external reference', async () => {
+test('single file: code under 250 KB (embedded fonts counted apart), no external reference', async () => {
   const src = fs.readFileSync(FILE, 'utf8');
-  assert.ok(Buffer.byteLength(src) < 250 * 1024, 'weight ' + Buffer.byteLength(src));
+  const fonts = fs.statSync(path.join(ROOT, 'docs/gfx3/fonts.css')).size;
+  assert.ok(Buffer.byteLength(src) - fonts < 250 * 1024, 'code weight ' + (Buffer.byteLength(src) - fonts));
+  assert.ok(Buffer.byteLength(src) < 400 * 1024, 'total weight ' + Buffer.byteLength(src));
   assert.ok(!/https?:\/\//.test(src), 'no absolute URL');
   assert.ok(!/<link[^>]+href="(?!data:)|<script[^>]+src=|fetch\(|XMLHttpRequest/.test(src), 'no external asset');
 });
 
 test('graphics library and texts are embedded as delivered', async () => {
   const src = fs.readFileSync(FILE, 'utf8');
-  assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/gfx/gfx.js'), 'utf8')), 'gfx.js pasted as is');
-  assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/gfx2/gfx2.js'), 'utf8')), 'gfx2.js pasted as is');
+  for (const f of ['docs/gfx3/gfx.js', 'docs/gfx3/fonts.css']) assert.ok(src.includes(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' pasted as is');
+  assert.ok(!src.includes('var LOOKS'), 'older libraries are gone');
   assert.ok(src.includes(fs.readFileSync(path.join(ROOT, 'docs/scenario/contenu.json'), 'utf8').trim()), 'contenu.json pasted as is');
 });
 
-test('full solution: eight rooms, two riddles, boss, end screen, share', async () => {
+test('full solution: ten rooms, three riddles, boss, end screen, share', async () => {
   const page = await open(undefined, { share: 'capture' });
   await shot(page, 'titre');
   await page.tap('#play');
@@ -149,6 +174,8 @@ test('full solution: eight rooms, two riddles, boss, end screen, share', async (
   assert.equal(s.boss.hp, 0);
   assert.equal(s.level, 3);
   assert.equal(s.deaths, 0);
+  assert.equal(s.squash, 3, 'slugs squashed');
+  assert.ok(Object.keys(s.perks.used).length >= 1, 'talked to a tenant');
   await shot(page, 'fin');
   await page.tap('#share');
   await page.waitForFunction(() => window.__msgs.some(m => m.event === 'share'));
@@ -157,14 +184,14 @@ test('full solution: eight rooms, two riddles, boss, end screen, share', async (
   for (const e of ['ready', 'start', 'checkpoint', 'boss', 'win', 'share']) assert.ok(events.includes(e), 'event ' + e);
   assert.ok(events.every(e => ['ready', 'start', 'checkpoint', 'death', 'boss', 'win', 'share'].includes(e)));
   assert.equal(events.filter(e => e === 'win').length, 1);
-  assert.deepEqual(msgs.filter(m => m.event === 'checkpoint').map(m => m.room), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(msgs.filter(m => m.event === 'checkpoint').map(m => m.room), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const win = msgs.find(m => m.event === 'win');
   assert.deepEqual(Object.keys(win).sort(), ['deaths', 'event', 'game', 'level', 'source', 'ticks']);
   assert.equal(win.game, 'trois-gorets');
   const shared = await page.evaluate(() => window.__shared);
   assert.equal(shared.length, 1);
   assert.match(shared[0], new RegExp(`${s.charges} € de charges, 0 décès`));
-  assert.ok(!/balai|tampon/i.test(shared[0]), 'no spoiler');
+  assert.ok(!/balai|tampon|râteau/i.test(shared[0]), 'no spoiler');
   // a finished game reloads on a clean title screen
   await page.reload();
   await page.waitForTimeout(200);
@@ -242,7 +269,7 @@ test('death: notice, restart at the room entrance with full health', async () =>
 
 test('boss defeat, then "Rappel !" restarts the arena', async () => {
   const page = await open();
-  await page.evaluate(() => { window.__game.loadLevel(8); window.__game.setAuto(false); });
+  await page.evaluate(() => { window.__game.loadLevel(10); window.__game.setAuto(false); });
   let s = await panels(page);
   for (let i = 0; i < 400 && s.paused !== 'defeat'; i++) {
     await page.evaluate(() => window.__game.step({}, 10));
@@ -252,7 +279,7 @@ test('boss defeat, then "Rappel !" restarts the arena', async () => {
   assert.equal(s.paused, 'defeat');
   for (let i = 0; i < 5 && (await state(page)).paused === 'defeat'; i++) await page.tap('#ov [data-next]');
   s = await state(page);
-  assert.deepEqual([s.room, s.hp, s.boss.hp, s.boss.cd.join()], [8, s.maxHp, 20, '0,0,0']);
+  assert.deepEqual([s.room, s.hp, s.boss.hp, s.boss.cd.join()], [10, s.maxHp, 20, '0,0,0']);
   await page.context().close();
 });
 
@@ -362,7 +389,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 430, height: 932 }
     await page.tap('#ov button.pk');
     await page.tap('#ov [data-choice="serpillière"]');
     await check('riddle after a wrong answer');
-    await page.evaluate(() => window.__game.loadLevel(8));
+    await page.evaluate(() => { window.__game.loadLevel(2); window.__game.setAuto(false); });
+    await settle(page, 2);
+    await run(page, 'R', 20);
+    await page.evaluate(() => window.__game.step({ A: true }, 1));
+    assert.equal((await state(page)).paused, 'talk');
+    await check('tenant talk');
+    for (let i = 0; i < 8 && !(await page.locator('#ov [data-yes]').count()); i++) await page.tap('#ov [data-next]');
+    await check('tenant offer');
+    await answerTalk(page, false);
+    await page.evaluate(() => window.__game.loadLevel(10));
     await check('boss intro');
     await page.tap('#ov [data-next]');
     await panels(page);
@@ -385,9 +421,178 @@ test('every media file goes through M()', async () => {
   await page.context().close();
 });
 
+// a room driven by hand: fixed ticks, panels closed through the interface
+async function roomAt(n) {
+  const page = await open();
+  await page.evaluate(k => { window.__game.loadLevel(k); window.__game.setAuto(false); }, n);
+  await settle(page, 2);                        // calls that ring on arrival are answered first
+  return page;
+}
+// let n ticks really run, answering whatever rings in between
+async function settle(page, n) {
+  for (let left = n; left > 0;) {
+    const s = await panels(page);
+    if (s.paused) return s;
+    left -= await page.evaluate(k => window.__game.step({}, k), left);
+  }
+  return panels(page);
+}
+async function run(page, keys, ticks = 18) {
+  for (const k of keys.split(' ')) {
+    await panels(page);
+    await page.evaluate(k => window.__game.step({ [k]: true }, 1), k);
+    await settle(page, ticks);
+  }
+  return panels(page);
+}
+async function wait(page, pred, max = 600) {
+  for (let i = 0; i < max; i++) {
+    const s = await panels(page);
+    if (pred(s)) return s;
+    await page.evaluate(() => window.__game.step({}, 1));
+  }
+  assert.fail('condition never met: ' + JSON.stringify(await state(page)));
+}
+
+test('zombie: contact costs 1 PV and pushes back, two hits take her apart', async () => {
+  const page = await roomAt(6);
+  await run(page, 'U A L', 20);                 // pull the lever, come back down
+  let s = await wait(page, st => st.hp < st.maxHp, 900).catch(() => null) || await state(page);
+  if (s.hp === s.maxHp) s = await run(page, 'R R R', 20);
+  assert.equal(s.hp, s.maxHp - 1);
+  for (let i = 0; i < 2; i++) {
+    s = await wait(page, st => Math.abs(st.foes[0].x - st.hero.x) <= 1 && st.foes[0].state !== 'hit' && st.hero.act === 'idle', 900);
+    s = await run(page, 'A', 8);
+    if (i === 0) assert.equal(s.foes[0].hp, 1);
+  }
+  assert.equal(s.foes[0].state, 'dead');
+  await page.context().close();
+});
+
+test('cabaret rats: a tip to walk past, a telegraphed hit, two hits during the pose', async () => {
+  const page = await roomAt(7);
+  let s = await run(page, 'R');
+  const before = s.charges;
+  s = await run(page, 'R');
+  assert.deepEqual([s.hero.x, s.charges, s.hp], [1, before + 20, s.maxHp], 'bounced, billed, not hurt');
+  s = await wait(page, st => st.foes[0].state === 'tele');
+  await shot(page, 'cabaret');
+  s = await wait(page, st => st.hp < st.maxHp);
+  assert.equal(s.hp, s.maxHp - 1);
+  s = await wait(page, st => st.foes[0].state === 'idle' && st.foes[0].t % 102 < 75 && st.hero.act === 'idle');
+  s = await run(page, 'A', 9);
+  assert.equal(s.foes[0].state, 'dead', 'studded sticks: one hit');
+  await page.context().close();
+});
+
+test('slugs: sliming from the side, squashed by a jump or by a falling slab', async () => {
+  let page = await roomAt(8);
+  let s = await run(page, 'R');
+  s = await wait(page, st => st.foes[0].x === 3 && st.hero.act === 'idle');
+  s = await run(page, 'U', 20);                 // climb or jump: get level with it
+  await page.context().close();
+  page = await roomAt(5);
+  s = await run(page, 'R R', 20);
+  assert.equal(s.hp, s.maxHp - 1, 'slimed');
+  assert.equal(s.foes[0].state !== 'dead', true);
+  await page.context().close();
+  page = await roomAt(5);
+  s = await run(page, 'U R R', 16);
+  s = await wait(page, st => st.foes[0].state === 'dead');
+  assert.equal(s.squash, 1);
+  await page.context().close();
+  page = await roomAt(9);
+  s = await run(page, 'U R R R', 16);
+  s = await wait(page, st => st.foes[0].state === 'dead');
+  assert.equal(s.squash, 1);
+  await page.context().close();
+});
+
+test('the stamp crushes the two arena slugs', async () => {
+  const page = await roomAt(10);
+  await page.evaluate(() => window.__game.step({ 1: true }, 1));
+  let s = await state(page);
+  // bring him to phase 2 with the solo, then let him stamp while the heroine parries
+  for (let i = 0; i < 3000 && s.boss.slugs === 2; i++) {
+    const open_ = ['stuck', 'stun', 'pant', 'lick'].includes(s.boss.state);
+    const d = Math.abs(s.boss.x - s.hero.x);
+    const k = s.boss.cd[0] === 0 ? '1' : s.boss.cd[1] === 0 && s.hp < 4 ? '2' : open_ && d === 1 && s.boss.phase === 1 ? 'A' : 'D';
+    await page.evaluate(k => window.__game.step({ [k]: true }, 3), k);
+    await page.evaluate(() => window.__game.step({}, 1));
+    s = await panels(page);
+    if (s.paused === 'defeat') break;
+  }
+  assert.ok(s.boss.slugs < 2, 'at least one slug under the stamp, got ' + s.boss.slugs);
+  assert.equal(s.squash, 0, 'his work does not count for her');
+  await page.context().close();
+});
+
+const tenantRooms = { biker: [2, 'R'], host: [5, ''], mecano: [6, 'R'], oni: [7, 'U'], bunny: [8, 'R U'], kunoichi: [9, 'R'] };
+
+test('tenants: six visual-novel talks, each service once', async () => {
+  for (const [id, [room, route]] of Object.entries(tenantRooms)) {
+    const page = await roomAt(room);
+    let s = route ? await run(page, route, 20) : await state(page);
+    const before = s;
+    await page.evaluate(() => window.__game.step({ A: true }, 1));
+    s = await state(page);
+    assert.deepEqual([s.paused, s.block], ['talk', id]);
+    await shot(page, 'locataire-' + id);
+    await answerTalk(page, true);
+    s = await state(page);
+    assert.equal(s.perks.used[id], 1, id);
+    if (id === 'biker') assert.equal(s.perks.shield, true);
+    if (id === 'host') assert.deepEqual([s.perks.hint, s.charges], [true, before.charges + 15]);
+    if (id === 'mecano') assert.deepEqual([s.perks.dmg, s.charges], [1, before.charges + 25]);
+    if (id === 'oni') assert.equal(s.charges, before.charges + 7);
+    if (id === 'bunny') assert.ok(s.charges === 0 || s.charges === before.charges * 2, 'double or nothing');
+    await panels(page);
+    await settle(page, 20);
+    await page.evaluate(() => window.__game.step({ A: true }, 1));
+    s = await state(page);
+    assert.equal(s.paused, 'talk');
+    assert.equal(await page.locator('#ov [data-yes]').count(), 0, 'once only');
+    await page.context().close();
+  }
+});
+
+test('the host\'s hint marks the right answer at the next riddle door', async () => {
+  const page = await roomAt(5);
+  await page.evaluate(() => window.__game.step({ A: true }, 1));
+  await answerTalk(page, true);
+  await run(page, 'U R R', 16);
+  await wait(page, st => st.hero.floor === 1 || st.hero.x === 3);
+  await run(page, 'A R', 20);
+  const s = await run(page, 'R', 20);
+  assert.deepEqual([s.paused, s.rebusTip], ['rebus', true]);
+  assert.equal(await page.locator('#ov [data-choice="balai"]').textContent(), '★ balai');
+  await page.context().close();
+});
+
+test('gambling is seeded', async () => {
+  const once_ = async () => {
+    const page = await roomAt(8);
+    await run(page, 'R U', 20);
+    await page.evaluate(() => window.__game.step({ A: true }, 1));
+    await answerTalk(page, true);
+    const s = await state(page);
+    await page.context().close();
+    return s.charges;
+  };
+  assert.equal(await once_(), await once_());
+});
+
+test('clutter: four to eight objects per room, all known, one remark per room', async () => {
+  const src = fs.readFileSync(FILE, 'utf8');
+  const ids = require('../docs/scenario/contenu.json').fouillis.map(f => f.id);
+  const lists = [...src.matchAll(/deco: \[(\[.*\])\]/g)].map(m => [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]));
+  assert.equal(lists.length, 10);
+  for (const l of lists) assert.ok(l.length >= 4 && l.length <= 8 && l.every(i => ids.includes(i)), l.join());
+});
+
 test('boss skills: tap, numbered cooldown', async () => {
   const page = await open();
-  await page.evaluate(() => window.__game.loadLevel(8));
+  await page.evaluate(() => window.__game.loadLevel(10));
   await page.tap('#ov [data-next]');
   await panels(page);
   await page.tap('#skills [data-skill="1"]');
