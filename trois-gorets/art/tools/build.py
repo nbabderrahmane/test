@@ -2,7 +2,7 @@
 """v3 build: media/ (atlases, backgrounds, scenes, ui), art/atlas.json, docs/gfx3/{gfx.js,fonts.css}."""
 import base64, json, os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageColor
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cut import load, alpha_mask, rgba, slice_grid, slice_objects
@@ -141,6 +141,8 @@ NPC_A, NPC_B = ('kunoichi', 'oni', 'bunny'), ('mecano', 'host', 'biker')
 HOLES = {'manga-a': [(364, 64), (426, 70), (320, 76), (449, 155), (434, 410), (451, 451), (419, 471), (536, 449), (662, 543), (899, 95), (918, 117)],
          'manga-b': [(283, 106), (337, 130), (338, 412), (276, 441)],
          'manga-busts': [(115, 122), (242, 161), (334, 174), (159, 176), (364, 198), (97, 213), (369, 254), (367, 294), (245, 301), (1116, 167), (1138, 224), (923, 132), (895, 256), (123, 543), (525, 371)]}
+HOLES['hero-busts'] = [(447, 278), (121, 297), (145, 320), (1098, 621)]
+HEROES = ('buche', 'paille', 'brique', 'coach', 'huissier', 'leloup')
 SPLIT = {'manga-a': (0, 470, 740, 1200), 'manga-b': (0, 455, 750, 1200)}   # columns, 1200 px wide
 
 def open_holes(path, name):
@@ -204,13 +206,39 @@ def tenants():
                 out['n_' + n + suffix] = (g, round(feet_x(im) * f) + EDGE, g.height - 1 - EDGE)
     return out
 
+def hologram():
+    """Coach cell of the hero sheet: soft alpha, so that the green glow survives the white background."""
+    rgb = load(new('hero-busts.webp'))
+    H, W = rgb.shape[:2]
+    c = rgb[int(H * .515):, :W // 3].astype(float)
+    a = np.clip((255 - c.min(2) - 14) / 120.0, 0, 1)
+    core = ndi.binary_opening(ndi.binary_fill_holes(ndi.binary_closing(a > .45, iterations=4)), iterations=6)
+    a = np.where(ndi.binary_erosion(core, iterations=5), np.maximum(a, .9), a)
+    col = np.clip((c - (1 - a[..., None]) * 255) / np.maximum(a, .25)[..., None], 0, 255)
+    col = np.where((a > .85)[..., None], c, col)
+    col = np.where((a < .6)[..., None], (140, 255, 90), col)    # faint glow: flat green, no dark fringe
+    # the palest part of the glow is almost white on the sheet: give the whole silhouette a green veil
+    sil = ndi.binary_fill_holes(ndi.binary_closing(np.pad(a > .1, 20), iterations=12))[20:-20, 20:-20]
+    veil = ndi.gaussian_filter(sil.astype(float), 10) * .38
+    col = np.where((a < veil)[..., None], (140, 255, 90), col)
+    a = np.maximum(a, veil)
+    inner = ndi.binary_erosion(sil, iterations=18, border_value=1) & (a < .75)    # pale shirt, not a hole
+    col = np.where(inner[..., None], (175, 250, 140), col)
+    a = np.where(inner, .8, a)
+    lines = (np.arange(a.shape[0]) % 7 < 3)[:, None] & (inner | (a < .5))           # scanlines over the flat areas
+    a = np.where(lines, a * .55, a)
+    img = Image.fromarray(np.dstack([col, a * 255]).astype(np.uint8), 'RGBA')
+    return img.crop(img.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox())
+
 def busts():
     os.makedirs(os.path.join(MEDIA, 'busts'), exist_ok=True)
     c = cells(new('manga-busts.webp'), 'manga-busts', 3, 2)
+    h = cells(new('hero-busts.webp'), 'hero-busts', 3, 2)
+    h[3] = hologram()
     out = {}
-    for n, im in zip(NPC_A + NPC_B, c):
+    for n, im in zip(NPC_A + NPC_B + HEROES, c + h):
         im = scale(im, min(1.0, 600 / im.height))
-        save(im, 'busts/%s.webp' % n, 74)
+        save(im, 'busts/%s.webp' % n, 62)
         out[n] = im.size
     return out
 
@@ -445,20 +473,41 @@ def backdrops():
         save(Image.open(new('scene-%s.jpg' % n)).convert('RGB').resize((900, 900), Image.LANCZOS),
              'scene-%s.webp' % n, 60)
 
+# name: (x, y, side) of the head-and-shoulders square inside the bust, background colour
+FACES = {'buche': (85, 0, 300, '#FFD400'), 'paille': (90, 0, 320, '#FF2D8A'), 'brique': (170, 0, 300, '#12C4E8'),
+         'coach': (160, 5, 320, '#06140A'), 'huissier': (170, 0, 300, '#D4142B'), 'leloup': (150, 0, 300, '#F3E3BC'),
+         'kunoichi': (90, 10, 340, '#5A2AA8'), 'oni': (95, 0, 340, '#FF8A1E'), 'bunny': (60, 0, 370, '#D4146A'),
+         'mecano': (95, 0, 310, '#0E8C86'), 'host': (100, 0, 310, '#7A1028'), 'biker': (50, 0, 320, '#E8C070')}
+
 def portraits():
-    sheet = Image.open(src('portraits.webp')).convert('RGB')
-    k = sheet.width / 1200
-    boxes = {'buche': (20, 27, 290), 'paille': (316, 24, 588), 'brique': (613, 22, 886),
-             'coach': (910, 24, 1180), 'syndic': (20, 355, 290), 'huissier': (316, 355, 588),
-             'leloup': (613, 356, 886)}
-    strip = Image.new('RGB', (192 * len(boxes), 192))
+    """192 px squares cut from the busts (run busts() first). The Syndic keeps its first portrait."""
+    ids = ['buche', 'paille', 'brique', 'coach', 'syndic', 'huissier', 'leloup'] + list(NPC_A + NPC_B)
+    strip = Image.new('RGB', (192 * len(ids), 192))
     pos = {}
-    for i, (n, (x0, y0, x1)) in enumerate(boxes.items()):
-        s = x1 - x0
-        im = sheet.crop(tuple(round(v * k) for v in (x0, y0, x0 + s, y0 + s)))
-        strip.paste(im.resize((192, 192), Image.LANCZOS), (i * 192, 0))
+    for i, n in enumerate(ids):
+        if n == 'syndic':
+            sheet = Image.open(src('portraits.webp')).convert('RGB')
+            k = sheet.width / 1200
+            tile = sheet.crop(tuple(round(v * k) for v in (20, 355, 290, 625))).resize((192, 192), Image.LANCZOS)
+        else:
+            x, y, side, bg = FACES[n]
+            tile = Image.new('RGBA', (side, side), bg)
+            d = ImageDraw.Draw(tile)
+            if n == 'coach':
+                for v in range(0, side, 8):
+                    d.line((0, v, side, v), fill=(30, 110, 40), width=2)
+            else:                      # halftone dots, darker towards the bottom
+                dot = tuple(int(c * .78) for c in ImageColor.getrgb(bg))
+                for row, v in enumerate(range(0, side, 14)):
+                    r = 1 + 4 * v / side
+                    for u in range(7 * (row % 2), side, 14):
+                        d.ellipse((u - r, v - r, u + r, v + r), fill=dot)
+            bust = Image.open(os.path.join(MEDIA, 'busts', n + '.webp')).convert('RGBA')
+            tile.alpha_composite(bust.crop((x, y, x + side, y + side)))
+            tile = tile.convert('RGB').resize((192, 192), Image.LANCZOS)
+        strip.paste(tile, (i * 192, 0))
         pos[n] = i * 192
-    save(strip, 'atlas-portraits.webp', 80)
+    save(strip, 'atlas-portraits.webp', 70)
     return pos
 
 def fonts_css():
@@ -473,7 +522,7 @@ def fonts_css():
 
 def main():
     os.makedirs(DOC, exist_ok=True)
-    data = {'k': K, 'c': {}, 't': {}, 'f': {}, 'p': portraits()}
+    data = {'k': K, 'c': {}, 't': {}, 'f': {}}
     ch = characters()
     atlas, pos = pack({n: v[0] for n, v in ch.items()}, 2048)
     save(atlas, 'atlas-chars.webp', 80)
@@ -496,6 +545,7 @@ def main():
     data['d'] = {n: pos[n] for n in deco}
 
     bust_sizes = busts()
+    data['p'] = portraits()
     ui, sizes = build_ui()
     T, fx = tiles(ui)
     trimmed, offs = {}, {}

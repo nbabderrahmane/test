@@ -43,12 +43,12 @@ GFX.ready.then(function(){
 		var hang=id==='laundry'||id==='lantern';g.fillStyle='#2b1c5c';g.fillRect(0,0,120,124);GFX.deco(g,id,60,hang?4:120,1);
 	});});
 	s=sec('bustes (media/busts)');
-	['kunoichi','oni','bunny','mecano','host','biker'].forEach(function(n){
+	['buche','paille','brique','coach','huissier','leloup','kunoichi','oni','bunny','mecano','host','biker'].forEach(function(n){
 		var f=document.createElement('figure'),i=new Image();i.src='../../media/busts/'+n+'.webp';i.style.height='260px';
 		f.appendChild(i);f.appendChild(document.createTextNode(n));s.appendChild(f);
 	});
 	s=sec('portraits / effets');
-	['buche','paille','brique','coach','syndic','huissier','leloup'].forEach(function(w){cell(s,96,96,w,function(g){GFX.portrait(g,w,0,0,96,false);});});
+	['buche','paille','brique','coach','syndic','huissier','leloup','kunoichi','oni','bunny','mecano','host','biker'].forEach(function(w){cell(s,96,96,w,function(g){GFX.portrait(g,w,0,0,96,false);});});
 	['bam','crac','aie','splotch','dust','spark','damage','scan'].forEach(function(n){cell(s,120,100,n,function(g){
 		g.fillStyle='#2b1c5c';g.fillRect(0,0,120,100);GFX.fx(g,n,60,n==='damage'?60:50,0.12,n==='scan'?90:12);
 	});});

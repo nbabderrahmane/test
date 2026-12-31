@@ -29,6 +29,6 @@ body    { font-family:'Special Elite',monospace; }
 - Autres images : `badge-yellow|pink|cyan` (boutons ronds à texte, 108 px, ajouter symbole ✓ / ✗), `heart`, `heart-empty`,
   `cap`, `pick`, `pin`, `skull`, `bolt`, `lock`, `coin`, `star` (icônes 28 à 40 px), `radio` (200 px).
 - Écran de la radio (holo du coach) : canvas en absolu à left 12.6 %, top 47.2 %, width 48.6 %, height 36.6 %.
-- Bustes dialogue : `media/busts/<id>.webp` (kunoichi, oni, bunny, mecano, host, biker), voir `dialogue.html`.
+- Bustes dialogue : `media/busts/<id>.webp` (6 héros et boss, 6 locataires), voir `dialogue.html`.
 - Maquettes testées : `ui.html` (plaque, paper, strip, form, label, contrôles, radio) et `dialogue.html`.
   ticket, belt, bubble, shout : découpes vérifiées, marges à ajuster à l'usage.

@@ -20,5 +20,9 @@ Régénérer : `python3 art/tools/build.py` (Pillow, numpy, scipy). Captures : s
 - Fouillis : pizza cans mattress amp laundry trolley cone ramen neonheart lavalamp gacha vending lantern
   luckycat ashtray disco vinyls spray duck cactus.
 
+## Portraits et bustes
+`GFX.portrait` : buche paille brique coach syndic huissier leloup (alias loup) kunoichi oni bunny mecano host biker.
+`media/busts/<id>.webp` (environ 600 px, transparent) : tous les précédents sauf syndic ; coach garde sa lueur.
+
 ## Fichiers
 `planche.html` (tout), `salle.png`, `arene.png`, `cabaret.png`, `ui.png`, `dialogue.png`, `ui.md` (CSS), `scenes.js`.
