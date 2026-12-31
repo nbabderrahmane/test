@@ -418,3 +418,18 @@ Décisions de la session principale :
 - Choix du codeur acceptés : une commande par café chaque semaine (affluence annoncée, S2 à blanc) ; vente à Mouad = 1 200 + 3 dernières semaines du café 2 ; « Fermer » revend le matériel 600 DH ; « Constaté » retiré à 320 px.
 - Durée 4b (codeur) : 8–9 min débutant, sous la cible. Reste dû, avec le sarout par lieu.
 - Non fait : relecture Opus de ces corrections ; ouverture d'une ancienne sauvegarde tardive non chronométrée.
+
+## Relecture Opus des corrections 4b (2ab70ca) — livrable après corrections, aucun bloquant (31 décembre)
+
+Importants : **I1** `noStore` déclaré dans le bloc différé (l. 4458) mais utilisé par `store()` (l. 7873) : `pagehide` avant `lateLoad` → erreur, événement `save` non émis. **I2** essai à blanc des commandes (S2) : trois choix, même prévision (l. 3772), bilan muet. **I3** commandes : choix dominant (recopier l'affluence, 5 154/5 154). **I4** plans alternés gagnent 74 à 91 parties sur 108 ; le test 394 ne teste que la présence constante. **I5** « L'autre ne change pas » faux en fin de S7 (189/324).
+
+Mineurs : M1 codes trafiqués (`away2`, `d6way = 'toString'`, `carry`) ; M2 bloc différé en commentaire HTML fragile chez l'hôte → `<script type="text/plain" id="late">`, ne jamais écraser une sauvegarde si le bloc n'a pas chargé ; M3 textes de « Renoncer » ; M4 offre de Mouad 3 vs 4 semaines ; M5 `--!>`. Tests : le 390 fige l'existant ; 5 mutations vues par lui seul, 4 non vues.
+
+Sans défaut : chargement différé (crochets, double appel, sécurité), ouverture ÷6 : 619 ms neuve, 585 ms sauvegarde S9 ; B1–B3 ; 3 210 semaines (colonnes = total = caisse) ; vente, fermeture, offre qui revient.
+
+Décisions de la session principale :
+- I1, I2, I5, M1–M5 : corriger comme proposé. Tests directs pour les 9 mutations.
+- I3 : l'affluence est annoncée en fourchette (« calme à normal », « normal à chargé ») une partie des semaines ; la commande devient un vrai pari chiffré.
+- I4 : ajouter les cycles de deux semaines et les commandes fixes à `PLANS` ; aucun plan fixe ou cyclique ne gagne plus de 25 % des parties.
+- Sarout (pas-de-porte) par lieu, départ : kiosque 2 000, Pelvoux 5 000, Californie 9 000 DH, à ajuster pour que chaque lieu reste ouvrable et puisse être le bon.
+- Durée 4b : 10–12 min débutant.
