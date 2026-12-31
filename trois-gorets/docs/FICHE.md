@@ -1,6 +1,6 @@
 # Les Trois Gorets (trois-gorets) — fiche
 
-Cadrage : `docs/jeux/trois-gorets/BRIEF.md`. Contenus : `scenario/contenu.json` et `scenario/niveau-1.md`. Look : `da/DA.md`, `da/tokens.json`. Graphismes : `gfx/gfx.js` (collé tel quel dans le jeu).
+Cadrage : `trois-gorets/docs/BRIEF.md`. Contenus : `scenario/contenu.json` et `scenario/niveau-1.md`. Look : `da/DA.md`, `da/tokens.json`. Graphismes : `gfx/gfx.js` (collé tel quel dans le jeu).
 
 ## La règle en cinq lignes
 1. Tu diriges Bûche de salle en salle (8 × 4 cases) : marcher, sauter les trous, grimper les rebords, éviter les pics.
@@ -18,14 +18,14 @@ Public adulte (16+) : ce jeu **ne va pas** dans le lot enfants « Soleil ».
 - **Combat de boss** dans le même moteur (arène plate) : attaques télégraphiées (préparation visible ≥ 0,6 s, cases visées marquées d'un symbole), 3 phases, 3 compétences à recharge, PV chiffrés, dégâts affichés, journal de combat du Syndic, montée de niveau et butin à la victoire.
 - **LitRPG** : XP (salles, coffres, rébus, boss), niveau, 4 stats affichées en pause, succès. Effet réel simple : le niveau ajoute des dégâts.
 - **Radio et encadrés** : la simulation est en pause pendant un appel ; toucher fait avancer, « Passer » toujours visible. Un appel ne se rejoue pas (mémorisé).
-- **Son** : effets et boucle musicale en WebAudio synthétisé, démarrés au premier geste, bouton muet. Si la page hôte fournit `window.MJ_CONFIG.media = { music, boss, cover }` (URL ou data URI), le jeu les utilise à la place ; sinon il s'en passe. Aucune requête du jeu seul.
-- **Sauvegarde** `mj:trois-gorets:v1` (try/catch) : salle de reprise, PV, XP, objets, appels vus, muet. Reprise instantanée.
+- **Son** : effets et boucle musicale en WebAudio synthétisé, démarrés au premier geste, bouton muet. Médias Suno facultatifs dans `media/` (`cover.jpg` écran titre, `theme.mp3` niveau, `boss.mp3` combat), ou fournis par la page hôte via `window.TG_MEDIA = { cover, theme, boss }` (URL ou data URI) : utilisés s.ils se chargent, sinon le jeu s.en passe sans erreur. Aucune requête externe.
+- **Sauvegarde** `tg:v1` (try/catch) : salle de reprise, PV, XP, objets, appels vus, muet. Reprise instantanée.
 - **Écran** : bandeau 40 px (♥ PV, NIV, XP, pause), scène carrée 320×320 logique mise à l'échelle, zone basse = commandes (◀ ▶ | ▲ ▼ ✊, cibles ≥ 56 px) ; en combat, 3 boutons de compétence avec leur recharge chiffrée. Clavier : flèches, espace, 1-2-3.
 
 ## Crochets
 - Test : `window.__game` = `state()`, `levels`, `loadLevel(n)`, plus `setAuto(bool)` (arrête la boucle temps réel), `step(input, n)` (avance la simulation de `n` pas avec l'entrée donnée), `seed(n)`, `answerRebus(i)` interdit — un rébus se résout par l'interface. Aucune solution embarquée.
 - Hôte : `postMessage({source:'mini-jeu', game:'trois-gorets', event, …})`, événements : `ready`, `start`, `checkpoint` `{room}`, `death` `{room}`, `boss` , `win` `{ticks, deaths, level}`, `share`. Aucune donnée personnelle.
 
-## Recette (`node tests/trois-gorets.spec.js`)
-- Rejoue `tools/trois-gorets/solution.json` (entrées pas à pas, graine fixée) : traverse toutes les salles, ouvre les deux rébus par l'interface, bat le boss → `win`.
-- Une partie du trajet jouée au vrai tactile (boutons) ; mort puis reprise ; rechargement en cours de niveau ; sans `localStorage` ; 320 et 430 px sans défilement ; cibles ≥ 44 px ; zéro requête ; zéro erreur console ; poids < 150 Ko.
+## Recette (`node trois-gorets/tests/jeu.spec.js`)
+- Rejoue `trois-gorets/tests/solution.json` (entrées pas à pas, graine fixée) : traverse toutes les salles, ouvre les deux rébus par l'interface, bat le boss → `win`.
+- Une partie du trajet jouée au vrai tactile (boutons) ; mort puis reprise ; rechargement en cours de niveau ; sans `localStorage` ; 320 et 430 px sans défilement ; cibles ≥ 44 px ; zéro requête ; zéro erreur console ; poids < 250 Ko.

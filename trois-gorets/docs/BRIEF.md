@@ -27,13 +27,13 @@ Couverture de roman pulp + affiche de concert punk sérigraphiée : aplats satur
 Palette : noir `#111111`, crème `#FFF6E0`, rose fluo `#FF2E88`, jaune `#FFE600`, cyan `#00D4FF`, vert acide `#7CFF00` (réservé au Syndic / LitRPG), rouge `#E8112D` (danger).
 
 ## Contraintes techniques (voir AGENTS.md à la racine)
-- Jeu final : un seul `games/trois-gorets/index.html` < 150 Ko, vanilla, zéro réseau, canvas 2D, pas de flou ni d'ombre portée, téléphones d'entrée de gamme.
+- Jeu final : `trois-gorets/index.html` (un seul fichier de code, < 250 Ko), vanilla, zéro requête externe (seuls les fichiers locaux facultatifs de `media/`), canvas 2D, pas de flou ni d'ombre portée, téléphones d'entrée de gamme.
 - Écran portrait 320–430 px de large. Zone de jeu logique **320 × 320** (case = **40 × 80**, personnage ≈ 28 × 56), bandeau haut 40 px (PV, niveau), zone basse (dialogue/radio + commandes).
 - Budgets : graphismes ≤ 45 Ko, textes ≤ 20 Ko, moteur ≤ 75 Ko.
 - Texte du jeu en français, court. Code et commentaires en anglais.
 - Couleur jamais seule : tout état porte aussi un symbole ou un mot.
 
 ## Livrables (chacun dans son seul dossier)
-- DA → `docs/jeux/trois-gorets/da/`
-- Scénario → `docs/jeux/trois-gorets/scenario/`
-- Graphisme → `docs/jeux/trois-gorets/gfx/`
+- DA → `trois-gorets/docs/da/`
+- Scénario → `trois-gorets/docs/scenario/`
+- Graphisme → `trois-gorets/docs/gfx/`
