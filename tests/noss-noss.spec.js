@@ -8325,14 +8325,17 @@ test('369: every cost is shown before the choice and is what leaves the till; th
     const g = twoAt('open', undefined, { id, cash: 40000, offer: 'small' }), page = await openGame(VIEWPORTS[0], g), due = E.TWO.dues * E.twoDue(g);
     await tap(page, 'tg');
     const calc = await seenText(page);
-    for (const k of ['porte', 'materiel']) assert.ok(calc.includes(num_(k === 'porte' ? E.TWO.key : E.TWO.gear)), calc);
+    for (const x of SPOTS2(id)) assert.ok(calc.includes(num_(E.TWO.spot[x].key)), calc);
+    assert.ok(calc.includes(num_(E.TWO.gear)), calc);
     assert.ok(calc.includes(wt('twoCalcDueKeep', { echeance: num_(due) })), calc);
     await tap(page, 'tg');
     for (const spot of SPOTS2(id)) {
       // worked out here: the sarout, the equipment, four weeks of the rent written on the card
       const card = await seenText(page, `[data-a="ts:spot:${spot}"]`);
+      const key = figure(card.match(/Sarout : ([\d\s\u00a0\u202f]+) DH/)[1]);
+      assert.equal(key, E.TWO.spot[spot].key, card);
       const rent = figure(card.match(/Loyer : ([\d\s\u00a0\u202f]+) DH/)[1]), opening = figure(card.match(/Ouverture : ([\d\s\u00a0\u202f]+) DH/)[1]);
-      assert.equal(opening, E.TWO.key + E.TWO.gear + 4 * rent, card);
+      assert.equal(opening, key + E.TWO.gear + 4 * rent, card);
       await tap(page, 'ts:spot:' + spot); await tap(page, 'tg');
       const dry = await seenText(page);
       assert.ok(dry.includes(wt('twoDryExplain')) && dry.includes(wt('twoDryAnnHalf')) && dry.includes(wt('twoSpotOpenCost', { ouverture: num_(opening) })), dry);
@@ -8340,7 +8343,7 @@ test('369: every cost is shown before the choice and is what leaves the till; th
       await tap(page, 'tback');
       assert.equal((await state(page)).cash, g.cash, 'nor changing place');
     }
-    const spot = SPOTS2(id)[1], cost = E.TWO.key + E.TWO.gear + 4 * E.TWO.spot[spot].rent;
+    const spot = SPOTS2(id)[1], cost = E.TWO.spot[spot].key + E.TWO.gear + 4 * E.TWO.spot[spot].rent;
     await tap(page, 'ts:spot:' + spot); await tap(page, 'tg'); await tap(page, 'tsign');
     assert.equal((await state(page)).cash, g.cash - cost, 'what was shown is what was paid');
     assert.ok((await said2(page)).includes(wt('twoDryPaid', { ouverture: num_(cost) })));
@@ -8493,10 +8496,11 @@ test('375: the card of the manager says what is applied; where you are changes t
     assert.ok((await said2(page)).includes(wt('twoWayApplied', { maniere: wt(name) })), await seenText(page));
     // and it is that manner that was applied: price and goods of the café held without you, from the constants
     const R = (await two(page)).rep, S = E.TWO.spot[(await two(page)).spot], M = E.TWO.way[way];
-    assert.ok(Math.abs(R.g2 / R.s2 - S.k * M.g / (S.p * M.p)) < 0.003, `${who} ${R.g2 / R.s2} ${S.k * M.g / (S.p * M.p)}`);
+    assert.ok(Math.abs((R.g2 - R.w2) / R.s2 - S.k * M.g / (S.p * M.p)) < 0.003, `${who} ${R.g2 / R.s2} ${S.k * M.g / (S.p * M.p)}`);
     await page.context().close();
   }
   const g = twoAt('week', 3);
+  g.shop.two.swaps = 0;   // a first change is free
   for (const [mgr] of [['pro'], ['none']]) {
     const at = (here) => E.twoCalc(g, () => 0.5, { here, mgr, rule: '', stock: '', d6: '' });
     assert.ok(at('one').one.served > at('two').one.served && at('two').two.served > at('one').two.served, mgr);
@@ -8514,7 +8518,7 @@ test('375: the card of the manager says what is applied; where you are changes t
   const h = twoAt('rep', 5, { mod: q => { q.shop.emp.who = 'imane'; } });
   h.shop.two.mgr = h.shop.two.mgr || 'pro';
   const page = await openGame(VIEWPORTS[0], h);
-  assert.match(await seenText(page, '#annc'), /La semaine prochaine|Personne ne décide/);
+  assert.match(await seenText(page, '#annc'), /Bientôt|Personne ne décide/);
   await page.context().close();
 });
 
@@ -8672,8 +8676,8 @@ test('393: what the manager’s way saves on the first café is really not paid,
   await (async () => { const h = copyG(s); E.apply(h, { type: 'twogo' }); assert.equal(h.shop.two.week, 7); assert.equal(h.shop.two.d6, 'keep'); assert.equal(h.shop.two.d6way, 'thrift'); })();
 });
 
-test('394: a fixed answer repeated wins at most one game in four, following the forecasts wins them all', () => {
-  const w = two_.wins([1, 2], two_.PLANS);
+test('394: a fixed answer or a cycle of two weeks, orders fixed or copied, wins at most one game in four; following the forecasts wins them all', () => {
+  const w = two_.wins([1, 2], two_.PLANS.concat(two_.cycles()));
   assert.ok(w.games.length >= 50, String(w.games.length));
   assert.equal(w.attentive.filter(r => r.won).length, w.games.length);
   const best = Math.max(...w.plans.map(x => x.won));
@@ -8838,8 +8842,9 @@ test('403: each week whose share is paid is counted towards the six asked', asyn
 });
 
 test('404: the late chapters are kept as text until needed: not analysed for the first screen, ready for a tap, a hook or a kept game', async () => {
-  const src = fs.readFileSync(FILE, 'utf8'), from = src.indexOf('<div id="late"'), kept = src.slice(src.indexOf('<!--', from) + 4, src.indexOf('--></div>', from));
-  assert.ok(from > 0 && kept.length > 300000 && !kept.includes('-->'), 'one comment, whole');
+  const src = fs.readFileSync(FILE, 'utf8'), open = '<script type="text/plain" id="late">', from = src.indexOf(open) + open.length, kept = src.slice(from, src.indexOf('</script>', from));
+  assert.ok(from > open.length && kept.length > 300000 && kept.trim().endsWith('lateOk = true;'), 'one block, whole');
+  assert.ok(!/<\/script|<!--/i.test(kept), 'nothing in the block may end it early');
   const late = page => page.evaluate(() => [lateDone, typeof twoHtml, typeof shopWeek, !!TXT.two]);
   const context = await browser.newContext({ viewport: VIEWPORTS[0], hasTouch: true, isMobile: true });
   // no timer: what loads it is what the player does
@@ -8854,10 +8859,229 @@ test('404: the late chapters are kept as text until needed: not analysed for the
     await page.close();
   }
   await context.close();
+  // leaving the page before any tap: nothing late is needed to save
+  const early = await browser.newContext({ viewport: VIEWPORTS[0], hasTouch: true, isMobile: true });
+  await early.addInitScript(() => { window.requestAnimationFrame = () => 0; localStorage.clear(); window.__sent = []; window.addEventListener('message', e => window.__sent.push(e.data && e.data.event)); });
+  const first = await early.newPage(), faults = [];
+  first.on('pageerror', e => faults.push(e.message));
+  await first.goto(URL); await first.waitForFunction(() => window.__game);
+  await first.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });
+  await first.waitForTimeout(100);
+  assert.deepEqual([faults, await first.evaluate(() => [lateDone, window.__sent.includes('save')])], [[], [false, true]]);
+  await early.close();
+  // a page that may not run the block (a strict host) never writes over the kept game
+  const blocked = await browser.newContext({ viewport: VIEWPORTS[0], hasTouch: true, isMobile: true }), kept_ = rawSave(twoAt('week', 3));
+  await blocked.addInitScript(raw => {
+    if (!sessionStorage.getItem('once')) { sessionStorage.setItem('once', '1'); localStorage.setItem('mj:noss-noss:v1', raw); }
+    const add = Node.prototype.appendChild;
+    HTMLHeadElement.prototype.appendChild = function (n) { if (n.tagName === 'SCRIPT') n.type = 'blocked'; return add.call(this, n); };
+  }, kept_);
+  const strict = await blocked.newPage();
+  strict.on('pageerror', () => {});
+  await strict.goto(URL); await strict.waitForFunction(() => window.__game);
+  await strict.evaluate(() => { const b = document.querySelector('#main button'); if (b) b.click(); window.dispatchEvent(new Event('pagehide')); });
+  await strict.waitForTimeout(900);
+  assert.equal(await strict.evaluate(() => localStorage.getItem('mj:noss-noss:v1')), kept_);
+  await blocked.close();
   const page = await openGame(VIEWPORTS[0], twoAt('week', 3));
   assert.deepEqual(await late(page), [true, 'function', 'function', true], 'kept game');
   assert.ok((await seenText(page)).includes('Semaine 3'), await seenText(page));
   await page.context().close();
+});
+
+const pick = (g, list) => { for (const [k, v] of list) { assert.ok(E.isLegal(g, { type: 'twoset', k, v }), k + ' ' + v); E.apply(g, { type: 'twoset', k, v }); } return g; };
+const MATCH2 = { calm: 'small', normal: 'mid', busy: 'big' };
+const midOf = r => (r[0] + r[1]) / 2;
+
+test('405: a week announced between two levels: said so, the forecast is wider, and neither word of it is always the order to copy', () => {
+  const best = { low: 0, high: 0 };
+  let vague = 0, exact = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = twoAt('week', 3, { seed });
+    for (let w = 3; w <= 10; w++) for (const c of [1, 2]) {
+      g.shop.two.week = w;
+      const b = E.twoBand(g, w, c), level = E.TWO_LEVELS.indexOf(E.twoLevel(g, w, c));
+      assert.ok(level >= b[0] && level <= b[1] && b[1] - b[0] <= 1, `week ${w} café ${c}: ${b} ${level}`);
+      if (b[0] === b[1]) { exact++; continue; }
+      vague++;
+      pick(g, [['here', 'one'], ['mgr', 'pro']]);
+      const col = c === 1 ? 'one' : 'two', value = v => midOf(E.twoRange(g, 'ord' + c, v)[col]);
+      const low = value(MATCH2[E.TWO_LEVELS[b[0]]]), high = value(MATCH2[E.TWO_LEVELS[b[1]]]);
+      if (low > high) best.low++; else if (high > low) best.high++;
+    }
+  }
+  assert.ok(vague > 30 && exact > 30, `${vague} vague, ${exact} exact`);
+  assert.ok(best.low > 5 && best.high > 5, `the lower word best ${best.low} times, the higher ${best.high} times`);
+  const g = twoAt('week', 3);
+  let seed = 1;
+  while (E.twoBand(Object.assign(g, { seed }), 3, 1)[0] === E.twoBand(g, 3, 1)[1]) seed++;
+  pick(g, [['here', 'one'], ['mgr', 'pro'], ['ord1', 'mid']]);
+  const wide = E.twoRange(g).one, one = o => E.twoCalc(g, () => 0.5, Object.assign({ here: 'one', mgr: 'pro', ord1: 'mid', ord2: 'mid' }, o)).one.left;
+  assert.ok(wide[0] <= one({ see: 0 }) && wide[1] >= one({ see: 1 }) && one({ see: 1 }) !== one({ see: 0 }), 'the forecast covers both levels');
+});
+
+test('406: the screen announces a level or two, café by café, and the week says what the orders cost: thrown out at three times its goods, or clients gone', async () => {
+  const g = twoAt('week', 3, { seed: 2 });
+  g.shop.two.weeks.length = 2;
+  pick(g, [['here', 'one'], ['mgr', 'pro'], ['rule', 'price'], ['ord1', 'big'], ['ord2', 'small']]);
+  const t = E.twoCalc(g, () => 0.5, { here: 'one', mgr: 'pro', ord1: 'big', ord2: 'small', real: true });
+  assert.ok(t.one.waste > 0 || t.two.lost > 0);
+  for (const c of [t.one, t.two]) assert.ok(Math.abs(c.goods - c.waste - Math.round(c.served * (c === t.one ? g.shop.two.base.k : E.TWO.spot[g.shop.two.spot].k))) <= c.goods * 0.25 + 1, 'goods = served + thrown out');
+  const plain = E.twoCalc(g, () => 0.5, { here: 'one', mgr: 'pro', dry: true }).one;
+  const k1 = g.shop.two.base.k, cover = t.one.served + t.one.waste / (E.TWO.waste * k1);
+  assert.ok(Math.abs(t.one.goods - (t.one.served + (cover - t.one.served) * E.TWO.waste) * k1) < E.TWO.waste * k1 + 1, `thrown out costs ${E.TWO.waste} times: ${t.one.goods}`);
+  assert.equal(E.TWO.waste, 3); assert.ok(plain.goods > 0);
+  const page = await openGame(VIEWPORTS[0], g);
+  const word = (w, c) => { const b = E.twoBand(g, w, c), n = i => E.TXT.two['twoLevel' + ['Calm', 'Normal', 'Busy'][i]]; return b[0] === b[1] ? n(b[0]) : wt('twoLevelSpan', { a: n(b[0]), b: n(b[1]) }); };
+  assert.ok((await seenAll(page)).includes(wt('twoOrderFor', { cafe: 1, monde: word(3, 1) }) + ' · ' + wt('twoOrderFor', { cafe: 2, monde: word(3, 2) })));
+  await tap(page, 'tg');
+  const s = await state(page), R = s.shop.two.rep, shown = await seenAll(page);
+  [1, 2].forEach(c => {
+    const lost = R['l' + c], waste = R['w' + c];
+    const line = lost > 0 ? wt('twoOrderShort', { cafe: c, x: num_(lost) }) : waste > 0.36 * (R['g' + c] - waste) ? wt('twoOrderWaste', { cafe: c, x: num_(waste) }) : wt('twoOrderOk', { cafe: c });
+    assert.ok(shown.includes(line), `${line} / ${shown}`);
+  });
+  assert.ok(R.l1 !== R.l2 || R.w1 !== R.w2, 'the two cafés differ, so a swap would be seen');
+  assert.ok(shown.includes(wt('twoLevelAnn', { un: word(4, 1), deux: word(4, 2) })), 'café 1 first, then café 2: ' + shown);
+  await page.context().close();
+});
+
+test('407: the try week: each order gives its own forecast as if counted, nothing is applied, and the report says what it would have cost', async () => {
+  const g = twoAt('week', 2);
+  pick(g, [['here', 'one'], ['mgr', 'pro']]);
+  for (const c of [1, 2]) assert.equal(new Set(['small', 'mid', 'big'].map(v => String(E.twoRange(g, 'ord' + c, v)[c === 1 ? 'one' : 'two']))).size, 3);
+  pick(g, [['ord1', 'small'], ['ord2', 'big']]);
+  const free = E.twoCalc(g, () => 0.5, { here: 'one', mgr: 'pro', ord1: 'small', ord2: 'big', real: true });
+  const other = E.twoCalc(g, () => 0.5, { here: 'one', mgr: 'pro', ord1: 'big', ord2: 'small', real: true });
+  assert.deepEqual([free.one.left, free.two.left], [other.one.left, other.two.left], 'the try costs nothing');
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'tsh:ord');
+  assert.ok((await seenText(page, '#sheet')).includes(E.TXT.two.twoOrderPlanTry.split('{a}')[0].trim()));
+  await shut(page);
+  await tap(page, 'tg');
+  const s = await state(page), R = s.shop.two.rep, shown = await seenAll(page);
+  [1, 2].forEach(c => {
+    const w = R['would' + c];
+    const line = w.lost > 0 ? wt('twoOrderWouldShort', { cafe: c, x: num_(w.lost) }) : w.waste > 0.36 * (R['g' + c] - w.waste) ? wt('twoOrderWouldWaste', { cafe: c, x: num_(w.waste) }) : wt('twoOrderWouldOk', { cafe: c });
+    assert.ok(shown.includes(line), `${line} / ${shown}`);
+  });
+  assert.deepEqual([R.l1, R.l2, R.w1, R.w2], [0, 0, 0, 0]);
+  await page.context().close();
+});
+
+test('408: changing your place or the manager week after week costs more each time, staying costs nothing, and it is said the week before', async () => {
+  const g = twoAt('week', 5);
+  Object.assign(g.shop.two, { half: 0, away1: 0, away2: 0 });
+  g.shop.two.weeks[g.shop.two.weeks.length - 1] = { here: 'one', mgr: 'pro', r1: 1, r2: 1 };
+  const served = (swaps, here, mgr) => { g.shop.two.swaps = swaps; return E.twoCalc(g, () => 0.5, { here, mgr, ord1: 'big', ord2: 'big', stock: 'none', see: 1 }).one.served; };
+  assert.equal(served(3, 'one', 'pro'), served(0, 'one', 'pro'), 'staying costs nothing');
+  const moved = [0, 1, 2, 3, 9].map(n => served(n, 'two', 'pro'));
+  assert.ok(moved[0] > moved[1] && moved[1] > moved[2] && moved[2] > moved[3] && moved[3] === moved[4], String(moved));
+  assert.deepEqual([1, 2, 3, 4, 9].map(E.twoSwapCost), [0, 1, 2, 3, 3].map(n => Math.min(E.TWO.swapMax, n * E.TWO.swap)));
+  g.shop.two.swaps = 0;
+  pick(g, [['here', 'two'], ['mgr', 'pro'], ['ord1', 'mid'], ['ord2', 'mid'], ['stock', 'none']]);
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'tg');
+  const s = await state(page);
+  assert.equal(s.shop.two.swaps, 1);
+  assert.ok((await seenAll(page)).includes(wt('twoSwapSoon', { p: Math.round(100 * E.twoSwapCost(2)) })));
+  await page.context().close();
+});
+
+test('409: only the last four weeks are judged, and Mouad offers a price from the last three', () => {
+  for (const [week, counted] of [[6, 0], [7, 1]]) {
+    const g = twoAt('week', week);
+    pick(g, [['here', g.shop.two.weeks[g.shop.two.weeks.length - 1].here], ['ord1', 'mid'], ['ord2', 'mid']]);
+    if (!g.shop.two.mgr) pick(g, [['mgr', 'pro']]);
+    if (week === 6 && g.shop.two.gone0) pick(g, [['d6', 'undo']]);
+    g.shop.two.streak1 = g.shop.two.streak2 = 0; g.shop.two.base.s *= 2;
+    E.apply(g, { type: 'twogo' });
+    assert.ok(g.shop.two.rep.r1 > 0, 'week ' + week);
+    assert.equal(g.shop.two.streak1, counted, 'week ' + week);
+  }
+  const g = twoAt('week', 9);
+  g.shop.two.weeks = [-9000, -100, -200, -300].map(r2 => ({ here: 'one', mgr: 'pro', r1: 1, r2 }));
+  assert.equal(E.twoBid(g), E.TWO.spot[g.shop.two.spot].key * E.TWO.buy);
+  assert.equal(E.twoPrice(g), Math.max(200, Math.round((E.twoBid(g) - 600) / 100) * 100));
+});
+
+test('410: the offer of Mouad shows the price that leaves, the three weeks it comes from and where it starts', async () => {
+  const g = twoAt('week', 9, { spot: 'kiosk' });
+  g.shop.two.weeks.slice(-4).forEach((w, i) => { w.r2 = i ? -300 : -9000; });
+  const price = E.twoPrice(g), page = await openGame(VIEWPORTS[0], g), shown = await seenAll(page);
+  assert.ok(shown.includes(wt('twoOfferCalcLoss', { x: num_(900) })), shown);
+  assert.ok(shown.includes(wt('twoOfferFrom', { base: num_(E.twoBid(g)) })), shown);
+  await tap(page, 'tsh:offer');
+  const sheet = await seenText(page, '#sheet');
+  assert.ok(sheet.includes(wt('twoSellCost', { prix: num_(price) })) && sheet.includes(wt('twoCloseCost', { prix: num_(E.twoResale()) })), sheet);
+  await page.context().close();
+});
+
+test('411: a kept decision stays in the way it was taken, a resumed offer reads the café as it is now, and the sarout of the place is what is paid', () => {
+  const g = twoAt('week', 8, { who: 'hamza' });
+  Object.assign(g.shop.two, { gone0: 1, d6: 'keep', d6way: 'thrift', here: 'two', mgr: 'pro' });
+  const calc = d6 => E.twoCalc(g, () => 0.5, { here: 'two', mgr: 'pro', d6, see: 0, ord1: 'mid', ord2: 'mid' }).one.charge;
+  assert.ok(calc('keep') < calc('undo'), 'thrift decided, a careful recruit in charge: the saving stays');
+  const h = twoAt('spots', undefined, { cash: 40000 });
+  for (const spot of E.twoSpots(h)) {
+    const x = copyG(h); E.apply(x, { type: 'twoset', k: 'spot', v: spot }); E.apply(x, { type: 'twogo' });
+    const before = x.cash; assert.ok(E.apply(x, { type: 'twosign' }));
+    assert.equal(x.shop.two.porte, E.TWO.spot[spot].key);
+    assert.equal(before - x.cash, E.TWO.spot[spot].key + E.TWO.gear + E.TWO.aheadWeeks * E.TWO.spot[spot].rent, spot);
+  }
+  assert.deepEqual(['kiosk', 'pelvoux', 'californie'].map(k => E.TWO.spot[k].key), [2000, 5000, 9000]);
+  const p = twoAt('spots', undefined, { cash: 40000 });
+  p.shop.two.step = 'paused'; p.phase = 'morning'; p.shop.two.base.s = 1;
+  assert.ok(E.apply(p, { type: 'tworesume' }));
+  assert.ok(p.shop.two.base.s > 100, 'the first café is read again');
+});
+
+test('412: every screen that asks to open says the sarout of each place, and a second refusal is announced as the last', async () => {
+  const calc = twoAt('calc', undefined, { cash: 40000 });
+  for (const viewport of VIEWPORTS) {
+    const page = await openGame(viewport, calc), t = await seenText(page, '#twocalc');
+    for (const x of E.twoSpots(calc)) assert.ok(t.includes(`${E.TXT.two[({ soumaya: 'twoSpotSoumaya', pelvoux: 'twoSpotPelvoux', californie: 'twoSpotCalif', kiosk: 'twoSpotKiosk' })[x] + 'Opt']} : ${num_(E.TWO.spot[x].key)}`), t);
+    await tap(page, 'tg');
+    const list = await seenText(page);
+    for (const x of E.twoSpots(calc)) assert.ok(list.includes(wt('twoSpotKey', { porte: num_(E.TWO.spot[x].key) })), list);
+    await page.context().close();
+  }
+  const dry = twoAt('dry', undefined, { cash: 40000 });
+  const page = await openGame(VIEWPORTS[0], dry);
+  assert.ok(!(await seenText(page)).includes(E.TXT.two.twoDryLast));
+  await tap(page, 'tquit');
+  assert.ok((await seenText(page)).includes(E.TXT.two.twoDryQuitOnce));
+  await page.context().close();
+  const again = copyG(dry); again.shop.two.quits = 1;
+  const second = await openGame(VIEWPORTS[0], again);
+  assert.ok((await seenText(second)).includes(E.TXT.two.twoDryLast));
+  await tap(second, 'tquit'); await tap(second, 'tg');
+  assert.ok((await seenText(second)).includes(E.TXT.two.twoEndGiveUpLast));
+  await second.context().close();
+});
+
+test('413: a doctored second café is put right: no invented way, counters from 0 to 10, nothing owed backwards', async () => {
+  const good = twoAt('week', 5);
+  const page = await openGame(VIEWPORTS[0], good);
+  const got = await page.evaluate(raw => {
+    const s = JSON.parse(raw), P = s.game.shop.two;
+    Object.assign(P, { d6way: 'toString', away1: 1e6, away2: -1e6, half: 2.5, swaps: -3, streak1: 99, quits: -1, carry: -5e5, ahead: -9e4, tab1: -5, tab2: -5 });
+    const q = parseSave(JSON.stringify(s)).game.shop.two;
+    return [q.d6way, q.away1, q.away2, q.half, q.swaps, q.streak1, q.quits, q.carry, q.ahead, q.tab1, q.tab2];
+  }, rawSave(good));
+  assert.deepEqual(got, ['', 10, 0, 2, 0, 10, 0, 0, 0, 0, 0]);
+  await page.context().close();
+});
+
+test('414: every range read on the sheet of the written rule goes from the smaller figure to the larger', async () => {
+  for (const seed of [1, 2, 3, 4]) {
+    const g = twoAt('week', 3, { seed }), page = await openGame(VIEWPORTS[0], g);
+    await tap(page, 'tsh:rule');
+    const ranges = [...(await seenText(page, '#sheet')).matchAll(/(\d[\d ]*) à (\d[\d ]*) DH/g)].map(m => [m[1], m[2]].map(x => Number(x.replace(/\s/g, ''))));
+    assert.equal(ranges.length, 3);
+    for (const [a, b] of ranges) assert.ok(a <= b, `seed ${seed}: ${a} à ${b}`);
+    await page.context().close();
+  }
 });
 
 (async () => {

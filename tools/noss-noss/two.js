@@ -36,12 +36,24 @@ function answers(g) {
   }
   return out;
 }
-const copy = g => JSON.parse(JSON.stringify(g));
+// a game to try an answer on: only the choices of the second café are written, so only they are copied
+const copy = g => Object.assign({}, g, { shop: Object.assign({}, g.shop, { two: Object.assign({}, g.shop.two) }) });
 function apply_(g, a) { for (const k in a) set(g, k, a[k]); }
-// the order that matches what was announced for each café
 const MATCH = { calm: 'small', normal: 'mid', busy: 'big' };
-function order(g, how) { for (const c of [1, 2]) set(g, 'ord' + c, how || MATCH[E2.TWO_LEVELS && g.shop.two.week >= 2 ? levelOf(g, c) : 'normal']); }
-const levelOf = (g, c) => E2.twoLevel(g, g.shop.two.week, c);
+// what is announced for café c: one level, or two (the lower one is read first)
+const bandOf = (g, c) => E2.twoBand(g, g.shop.two.week, c).map(i => E2.TWO_LEVELS[i]);
+// somebody who copies the announcement: its first word (`copy`) or its second (`copyhi`)
+const copied = (g, c, how) => g.shop.two.week >= 2 ? MATCH[bandOf(g, c)[how === 'copyhi' ? 1 : 0]] : 'mid';
+// an order for each café: the one given, or the announcement copied
+function order(g, how = 'copy') { for (const c of [1, 2]) set(g, 'ord' + c, /^copy/.test(how) ? copied(g, c, how) : how); }
+// the orders whose forecasts promise the most for the answer already chosen
+function bestOrders(g) {
+  for (const c of [1, 2]) {
+    let best = null;
+    for (const v of ORD) { const r = E2.twoRange(g, 'ord' + c, v)[c === 1 ? 'one' : 'two']; const w = mid(r) + (g.shop.two.week >= 7 ? 2 * Math.min(0, r[0]) : 0); if (!best || w > best.w) best = { v, w }; }
+    set(g, 'ord' + c, best.v);
+  }
+}
 // what the forecasts promise for an answer: the two columns, and a café in the red counts for more
 function score(g, a) {
   const P = g.shop.two, w = P.week >= 7 ? 40 : P.week === 6 ? 3 : 0.5;   // the goal is judged from week 7 on
@@ -61,10 +73,12 @@ function ahead(g, a) {
   const P = t.shop.two;
   P.away1 = a.here === 'two' ? P.away1 + 1 : 0; P.away2 = a.here === 'one' ? P.away2 + 1 : 0; P.half = a.here === 'half' ? P.half + 1 : 0;
   P.week = Math.min(10, P.week + 1);
-  return Math.max(...E2.TWO_VALUES.here.map(here => {
-    const u = copy(t); u.shop.two.here = here; u.shop.two.ord1 = ''; u.shop.two.ord2 = '';
+  // staying as you are costs no change the week after
+  P.weeks = P.weeks.concat({ here: a.here, mgr: a.mgr, r1: 0, r2: 0 }); P.swaps = E2.twoSwaps(g.shop.two, a);
+  return Math.max(...E2.TWO_VALUES.here.flatMap(here => [...new Set([a.mgr, 'none'])].map(mgr => ({ here, mgr }))).map(({ here, mgr }) => {
+    const u = copy(t); u.shop.two.here = here; u.shop.two.mgr = mgr; bestOrders(u);
     const r = E2.twoRange(u);
-    return mid(r.total) + 40 * (Math.min(0, r.one[0]) + Math.min(0, r.two[0]));
+    return mid(r.total) + 15 * (Math.min(0, r.one[0]) + Math.min(0, r.two[0]));
   }));
 }
 // one week of each kind of player; `plan` is a fixed answer
@@ -73,11 +87,16 @@ function weekOf(g, mode, plan) {
   if (mode === 'attentif') {
     order(g);
     let best = null;
-    for (const a of answers(g)) { const v = score(g, a) + (P.week >= 6 && P.week < 10 ? 0.7 * ahead(g, a) : 0); if (!best || v > best.v) best = { a, v }; }
+    for (let a of answers(g)) {
+      // each answer is read with the orders its forecasts favour
+      if (P.week >= 3) { const t = copy(g); apply_(t, a); bestOrders(t); a = Object.assign({ ord1: t.shop.two.ord1, ord2: t.shop.two.ord2 }, a); }
+      const v = score(g, a) + (P.week >= 6 && P.week < 10 ? 0.7 * ahead(g, a) : 0); if (!best || v > best.v) best = { a, v };
+    }
     apply_(g, best.a);
   } else {
-    const want = mode === 'passif' ? { here: 'one', mgr: 'none', rule: 'price', stock: 'none', d6: 'keep' } : plan;
-    if (mode === 'passif') order(g, 'mid'); else { set(g, 'ord1', plan.ord1 || 'mid'); set(g, 'ord2', plan.ord2 || 'mid'); }
+    // a cycle of two weeks: `plan.then` answers the even weeks
+    const want = mode === 'passif' ? { here: 'one', mgr: 'none', rule: 'price', stock: 'none', d6: 'keep' } : plan.then && P.week % 2 === 0 ? Object.assign({}, plan, plan.then) : plan;
+    if (mode === 'passif') order(g, 'mid'); else for (const c of [1, 2]) { const how = want['ord' + c] || 'mid'; set(g, 'ord' + c, /^copy/.test(how) ? copied(g, c, how) : how); }
     for (const k of ['here', 'mgr', 'rule', 'stock', 'd6']) if (want[k] && !set(g, k, want[k]) && k === 'mgr') set(g, 'mgr', 'none');
     if (P.week === 5 && !P.stock) set(g, 'stock', 'none');
   }
@@ -136,7 +155,15 @@ function one(seed, id, who, spot, mode, plan, opts) {
   if (!openReal(g, spot)) return null;
   return result(playTwo(g, mode, plan));
 }
-module.exports = { atTwo, openReal, saveUp, order, openTwo, playTwo, weekOf, pickSpot, answers, result, one, PLANS };
+// cycles of two weeks, and orders fixed or copied from the announcement
+const HOW = ['small', 'mid', 'big', 'copy', 'copyhi'];
+function cycles({ rules = ['price', 'tab'], stocks = ['lend', 'buy'], d6s = ['undo'], hows = HOW } = {}) {
+  const pairs = [], out = [];
+  for (const here of E2.TWO_VALUES.here) for (const mgr of E2.TWO_VALUES.mgr) pairs.push({ here, mgr });
+  for (const a of pairs) for (const b of pairs) for (const rule of rules) for (const stock of stocks) for (const d6 of d6s) for (const h of hows) out.push(Object.assign({ rule, stock, d6, ord1: h, ord2: h, then: b }, a));
+  return out;
+}
+module.exports = { cycles, bandOf, bestOrders, atTwo, openReal, saveUp, order, openTwo, playTwo, weekOf, pickSpot, answers, result, one, PLANS };
 
 // how often each fixed plan and the attentive player reach the goal, over games of every first café, helper and place
 function wins(seeds, plans) {

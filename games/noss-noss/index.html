@@ -160,7 +160,7 @@ textarea{width:100%;box-sizing:border-box;font:12px/1.3 monospace;border:2px sol
 @media (max-height:620px){.gs .line>span{font-size:14px;line-height:1.15}.gs h2{margin:0}.gs p{margin:2px 0}#need,#need .bar,#bar,#bar .bar{font-size:13px;line-height:1.15}#jar{font-size:13px}#sheet .rule{font-size:12px}#door{font-size:12px}.week u{height:44px}#sheet .line.debt button{font-size:13px}.sum.prod{font-size:13px}#margin small{margin-left:6px}#sheet .line .sub{font-size:12px;line-height:1.15;display:inline-block}.pubs{gap:4px}#main{gap:6px;padding:7px 10px}#main>.scene:first-child,#main>.art:first-child{margin-top:-7px}header{min-height:50px}h2{font-size:17px}.card,.msg{padding:5px 9px}.msg{font-size:14px}button.main{min-height:50px}.jars{padding:2px}.acts button{min-height:46px}.tight{display:none}#sheet .scene.map{height:72px}#spotcard{font-size:13px;line-height:1.15}#goal small{display:none}#decision{min-height:0;margin:-3px 0}#movecost{font-size:13px;line-height:1.2}#away{margin:-5px 0}#note,#away,#goal,#start,#loss{font-size:13px;line-height:1.2}.money{font-size:13px}.money .coffees{font-size:12px}.money .detail{display:none}.money{line-height:1.15;padding:2px 9px}.money .total{font-size:15px}.flow{padding:1px 4px}.flow b{font-size:17px}.scene.eve+h2{display:none}.next>button{font-size:13px}#effect,#ad,#share{font-size:13px;line-height:1.2}.cup{font-size:12px}.gaugebar{height:6px;margin-top:2px}.msg b{display:inline;margin-right:4px}}
 .gs.ram>button,.ram>.gs{display:block;width:100%;margin-top:6px}.ram>.rpick,.ram>.ropt{margin-top:5px}.ram p{margin:4px 0}
 .rpick small,.ropt small{display:block;line-height:1.2}button.rpick{min-height:48px;line-height:1.15;padding:3px 10px}button.ropt{line-height:1.15;padding:3px 8px}
-.jarrow{display:flex;gap:4px}.jarrow>button{flex:1;min-width:0;min-height:44px;font-size:12px;line-height:1.1;padding:2px 4px}.week .lt{display:block;font-size:12px;line-height:1.1}.why{display:block;font-weight:700}.twot{width:100%;border-collapse:collapse;background:var(--paper,#fff6e0);color:#1b2447;font-size:13px;line-height:1.2;table-layout:fixed;border:2px solid #1b2447}.twot th,.twot td{padding:1px 3px;text-align:right;font-weight:400;overflow-wrap:break-word}.twot th{text-align:left;width:38%}.twot tr.head td{font-weight:700;text-align:center}.twot tr.head small{display:block;font-weight:400;font-size:12px}.twot tr.total td,.twot tr.total th{font-weight:700;border-top:2px solid #1b2447}.twot tr.plan td,.twot tr.plan th{font-size:12px}.dec{margin:0}@media (max-height:620px){.gs p.dec,p.dec{font-size:12px;line-height:1.1;margin:0}}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.two .card{margin:0;text-align:center}.two small,.two b{display:block}.gs #jars small{font-size:12px;line-height:1.15}.ram>.acc{cursor:default}
+.jarrow{display:flex;gap:4px}.jarrow>button{flex:1;min-width:0;min-height:44px;font-size:12px;line-height:1.1;padding:2px 4px}.week .lt{display:block;font-size:12px;line-height:1.1}.why{display:block;font-weight:700}.twot{width:100%;border-collapse:collapse;background:var(--paper,#fff6e0);color:#1b2447;font-size:13px;line-height:1.2;table-layout:fixed;border:2px solid #1b2447}.twot th,.twot td{padding:1px 3px;text-align:right;font-weight:400;overflow-wrap:break-word}.twot th{text-align:left;width:34%}.twot tr.head td{font-weight:700;text-align:center}.twot tr.head small{display:block;font-weight:400;font-size:12px}.twot tr.total td,.twot tr.total th{font-weight:700;border-top:2px solid #1b2447}.twot tr.plan td,.twot tr.plan th{font-size:12px;letter-spacing:-.2px}.dec{margin:0}@media (max-height:620px){.gs p.dec,p.dec{font-size:12px;line-height:1.1;margin:0}}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.two .card{margin:0;text-align:center}.two small,.two b{display:block}.gs #jars small{font-size:12px;line-height:1.15}.ram>.acc{cursor:default}
 .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}.rgrid button{font-size:13px;padding:3px 6px}.rgrid small{font-size:12px}
 #ramnote>b{float:right;text-decoration:underline}
 .rphases{display:flex;flex-direction:column;gap:6px}.rph{opacity:0;animation:pop .4s forwards;animation-delay:var(--d);line-height:1.2}@media (prefers-reduced-motion:reduce){.rph{opacity:1;animation:none}}
@@ -186,10 +186,9 @@ i.p0,i.p1,i.p2{display:block;border:1px solid var(--nuit)}i.p0{background:var(--
 <div id="main"></div>
 </div>
 <div id="sheet" hidden><div></div></div>
-<!-- Everything from the first local on (texts, rules, screens) sits in one comment, so that the first screen is
-     not slowed by analysing it. lateLoad runs it as a script when first needed. Never write the two signs that end
-     a comment inside it. -->
-<div id="late" hidden><!--
+<!-- Everything from the first local on (texts, rules, screens) is kept here as text, so that the first screen is not
+     slowed by analysing it. lateLoad runs it as a script when first needed. Never write a closing script tag in it. -->
+<script type="text/plain" id="late">
 'use strict';
 /* LATE ENGINE START */
 TXT.wk = {
@@ -1443,18 +1442,24 @@ TXT.emp = {
 TXT.two = {
   twoOrderAnn: 'Essai gratuit : café 1 {un}, café 2 {deux}.',
   twoOrderTitle: 'Les commandes',
-  twoOrderHint: 'Commande selon le monde annoncé. Trop : on jette. Pas assez : des clients repartent.',
+  twoOrderHint: 'Trop : le jeté coûte 3 fois son prix. Pas assez : des clients repartent.',
   twoOrderTry: 'Semaine d’essai : une mauvaise commande ne coûte rien.',
   twoOrderFor: 'Café {cafe} : {monde}',
   twoOrderSmall: 'Petite', twoOrderMid: 'Normale', twoOrderBig: 'Grande',
   twoOrderPlan: 'Prévu : reste {a} à {b} DH',
+  twoOrderPlanTry: 'Si c’était compté : {a} à {b} DH',
+  twoOrderWouldOk: 'Café {cafe} : ta commande aurait été juste.',
+  twoOrderWouldWaste: 'Café {cafe} : tu aurais jeté {x} DH.',
+  twoOrderWouldShort: 'Café {cafe} : tu aurais perdu {x} clients.',
+  twoLevelSpan: '{a} à {b}',
   twoLevelCalm: 'calme', twoLevelNormal: 'normal', twoLevelBusy: 'chargé',
-  twoLevelAnn: 'Bientôt : café 1 {un}, café 2 {deux}.',
+  twoLevelAnn: 'Café 1 {un}, café 2 {deux}.',
   twoOrderOk: 'Café {cafe} : commande juste.',
   twoOrderWaste: 'Café {cafe} : trop commandé, {x} DH jetés.',
   twoOrderShort: 'Café {cafe} : pas assez, {x} clients repartis.',
-  twoWearSoon: 'Sans toi, café {cafe} : −{p} %.',
+  twoWearSoon: 'Café {cafe} seul : −{p} %.',
   twoTireSoon: 'Courir encore : −{p} %.',
+  twoSwapSoon: 'Changer : −{p} %.',
   twoBackOffer: 'Le local est toujours libre, et ta caisse suffit. On en reparle ?',
   twoDropOpt: 'Laisser tomber ce local',
   twoEndNoCash: 'La caisse n’a pas suffi, tu laisses ce local. Rien n’a été payé.',
@@ -1478,7 +1483,7 @@ TXT.two = {
   twoOpenWord: 'Un responsable, c’est la personne qui tient un café sans toi.',
   twoOpenBtn: 'Faire le calcul',
   twoCalcTitle: 'Ouvrir, ça coûte ?',
-  twoCalcKey: 'Le sarout (pas-de-porte) : {porte} DH, pour avoir le local.',
+  twoCalcKey: 'Sarout (pas-de-porte), selon le lieu, en DH :',
   twoCalcGear: 'Le matériel : {materiel} DH.',
   twoCalcAhead: 'Quatre semaines de loyer d’avance : {avance} DH.',
   twoCalcAheadWhy: 'Loyer et électricité tombent même sans clients.',
@@ -1508,7 +1513,8 @@ TXT.two = {
   twoSpotKioskOpt: 'Kiosque Casa-Port',
   twoSpotKioskSub: 'À la gare. Foule le matin, vide le soir.',
   twoSpotKioskWord: 'Un kiosque, c’est un petit comptoir, sans salle.',
-  twoSpotRent: 'Loyer : {loyer} DH par semaine',
+  twoSpotRent: 'Loyer : {loyer} DH/semaine',
+  twoSpotKey: 'Sarout : {porte} DH',
   twoSpotOpenCost: 'Ouverture : {ouverture} DH',
   twoSpotPlan: 'Prévu : ventes {a} à {b} DH',
   twoSpotEffect1: 'Café 1 : ventes {a} à {b} DH',
@@ -1527,6 +1533,8 @@ TXT.two = {
   twoDryBackOpt: 'Changer de lieu',
   twoDryQuitOpt: 'Renoncer',
   twoDryQuit: 'Pas de souci. Aucun frais. On reste voisins.',
+  twoDryQuitOnce: 'Je repasserai une fois, la dernière.',
+  twoDryLast: 'Dernière fois : si tu renonces encore, le local part à un autre.',
   twoDrySigned: 'C’est à toi. Que ça marche bien !',
   twoDryPaid: 'Ouverture payée : {ouverture} DH.',
   twoDryAnnHalf: 'La première semaine, la moitié des habitués viendra seulement.',
@@ -1577,8 +1585,8 @@ TXT.two = {
   twoD1Grow: 'Ce début est calme, c’est prévu. Ils arrivent peu à peu.',
   twoD2Scene: 'Voisin de deux quartiers, maintenant ? Tu vas user tes chaussures.',
   twoD2SceneF: 'Voisine de deux quartiers, maintenant ? Tu vas user tes chaussures.',
-  twoD2Ann: 'La semaine prochaine, il me faudra une règle écrite.',
-  twoD2AnnNone: 'La semaine prochaine, on écrit une règle pour la maison.',
+  twoD2Ann: 'Bientôt, il me faudra une règle.',
+  twoD2AnnNone: 'Bientôt, on écrit une règle.',
   twoD3Say: 'Quand vous n’êtes pas là, je fais comment ?',
   twoD3SayNone: 'Une règle écrite, ça évite de décider deux fois.',
   twoRuleTitle: 'La règle écrite',
@@ -1594,7 +1602,7 @@ TXT.two = {
   twoRuleBreakCost: 'Un moment chaque soir pour noter',
   twoRuleBreakPlan: 'Prévu : casse {a} à {b} DH',
   twoRuleSet: 'Règle écrite. Effet la semaine prochaine.',
-  twoD3Ann: 'La semaine prochaine, on regarde les deux colonnes de près.',
+  twoD3Ann: 'Bientôt, on lit les colonnes.',
   twoRulePriceDone: 'Prix tenus : ventes {x} DH.',
   twoRuleTabDone: 'Crédit limité : {x} DH encore à encaisser.',
   twoRuleBreakDone: 'Casse notée : {x} DH cette semaine.',
@@ -1603,7 +1611,7 @@ TXT.two = {
   twoD4Hidden: 'Le total reste positif, mais une colonne perd.',
   twoD4Both: 'Les deux gagnent. Regarde quand même chacun à part.',
   twoD4None: 'Les deux perdent. Il faut changer un choix.',
-  twoD4Ann: 'La semaine prochaine, le café {cafe} risque de manquer de stock.',
+  twoD4Ann: 'Bientôt, le café {cafe} risque de manquer de stock.',
   twoD4AnnWord: 'Une rupture : il ne reste plus rien à vendre.',
   twoD5Say: 'Il ne reste presque rien pour la semaine.',
   twoD5SayNone: 'Ta réserve est presque vide dans ce café.',
@@ -1620,9 +1628,9 @@ TXT.two = {
   twoStockLendNote: 'Prêté par le café {cafe} : {x} DH de stock',
   twoStockNoLend: 'L’autre café n’a pas assez de stock.',
   twoStockNoCash: 'La caisse ne peut pas payer {x} DH.',
-  twoD5AnnCareful: 'La semaine prochaine, je commanderai moins. Mieux vaut être prudent.',
-  twoD5AnnSell: 'La semaine prochaine, j’ai une idée d’offre. Ça va attirer.',
-  twoD5AnnThrift: 'La semaine prochaine, je vais réduire une dépense.',
+  twoD5AnnCareful: 'Bientôt, je commanderai moins.',
+  twoD5AnnSell: 'Bientôt, j’ai une idée d’offre.',
+  twoD5AnnThrift: 'Bientôt, je réduis une dépense.',
   twoD5AnnNone: 'Personne ne décide là-bas. Passe voir la semaine prochaine.',
   twoD6Careful: 'J’ai réduit la commande de {x} DH.',
   twoD6Sell: 'J’ai lancé le deuxième verre moins cher.',
@@ -1637,17 +1645,18 @@ TXT.two = {
   twoD6Free: 'La première fois, défaire ne coûte rien.',
   twoD6KeepSay: 'Merci de me faire confiance.',
   twoD6UndoSay: 'Compris. Je remets comme avant.',
-  twoD6Ann: 'La semaine prochaine, rien de neuf. Tiens ton rythme.',
+  twoD6Ann: 'Bientôt, rien de neuf. Tiens ton rythme.',
   twoD7Scene: 'J’ai pris un café à votre autre adresse !',
-  twoD7Ann: 'La semaine prochaine, ce sera calme du côté du café {cafe}.',
-  twoD7Calc: 'Là-bas, entre {a} et {b} clients. L’autre ne change pas.',
+  twoD7Ann: 'Bientôt, ce sera calme au café {cafe}.',
+  twoD7Calc: 'Là-bas, entre {a} et {b} clients.',
   twoD8Scene: 'Semaine creuse au café {cafe}.',
   twoD8Say: 'Une semaine creuse, ça arrive. Regarde sa colonne.',
-  twoD8Ann: 'La semaine prochaine, je passe te parler d’un de tes cafés.',
+  twoD8Ann: 'Bientôt, je te parle d’un de tes cafés.',
   twoOfferSay: 'Ton café {faible}, je peux le reprendre. {prix} DH.',
   twoOfferFree: 'C’est toi qui vois. Si c’est non, on reste amis.',
-  twoOfferCalc: 'Sur ses quatre dernières semaines : {x} DH au total.',
-  twoOfferCalcLoss: 'Sur ses quatre dernières semaines, il a perdu {x} DH.',
+  twoOfferCalc: 'Sur ses trois dernières semaines : {x} DH au total.',
+  twoOfferCalcLoss: 'Sur ses trois dernières semaines, il a perdu {x} DH.',
+  twoOfferFrom: 'Son prix : {base} DH pour le sarout, plus ces trois semaines.',
   twoOfferGoal: 'Avec un seul café, le but des deux sera manqué.',
   twoOfferTitle: 'L’offre de Mouad',
   twoSellOpt: 'Vendre',
@@ -1681,7 +1690,7 @@ TXT.two = {
   twoAccLoss: 'Il manque {x} DH',
   twoAccGain: 'Reste {x} DH',
   twoAccCover: 'Le café {fort} couvre {x} DH.',
-  twoAccRange: 'Prévu : {a} à {b} DH.',
+  twoAccRange: 'Prévu : {a} à {b}.',
   twoAccStreak1: 'Café 1 : {n1} sur 4 (semaines 7 à 10)',
   twoAccStreak2: 'Café 2 : {n2} sur 4 (semaines 7 à 10)',
   twoAccStreakLost: 'Une semaine perdue depuis la semaine 7 : le but est manqué.',
@@ -1703,6 +1712,7 @@ TXT.two = {
   twoEndSold: 'Un café vendu : {prix} DH reçus. Le compte est clair.',
   twoEndClosed: 'Un café fermé : ses charges ne tombent plus.',
   twoEndGiveUp: 'Tu as renoncé sans frais. Un seul café, bien tenu.',
+  twoEndGiveUpLast: 'Deux fois non : le local part à un autre. Rien à payer.',
   twoEndFatima: 'Deux portes ! Ne m’oublie pas entre les deux.',
   twoEndFatimaNot: 'Passe manger ce soir. On en parlera tranquillement.',
   twoEndLarbi: 'Tu tiens bien ta rue. Et même deux.',
@@ -3651,20 +3661,23 @@ var PRT_ACTS = {
 // ---- lot 4b "a second café" -------------------------------------------------------------------------
 // Two cafés, two accounts, and only one of you. Everything of the second café is in this block.
 var TWO = { weeks: 10, last: 4,                                  // the goal: both columns above zero in the last four weeks
-  key: 2000, gear: 1500, aheadWeeks: 4,                          // sarout (pas-de-porte), equipment, weeks of rent and power paid ahead
+  gear: 1500, aheadWeeks: 4,                                     // equipment, weeks of rent and power paid ahead
   crowd: 0.15,                                                   // how busy a place is this year, drawn from the seed: more or less
   dues: 1,                                                       // sums of the bank kept aside before opening
   // the places: clients a week, price and cost of a cup, rent and electricity a week
-  spot: { soumaya: { s: 660, p: 7.4, k: 1.6, rent: 1100 }, pelvoux: { s: 750, p: 8.4, k: 1.6, rent: 1500 },
-    californie: { s: 790, p: 9.5, k: 1.8, rent: 2000 }, kiosk: { s: 660, p: 7.5, k: 1.9, rent: 900 } },
+  // key: the sarout (pas-de-porte) of the place
+  spot: { soumaya: { s: 660, p: 7.4, k: 1.6, rent: 1100, key: 3000 }, pelvoux: { s: 750, p: 8.4, k: 1.6, rent: 1500, key: 5000 },
+    californie: { s: 790, p: 9.5, k: 1.8, rent: 2000, key: 9000 }, kiosk: { s: 660, p: 7.5, k: 1.9, rent: 900, key: 2000 } },
   // what the second place is to the first: the same clients are shared, others add up
   same: { soumaya: ['pelvoux'], pelvoux: ['kiosk'], californie: ['pelvoux'] },
   fit: { soumaya: { pelvoux: 1.06, californie: 0.86, kiosk: 1.06 }, pelvoux: { soumaya: 1.0, californie: 0.76, kiosk: 1.24 }, californie: { soumaya: 1.08, pelvoux: 1.1, kiosk: 1.1 } },
   share: 0.9,                                                    // the first café, when the clients are the same
   here: 1.1, both: 1.04, tire: 0.12, tireMax: 0.6,               // where you are; running between the two costs more each week in a row
   wear: 0.09, wearMax: 0.54,                                     // a café not seen loses more clients each week in a row
+  swap: 0.18, swapMax: 0.54,                                     // you or the manager changed again, week after week: the teams are lost
   // from week 2 each café gets an order: what it covers, and how busy the week is (announced the week before)
   order: { small: 0.8, mid: 1.05, big: 1.35 }, level: { calm: 0.75, normal: 1, busy: 1.3 },
+  vague: 0.5, waste: 3,                                          // share of the weeks announced between two levels; what is thrown out costs this many times its goods
   none: 0.2, noneKiosk: 0.15, noneHome: 0.6, noneHalf: 0.8,                              // nobody in charge: closed in the afternoon
   // how a manager decides without you: clients, price, goods
   way: { careful: { s: 0.95, p: 1, g: 0.93 }, sell: { s: 1.09, p: 0.95, g: 1.03 }, thrift: { s: 0.93, p: 1, g: 0.86 } },
@@ -3682,7 +3695,7 @@ var TWO = { weeks: 10, last: 4,                                  // the goal: bo
   noise: 0.03
 };
 var R_TWO = 16, TWO_VALUES = { spot: ['soumaya', 'pelvoux', 'californie', 'kiosk'], here: ['one', 'two', 'half'], mgr: ['nom', 'pro', 'none'], rule: ['price', 'tab', 'broke'], stock: ['lend', 'buy', 'none'], d6: ['keep', 'undo'], offer: ['sell', 'keep', 'close'], ord1: ['small', 'mid', 'big'], ord2: ['small', 'mid', 'big'] };
-var TWO_NUMBERS = 'porte gear ahead paid waited away1 away2 half same streak1 streak2 tab1 tab2 carry slow short price total1 total2 quits';
+var TWO_NUMBERS = 'porte gear ahead paid waited away1 away2 half same swaps streak1 streak2 tab1 tab2 carry slow short price total1 total2 quits';
 var TWO_LEVELS = ['calm', 'normal', 'busy'];
 function twoFresh(step, who, base) {
   var P = { step: step || 'open', week: 1, who: who || '', base: base || null, spot: '', here: '', mgr: '', rule: '', stock: '', d6: '', d6way: '', ord1: '', ord2: '', offer: '', gone: '', sold: '', gone0: 0, quit: false, signed: false, dropped: false, warn: false, leaving: false, weeks: [], rep: null };
@@ -3698,15 +3711,25 @@ function twoStart(g, step) {
   g.shop.two = twoFresh(step, g.shop.emp.who, twoBase(g));
   g.phase = 'two';
 }
-// how busy café c is in week w: drawn from the seed
-function twoLevel(g, w, c) { var P = g.shop.two; if (w === 8 && P.slow === c) return 'calm';   // the announced quiet week
-  return TWO_LEVELS[Math.floor(hashRng(g.seed)(w * 4 + c, R_TWO, 11) * 3)]; }
+// how busy café c is in week w, as announced: one level [l, l], or from week 3 on sometimes two [l, l + 1]; drawn from the seed
+function twoBand(g, w, c) {
+  if (w === 8 && g.shop.two.slow === c) return [0, 0];   // the announced quiet week
+  var h = hashRng(g.seed), i = w * 4 + c;
+  if (w >= 3 && h(i, R_TWO, 12) < TWO.vague) { var lo = h(i, R_TWO, 13) < 0.5 ? 0 : 1; return [lo, lo + 1]; }
+  var l = Math.floor(h(i, R_TWO, 11) * 3);
+  return [l, l];
+}
+// how busy it turns out to be
+function twoLevel(g, w, c) { var b = twoBand(g, w, c); return TWO_LEVELS[b[hashRng(g.seed)(w * 4 + c, R_TWO, 14) < 0.5 ? 0 : 1]]; }
 // what running a week more costs, after `n` weeks in a row
 function twoTireCost(n) { return Math.min(TWO.tireMax, TWO.tire * Math.max(0, n - 1)); }
 function twoWearCost(n) { return Math.min(TWO.wearMax, TWO.wear * n); }
+// changing your place or the manager: free once, then dearer each week in a row
+function twoSwapCost(n) { return Math.min(TWO.swapMax, TWO.swap * Math.max(0, n - 1)); }
+function twoSwaps(P, o) { var last = P.weeks[P.weeks.length - 1]; return last && last.mgr !== undefined && (last.here !== o.here || last.mgr !== o.mgr) ? P.swaps + 1 : 0; }
 function twoDue(g) { var b = g.shop.bnk; return b && b.left ? Math.min(b.e, b.left) : 0; }
 function twoAhead(spot) { return TWO.aheadWeeks * TWO.spot[spot].rent; }
-function twoOpening(spot) { return TWO.key + TWO.gear + twoAhead(spot); }
+function twoOpening(spot) { return TWO.spot[spot].key + TWO.gear + twoAhead(spot); }
 // what the till must hold before opening there (the cheapest place when none is said): the opening, and the next sums of the bank that stay aside
 function twoNeed(g, spot) { return (spot ? twoOpening(spot) : Math.min.apply(null, twoSpots(g).map(twoOpening))) + TWO.dues * twoDue(g); }
 // how busy each place is this year
@@ -3718,7 +3741,9 @@ function twoWayOf(P, mgr) { return mgr === 'nom' ? TWO.nomWay[P.who] || 'careful
 function twoMgrPay(P, mgr) { return mgr === 'nom' ? P.base.pay + TWO.nomBonus : mgr === 'pro' ? TWO.proPay : 0; }
 // which café is run by somebody else (1 or 2)
 function twoAway(here) { return here === 'two' ? 1 : 2; }
-// the week of both cafés with the choices `o` (here, mgr, rule, stock, d6); `rng` is the luck of the week. No money moves.
+// the week of both cafés with the choices `o` (here, mgr, rule, stock, d6, orders); `rng` is the luck of the week. No money moves.
+// Only `o.real` knows how busy the week turns out: a forecast takes the announced level `o.see` (0 low, 1 high), or between the two.
+// Week 2 is a try: the orders are not applied (`o.asif` forecasts them as if they were).
 function twoCalc(g, rng, o) {
   var P = g.shop.two, B = P.base, id = g.shop.id, W = o.week || P.week, spot = o.spot || P.spot, S = TWO.spot[spot];
   var managed = twoAway(o.here), nomMoves = o.mgr === 'nom' && !!P.who, out = [null, null];
@@ -3737,6 +3762,7 @@ function twoCalc(g, rng, o) {
     if (c === 1 && nomMoves && managed === 2 && o.here === 'one') s *= TWO.noAideThere;
     // the helper who left is missed at the first café, and no longer paid
     if (c === 1 && P.gone === 'nom') s *= TWO.noAideThere;
+    if (!o.dry) s *= 1 - twoSwapCost(twoSwaps(P, o));
     if (!o.dry) {
       if (c === 2 && W <= TWO.opening.length) s *= TWO.opening[W - 1];
       if (W >= 4 && o.rule) { var R = TWO.rule[c === 1 ? id : spot][o.rule]; s *= R[0]; goods *= R[1]; }
@@ -3745,19 +3771,22 @@ function twoCalc(g, rng, o) {
       if (W === 5 && o.stock === 'lend' && c !== P.short) s *= TWO.lendLoss;
     }
     var luck = 1 + TWO.noise * (2 * rng(W, R_TWO, c) - 1);
-    var served = Math.max(0, Math.round(s * luck)), lost = 0, waste = 0;
-    // the order: more clients than it covers go away, what is not sold is thrown out (week 2 is a try, at no cost)
+    var served = Math.max(0, Math.round(s * luck)), lost = 0, waste = 0, would = null;
+    // the order: more clients than it covers go away, what is not sold is thrown out
     if (!o.dry && W >= 2) {
-      var asked = Math.round(s * TWO.level[twoLevel(g, W, c)] * luck);
-      if (W === 2) served = asked;
-      else { var cover = Math.round(s * TWO.order[o['ord' + c] || 'mid']); served = Math.min(asked, cover); lost = asked - served; waste = cover - served; }
+      var band = twoBand(g, W, c), of = function (i) { return TWO.level[TWO_LEVELS[i]]; };
+      var busy = o.real ? TWO.level[twoLevel(g, W, c)] : o.see === undefined ? (of(band[0]) + of(band[1])) / 2 : of(band[o.see]);
+      var asked = Math.round(s * busy * luck), cover = Math.round(s * TWO.order[o['ord' + c] || 'mid']), sold = Math.min(asked, cover);
+      served = asked;
+      if (W === 2 && !o.asif) would = { lost: asked - sold, waste: Math.round((cover - sold) * TWO.waste * kk * goods) };
+      else { served = sold; lost = asked - sold; waste = cover - sold; }
     }
-    var sales = Math.round(served * p * price), cost = Math.round((served + waste) * kk * goods);
+    var sales = Math.round(served * p * price), cost = Math.round((served + waste * TWO.waste) * kk * goods);
     var chargeDh = Math.round(rent * charge);
     var pay = c === 1 ? B.pay : 0;
     if (c === 1 && (nomMoves || P.gone === 'nom')) pay = 0;
     var boss = c === managed && o.here !== (c === 1 ? 'one' : 'two') ? twoMgrPay(P, o.mgr) : 0;   // the manager's pay
-    out[c - 1] = { served: served, sales: sales, goods: cost, charge: chargeDh, pay: pay, mgr: boss, other: 0, due: c === 1 ? twoDue(g) : 0, ahead: 0, lost: lost, waste: Math.round(waste * kk * goods) };
+    out[c - 1] = { served: served, sales: sales, goods: cost, charge: chargeDh, pay: pay, mgr: boss, other: 0, due: c === 1 ? twoDue(g) : 0, ahead: 0, lost: lost, waste: Math.round(waste * TWO.waste * kk * goods), would: would };
   });
   var one = out[0], two = out[1];
   if (!o.dry) {
@@ -3782,7 +3811,9 @@ function twoCalc(g, rng, o) {
 function twoOptions(P, k, v) { var o = { here: P.here || 'one', mgr: P.mgr || 'none', rule: P.rule, stock: P.stock, d6: P.d6, ord1: P.ord1, ord2: P.ord2 }; if (k) o[k] = v; return o; }
 // what is said before the week: each column and the total, from the poorest luck to the best
 function twoRange(g, k, v) {
-  var o = twoOptions(g.shop.two, k, v), r = [0, 1].map(function (x) { return twoCalc(g, function () { return x; }, o); });
+  var o = twoOptions(g.shop.two, k, v);
+  o.asif = k === 'ord1' || k === 'ord2';
+  var r = [0, 1].map(function (x) { o.see = x; return twoCalc(g, function () { return x; }, o); });
   return { one: [r[0].one.left, r[1].one.left], two: [r[0].two.left, r[1].two.left], total: [r[0].one.left + r[0].two.left, r[1].one.left + r[1].two.left],
     sales: [r[0].one.sales + r[0].two.sales, r[1].one.sales + r[1].two.sales], broke: [r[0].one.goods + r[0].two.goods, r[1].one.goods + r[1].two.goods], at: r };
 }
@@ -3804,7 +3835,9 @@ function twoOfferOpen(g) {
   return P.week === 9 && P.weeks.slice(-3).reduce(function (t, w) { return t + w.r2; }, 0) < 0;
 }
 // Mouad buys a business as it goes: what it lost lately comes off; closing, you sell the equipment yourself
-function twoPrice(g) { var w = g && g.shop.two ? g.shop.two.weeks.slice(-3) : []; return Math.max(200, round100(TWO.key * TWO.buy + w.reduce(function (t, x) { return t + x.r2; }, 0))); }
+function twoPrice(g) { var w = g && g.shop.two ? g.shop.two.weeks.slice(-3) : []; return Math.max(200, round100(twoBid(g) + w.reduce(function (t, x) { return t + x.r2; }, 0))); }
+// what Mouad's price starts from: a share of the sarout of the place
+function twoBid(g) { var k = g && g.shop.two && TWO.spot[g.shop.two.spot]; return Math.round((k ? k.key : 0) * TWO.buy); }
 function twoResale() { return Math.round(TWO.gear * TWO.resale); }
 function twoCanSet(g, k, v) {
   var P = g.shop.two;
@@ -3829,13 +3862,15 @@ var TWO_LINES = { sales: 's', goods: 'g', charge: 'c', pay: 'p', mgr: 'm', other
 function twoCol(w, c, t) { for (var k in TWO_LINES) w[TWO_LINES[k] + c] = t[k]; w['r' + c] = t.left; }
 // one week of both cafés is played
 function twoWeek(g, rng) {
-  var s = g.shop, P = s.two, b = s.bnk, W = P.week, o = twoOptions(P), r = twoRange(g), t = twoCalc(g, rng, o);
+  var s = g.shop, P = s.two, b = s.bnk, W = P.week, o = twoOptions(P), r = twoRange(g);
+  o.real = true;
+  var t = twoCalc(g, rng, o);
   var rep = { week: W, here: P.here, mgr: P.mgr, way: P.mgr === 'none' || P.here === 'half' ? '' : twoWayOf(P, P.mgr), cash0: g.cash, cash1: 0, lent: 0, carried: 0, part: 0, partDue: 0, verdict: {},
-    a1: r.one[0], b1: r.one[1], a2: r.two[0], b2: r.two[1], at: r.total[0], bt: r.total[1], stockX: t.one.lent || 0, rule: P.rule, tab: t.one.tab + t.two.tab, x: 0, tired: o.here === 'half' && P.half >= 2, l1: t.one.lost, l2: t.two.lost, w1: t.one.waste, w2: t.two.waste, ord: W >= 3, lost1: false, lost2: false };
+    a1: r.one[0], b1: r.one[1], a2: r.two[0], b2: r.two[1], at: r.total[0], bt: r.total[1], stockX: t.one.lent || 0, rule: P.rule, tab: t.one.tab + t.two.tab, x: 0, tired: o.here === 'half' && P.half >= 2, l1: t.one.lost, l2: t.two.lost, w1: t.one.waste, w2: t.two.waste, would1: t.one.would, would2: t.two.would, ord: W >= 3, lost1: false, lost2: false };
   twoCol(rep, 1, t.one); twoCol(rep, 2, t.two);
   rep.total = rep.r1 + rep.r2;
   // what the rule written in week 3 brought, from week 4 on
-  if (W === 4 && P.rule) { var bare = twoCalc(g, rng, twoOptions(P, 'rule', '')); rep.x = P.rule === 'tab' ? t.one.tab + t.two.tab : P.rule === 'price' ? Math.max(0, t.one.sales + t.two.sales - bare.one.sales - bare.two.sales) : Math.max(0, bare.one.goods + bare.two.goods - t.one.goods - t.two.goods); }
+  if (W === 4 && P.rule) { var bare = twoCalc(g, rng, Object.assign(twoOptions(P, 'rule', ''), { real: true })); rep.x = P.rule === 'tab' ? t.one.tab + t.two.tab : P.rule === 'price' ? Math.max(0, t.one.sales + t.two.sales - bare.one.sales - bare.two.sales) : Math.max(0, bare.one.goods + bare.two.goods - t.one.goods - t.two.goods); }
   // the takings in, the stock out; then the rent of the first café goes the way it always does, then the rest
   g.cash = money(g.cash + rep.s1 + rep.s2 - rep.g1 - rep.g2 - rep.o1 - rep.o2);
   var till = g.cash, news = '';
@@ -3871,9 +3906,10 @@ function twoWeek(g, rng) {
   if (judged) { P.streak1 += rep.r1 > 0 ? 1 : 0; P.streak2 += rep.r2 > 0 ? 1 : 0; }
   P.same = P.weeks.length && P.weeks[P.weeks.length - 1].here === P.here ? P.same + 1 : 1;
   P.half = P.here === 'half' ? P.half + 1 : 0;
+  P.swaps = twoSwaps(P, { here: P.here, mgr: P.mgr });
   if (W === 6 && P.d6) P.d6way = P.d6way || rep.way || 'careful';
   P.away1 = P.here === 'two' ? P.away1 + 1 : 0; P.away2 = P.here === 'one' ? P.away2 + 1 : 0;
-  P.weeks.push({ here: P.here, r1: rep.r1, r2: rep.r2 });
+  P.weeks.push({ here: P.here, mgr: P.mgr, r1: rep.r1, r2: rep.r2 });
   // what is announced for the week to come
   if (W === 4) P.short = twoAway(P.here);
   if (W === 5) P.gone0 = P.mgr === 'none' ? 0 : twoAway(P.here);
@@ -3935,7 +3971,7 @@ function twoSign(g) {
   var P = g.shop.two;
   var cost = twoOpening(P.spot);
   g.cash = money(g.cash - cost);
-  P.paid = cost; P.ahead = twoAhead(P.spot); P.porte = TWO.key; P.gear = TWO.gear;
+  P.paid = cost; P.ahead = twoAhead(P.spot); P.porte = TWO.spot[P.spot].key; P.gear = TWO.gear;
   P.week = 1; P.signed = true;
   twoEnter(g);
 }
@@ -4455,7 +4491,6 @@ function shopSheet(kind) {
 function paintMap(cv) { pinPos = ART.drawDistrict(cv, cv.getAttribute('data-d'), +cv.getAttribute('data-s'), cv.getAttribute('data-v')); }
 
 // ---- the week at the local (lot 2b) ----
-var noStore = false;
 var K = TXT.wk, wkAt = '', wkTimer = 0, accLine = -1;
 var WK_WHO = { 2: 'Khalti Fatima', 3: 'Lalla Zineb', 4: 'Si Abdellah', 5: 'Hajj Larbi', 6: 'Mouad', 7: null, 8: 'Yassine', 9: null, 10: 'Mouad', 11: null, 12: 'Si Abdellah', 13: null, 14: 'Yassine' };
 var WK_LABEL = { fight: 'shopBtnFight', hold: 'shopBtnHold', board: 'shopBtnBoard', wait: 'shopBtnWait', group: 'shopBtnGroup', table: 'shopBtnTable', match: 'shopBtnMatch', cheap: 'shopBtnCheap', formula: 'shopBtnFormula', extra: 'shopBtnExtra',
@@ -5546,7 +5581,8 @@ function twoNote(k, v) {
   }
   if (k === 'rule') {
     var w = P.week; P.week = 4; var r = twoRange(G, k, v); P.week = w;
-    return [tf(TWO_OPT.rule[v][1], { plafond: num(TWO.plafond) }), tf(TWO_OPT.rule[v][2], trange(v === 'broke' ? r.broke : r.sales))];
+    // what is thrown out makes the goods dearer on a quiet week: the range is read from the smallest
+    return [tf(TWO_OPT.rule[v][1], { plafond: num(TWO.plafond) }), tf(TWO_OPT.rule[v][2], trange(v === 'broke' ? r.broke.slice().sort(function (x, y) { return x - y; }) : r.sales))];
   }
   if (k === 'stock') {
     var s = twoCalc(G, function () { return 0.5; }, twoOptions(P, 'stock', 'lend'));
@@ -5566,7 +5602,10 @@ function twoOption(k, v) {
 }
 function twoPick(k) { var v = G.shop.two[k]; return btn('tsh:' + k, '<span>' + T6[TWO_HEAD[k]] + '</span><small>' + (v ? tname(k, v) : '…') + '</small>', 'rpick'); }
 function twoValues(k) { return TWO_VALUES[k].filter(function (v) { return !(k === 'mgr' && v === 'nom' && (!G.shop.two.who || G.shop.two.gone === 'nom')); }); }
-function twoLevelName(c, w) { return T6['twoLevel' + { calm: 'Calm', normal: 'Normal', busy: 'Busy' }[twoLevel(G, w === undefined ? G.shop.two.week : w, c)]]; }
+function twoLevelName(c, w) {
+  var b = twoBand(G, w === undefined ? G.shop.two.week : w, c), name = function (i) { return T6['twoLevel' + ['Calm', 'Normal', 'Busy'][i]]; };
+  return b[0] === b[1] ? name(b[0]) : tf('twoLevelSpan', { a: name(b[0]), b: name(b[1]) });
+}
 var TWO_ORD = { small: 'twoOrderSmall', mid: 'twoOrderMid', big: 'twoOrderBig' };
 function twoOrderPick() {
   var P = G.shop.two, name = function (v) { return v ? T6[TWO_ORD[v]] : '…'; };
@@ -5578,7 +5617,7 @@ function twoOrderSheet(kind) {
     var k = 'ord' + c;
     return '<p class="sub dec" id="ord' + c + '"><b>' + tf('twoOrderFor', { cafe: c, monde: twoLevelName(c) }) + '</b></p><div class="row">' + TWO_VALUES[k].map(function (v) {
       var on = P[k] === v, r = twoRange(G, k, v)[c === 1 ? 'one' : 'two'];
-      return btn('ts:' + k + ':' + v, '<b>' + (on ? '✓ ' : '') + T6[TWO_ORD[v]] + '</b><small>' + tf('twoOrderPlan', trange(r)) + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"');
+      return btn('ts:' + k + ':' + v, '<b>' + (on ? '✓ ' : '') + T6[TWO_ORD[v]] + '</b><small>' + tf(P.week === 2 ? 'twoOrderPlanTry' : 'twoOrderPlan', trange(r)) + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"');
     }).join('') + '</div>';
   };
   openSheet('<div class="gs ram">' + title(T6.twoOrderTitle) + mpara((P.week === 2 ? tyas('twoOrderTry') + '<br>' : '') + T6.twoOrderHint, 'sub') + group(1) + group(2) + close() + '</div>', kind);
@@ -5611,8 +5650,8 @@ function twoWeekLines() {
   if (W === 7) out.push(said(TXT.two.twoD7Who, T6.twoD7Scene));
   if (W === 8) out.push(tyas('twoD8Say'));
   if (W === 9 && twoOfferOpen(G)) {
-    var past = P.weeks.slice(-4).reduce(function (t, w) { return t + w.r2; }, 0);
-    out.push(ann(tmo('twoOfferSay', { faible: 2, prix: num(twoPrice(G)) })), tmo('twoOfferFree'), tyas(past < 0 ? 'twoOfferCalcLoss' : 'twoOfferCalc', { x: num(Math.abs(Math.round(past))) }), tyas('twoOfferGoal'));
+    var past = P.weeks.slice(-3).reduce(function (t, w) { return t + w.r2; }, 0);
+    out.push(ann(tmo('twoOfferSay', { faible: 2, prix: num(twoPrice(G)) })), tmo('twoOfferFree'), tyas(past < 0 ? 'twoOfferCalcLoss' : 'twoOfferCalc', { x: num(Math.abs(Math.round(past))) }), tyas('twoOfferFrom', { base: num(twoBid(G)) }), tyas('twoOfferGoal'));
   }
   if (W === 10) out.push(tyas('twoD10Scene'));
   if (W >= 2) out.push(tf('twoOrderFor', { cafe: 1, monde: twoLevelName(1) }) + ' · ' + tf('twoOrderFor', { cafe: 2, monde: twoLevelName(2) }));
@@ -5680,9 +5719,14 @@ function twoRepLines(t) {
   }
   if (t.lost1 || t.lost2) out.push(tyas('twoAccStreakLost'));
   if (W > TWO.weeks - TWO.last) out.push(streak());
+  // the try week: what the orders would have cost, had they counted
+  [1, 2].forEach(function (c) {
+    var w = t['would' + c];
+    if (w) out.push(w.lost > 0 ? tf('twoOrderWouldShort', { cafe: c, x: num(w.lost) }) : w.waste > 0.36 * (t['g' + c] - w.waste) ? tf('twoOrderWouldWaste', { cafe: c, x: num(w.waste) }) : tf('twoOrderWouldOk', { cafe: c }));
+  });
   if (t.ord) [1, 2].forEach(function (c) {
     var lost = t['l' + c], waste = t['w' + c];
-    out.push(lost > 0 ? tf('twoOrderShort', { cafe: c, x: num(lost) }) : waste > 0.12 * (t['g' + c] - waste) ? tf('twoOrderWaste', { cafe: c, x: num(waste) }) : tf('twoOrderOk', { cafe: c }));
+    out.push(lost > 0 ? tf('twoOrderShort', { cafe: c, x: num(lost) }) : waste > 0.36 * (t['g' + c] - waste) ? tf('twoOrderWaste', { cafe: c, x: num(waste) }) : tf('twoOrderOk', { cafe: c }));
   });
   if (W === TWO.weeks && twoWon(P)) out.push(tyas('twoAccStreakWin'));
   var c = twoCover(t, false);
@@ -5706,7 +5750,7 @@ function twoRepLines(t) {
     if (W === 5) out.push(ann(mgr ? tresp('twoD5Ann' + { careful: 'Careful', sell: 'Sell', thrift: 'Thrift' }[twoWayOf(P, mgr)]) : tyas('twoD5AnnNone')));
     if (W === 6) out.push(ann(tyas('twoD6Ann')));
     if (W === 7) {
-      var k = [0, 1].map(function (x) { var s = twoCalc(G, function () { return x; }, Object.assign(twoOptions(P), { week: 8, ord1: 'big', ord2: 'big' })); return (P.slow === 1 ? s.one : s.two).served; });
+      var k = [0, 1].map(function (x) { var s = twoCalc(G, function () { return x; }, Object.assign(twoOptions(P), { week: 8, ord1: 'big', ord2: 'big', see: x })); return (P.slow === 1 ? s.one : s.two).served; });
       out.push(ann(tmo('twoD7Ann', { cafe: P.slow })), ann(tyas('twoD7Calc', { a: num(k[0]), b: num(k[1]) })));
     }
     if (W === 8) out.push(ann(tmo(P.weeks.slice(-3).reduce(function (x, w) { return x + w.r2; }, 0) < 0 ? 'twoD8Ann' : 'twoD8AnnNone')));
@@ -5714,6 +5758,7 @@ function twoRepLines(t) {
     var soon = tf(W === 1 ? 'twoOrderAnn' : 'twoLevelAnn', { un: twoLevelName(1, W + 1), deux: twoLevelName(2, W + 1) });
     [1, 2].forEach(function (c) { var n = P['away' + c]; if (n >= 1 && twoWearCost(n) > 0) soon += ' ' + tf('twoWearSoon', { cafe: c, p: Math.round(100 * twoWearCost(n)) }); });
     if (P.half >= 1 && twoTireCost(P.half) > 0) soon += ' ' + tf('twoTireSoon', { p: Math.round(100 * twoTireCost(P.half)) });
+    if (P.swaps >= 1) soon += ' ' + tf('twoSwapSoon', { p: Math.round(100 * twoSwapCost(P.swaps + 1)) });
     out.push(ann(said('Mouad', soon)));
     if (W === 9) out.push(ann(tyas('twoD9Ann')));
     if (P.warn) out.push(ann(tyas('twoErrWage', { paie: num(twoMgrPay(P, P.mgr)) })));
@@ -5739,7 +5784,8 @@ var TWO_SCREENS = {
     var spots = twoSpots(G), span = function (f) { var v = spots.map(f), a = Math.min.apply(null, v), b = Math.max.apply(null, v); return a === b ? num(a) : num(a) + ' à ' + num(b); };
     var cash = Math.floor(G.cash), left = spots.map(function (x) { return cash - twoNeed(G, x) + TWO.dues * due; }).filter(function (x) { return x >= TWO.dues * due; });
     var rest = left.length ? Math.min.apply(null, left) : 0, most = left.length ? Math.max.apply(null, left) : 0;
-    var lines = [tf('twoCalcKey', { porte: num(TWO.key) }), tf('twoCalcGear', { materiel: num(TWO.gear) }), tf('twoCalcAhead', { avance: span(twoAhead) }) + '<br>' + T6.twoCalcAheadWhy,
+    var keys = spots.map(function (x) { return T6[TWO_NAME[x] + 'Opt'] + ' : ' + num(TWO.spot[x].key); });
+    var lines = [T6.twoCalcKey + '<br>' + keys.join('<br>'), tf('twoCalcGear', { materiel: num(TWO.gear) }), tf('twoCalcAhead', { avance: span(twoAhead) }) + '<br>' + T6.twoCalcAheadWhy,
       '<b>' + tf('twoCalcTotal', { ouverture: span(twoOpening) }) + '</b>', tf('twoCalcCash', { caisse: num(cash) }),
       ok ? tf('twoCalcLeft', { reste: rest === most ? num(rest) : num(rest) + ' à ' + num(most) }) : '<b>▲ ' + tf('twoCalcShort', { manque: num(Math.ceil(need - G.cash)) }) + '</b>'];
     var dues = due ? [tf('twoCalcDueKeep', { echeance: num(TWO.dues * due) }), T6.twoCalcDueRule, T6.twoCalcDueColumn] : [b && b.total ? T6.twoCalcDueDone : T6.twoCalcNoLoan];
@@ -5750,7 +5796,7 @@ var TWO_SCREENS = {
     var P = G.shop.two, seen = P.spot;
     var list = twoSpots(G).map(function (s) {
       var same = twoSame(G, s), on = P.spot === s, ok = isLegal(G, { type: 'twoset', k: 'spot', v: s });
-      return btn('ts:spot:' + s, '<b>' + (on ? '✓ ' : '') + T6[TWO_NAME[s] + 'Opt'] + '</b><small>' + (same ? '⇄ ' + T6.twoSpotSame : '＋ ' + T6.twoSpotOther) + '<br>' + tf('twoSpotRent', { loyer: num(TWO.spot[s].rent) }) + ' · ' + tf('twoSpotOpenCost', { ouverture: num(twoOpening(s)) }) +
+      return btn('ts:spot:' + s, '<b>' + (on ? '✓ ' : '') + T6[TWO_NAME[s] + 'Opt'] + '</b><small>' + (same ? '⇄ ' + T6.twoSpotSame : '＋ ' + T6.twoSpotOther) + '<br>' + tf('twoSpotRent', { loyer: num(TWO.spot[s].rent) }) + '<br>' + tf('twoSpotKey', { porte: num(TWO.spot[s].key) }) + ' · ' + tf('twoSpotOpenCost', { ouverture: num(twoOpening(s)) }) +
         (ok ? '' : '<br>▲ ' + tf('twoErrCash', { x: num(twoNeed(G, s)) })) + '</small>', 'ropt' + (on ? ' on' : ''), ' aria-pressed="' + on + '"' + (ok ? '' : ' disabled'));
     }).join('');
     var card = '';
@@ -5762,7 +5808,7 @@ var TWO_SCREENS = {
   },
   dry: function () {
     var P = G.shop.two, d = twoDry(G), a = d.seen[0], b = d.seen[1];
-    return title(T6.twoDryBanner) + mpara(tyas('twoDryExplain') + '<br>' + tyas('twoDryNotSigned'), 'sub dec') +
+    return title(T6.twoDryBanner) + mpara(tyas('twoDryExplain') + '<br>' + tyas('twoDryNotSigned'), 'sub dec') + (P.quits ? '<div class="card warn" id="twolast">▲ ' + T6.twoDryLast + '</div>' : '') +
       '<div class="two" id="twodry"><div class="card"><small>' + tf('twoDryRange1', trange(d.one)) + '</small></div><div class="card"><small>' + tf('twoDryRange2', trange(d.two)) + '</small></div></div>' +
       '<div class="card sub" id="twoseen"><b>' + tf('twoDryResult', { reste1: tnum(a), reste2: tnum(b) }) + '</b></div>' +
       mpara(tyas(a > 0 && b > 0 ? 'twoDryGood' : a <= 0 && b <= 0 ? 'twoDryBad' : 'twoDryWeak'), 'sub dec') +
@@ -5770,7 +5816,7 @@ var TWO_SCREENS = {
       '<div class="grow"></div><div class="row">' + btn('tback', T6.twoDryBackOpt) + btn('tquit', T6.twoDryQuitOpt) + '</div>' + btn('tsign', T6.twoDrySignOpt, 'main');
   },
   quit: function () {
-    return title(T6.twoDryQuitOpt) + msgBox('Hajj Larbi', T6.twoDryQuit) + '<div class="card sub" id="twowait">' + tf('twoWaitGoal', { x: num(twoNeed(G)) }) + '</div><div class="grow"></div>' + btn('tg', T6.twoBackBtn, 'main');
+    return title(T6.twoDryQuitOpt) + msgBox('Hajj Larbi', T6.twoDryQuit + ' ' + T6.twoDryQuitOnce) + '<div class="card sub" id="twowait">' + tf('twoWaitGoal', { x: num(twoNeed(G)) }) + '</div><div class="grow"></div>' + btn('tg', T6.twoBackBtn, 'main');
   },
   week: function () {
     var P = G.shop.two, h = title(tx(K.shopWkTitle, P.week)) + twoBanner(P) + ramNotes(twoWeekLines());
@@ -5783,7 +5829,7 @@ var TWO_SCREENS = {
   },
   end: function () {
     var P = G.shop.two;
-    if (!P.weeks.length) return title(T6.twoEndTitle) + msgBox('Yassine', P.dropped ? T6.twoEndNoCash : T6.twoEndGiveUp) + '<div class="grow"></div>' + btn('tg', T6.twoEndBtn, 'main');
+    if (!P.weeks.length) return title(T6.twoEndTitle) + msgBox('Yassine', P.dropped ? T6.twoEndNoCash : P.quits >= 2 ? T6.twoEndGiveUpLast : T6.twoEndGiveUp) + '<div class="grow"></div>' + btn('tg', T6.twoEndBtn, 'main');
     var a = P.total1, b = P.total2, won = twoWon(P), card = function (name, x) { return '<div class="card"><b>' + name + '</b><small>' + (x > 0 ? '✓ ' + T6.twoEndColWin : '▲ ' + T6.twoEndColCost) + '<br>' + tf('twoEndAmount', { x: tnum(x) }) + (name === T6.twoColTwo && P.sold ? '<br>■ ' + (P.sold === 'sell' ? T6.twoColSold : T6.twoColClosed) : '') + '</small></div>'; };
     var verdict = P.sold === 'sell' ? tf('twoEndSold', { prix: num(P.price) }) : P.sold === 'close' ? T6.twoEndClosed : won ? T6.twoEndGood : a > 0 && b > 0 ? T6.twoEndBothWin : a <= 0 && b <= 0 ? T6.twoEndBad : T6.twoEndMid;
     return title(T6.twoEndTitle) + mpara(T6.twoEndWeeks, 'sub dec') + '<div class="two">' + card(T6.twoColOne, a) + card(T6.twoColTwo, b) + '</div><div class="card sub" id="twoend"><b>' + tf('twoEndTotal', { total: tnum(a + b) }) + '</b><br>' + tf('twoEndOpening', { x: num(P.paid) }) + '</div>' +
@@ -6168,7 +6214,8 @@ function wkBook() {
  return out.map(function (t) { return '<div class="rule">' + t + '</div>'; });
 }
 
---></div>
+lateOk = true;
+</script>
 <script>
 'use strict';
 // ---- texts (French, short) ----
@@ -7866,9 +7913,9 @@ function hostPush() {
  var wait = 1000 - (Date.now() - hostLast);
  if (wait <= 0) hostFlush(); else if (!hostTimer) hostTimer = setTimeout(hostFlush, wait);
 }
-var booted = false;
+var booted = false, noStore = false;
 function store() {
- if (!booted) return;
+ if (!booted || (lateDone && !lateOk)) return;   // without the late chapters a kept game cannot be read: never write over it
  rev++;
  try { localStorage.setItem(KEY, saveString(true)); noStore = false; } catch (e) { noStore = true; }
  emit({ event: 'save', data: saveString(false) });
@@ -8054,7 +8101,10 @@ function mendTwo(g, P) {
   if (!B || typeof B.who !== 'string' || ['s', 'p', 'k', 'charge', 'pay', 'mood'].some(function (k) { return !(typeof B[k] === 'number' && B[k] >= 0 && B[k] <= 1e6); }) || !(B.s > 0 && B.p > 0)) throw new Error('two base');
   Object.keys(TWO_VALUES).forEach(function (k) { if (P[k] && TWO_VALUES[k].indexOf(P[k]) < 0) P[k] = ''; });
   if (P.who && EMP_WHO.indexOf(P.who) < 0) P.who = '';
-  if (P.d6way && !TWO.own[P.d6way]) P.d6way = '';
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if (P.d6way && !has(TWO.own, P.d6way)) P.d6way = '';
+  'waited away1 away2 half same swaps streak1 streak2 quits'.split(' ').forEach(function (k) { P[k] = Math.max(0, Math.min(TWO.weeks, Math.floor(P[k]))); });
+  'carry ahead tab1 tab2'.split(' ').forEach(function (k) { P[k] = Math.max(0, P[k]); });
   if (P.spot === g.shop.id) P.spot = '';
   if (/^(dry|week|rep)$/.test(P.step) && !P.spot) P.step = 'spots';
   P.weeks = (Array.isArray(P.weeks) ? P.weeks : []).filter(function (w) { return w && Math.abs(w.r1) <= 1e7 && Math.abs(w.r2) <= 1e7; }).slice(0, TWO.weeks);
@@ -8062,7 +8112,7 @@ function mendTwo(g, P) {
   if (P.slow !== 1 && P.slow !== 2) P.slow = P.week >= 8 ? 1 : 0;
   if (P.gone0 !== 1 && P.gone0 !== 2) P.gone0 = 0;
   var t = P.rep;
-  if (t && (['r1', 'r2', 'total', 's1', 's2'].some(function (k) { return !(Math.abs(t[k]) <= 1e7); }) || TWO_VALUES.here.indexOf(t.here) < 0 || (t.way && !TWO.way[t.way]) || (t.rule && TWO_VALUES.rule.indexOf(t.rule) < 0))) t = P.rep = null;
+  if (t && (['r1', 'r2', 'total', 's1', 's2'].some(function (k) { return !(Math.abs(t[k]) <= 1e7); }) || TWO_VALUES.here.indexOf(t.here) < 0 || (t.way && !has(TWO.way, t.way)) || (t.rule && TWO_VALUES.rule.indexOf(t.rule) < 0))) t = P.rep = null;
   if (P.step === 'rep' && !t) P.step = 'week';
   // a chapter left or closed is not on the screen
   if (g.phase === 'two' && (P.step === 'done' || P.step === 'paused')) { g.phase = 'morning'; g.acc = newBooks(g.cash); }
@@ -9866,12 +9916,12 @@ window.addEventListener('resize', function () {
 
 // ---- boot and test hooks ----
 // the late chapters are only analysed when a kept game, a tap or a hook may need them, or once the first screen is up
-var lateDone = false;
+var lateDone = false, lateOk = false;   // lateOk is set by the last line of the block
 function lateLoad() {
  if (lateDone) return;
  lateDone = true;
  var s = document.createElement('script');
- s.textContent = $('late').firstChild.nodeValue;
+ s.textContent = $('late').textContent;
  document.head.appendChild(s);
 }
 function run() {

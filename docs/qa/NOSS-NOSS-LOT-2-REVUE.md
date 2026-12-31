@@ -433,3 +433,12 @@ Décisions de la session principale :
 - I4 : ajouter les cycles de deux semaines et les commandes fixes à `PLANS` ; aucun plan fixe ou cyclique ne gagne plus de 25 % des parties.
 - Sarout (pas-de-porte) par lieu, départ : kiosque 2 000, Pelvoux 5 000, Californie 9 000 DH, à ajuster pour que chaque lieu reste ouvrable et puisse être le bon.
 - Durée 4b : 10–12 min débutant.
+
+## Lot 4b, deuxième passe de corrections — recette (31 décembre)
+
+- `npm test` de la session principale : **401/401, EXIT 0**. Planche à 320 px vue : rien ne déborde. Poids 751 790 octets.
+- Fait : I1 (`noStore`, `pagehide` avant `lateLoad`), M2 (bloc différé en `script type="text/plain"`, sauvegarde jamais écrasée si le bloc manque), I5, I2 (essai des commandes « si c'était compté »), I3 (affluence en fourchette une semaine sur deux, jeté compté 3 fois), I4, M1, M3, M4, tests directs des 9 mutations.
+- Sarout (pas-de-porte) selon le lieu : kiosque 2 000, Soumaya 3 000, Pelvoux 5 000, Californie 9 000 DH.
+- Règle neuve du codeur (I4) : changer de place ou de responsable deux semaines de suite coûte 18, 36, 54 % des clients, annoncé la veille. Gardée pour l'instant, à faire juger par la relecture.
+- Non tenu : durée du chapitre 8–9 min (cible 10–12) ; test 18 médiane 678 ms (HEAD 641 sur la même machine, limite 700).
+- À ajuster : attente jusqu'à 14 semaines pour ouvrir à Californie sans aide.
