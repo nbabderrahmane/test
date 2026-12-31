@@ -442,3 +442,24 @@ Décisions de la session principale :
 - Règle neuve du codeur (I4) : changer de place ou de responsable deux semaines de suite coûte 18, 36, 54 % des clients, annoncé la veille. Gardée pour l'instant, à faire juger par la relecture.
 - Non tenu : durée du chapitre 8–9 min (cible 10–12) ; test 18 médiane 678 ms (HEAD 641 sur la même machine, limite 700).
 - À ajuster : attente jusqu'à 14 semaines pour ouvrir à Californie sans aide.
+
+## Relecture Opus de la deuxième passe 4b (59fc525)
+
+Verdict : livrable après corrections, 2 bloquants.
+
+- **B1** Attendre un lieu cher consomme un refus ; le second ferme le chapitre. Hajj Larbi annonce « il faut 9 100 DH » à qui en a 12 000. Le robot contourne (`saveUp`).
+- **B2** La règle « changer » (−18/36/54 %) n'est pas comprise : aucune raison sur la feuille, mord dès S3 avec trois autres nouveautés.
+- **I1** Les cycles gagnent toujours (1-1-½-½ : 51/54) ; le test 394 ne regarde que la période 2.
+- **I2** Jeté ×3 : pas de vrai pari (le premier mot gagne 1 096/1 701) ; somme affichée triplée ; « commande juste » cache jusqu'à 672 DH de jeté.
+- **I3** Californie : 12–14 semaines seul depuis Soumaya, 99 semaines d'attente sur 99 sans choix.
+- **I4** L'essai accuse une bonne commande (seuil `0.36 * (g − waste)`), test 407 recopie la formule.
+- Mineurs : fourchettes à l'envers (62/11 664), « 14 500 DH » sans dire la part banque, `store()` muet si bloc bloqué, test 405 trop large. Deux mutations non vues (pénalité sur le café 1 seul, affluence réelle toujours basse).
+- Confirmés : I1, M2, M3, M4, I5 de la passe précédente ; 900 semaines colonnes = total = caisse.
+
+### Décisions de la session principale
+- B1 : bouton « Attendre, mettre de côté » sur l'écran des lieux, sans refus compté ; lieu visé retenu, somme affichée ; le robot passe par ce bouton.
+- B2 + I1 : `swap` supprimé. Règle retenue : « un client reparti ne revient pas tout de suite », dite par un personnage la semaine d'avant. Critère revu : aucun plan qui ignore les annonces (fixe, cyclique, commande fixe) ne gagne plus de 25 % ; alterner en lisant l'affluence est la leçon, donc permis. Test 394 élargi aux périodes 3 et 4.
+- I2 : jeté ×2, raison dite (« stock et préparation ») ; sommes affichées = sommes appliquées.
+- I3 : 2 semaines de loyer d'avance, 40 % du sarout (pas-de-porte) à la signature, le reste en 10 parts sans frais dans la colonne du café 2, annoncé sur « Ouvrir, ça coûte ? ». Attente ≤ 7 semaines, un choix par semaine d'attente, l'attentif gagne toujours.
+- I4, mineurs, deux mutations : à corriger et tester.
+- Durée : un choix propre en S7 et en S8.
