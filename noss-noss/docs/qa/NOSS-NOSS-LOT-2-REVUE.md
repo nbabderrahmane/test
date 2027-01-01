@@ -480,3 +480,17 @@ Verdict : livrable après corrections, 2 bloquants.
 - Musique : 5 boucles de 16 s (mono, 22 050 Hz, 24 kb/s), bloc `#sound` de 317 Kio après le script, rien avant le premier geste, bouton « Musique : oui / non » (tests 422 à 426). Fichier : 1 112 493 octets, plafond 1,4 Mo.
 - Décision : l'ouverture coûte environ 35 ms de plus (CPU x6) à cause du bloc musique ; limite de l'ouverture portée à 740 ms (médiane de 3, mesurée jusqu'au jeu affiché), autres scènes à 700 ms.
 - Dettes : musique non écoutée, non testée sur iPhone (Safari) ; grand taxi et navette non dessinés ; bande décor omise à 320 px sur certains écrans du 2e café ; relecture Opus de 2e7fcf5 et du lot 5 à faire.
+
+## Relecture Opus de 1318125 (4b troisième passe + lot 5) — 1er janvier
+
+Verdict : livrable après corrections.
+
+- **B1, corrigé tout de suite (897aec0)** : les cinq boucles gardaient leurs étiquettes (nom de compte, identifiants de création). Étiquettes retirées, bloc `#sound` refait. Les anciens fichiers restent dans l'historique git (a6cdc5f, 1318125) : décision du propriétaire attendue pour réécrire l'historique. Droits d'usage commercial des musiques : à confirmer par le propriétaire.
+- **B2** : « Attendre » enferme sur le lieu visé (pas de retour aux lieux). À corriger : bouton « Changer de lieu ».
+- **I1, I2** : iPhone, reprise de la musique après interruption (`interrupted`) et premier toucher muet (reprise dans le geste).
+- **I3** : le jeté est dit « payé 2 fois », compté 3,5. Décision : revenir à 2 et rééquilibrer ; à défaut, dire la vraie règle.
+- **I4** : drapeau `blind` du robot dans le jeu, accepté dans un code collé. À sortir.
+- **I5** : la feuille de la semaine 3 laisse voir l'affluence de la semaine 4.
+- **I6** : le test 394 annonce des plans « copiés » qu'il ne mesure pas ; cycles qui copient l'annonce : 90/108 (83 %), à noter en dette.
+- Mineurs : M1 coller une partie efface `mute` ; M2 hôte qui bloque les scripts ajoutés ; M3 repli `<audio>` non relancé ; M4 tests audio sans retour au premier plan ; commentaire du test 18 à corriger.
+- Vérifié bon : anciens B1, B2, I3, I4 ; sarout (pas-de-porte) ; aucune double lecture ; règles 1 et 11 ; 320 et 430 px.
