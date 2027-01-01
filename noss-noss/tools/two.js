@@ -47,10 +47,10 @@ const copied = (g, c, how) => g.shop.two.week >= 2 ? MATCH[bandOf(g, c)[how === 
 // an order for each café: the one given, or the announcement copied
 function order(g, how = 'copy') { for (const c of [1, 2]) set(g, 'ord' + c, /^copy/.test(how) ? copied(g, c, how) : how); }
 // the orders whose forecasts promise the most for the answer already chosen
-function bestOrders(g) {
+function bestOrders(g, more) {
   for (const c of [1, 2]) {
     let best = null;
-    for (const v of ORD) { const r = E2.twoRange(g, 'ord' + c, v)[c === 1 ? 'one' : 'two']; const w = mid(r) + (g.shop.two.week >= 7 ? 2 * Math.min(0, r[0]) : 0); if (!best || w > best.w) best = { v, w }; }
+    for (const v of ORD) { const r = E2.twoRange(g, 'ord' + c, v, more)[c === 1 ? 'one' : 'two']; const w = mid(r) + (g.shop.two.week >= 7 ? 2 * Math.min(0, r[0]) : 0); if (!best || w > best.w) best = { v, w }; }
     set(g, 'ord' + c, best.v);
   }
 }
@@ -61,10 +61,11 @@ function score(g, a) {
   const weeks = a.rule ? [4, 7] : a.d6 ? [P.week, 7] : [P.week];
   return weeks.reduce((total, week) => {
     // a week to come is read as an ordinary one: its announcement is not on screen yet
-    const t = copy(g); apply_(t, a); t.shop.two.week = week; t.shop.two.blind = week !== P.week;
+    const t = copy(g); apply_(t, a); t.shop.two.week = week;
+    const more = week !== P.week ? { plain: true } : undefined;
     // what a limited credit holds back one week comes back the next: a player knows it
-    if ((a.rule || P.rule) === 'tab') { const s = E2.twoRange(t).sales; t.shop.two.tab2 = Math.round(E2.TWO.tab * mid(s)); }
-    const r = E2.twoRange(t);
+    if ((a.rule || P.rule) === 'tab') { const s = E2.twoRange(t, undefined, undefined, more).sales; t.shop.two.tab2 = Math.round(E2.TWO.tab * mid(s)); }
+    const r = E2.twoRange(t, undefined, undefined, more);
     return total + mid(r.total) + w * (Math.min(0, r.one[0]) + Math.min(0, r.two[0]));
   }, 0) / weeks.length;
 }
@@ -73,13 +74,13 @@ function ahead(g, a) {
   const t = copy(g); apply_(t, a);
   const P = t.shop.two;
   P.away1 = a.here === 'two' ? P.away1 + 1 : 0; P.away2 = a.here === 'one' ? P.away2 + 1 : 0; P.half = a.here === 'half' ? P.half + 1 : 0;
-  P.week = Math.min(10, P.week + 1); P.blind = true;
+  P.week = Math.min(10, P.week + 1);
   // clients turned away by a short order do not come back at once
   const now = E2.twoCalc(g, () => 0.5, Object.assign({}, P, a));
   [1, 2].forEach(c => { const x = c === 1 ? now.one : now.two, gone = x.lost / Math.max(1, x.lost + x.served); P['miss' + c] = P.week > 4 ? Math.min(E2.TWO.missMax, E2.TWO.missShare * gone + E2.TWO.missBack * P['miss' + c]) : 0; });
   return Math.max(...E2.TWO_VALUES.here.flatMap(here => [...new Set([a.mgr, 'none'])].map(mgr => ({ here, mgr }))).map(({ here, mgr }) => {
-    const u = copy(t); u.shop.two.here = here; u.shop.two.mgr = mgr; bestOrders(u);
-    const r = E2.twoRange(u);
+    const u = copy(t); u.shop.two.here = here; u.shop.two.mgr = mgr; bestOrders(u, { plain: true });
+    const r = E2.twoRange(u, undefined, undefined, { plain: true });
     return mid(r.total) + 15 * (Math.min(0, r.one[0]) + Math.min(0, r.two[0]));
   }));
 }

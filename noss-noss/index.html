@@ -1443,7 +1443,7 @@ TXT.emp = {
 TXT.two = {
   twoOrderAnn: 'Essai gratuit : café 1 {un}, café 2 {deux}.',
   twoOrderTitle: 'Les commandes',
-  twoOrderHint: 'Trop : jeté, payé 2 fois (stock et préparation). Trop peu : clients perdus.',
+  twoOrderHint: 'Trop : jeté, et il coûte 3,5 fois son stock (préparation comprise). Trop peu : clients perdus.',
   twoOrderTry: 'Semaine d’essai : une mauvaise commande ne coûte rien.',
   twoOrderFor: 'Café {cafe} : {monde}',
   twoOrderSmall: 'Petite', twoOrderMid: 'Normale', twoOrderBig: 'Grande',
@@ -1795,7 +1795,7 @@ TXT.two = {
   twoAccLeftRow: 'Reste',
   twoAccPlanRow: 'Prévu',
   twoAheadNote: 'Le loyer du début est payé d’avance.',
-  twoResumeBtn: 'Un deuxième café',
+  twoResumeBtn: 'Un deuxième café', twoChangeBtn: 'Changer de lieu',
   twoHead: 'Deux cafés · {x}/10',
   twoAccCarry: '− Reporté'
 };
@@ -3762,8 +3762,7 @@ function twoStart(g, step) {
 // how busy café c is in week w, as announced: one level [l, l], or from week 3 on sometimes two [l, l + 1]; drawn from the seed
 function twoBand(g, w, c) {
   if (w === 8 && g.shop.two.slow === c) return [0, 0];   // the announced quiet week
-  if (g.shop.two.blind) return [1, 1];   // test bot only: a player cannot know a week that is not announced yet
-  var h = hashRng(g.seed), i = w * 4 + c;
+   var h = hashRng(g.seed), i = w * 4 + c;
   if (w >= 3 && h(i, R_TWO, 12) < TWO.vague) { var lo = h(i, R_TWO, 13) < 0.5 ? 0 : 1; return [lo, lo + 1]; }
   var l = Math.floor(h(i, R_TWO, 11) * 3);
   return [l, l];
@@ -3827,7 +3826,8 @@ function twoCalc(g, rng, o) {
     var served = Math.max(0, Math.round(s * asked1 * luck)), lost = 0, waste = 0, would = null;
     // the order: more clients than it covers go away, what is not sold is thrown out
     if (!o.dry && W >= 2) {
-      var band = twoBand(g, W, c), of = function (i) { return TWO.level[TWO_LEVELS[i]]; };
+      // `o.plain`: a week that is not announced yet is read as an ordinary one
+      var band = o.plain ? (W === 8 && P.slow === c ? [0, 0] : [1, 1]) : twoBand(g, W, c), of = function (i) { return TWO.level[TWO_LEVELS[i]]; };
       var busy = o.real ? TWO.level[twoLevel(g, W, c)] : o.see === undefined ? (of(band[0]) + of(band[1])) / 2 : of(band[o.see]);
       var asked = Math.round(s * asked1 * busy * luck), cover = Math.round(s * TWO.order[o['ord' + c] || 'mid']), sold = Math.min(asked, cover);
       served = asked;
@@ -3865,8 +3865,8 @@ function twoCalc(g, rng, o) {
 }
 function twoOptions(P, k, v) { var o = { here: P.here || 'one', mgr: P.mgr || 'none', rule: P.rule, stock: P.stock, d6: P.d6, d7: P.d7, d8: P.d8, ord1: P.ord1, ord2: P.ord2 }; if (k) o[k] = v; return o; }
 // what is said before the week: each column and the total, from the poorest luck to the best
-function twoRange(g, k, v) {
-  var o = twoOptions(g.shop.two, k, v);
+function twoRange(g, k, v, more) {
+  var o = Object.assign(twoOptions(g.shop.two, k, v), more);
   o.asif = k === 'ord1' || k === 'ord2';
   var r = [0, 1].map(function (x) { o.see = x; return twoCalc(g, function () { return x; }, o); });
   // how busy and the luck of the week move apart: a column can be at its worst or best with the two crossed
@@ -4034,6 +4034,8 @@ var TWO_ACTS = {
   tworesume: function (g) { return twoCanResume(g); },
   // on the list of places: a place too dear for now is waited for, with no refusal counted
   twowait: function (g) { var P = g.shop.two; return P.step === 'spots' && !!P.spot && g.cash < twoNeed(g, P.spot); },
+  // from the waiting weeks back to the list, as soon as the till pays for one of the places
+  twochange: function (g) { return g.shop.two.step === 'paused' && g.cash >= twoNeed(g); },
   twopick: function (g, a) { return g.shop.two.step === 'paused' && TWO_VALUES.wait.indexOf(a.v) >= 0; }
 };
 function twoSign(g) {
@@ -4059,6 +4061,7 @@ function twoApply(g, a, rng) {
   else if (a.type === 'twowait') twoPause(g);
   else if (a.type === 'twopick') P.wait = a.v;
   else if (a.type === 'tworesume') { P.base = twoBase(g); P.step = 'calc'; g.phase = 'two'; }
+  else if (a.type === 'twochange') { P.base = twoBase(g); P.spot = ''; P.step = 'spots'; g.phase = 'two'; }
 }
 
 // ---- lot 4a: the bank loan ----------------------------------------------------------------------
@@ -4652,6 +4655,7 @@ function wkHtml() {
  var waits = s.two && s.two.step === 'paused';
  if (waits) h += twoWaitBox();
  if (isLegal(G, { type: 'tworesume' })) h += msgBox('Hajj Larbi', TXT.two.twoBackOffer) + btn('tresume', TXT.two.twoResumeBtn, 'small');
+ if (isLegal(G, { type: 'twochange' })) h += btn('tchange', TXT.two.twoChangeBtn, 'small');
  h += '<div class="acts">' + act_('price', 'price', U.prices) + act_('pub', 'pub', U.pub) + act_('card', 'stock', S.card) + act_('shopgear', 'gear', S.gearBtn) + '</div>';
  var jar = '<button type="button" id="jar" data-a="s:shopjar" class="small">' + tx(S.jarTotal, dh(s.jar)) + youJar(s) + (s.hole || s.late ? ' · <b>' + tx(S.hole, dh(s.hole + (s.late ? s.late.amt : 0))) + '</b>' : '') + '</button>';
  h += isLegal(G, { type: 'share', v: 0 }) ? '<div class="row jarrow">' + jar + btn('s:share', '♥ ' + bf('shareBtn', { p: shareName(s.prt.part) }), 'small') + '</div>' : jar;
@@ -5655,7 +5659,7 @@ function twoNote(k, v) {
     return out;
   }
   if (k === 'rule') {
-    var w = P.week; P.week = 4; var r = twoRange(G, k, v); P.week = w;
+    var w = P.week; P.week = 4; var r = twoRange(G, k, v, { plain: true }); P.week = w;   // week 4 is not announced yet
     return [tf(TWO_OPT.rule[v][1], { plafond: num(TWO.plafond) }), tf(TWO_OPT.rule[v][2], trange(v === 'broke' ? r.broke : r.sales))];
   }
   if (k === 'stock') {
@@ -7802,7 +7806,7 @@ function isLegal(g, a, list) {
   if (a.type === 'redo') return g.phase === 'weekrep' && !!g.shop && g.shop.rep.w === 2 && !!g.shop.redo && !g.shop.redone;
   if (a.type === 'keepweek') return false;
   if (RAM_ACTS[a.type]) return g.phase === 'ram' && !!g.shop && !!g.shop.ram && RAM_ACTS[a.type](g, a);
-  if (TWO_ACTS[a.type]) return (g.phase === 'two' || ((a.type === 'tworesume' || a.type === 'twopick') && g.phase === 'morning')) && !!g.shop && !!g.shop.two && TWO_ACTS[a.type](g, a);
+  if (TWO_ACTS[a.type]) return (g.phase === 'two' || ((a.type === 'tworesume' || a.type === 'twopick' || a.type === 'twochange') && g.phase === 'morning')) && !!g.shop && !!g.shop.two && TWO_ACTS[a.type](g, a);
   if (BNK_ACTS[a.type]) return (g.phase === 'bnk' || (a.type === 'bnkresume' && g.phase === 'morning')) && !!g.shop && !!g.shop.bnk && BNK_ACTS[a.type](g, a);
   if (PRT_ACTS[a.type]) return g.phase === 'prt' && !!g.shop && !!g.shop.prt && PRT_ACTS[a.type](g, a);
   if (CHN_ACTS[a.type]) return g.phase === 'chn' && !!g.shop && !!g.shop.chn && CHN_ACTS[a.type](g, a);
@@ -7857,7 +7861,7 @@ function apply(g, a, rng) {
     case 'chnset': chnSet(g, a.k, a.v); break;
     case 'chnserve': chnServe(g, a.v); break;
     case 'prtgo': prtGo(g, rng); break;
-    case 'twogo': case 'twoset': case 'twosign': case 'twoback': case 'twoquit': case 'twodrop': case 'tworesume': case 'twowait': case 'twopick': twoApply(g, a, rng); break;
+    case 'twogo': case 'twoset': case 'twosign': case 'twoback': case 'twoquit': case 'twodrop': case 'tworesume': case 'twowait': case 'twopick': case 'twochange': twoApply(g, a, rng); break;
     case 'bnkgo': bnkGo(g, rng); break;
     case 'bnkset': if (a.k === 'offer') g.shop.bnk.pick = a.v; else g.shop.bnk[a.k] = a.v; break;
     case 'bnksign': g.shop.bnk.offer = g.shop.bnk.pick; bnkSign(g); break;
@@ -8374,7 +8378,7 @@ function checkCode() {
 }
 function takeCode() {
  if (!pasted) return;
- closeSheet(); adopt([pasted]); pasted = ''; render(); store();
+ var quiet = music.muted; closeSheet(); adopt([pasted]); music.muted = quiet; pasted = ''; render(); store();   // the sound is a setting of the phone, not of the game
 }
 function parseSave(str) {
  var s, g;
@@ -8858,7 +8862,7 @@ var ART = (function () {
  function dL(p, w, c) { trait(pairs(p), w, c); }
  // the library is in the late block: built on the first street (a tap or a kept game has read the block by then)
  var scenery_ = null;
- function decorLib() { if (!scenery_) { lateLoad(); scenery_ = sceneryLib(dR, dP, dO, dL, sh, litD); } return scenery_; }
+ function decorLib() { if (!scenery_) { lateLoad(); if (lateOk) scenery_ = sceneryLib(dR, dP, dO, dL, sh, litD); } return scenery_; }   // null if the host blocks the late block
  var SKY = { matin: '#F6D9C0', midi: '#BFE3DC', aprem: '#F5C886', soir: '#3B4478', pluie: '#9FB0BC' };
  var TINT = { matin: 'rgba(255,196,150,.1)', aprem: 'rgba(214,128,40,.16)', soir: 'rgba(30,32,96,.5)', pluie: 'rgba(60,80,112,.28)' };
  var SUN = { matin: .26, midi: .12, aprem: .22, soir: .14 };   // height in the sky: low, high, middle, moon
@@ -8906,8 +8910,8 @@ var ART = (function () {
    var layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height;
    var t = layer.getContext('2d'); C = t; t.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
    t.save(); t.translate(0, foot); t.scale(grow, grow); t.translate(0, -foot);
-   var w0 = W / grow, DECOR = decorLib(), scenery = DECOR.q[o.district];   // no recipe, no street: a district is never painted as another
-   litD.length = 0; DECOR.town(o.district, w0, foot); lit = litD.slice();
+   var w0 = W / grow, DECOR = decorLib(), scenery = DECOR && DECOR.q[o.district];   // no recipe, no street: a district is never painted as another
+   litD.length = 0; if (DECOR) DECOR.town(o.district, w0, foot); lit = litD.slice();   // no library: the street is not painted
    // the place itself stands in the middle, narrow and low enough to leave what signs the district in sight
    if (type && type !== 'dense' && type !== 'road' && !(o.district === 'cfc' && type === 'office')) {
     var from = lit.length, x = w0 * .5;
@@ -8916,7 +8920,7 @@ var ART = (function () {
    }
    t.restore();
    t.globalCompositeOperation = 'source-atop'; t.globalAlpha = .12; t.fillStyle = SKY[o.moment]; t.fillRect(-4, -4, W + 8, gy); t.globalAlpha = 1; t.globalCompositeOperation = 'source-over';   // step back
-   DECOR.sol(W, gy, scenery.sol); DECOR.route(W, gy, H, scenery.route);
+   if (DECOR) { DECOR.sol(W, gy, scenery.sol); DECOR.route(W, gy, H, scenery.route); }
    if (type === 'exit') { var x; trait([[-4, gy - 14], [W + 4, gy - 14]], 5, '#8D8A86'); for (x = 6; x < W; x += 24) trait([[x, gy - 14], [x, gy - 6]], 3, '#5E5A55'); }
    if (TINT[o.moment]) { t.globalCompositeOperation = 'source-atop'; t.fillStyle = TINT[o.moment]; t.fillRect(-4, -4, W + 8, H + 8); }
    C = c; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(layer, 0, 0); c.setTransform(f.k * s, 0, 0, f.k * s, 0, 0);
@@ -9087,7 +9091,7 @@ var ART = (function () {
   var h = hash(x, y), road = ch === '=' || ch === 't' || ch === 'X', gh = id === 'ghallef';
   var green = id === 'villeverte' || id === 'californie';
   flat(c, x, y, x + 1, y + 1, 0, road ? '#66647A' : ch === 'V' || (green && ch !== '.') ? '#C5C98E' : gh ? '#E7C49C' : '#EDD6AC');
-  var built = decorLib().q[id].b, wall = gh ? ['#D9A27E', '#E8CF9C', '#C98B6B', '#D8C7A6'][(h >>> 3) % 4] : built[(h >>> 3) % built.length][4];
+  var lib = decorLib(), built = lib ? lib.q[id].b : [[0, 0, 0, 0, '#D9A27E']], wall = gh ? ['#D9A27E', '#E8CF9C', '#C98B6B', '#D8C7A6'][(h >>> 3) % 4] : built[(h >>> 3) % built.length][4];
   if (ch === 'X') { box(c, x + .15, y + .15, x + .25, y + .25, 2, '#8D8A86'); box(c, x + .15, y + .1, x + .85, y + .3, 2.2, '#3E7D5A', 1.5); }
   if (ch === 'H') {
    if (id === 'californie') { box(c, x + .1, y + .1, x + .9, y + .9, .9, wall); box(c, x + .2, y + .2, x + .65, y + .65, 1.5, '#FBF6EA', .9); if (h & 1) box(c, x + .1, y + .85, x + .4, y + 1, .5, '#C2417F'); }
@@ -9738,6 +9742,7 @@ function startLoop_(name) {
   return;
  }
  var ctx = music.ctx || (music.ctx = new Ctx());
+ wake();   // still inside the touch: a phone refuses it once the decoding has answered
  var play = function (buffer) {
   if (music.name !== name || music.gain) return;   // something else was asked while this one was decoded
   var source = ctx.createBufferSource(), gain = ctx.createGain(), now = ctx.currentTime;
@@ -9764,8 +9769,15 @@ function musicSync() {
 // a phone lets sound start, or start again, only from a touch
 function musicTouch() {
  music.armed = true;
- try { if (music.ctx && music.ctx.state === 'suspended' && !document.hidden) { var p = music.ctx.resume(); if (p && p.catch) p.catch(function () { /* later */ }); } } catch (e) { /* no sound */ }
+ var had = music.el;
  musicSync();
+ if (document.hidden) return;
+ wake();
+ try { if (had && had === music.el && had.paused) { var p = music.el.play(); if (p && p.catch) p.catch(function () { /* at the next touch */ }); } } catch (e) { /* no sound */ }
+}
+// `suspended`, or `interrupted` after a call on an iPhone
+function wake() {
+ try { if (music.ctx && music.ctx.state !== 'running') { var p = music.ctx.resume(); if (p && p.catch) p.catch(function () { /* at the next touch */ }); } } catch (e) { /* no sound */ }
 }
 function musicPause(away) {
  try {
@@ -10137,7 +10149,7 @@ function click(code, share_) {
     else if (k === 'tsh') sheet('t:d:' + v);
     else if (k === 'tw') { if (act({ type: 'twopick', v: v })) { closeSheet(); render(); } }
     else if (k === 'ts') { if (act({ type: 'twoset', k: v, v: p[2] }) && v !== 'spot') sheet('t:d:' + v.replace(/[12]$/, '')); }
-    else if (k === 'tsign' || k === 'tback' || k === 'tquit' || k === 'tresume' || k === 'tdrop' || k === 'twait') { if (act({ type: { twait: 'twowait', tdrop: 'twodrop', tsign: 'twosign', tback: 'twoback', tquit: 'twoquit', tresume: 'tworesume' }[k] })) lock(); }
+    else if (k === 'tsign' || k === 'tback' || k === 'tquit' || k === 'tresume' || k === 'tdrop' || k === 'twait' || k === 'tchange') { if (act({ type: { tchange: 'twochange', twait: 'twowait', tdrop: 'twodrop', tsign: 'twosign', tback: 'twoback', tquit: 'twoquit', tresume: 'tworesume' }[k] })) lock(); }
     else if (k === 'bg') { bnkBar = -1; if (act({ type: 'bnkgo' })) lock(); }
     else if (k === 'bsh') sheet(v === 'acc' ? 'b:acc' : 'b:d:' + v);
     else if (k === 'bs') { if (act({ type: 'bnkset', k: v, v: p[2] }) && v !== 'offer') sheet('b:d:' + v); }

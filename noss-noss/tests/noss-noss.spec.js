@@ -649,7 +649,7 @@ test('18: every first display of a painted scene takes under 700 ms (the opening
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
     const t0 = Date.now();
-    // timed to "game shown", not "file fully parsed": the music block after the script is not part of the opening
+    // the measure stops when the game is shown, not when the whole file is parsed (the music block may still be coming in)
     await page.goto(URL, { waitUntil: 'commit' });
     await page.waitForFunction(() => window.__game && document.getElementById('opening'));
     await page.evaluate(() => document.getElementById('opening').getContext('2d').getImageData(0, 0, 1, 1));
@@ -8688,8 +8688,9 @@ test('393: what the manager’s way saves on the first café is really not paid,
   await (async () => { const h = copyG(s); E.apply(h, { type: 'twogo' }); assert.equal(h.shop.two.week, 7); assert.equal(h.shop.two.d6, 'keep'); assert.equal(h.shop.two.d6way, 'thrift'); })();
 });
 
-test('394: a fixed place, a cycle of two, three or four weeks, a fixed order or a copied one: none wins more than 46 games in a hundred; following the forecasts wins them all', () => {
-  const w = two_.wins([1, 2, 3, 4], two_.PLANS.concat(two_.cycles()));
+test('394: a fixed place with a fixed order or the announcement copied, a cycle of two, three or four weeks with a fixed order: none wins more than 46 games in a hundred; following the forecasts wins them all', () => {
+  const copying = two_.PLANS.filter(p => p.ord1 === 'small' && p.ord2 === 'small').flatMap(p => ['copy', 'copyhi'].map(h => Object.assign({}, p, { ord1: h, ord2: h })));
+  const w = two_.wins([1, 2, 3, 4], two_.PLANS.concat(copying, two_.cycles()));
   assert.ok(w.games.length >= 100, String(w.games.length));
   assert.deepEqual([...new Set(two_.cycles().map(p => p.seq.length))].sort(), [2, 3, 4]);
   assert.equal(w.passive.filter(r => r.won).length, 0);
@@ -8950,6 +8951,7 @@ test('406: the screen announces a level or two, café by café, and the week say
   const k1 = g.shop.two.base.k, cover = t.one.served + t.one.waste / (E.TWO.waste * k1);
   assert.ok(Math.abs(t.one.goods - (t.one.served + (cover - t.one.served) * E.TWO.waste) * k1) < E.TWO.waste * k1 + 1, `thrown out costs ${E.TWO.waste} times: ${t.one.goods}`);
   assert.equal(E.TWO.waste, 3.5); assert.ok(plain.goods > 0);
+  assert.ok(E.TXT.two.twoOrderHint.includes(String(E.TWO.waste).replace('.', ',') + ' fois'), 'the screen says the rule as it is counted');
   const page = await openGame(VIEWPORTS[0], g);
   const word = (w, c) => { const b = E.twoBand(g, w, c), n = i => E.TXT.two['twoLevel' + ['Calm', 'Normal', 'Busy'][i]]; return b[0] === b[1] ? n(b[0]) : wt('twoLevelSpan', { a: n(b[0]), b: n(b[1]) }); };
   assert.ok((await seenAll(page)).includes(wt('twoOrderFor', { cafe: 1, monde: word(3, 1) }) + ' · ' + wt('twoOrderFor', { cafe: 2, monde: word(3, 2) })));
@@ -9390,6 +9392,115 @@ test('426: a touch before the music block is whole decodes nothing, and the next
   await started(page, 1);
   assert.equal((await sound(page)).music, 'matin');
   await page.context().close();
+});
+
+test('427: no loop carries a tag or a name, in the game or in tools/audio', () => {
+  const src = fs.readFileSync(FILE, 'utf8'), open = '<script type="text/plain" id="sound">\n';
+  const block = src.slice(src.indexOf(open) + open.length, src.indexOf('</script>', src.indexOf(open))).trim().split('\n');
+  const dir = path.join(__dirname, '..', 'tools', 'audio');
+  const loops = block.map(l => [l.split(':')[0], Buffer.from(l.split(':')[1], 'base64')]).concat(fs.readdirSync(dir).map(f => [f, fs.readFileSync(path.join(dir, f))]));
+  assert.equal(loops.length, 10);
+  for (const [name, bytes] of loops) assert.doesNotMatch(bytes.toString('latin1'), /ID3|TPE1|[sS][uU][nN][oO]/, name);
+});
+
+test('428: while waiting, the places can be chosen again as soon as the till pays one, with no refusal counted', async () => {
+  const dear = 'californie', g = twoAt('spots', undefined, { id: 'soumaya', cash: 40000 });
+  g.cash = E.twoNeed(g, dear) - 1;
+  assert.ok(g.cash >= E.twoNeed(g));
+  const page = await openGame(VIEWPORTS[0], g);
+  await tap(page, 'ts:spot:' + dear); await tap(page, 'twait'); await closeSheets(page);
+  assert.ok((await page.$eval('[data-a="tchange"]', b => b.getBoundingClientRect().height)) >= 44);
+  await tap(page, 'tchange');
+  const s = await state(page);
+  assert.deepEqual([s.phase, s.shop.two.step, s.shop.two.spot, s.shop.two.quits, s.cash], ['two', 'spots', '', 0, g.cash]);
+  await page.context().close();
+  const poor = copyG(g);
+  E.apply(poor, { type: 'twoset', k: 'spot', v: dear }); E.apply(poor, { type: 'twowait' });
+  assert.ok(E.isLegal(poor, { type: 'twochange' }));
+  poor.cash = E.twoNeed(poor) - 1;
+  assert.ok(!E.isLegal(poor, { type: 'twochange' }));
+});
+
+test('429: the music comes back after the background, a suspension or a call, and two quick changes leave one loop', async () => {
+  const page = await listening('', { raw: rawSave(start(1, 'car', 'std', 'maarif')) });
+  await tap(page, 'menu');
+  await started(page, 1);
+  const hide = v => page.evaluate(x => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => x }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+  const running = () => page.waitForFunction(() => music.ctx.state === 'running');
+  await running();
+  await hide('hidden'); await page.waitForFunction(() => music.ctx.state === 'suspended');
+  await hide('visible'); await running();
+  await page.evaluate(() => music.ctx.suspend()); await tap(page, 'close'); await running();
+  await page.evaluate(() => {
+    window.__resumed = 0;
+    Object.defineProperty(music.ctx, 'state', { configurable: true, get: () => 'interrupted' });
+    music.ctx.resume = () => { window.__resumed++; return Promise.resolve(); };
+  });
+  await tap(page, 'menu');
+  assert.ok(await page.evaluate(() => window.__resumed) >= 1, 'an interrupted context is asked to resume');
+  await page.evaluate(() => { tune = () => 'medina'; musicSync(); tune = () => 'affaires'; musicSync(); });
+  await started(page, 2);
+  await page.waitForTimeout(600);
+  const s = await sound(page);
+  assert.deepEqual([s.music, s.started, s.stopped], ['affaires', 2, 1]);
+  await page.context().close();
+});
+
+test('430: a looped element the phone refused is asked again at the next touch', async () => {
+  const page = await listening('element', { raw: rawSave(start(1, 'car', 'std', 'maarif')) });
+  await tap(page, 'menu');
+  assert.equal((await sound(page)).plays, 1);
+  await tap(page, 'close');
+  assert.equal((await sound(page)).plays, 2);
+  await page.context().close();
+});
+
+test('431: the robot’s old flag is no longer read: a game pasted with it announces the same weeks', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const g = twoAt('week', 5, { seed }), marked = copyG(g);
+    marked.shop.two.blind = true;
+    assert.deepEqual([E.twoRange(marked), E.twoBand(marked, 5, 1), E.twoBand(marked, 5, 2)], [E.twoRange(g), E.twoBand(g, 5, 1), E.twoBand(g, 5, 2)]);
+  }
+  assert.doesNotMatch(fs.readFileSync(FILE, 'utf8'), /\.blind\b/);
+});
+
+test('432: the sheet of the written rule does not tell how busy week 4 will be', async () => {
+  const g = twoAt('week', 3), page = await openGame(VIEWPORTS[0], g);
+  const sheetFor = seed => page.evaluate(x => { TWO.crowd = 0; G.seed = x; render(); document.querySelector('#main [data-a$=":rule"]').click(); const t = document.getElementById('sheet').textContent; document.querySelector('#sheet [data-a="close"]').click(); return [t, [1, 2].map(c => twoBand(G, 4, c).join('')).join()]; }, seed);
+  const first = await sheetFor(1);
+  let other = first, seed = 1;
+  while (other[1] === first[1]) { await settled(page); other = await sheetFor(++seed); }
+  assert.equal(other[0], first[0], `announcements ${first[1]} and ${other[1]}`);
+  await page.context().close();
+});
+
+test('433: pasting a game keeps the choice of the phone for the music', async () => {
+  const g = start(1, 'car', 'std', 'maarif');
+  for (const mine of [true, false]) {
+    const page = await openGame(VIEWPORTS[0], g);
+    await tap(page, 'menu');
+    if (mine) { await tap(page, 'snd'); }
+    await tap(page, 'paste');
+    await page.fill('#code', codeOf(JSON.stringify(Object.assign(JSON.parse(rawSave(g)), mine ? {} : { mute: 1 }))));
+    await tap(page, 'paste!');
+    if (await page.$('#sheet [data-a="paste!!"]')) await tap(page, 'paste!!');
+    assert.equal(JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY)).mute, mine ? 1 : undefined);
+    await page.context().close();
+  }
+});
+
+test('434: a host that blocks the late block gets no exception, the street is left unpainted', async () => {
+  const context = await browser.newContext({ viewport: VIEWPORTS[0] });
+  await context.addInitScript(() => {
+    const add = Node.prototype.appendChild;
+    HTMLHeadElement.prototype.appendChild = function (n) { if (n.tagName === 'SCRIPT') n.type = 'blocked'; return add.call(this, n); };
+  });
+  const page = await context.newPage(), faults = [];
+  page.on('pageerror', e => faults.push(e.message));
+  await page.goto(URL); await page.waitForFunction(() => window.__game);
+  const ok = await page.evaluate(() => { const cv = document.createElement('canvas'); cv.style.cssText = 'width:320px;height:240px'; document.body.appendChild(cv); ART.backdrop(cv, { district: 'maarif', spot: 0, vehicle: 'cart', moment: 'matin' }); return ART.decor() === null; });
+  assert.deepEqual([ok, faults], [true, []]);
+  await context.close();
 });
 
 (async () => {

@@ -494,3 +494,10 @@ Verdict : livrable après corrections.
 - **I6** : le test 394 annonce des plans « copiés » qu'il ne mesure pas ; cycles qui copient l'annonce : 90/108 (83 %), à noter en dette.
 - Mineurs : M1 coller une partie efface `mute` ; M2 hôte qui bloque les scripts ajoutés ; M3 repli `<audio>` non relancé ; M4 tests audio sans retour au premier plan ; commentaire du test 18 à corriger.
 - Vérifié bon : anciens B1, B2, I3, I4 ; sarout (pas-de-porte) ; aucune double lecture ; règles 1 et 11 ; 320 et 430 px.
+
+## Corrections de la relecture de 1318125 — recette (1er janvier)
+
+- `npm test` de la session principale : **421/421**, sortie 0. Fichier : 1 111 042 octets.
+- Fait : test des étiquettes (427), « Changer de lieu » (428), reprise audio dans le geste et après interruption (429, 430), drapeau `blind` sorti du jeu (431), feuille de la semaine 3 en affluence normale (432), choix musique gardé au collage (433), bibliothèque absente sans exception (434), test 394 avec plans à place fixe qui copient l'annonce.
+- Écart : `TWO.waste` reste à 3,5 (à 2, meilleur plan à l'aveugle 52 %) ; l'écran dit la vraie règle.
+- Dettes : plan à l'aveugle 45 % (cible 25 %) ; cycles qui copient l'annonce 83 % ; iPhone réel et écoute non faits ; historique git à nettoyer (décision du propriétaire).
