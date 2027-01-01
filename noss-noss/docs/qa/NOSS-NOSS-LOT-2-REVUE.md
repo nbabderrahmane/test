@@ -472,3 +472,11 @@ Verdict : livrable après corrections, 2 bloquants.
 - Le robot attentif lisait les annonces futures : corrigé (ligne `blind` réservée au robot, à faire relire).
 - Jeté compté 3,5 fois (exigé par le test 405) au lieu de 2 décidé : à faire relire.
 - Durée du chapitre : 9 / 9 / 10 min débutant. Test 18 : médiane 641 ms (HEAD 643).
+
+## Lot 5, décors par quartier et musique — recette (1er janvier)
+
+- `npm test` de la session principale : **413/413**, sortie 0. Planche des décors et capture du menu vues.
+- Décors : 16 recettes embarquées, 6 quartiers en jeu distincts (tests 419 à 421).
+- Musique : 5 boucles de 16 s (mono, 22 050 Hz, 24 kb/s), bloc `#sound` de 317 Kio après le script, rien avant le premier geste, bouton « Musique : oui / non » (tests 422 à 426). Fichier : 1 112 493 octets, plafond 1,4 Mo.
+- Décision : l'ouverture coûte environ 35 ms de plus (CPU x6) à cause du bloc musique ; limite de l'ouverture portée à 740 ms (médiane de 3, mesurée jusqu'au jeu affiché), autres scènes à 700 ms.
+- Dettes : musique non écoutée, non testée sur iPhone (Safari) ; grand taxi et navette non dessinés ; bande décor omise à 320 px sur certains écrans du 2e café ; relecture Opus de 2e7fcf5 et du lot 5 à faire.
