@@ -1,32 +1,226 @@
 {
-  "_doc": "Suno image takes generated for Poings d'Encre (model image-1). Each take opens at https://suno.com/visual/<asset_id>.",
-  "f-driss": ["ast_01a2d704-c84e-7f1f-b939-d57fd8007513", "ast_01a2d704-c84b-7a64-9a12-ceb2dd64a2f4"],
-  "f-salma": ["ast_01a2d709-7c77-7a9f-aaac-b26e0fced951", "ast_01a2d709-7c78-70a6-85e3-8bb6b27a8b26"],
-  "f-hamza": ["ast_01a2d709-7ed3-738c-a123-eb661ceeccd3", "ast_01a2d709-7ed2-735d-867a-103dfdae8dd5"],
-  "f-khadija": ["ast_01a2d709-8177-78d5-a167-4b9f6446fa07", "ast_01a2d709-8177-75fd-9951-d617b64dd694"],
-  "f-yassine": ["ast_01a2d709-835f-77ec-9b51-c4acebd10a27", "ast_01a2d709-835f-7909-9bc9-2b2fe871bd26"],
-  "f-ghita": ["ast_01a2d709-85cd-7c3b-a07c-d126fe51b8dc", "ast_01a2d709-85ce-7246-89a0-75f32807fb90"],
-  "f-omar": ["ast_01a2d709-8826-787a-a97e-ec1c633a4005", "ast_01a2d709-8827-7295-996c-c43b06d14289"],
-  "f-nora": ["ast_01a2d709-8a20-70d3-8a71-235aff320c9c", "ast_01a2d709-8a23-7ce6-b8f1-c6df603326c1"],
-  "f-rachid": ["ast_01a2d709-8c56-79b0-a06b-35f0fb936cb1", "ast_01a2d709-8c59-7a95-8d8d-6f8ef9de1ffd"],
-  "f-ilyas": ["ast_01a2d709-8ebb-718d-ab37-a7c0e6e62958", "ast_01a2d709-8ebb-7732-91a2-324c876f7e23"],
-  "f-amina": ["ast_01a2d709-9123-79a1-aa06-3f93b63c036a"],
-  "f-mehdi": ["ast_01a2d70b-08a3-7d7a-9ead-5ad00c644441", "ast_01a2d70b-08a3-75b6-afed-bd65b4205259"],
-  "f-zineb": ["ast_01a2d70a-5931-7ddb-80b3-6bd399995c01", "ast_01a2d70a-5932-79df-b1d3-9463fbed9733"],
-  "f-anouar": ["ast_01a2d70a-8294-7433-88fc-501ce9ad6571", "ast_01a2d70a-8293-7db6-9441-d65a6ec8c28e"],
-  "f-awa": ["ast_01a2d70a-84ed-7991-b984-fafc1387a67f", "ast_01a2d70a-84ec-74e7-8a67-aced59668b56"],
-  "f-chidi": ["ast_01a2d70a-871b-7413-9aea-34171f0f64a9", "ast_01a2d70a-871a-7cb5-b153-86e8a3198457"],
-  "f-nour": ["ast_01a2d70a-88ff-7e24-a0b6-083b4b7e4f67", "ast_01a2d70a-88ff-7973-abb9-f0e0539d6cc5"],
-  "f-thabo": ["ast_01a2d70a-8b74-7e0b-a731-ea682a30c3a1", "ast_01a2d70a-8b73-767d-81de-5bf2d7fcdc64"],
-  "f-wanjiru": ["ast_01a2d70a-8da8-7838-ae0b-bfe745b37a96", "ast_01a2d70a-8da8-728b-a648-d820077cdbfb"],
-  "f-kofi": ["ast_01a2d70b-0a9a-7639-942c-fe6ff113fde7", "ast_01a2d70b-0a97-7a20-bc89-ea86031224ca"],
-  "g-lina": ["ast_01a2d70b-82d9-7df9-b8fd-f57b339d1998", "ast_01a2d70b-82d5-77e9-b88b-ef5ccdb80a5a"],
-  "g-ines": ["ast_01a2d70b-856a-7c5a-b64c-259e1cbf7250", "ast_01a2d70b-8569-7e33-a1a4-df58b1630b2a"],
-  "g-dounia": ["ast_01a2d70b-87dd-7c84-b611-ccb984f92738", "ast_01a2d70b-87dd-7dd1-9599-a8edc52f1835"],
-  "g-zahra": ["ast_01a2d70b-89ed-7514-a03f-022b29d96f6b", "ast_01a2d70b-89ed-76de-9a3d-b6fc4f85640e"],
-  "bg-local": ["ast_01a2d70b-8c52-787d-ae9e-baad2ce517d9", "ast_01a2d70b-8c52-76b7-95f1-a82241805af2"],
-  "bg-regional": ["ast_01a2d70b-8fa7-7b55-a17d-caa3a6587745", "ast_01a2d70b-8fa7-7429-a98e-b77f29d2300d"],
-  "bg-national": ["ast_01a2d70b-91b3-79d0-9ebb-16d1b8eb1dfb", "ast_01a2d70b-91b4-7d37-94a6-41b9ee999cce"],
-  "bg-continental": ["ast_01a2d70b-acea-7ed5-a9d3-437579dfb239", "ast_01a2d70b-acea-7aad-bc25-db3165a2ecb6"],
-  "title": ["ast_01a2d70b-afff-7399-b4c9-8b7264394bf5", "ast_01a2d70b-b002-7994-92d8-1cb43e69341c"]
+ "_doc": "Suno image takes generated for Poings d'Encre (model image-1). Each take opens at https://suno.com/visual/<asset_id>.",
+ "f-driss": [
+  "ast_01a2d704-c84e-7f1f-b939-d57fd8007513",
+  "ast_01a2d704-c84b-7a64-9a12-ceb2dd64a2f4"
+ ],
+ "f-salma": [
+  "ast_01a2d709-7c77-7a9f-aaac-b26e0fced951",
+  "ast_01a2d709-7c78-70a6-85e3-8bb6b27a8b26"
+ ],
+ "f-hamza": [
+  "ast_01a2d709-7ed3-738c-a123-eb661ceeccd3",
+  "ast_01a2d709-7ed2-735d-867a-103dfdae8dd5"
+ ],
+ "f-khadija": [
+  "ast_01a2d709-8177-78d5-a167-4b9f6446fa07",
+  "ast_01a2d709-8177-75fd-9951-d617b64dd694"
+ ],
+ "f-yassine": [
+  "ast_01a2d709-835f-77ec-9b51-c4acebd10a27",
+  "ast_01a2d709-835f-7909-9bc9-2b2fe871bd26"
+ ],
+ "f-ghita": [
+  "ast_01a2d709-85cd-7c3b-a07c-d126fe51b8dc",
+  "ast_01a2d709-85ce-7246-89a0-75f32807fb90"
+ ],
+ "f-omar": [
+  "ast_01a2d709-8826-787a-a97e-ec1c633a4005",
+  "ast_01a2d709-8827-7295-996c-c43b06d14289"
+ ],
+ "f-nora": [
+  "ast_01a2d709-8a20-70d3-8a71-235aff320c9c",
+  "ast_01a2d709-8a23-7ce6-b8f1-c6df603326c1"
+ ],
+ "f-rachid": [
+  "ast_01a2d709-8c56-79b0-a06b-35f0fb936cb1",
+  "ast_01a2d709-8c59-7a95-8d8d-6f8ef9de1ffd"
+ ],
+ "f-ilyas": [
+  "ast_01a2d709-8ebb-718d-ab37-a7c0e6e62958",
+  "ast_01a2d709-8ebb-7732-91a2-324c876f7e23"
+ ],
+ "f-amina": [
+  "ast_01a2d709-9123-79a1-aa06-3f93b63c036a"
+ ],
+ "f-mehdi": [
+  "ast_01a2d70b-08a3-7d7a-9ead-5ad00c644441",
+  "ast_01a2d70b-08a3-75b6-afed-bd65b4205259"
+ ],
+ "f-zineb": [
+  "ast_01a2d70a-5931-7ddb-80b3-6bd399995c01",
+  "ast_01a2d70a-5932-79df-b1d3-9463fbed9733"
+ ],
+ "f-anouar": [
+  "ast_01a2d70a-8294-7433-88fc-501ce9ad6571",
+  "ast_01a2d70a-8293-7db6-9441-d65a6ec8c28e"
+ ],
+ "f-awa": [
+  "ast_01a2d70a-84ed-7991-b984-fafc1387a67f",
+  "ast_01a2d70a-84ec-74e7-8a67-aced59668b56"
+ ],
+ "f-chidi": [
+  "ast_01a2d70a-871b-7413-9aea-34171f0f64a9",
+  "ast_01a2d70a-871a-7cb5-b153-86e8a3198457"
+ ],
+ "f-nour": [
+  "ast_01a2d70a-88ff-7e24-a0b6-083b4b7e4f67",
+  "ast_01a2d70a-88ff-7973-abb9-f0e0539d6cc5"
+ ],
+ "f-thabo": [
+  "ast_01a2d70a-8b74-7e0b-a731-ea682a30c3a1",
+  "ast_01a2d70a-8b73-767d-81de-5bf2d7fcdc64"
+ ],
+ "f-wanjiru": [
+  "ast_01a2d70a-8da8-7838-ae0b-bfe745b37a96",
+  "ast_01a2d70a-8da8-728b-a648-d820077cdbfb"
+ ],
+ "f-kofi": [
+  "ast_01a2d70b-0a9a-7639-942c-fe6ff113fde7",
+  "ast_01a2d70b-0a97-7a20-bc89-ea86031224ca"
+ ],
+ "g-lina": [
+  "ast_01a2d70b-82d9-7df9-b8fd-f57b339d1998",
+  "ast_01a2d70b-82d5-77e9-b88b-ef5ccdb80a5a"
+ ],
+ "g-ines": [
+  "ast_01a2d70b-856a-7c5a-b64c-259e1cbf7250",
+  "ast_01a2d70b-8569-7e33-a1a4-df58b1630b2a"
+ ],
+ "g-dounia": [
+  "ast_01a2d70b-87dd-7c84-b611-ccb984f92738",
+  "ast_01a2d70b-87dd-7dd1-9599-a8edc52f1835"
+ ],
+ "g-zahra": [
+  "ast_01a2d70b-89ed-7514-a03f-022b29d96f6b",
+  "ast_01a2d70b-89ed-76de-9a3d-b6fc4f85640e"
+ ],
+ "bg-local": [
+  "ast_01a2d70b-8c52-787d-ae9e-baad2ce517d9",
+  "ast_01a2d70b-8c52-76b7-95f1-a82241805af2"
+ ],
+ "bg-regional": [
+  "ast_01a2d70b-8fa7-7b55-a17d-caa3a6587745",
+  "ast_01a2d70b-8fa7-7429-a98e-b77f29d2300d"
+ ],
+ "bg-national": [
+  "ast_01a2d70b-91b3-79d0-9ebb-16d1b8eb1dfb",
+  "ast_01a2d70b-91b4-7d37-94a6-41b9ee999cce"
+ ],
+ "bg-continental": [
+  "ast_01a2d70b-acea-7ed5-a9d3-437579dfb239",
+  "ast_01a2d70b-acea-7aad-bc25-db3165a2ecb6"
+ ],
+ "title": [
+  "ast_01a2d70b-afff-7399-b4c9-8b7264394bf5",
+  "ast_01a2d70b-b002-7994-92d8-1cb43e69341c"
+ ],
+ "b-driss": [
+  "ast_01a2d765-d153-7a3f-ae8b-aadecaa4254e",
+  "ast_01a2d765-d152-7f2e-9b70-f78e43fa3994"
+ ],
+ "b-salma": [
+  "ast_01a2d765-d3cf-7a58-ad37-660153832de2",
+  "ast_01a2d765-d3cf-7d4a-b380-588fa3b1f99b"
+ ],
+ "b-hamza": [
+  "ast_01a2d765-d5be-7e43-a35f-1669dd72d62c",
+  "ast_01a2d765-d5bf-7162-be2f-dc2c97b7ef4d"
+ ],
+ "b-khadija": [
+  "ast_01a2d765-d819-70ad-9d12-b56c66e2e784",
+  "ast_01a2d765-d818-7967-9945-371458b2d6d9"
+ ],
+ "b-yassine": [
+  "ast_01a2d765-dd8a-7c3a-8f5b-37e0d56ee314",
+  "ast_01a2d765-dd89-7535-b37e-9abf7d7ab118"
+ ],
+ "b-ghita": [
+  "ast_01a2d765-e125-7bc2-9f21-f780314f1c49",
+  "ast_01a2d765-e128-711b-b892-f77b3e0a0818"
+ ],
+ "b-omar": [
+  "ast_01a2d765-e364-70a5-96d9-185b1e1f20b8",
+  "ast_01a2d765-e364-7ee0-a210-d942b40f8b45"
+ ],
+ "b-nora": [
+  "ast_01a2d765-e5a4-754a-8265-1d112dbf71c8",
+  "ast_01a2d765-e5a4-7336-a214-9e51f97ac524"
+ ],
+ "b-rachid": [
+  "ast_01a2d765-e7bb-7a34-93cf-9e93301bf0b7",
+  "ast_01a2d765-e7bc-79e4-872a-df44b5333742"
+ ],
+ "b-ilyas": [
+  "ast_01a2d765-ea0d-717c-b79a-a17a165e0d11",
+  "ast_01a2d765-ea0d-776a-8cfc-de5ba9c7e10d"
+ ],
+ "b-amina": [
+  "ast_01a2d766-fc11-74b2-b48c-a2e083742946",
+  "ast_01a2d766-d97b-7706-a384-c6144b688403"
+ ],
+ "b-mehdi": [
+  "ast_01a2d766-d3c9-7ba6-a1c6-cfddf86690ae",
+  "ast_01a2d766-d3c8-7dda-9d47-7579f25eda55"
+ ],
+ "b-zineb": [
+  "ast_01a2d766-d61c-7904-93d3-4fc62282fc58",
+  "ast_01a2d766-d61c-777d-a119-928fdc31cd76"
+ ],
+ "b-anouar": [
+  "ast_01a2d766-d949-78a0-9383-3c4ba95fc0db",
+  "ast_01a2d766-d949-7870-86eb-a14444db396f"
+ ],
+ "b-awa": [
+  "ast_01a2d766-dbab-72d5-b501-ce1a667fcffb",
+  "ast_01a2d766-dbab-77ae-b39e-c0389fa7c88d"
+ ],
+ "b-chidi": [
+  "ast_01a2d766-dd56-72aa-8eca-2b43fc11fab6",
+  "ast_01a2d766-dd54-7b64-9c9e-22d7e6951851"
+ ],
+ "b-nour": [
+  "ast_01a2d766-df56-7356-b90f-54aba3f94fa9",
+  "ast_01a2d766-df57-768a-9673-d17c3eaf9e24"
+ ],
+ "b-thabo": [
+  "ast_01a2d767-092a-7f36-bf26-a752370d0094",
+  "ast_01a2d767-092a-764c-a93b-a3c1a66307b6"
+ ],
+ "b-wanjiru": [
+  "ast_01a2d767-0b50-7632-9ada-d42de1286f55",
+  "ast_01a2d767-0b53-70da-9baa-181bf3295189"
+ ],
+ "b-kofi": [
+  "ast_01a2d767-0dbf-7a4f-9c26-827a7d39a590",
+  "ast_01a2d767-0dc0-713a-9e1f-8f55c790107b"
+ ],
+ "x-glovefront": [
+  "ast_01a2d767-baed-7e16-bc0e-939f335dee8c",
+  "ast_01a2d767-baed-7c17-a2f7-3af151b8210b"
+ ],
+ "x-gloveback": [
+  "ast_01a2d767-bd50-7a56-a2c0-e89fc4d1286e",
+  "ast_01a2d767-bd50-71db-86cc-729aa5be7f15"
+ ],
+ "x-belt": [
+  "ast_01a2d767-bf5f-765d-be06-a326429877df",
+  "ast_01a2d767-bf60-7cf8-b4da-bd1f2ea76edf"
+ ],
+ "x-coach": [
+  "ast_01a2d767-c1eb-753a-a92f-1b39ddb05e95",
+  "ast_01a2d767-c1ed-7951-bf2e-12c8d220bce1"
+ ],
+ "x-pad": [
+  "ast_01a2d767-c424-7dca-af3b-72b6f5643e27",
+  "ast_01a2d767-c426-7499-a1f6-8bddebbe5f4b"
+ ],
+ "x-impact": [
+  "ast_01a2d767-eddf-70bc-bb49-37000e0ad5ac",
+  "ast_01a2d767-eddf-7569-95a1-606aeb58d793"
+ ],
+ "x-rope": [
+  "ast_01a2d767-f080-7134-9854-1e097a159354",
+  "ast_01a2d767-f080-7094-a706-03bc076516f7"
+ ]
 }

@@ -26,7 +26,7 @@ Après le combat 19 : écran Champion d'Afrique, puis « Nouvelle carrière » a
 ## Combat
 - Vue : un canvas 2D logique 360×640 (mis à l'échelle). Fond de salle, cordes, adversaire de face (image détourée animée par transformations : penche, glisse, recule, flash, chute ; gros gant dessiné par le code qui fonce vers la caméra), effets manga (onomatopées, lignes de vitesse, trame de points pré-rendue), puis **ton boxeur de dos en bas de l'écran** (nuque, épaules, deux gants, dessinés par le code aux couleurs du boxeur). HUD en DOM.
 - Commandes (zone basse, cibles ≥ 48 px) : `◀ Esquive` · `Garde` (maintenir) · `Esquive ▶` ; `Direct` · `Crochet` ; deux boutons spéciaux avec nom et coût en Encre.
-- Adversaire : cycle garde → annonce (durée selon le rang, 0,9 s au combat 1 à 0,35 s au 19) → coup → ouverture. Annonce = flèche ◀/▶ + gant qui s'allume du côté du coup + mot (« GAUCHE ! »/« DROITE ! »). Coup venant de la gauche : esquive à droite ou garde (et inversement). Garde : encaisse 30 % et coûte du Souffle. Esquive réussie : fenêtre de contre 0,6 s, dégâts ×2, Encre bonus.
+- Adversaire : cycle garde → annonce (durée selon le rang, 0,9 s au combat 1 à 0,45 s au 19 ; plancher relevé après revue, 0,35 s étant hors de portée d'un réflexe humain) → coup → ouverture. Annonce = flèche ◀/▶ + gant qui s'allume du côté du coup + mot (« GAUCHE ! »/« DROITE ! »). Coup venant de la gauche : esquive à droite ou garde (et inversement). Garde : encaisse 30 % et coûte du Souffle. Esquive réussie : fenêtre de contre 0,6 s, dégâts ×2, Encre bonus.
 - Frapper un adversaire en garde : 20 % des dégâts. Il s'ouvre après son propre coup, et de plus en plus quand il s'essouffle.
 - Vie : à 0, mise au sol (compte affiché, relevé automatique à 50 % puis 35 %) ; troisième mise au sol = K.O. 3 rounds de 40 s ; sans K.O., décision aux points (dégâts infligés). Entre rounds : Vie +20 %, Souffle +50 %.
 - **Souffle** : Direct 4, Crochet 7, Esquive 3, Garde maintenue en continu ; remonte à l'arrêt. Sous 35 % : effets progressifs jusqu'à 0 % — flou (voir plus bas), délais de frappe/esquive/garde jusqu'à +60 %, dégâts jusqu'à −30 %. Vaut aussi pour l'adversaire (annonces plus lentes, ouvertures plus longues) : le faire frapper dans le vide est une stratégie.
@@ -65,3 +65,14 @@ Un robot lit `state()` et joue par les vrais boutons (tactile) en avançant la s
 ## Lots
 - **Lot 1** : moteur, combat, Souffle/flou, Encre et spéciaux, 20 boxeurs, carrière, sauvegarde, crochets, tests de victoire.
 - **Lot 2** : entraînement, danses, ring girls et ceintures, médias (images, musique), partage, fin de carrière.
+
+## Décision du propriétaire (2 janvier) : aucun personnage ni objet dessiné par le code
+« Des jeux de cercles et de carrés pour faire un personnage, c'est non. » Tout ce qui est personnage ou objet à l'écran est une image générée (Suno) puis intégrée. Cette section l'emporte sur tout passage contraire plus haut (boxeur de dos « dessiné par le code », gros gant « dessiné par le code », dessin de repli, ceinture et pattes d'ours dessinées).
+- Images ajoutées dans `assets/` (toutes en WebP détouré) :
+  `b-<id>` boxeur de dos 384×384, pieds en bas (ton boxeur en combat, gants levés de chaque côté de la tête) ·
+  `gk-<id>` gant 192×192 vu de derrière, à la couleur du boxeur (ton coup qui part vers l'adversaire) ·
+  `gf-<id>` gant 192×192 de face, à la couleur du boxeur (le coup adverse qui fonce vers la caméra) ·
+  `belt` ceinture 256 (plaque centrale vide : le titre s'écrit dessous, pas dessus) · `coach` le coach de face avec ses deux pattes d'ours 256 · `pad` patte d'ours seule 256 · `impact` éclat d'impact 256 · `rope` boxeur qui saute à la corde 256.
+- Le code n'anime que des images (translation, rotation, échelle, opacité) et n'ajoute que du texte (onomatopées, ROUND n, titres), des lignes de vitesse et des trames.
+- Tant qu'une image n'est pas chargée, ou si elle échoue : rien à la place du personnage, sauf une étiquette sobre (nom + symbole). Jamais de silhouette en formes. Le combat ne démarre (gong) qu'une fois les images du combat chargées ou après 3 s d'attente ; la logique reste jouable sans image.
+- Budget médias révisé : 1,7 Mo d'images au total, un combat charge environ 250 Ko (fond, adversaire, ton dos, 2 gants, impact).
