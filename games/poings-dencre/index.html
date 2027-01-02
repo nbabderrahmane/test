@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#16101f">
+<title>Poings d'Encre</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#16101f;--paper:#fff6e0;--pink:#ff3d81;--yellow:#ffd93d;--cyan:#19c3e6}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink)}
+body{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--ink);font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;min-height:48px;min-width:44px;
+  font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 var(--ink);padding:2px 8px}
+button:active,button.down{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:3px solid var(--cyan)}
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;
+  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  background:var(--paper) radial-gradient(rgba(22,16,31,.13) 1.3px,transparent 1.6px) 0 0/9px 9px}
+h1,h2{font-weight:900;text-transform:uppercase;font-style:italic;text-align:center;line-height:1.05}
+h1{font-size:44px;color:var(--yellow);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--pink);transform:rotate(-4deg);margin:10px 0 4px}
+h2{font-size:22px}
+.box{background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:3px 3px 0 var(--ink);padding:8px 10px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.big{min-height:54px;font-size:18px;text-transform:uppercase}
+.hot{background:var(--pink);color:#fff}
+.sun{background:var(--yellow)}
+.grow{flex:1;min-height:0}
+.mid{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.c{text-align:center}
+.sm{font-size:13px}
+svg.sy{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:currentColor}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);font-size:20px;flex:none}
+
+#home canvas{align-self:center;flex:1;min-height:0;width:100%}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:6px;flex:1;min-height:0}
+#grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;padding:1px;overflow:hidden;position:relative;line-height:1.1}
+#grid .badge{width:30px;height:30px;font-size:18px}
+#grid .nk{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grid .crown{position:absolute;top:1px;right:2px;font-size:13px;color:#b8860b}
+#sheet{background-color:var(--paper)}
+#sheet canvas{width:96px;height:96px;flex:none;border:3px solid var(--ink);border-radius:10px;background:var(--cyan)}
+#fStory{font-size:13px}
+.stat{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
+.stat b{width:62px}.stat i{display:inline-block;width:14px;height:9px;border:2px solid var(--ink)}.stat i.on{background:var(--pink)}
+#fSpec,#fDance{font-size:13px}
+
+.tier{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 44px;gap:4px;align-items:center}
+.tier span{height:32px;border:2px solid var(--ink);border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;gap:2px}
+.tier span.won{background:var(--yellow)}
+.tier span.next{background:var(--pink);color:#fff;border-width:3px}
+.tier span.belt{border-radius:50%;width:32px;justify-self:center;font-size:17px;color:#999}
+.tier span.belt.won{color:var(--ink)}
+.tname{font-size:12px;font-weight:800;text-transform:uppercase}
+#nextCard{display:flex;gap:10px;align-items:center}
+#nextCard canvas{width:84px;height:84px;flex:none}
+
+#vsP{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vsf{display:flex;align-items:center;gap:8px;width:100%}
+.vsf canvas{width:min(38vw,22vh);height:min(38vw,22vh);flex:none;border:3px solid var(--ink);border-radius:10px;background:var(--cyan)}
+.vsf.r{flex-direction:row-reverse;text-align:right}
+.vsf.r canvas{background:var(--pink)}
+.vsw{font-size:38px;font-weight:900;font-style:italic;color:var(--pink);-webkit-text-stroke:1.5px var(--ink)}
+
+#fight{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);gap:0;background:var(--ink)}
+#hud{display:flex;gap:6px;color:#fff;padding:5px 6px;font-size:11px;font-weight:800;align-items:flex-start}
+.side{flex:1;min-width:0}
+.side.r{text-align:right}
+.nm{display:flex;gap:4px;align-items:center;white-space:nowrap;overflow:hidden;font-size:13px}
+.side.r .nm{justify-content:flex-end}
+.bar{position:relative;height:13px;border:2px solid #fff;border-radius:4px;overflow:hidden;margin-top:2px;background:#3a2f4a}
+.bar i{position:absolute;top:0;left:0;bottom:0;width:100%;background:var(--pink);transform-origin:left}
+.bar.so i{background:var(--cyan)}
+.side.r .bar i{transform-origin:right}
+.bar b{position:absolute;top:-1px;left:3px;font-size:9px;line-height:11px;color:#fff;text-shadow:0 0 2px #000,1px 1px 0 #000}
+.side.r .bar b{left:auto;right:3px}
+.ink{height:13px;letter-spacing:1px;color:var(--yellow);font-size:12px}
+#clock{flex:none;width:54px;text-align:center}
+#clock span{display:block;font-size:22px;line-height:1}
+#snd2{min-height:44px;width:54px;font-size:11px;margin-top:2px;padding:0;box-shadow:none}
+#stage{flex:1;min-height:0;position:relative}
+#cv{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#pad{padding:6px 6px 8px;display:flex;flex-direction:column;gap:7px}
+#pad .row{gap:7px}
+#bDodgeL,#bDodgeR{white-space:nowrap;padding:0 2px}
+@media (max-width:350px){#grid button{font-size:10px;letter-spacing:-.2px}#pad #bDodgeL,#pad #bDodgeR{font-size:14px}}
+#pad button{box-shadow:none;border-color:#fff;font-size:16px;min-height:52px;touch-action:none;line-height:1.15}
+#bGuard{background:var(--cyan)}
+#bDirect,#bHook{background:var(--yellow);font-size:19px;text-transform:uppercase}
+#pad .sp{font-size:12px;background:var(--pink);color:#fff;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#pad .sp span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pad .sp.off{background:#4b4060;color:#cfc6dd}
+
+#brk,#res,#champ{background-color:var(--yellow)}
+#brkCv{align-self:center;width:150px;height:150px;flex:none}
+#resT{font-size:36px}
+</style>
+</head>
+<body>
+
+<section class="scr" id="home">
+  <h1>Poings<br>d'Encre</h1>
+  <canvas id="homeCv" width="360" height="300" aria-hidden="true"></canvas>
+  <p class="c sm" id="homeTxt"></p>
+  <button class="big hot" id="bCont" hidden>Continuer</button>
+  <button class="big sun" id="bNew">Nouvelle carrière</button>
+  <button id="snd1"></button>
+</section>
+
+<section class="scr" id="select" hidden>
+  <h2>Choisis ton boxeur</h2>
+  <div id="grid"></div>
+  <button id="bBackHome">Retour</button>
+</section>
+
+<section class="scr" id="sheet" hidden>
+  <div class="row box" style="flex:none;align-items:center">
+    <canvas id="fCv" width="192" height="192" style="flex:none"></canvas>
+    <div><h2 id="fName" style="text-align:left;font-size:18px"></h2><p class="sm" id="fSub"></p><div id="fStats"></div></div>
+  </div>
+  <p class="box" id="fStory"></p>
+  <div class="box" id="fSpec"></div>
+  <div class="box" id="fDance"></div>
+  <div class="grow"></div>
+  <div class="row" style="flex:none"><button class="big" id="bBackGrid">Retour</button><button class="big hot" id="bPick">Choisir</button></div>
+</section>
+
+<section class="scr" id="map" hidden>
+  <h2>Carte de carrière</h2>
+  <div id="ladder"></div>
+  <div class="grow"></div>
+  <div class="box" id="nextCard"><canvas id="nextCv" width="168" height="168"></canvas><div><p class="sm" id="nextK"></p><h2 id="nextName" style="text-align:left;font-size:18px"></h2><p class="sm" id="nextSub"></p></div></div>
+  <div class="row" style="flex:none"><button class="big" id="bMapHome" style="flex:0 0 106px">Accueil</button><button class="big hot" id="bGo">Combattre</button></div>
+</section>
+
+<section class="scr" id="train" hidden>
+  <h2>Entraînement</h2>
+  <div class="grow mid c" id="trainBody">
+    <p class="box" id="trainTxt"></p>
+    <p class="sm" id="trainStats"></p>
+  </div>
+  <button class="big hot" id="bSkip">Passer</button>
+</section>
+
+<section class="scr" id="vs" hidden>
+  <h2 id="vsTitle"></h2>
+  <div class="grow" id="vsP">
+    <div class="vsf"><canvas id="vsA" width="256" height="256"></canvas><div id="vsAT"></div></div>
+    <div class="vsw">VS</div>
+    <div class="vsf r"><canvas id="vsB" width="256" height="256"></canvas><div id="vsBT"></div></div>
+  </div>
+  <button class="big hot" id="bFight">Au combat !</button>
+</section>
+
+<section class="scr" id="fight" hidden>
+  <div id="hud">
+    <div class="side" id="hP"><div class="nm"></div><div class="bar"><i></i><b>VIE</b></div><div class="bar so"><i></i><b>SOUFFLE</b></div><div class="ink"></div></div>
+    <div id="clock"><div id="hRound">R1</div><span id="hTime">40</span><button id="snd2"></button></div>
+    <div class="side r" id="hO"><div class="nm"></div><div class="bar"><i></i><b>VIE</b></div><div class="bar so"><i></i><b>SOUFFLE</b></div><div class="ink"></div></div>
+  </div>
+  <div id="stage"><canvas id="cv" role="img" aria-label="Ring"></canvas></div>
+  <div id="pad">
+    <div class="row"><button id="bDodgeL"><svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3v18L4 12z"/></svg> Esquive</button><button id="bGuard">Garde</button><button id="bDodgeR">Esquive <svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z"/></svg></button></div>
+    <div class="row"><button id="bDirect">Direct</button><button id="bHook">Crochet</button></div>
+    <div class="row"><button class="sp" id="bS1"><span></span><small></small></button><button class="sp" id="bS2"><span></span><small></small></button></div>
+  </div>
+</section>
+
+<section class="scr" id="brk" hidden>
+  <h2 id="brkT"></h2>
+  <canvas id="brkCv" width="300" height="300"></canvas>
+  <p class="c" id="brkGirl"></p>
+  <div class="box c" id="brkStats"></div>
+  <div class="grow"></div>
+  <button class="big hot" id="bResume">Reprendre</button>
+</section>
+
+<section class="scr" id="res" hidden>
+  <div class="grow mid c">
+    <h2 id="resT"></h2>
+    <canvas id="resCv" width="300" height="300" style="align-self:center;width:min(44vw,28vh);height:min(44vw,28vh)"></canvas>
+    <p class="box" id="resTxt"></p>
+    <div class="box" id="resBelt" hidden></div>
+    <div id="resExtra"></div>
+  </div>
+  <button class="big hot" id="bNext">Suite</button>
+  <button class="big" id="bRematch">Revanche</button>
+  <button id="bResMap">Carte</button>
+</section>
+
+<section class="scr" id="champ" hidden>
+  <div class="grow mid c">
+    <h1>Champion<br>d'Afrique</h1>
+    <canvas id="champCv" width="300" height="300" style="align-self:center;width:180px;height:180px"></canvas>
+    <p class="box" id="champTxt"></p>
+  </div>
+  <button class="big hot" id="bAgain">Nouvelle carrière</button>
+  <button id="bChampHome">Accueil</button>
+</section>
+
+<script>
+'use strict';
+(function () {
+/*ROSTER*/
+var ROSTER = {"tiers":[
+{"id":"local","title":"Champion du Derb","place":"Derb Nejma, Casablanca","girl":"lina"},
+{"id":"regional","title":"Champion de la Région","place":"Casablanca-Settat","girl":"ines"},
+{"id":"national","title":"Champion du Maroc","place":"Maroc","girl":"dounia"},
+{"id":"continental","title":"Champion d'Afrique","place":"Afrique","girl":"zahra"}],
+"girls":[
+{"id":"lina","name":"Lina","line":"Le Derb te regarde !"},
+{"id":"ines","name":"Inès","line":"Toute la région retient son souffle."},
+{"id":"dounia","name":"Dounia","line":"Le pays entier est debout !"},
+{"id":"zahra","name":"Zahra","line":"Un continent, une ceinture."}],
+"fighters":[
+{"id":"driss","name":"Driss Belkadi","nick":"Tajine","age":44,"from":"Derb Nejma","tier":"local","sym":"●","color":"#F28C28","glove":"#D62828","skin":"#A86B3C","hair":"#1A1A1A","profile":[4,2,1],"story":"Cuisinier de la gargote du derb. Il est monté sur le ring le jour où un client a critiqué son tajine, et il n'en est jamais redescendu.","specials":[{"name":"Couvercle Brûlant","kind":"puissance"},{"name":"Mijoté Lent","kind":"regain"}],"dances":[{"name":"La Louche","steps":["epaules","moulinet","salut"]},{"name":"Service Compris","steps":["chasse","pompes","toupie"]}]},
+{"id":"salma","name":"Salma Ouardi","nick":"Bzzaf","age":22,"from":"Derb Nejma","tier":"local","sym":"♥","color":"#FF5DA2","glove":"#FFD23F","skin":"#C98A5B","hair":"#2B1B12","profile":[2,2,4],"story":"Elle presse des oranges sur la place du matin au soir. Elle boxe comme elle vend : vite, fort, et toujours avec le sourire.","specials":[{"name":"Pressée Minute","kind":"rafale"},{"name":"Vitamine C","kind":"regain"}],"dances":[{"name":"Zeste et Zeste","steps":["shuffle","saut","pompes"]},{"name":"La Tournée","steps":["toupie","epaules","chasse"]}]},
+{"id":"hamza","name":"Hamza Rahali","nick":"Mobylette","age":25,"from":"Derb Nejma","tier":"local","sym":"▲","color":"#2D9CDB","glove":"#F2F2F2","skin":"#B9794A","hair":"#101010","profile":[2,3,3],"story":"Livreur le plus rapide de Casablanca. Il esquive les coups comme il esquive les embouteillages, sans jamais regarder derrière.","specials":[{"name":"Queue de Poisson","kind":"feinte"},{"name":"Plein Gaz","kind":"eclair"}],"dances":[{"name":"Le Kick Starter","steps":["saut","shuffle","robot"]},{"name":"Roue Arrière","steps":["vague","toupie","pompes"]}]},
+{"id":"khadija","name":"Khadija Zerouali","nick":"La Patronne","age":38,"from":"Derb Nejma","tier":"local","sym":"♛","color":"#8E44AD","glove":"#111111","skin":"#B47A4E","hair":"#3A2418","profile":[3,4,2],"story":"Elle tient la salle de boxe du derb depuis quinze ans. Personne n'y entre sans la saluer, et personne n'en sort champion sans la battre.","specials":[{"name":"Rappel à l'Ordre","kind":"contre"},{"name":"Fermeture de la Salle","kind":"puissance"}],"dances":[{"name":"Le Trousseau de Clés","steps":["epaules","robot","salut"]},{"name":"Tour du Propriétaire","steps":["chasse","moulinet","pompes"]}]},
+{"id":"yassine","name":"Yassine Jdidi","nick":"Marée","age":31,"from":"El Jadida","tier":"regional","sym":"⚓","color":"#1F6F8B","glove":"#F4A261","skin":"#9C6238","hair":"#0E0E0E","profile":[3,2,4],"story":"Pêcheur d'El Jadida. Il recule, il recule, puis il revient d'un coup, comme la mer sur les remparts.","specials":[{"name":"Marée Montante","kind":"souffle"},{"name":"Coup de Filet","kind":"brise-garde"}],"dances":[{"name":"Le Ressac","steps":["vague","chasse","vague"]},{"name":"Pêche Miraculeuse","steps":["moulinet","saut","salut"]}]},
+{"id":"ghita","name":"Ghita Bennis","nick":"Mistral","age":27,"from":"Mohammedia","tier":"regional","sym":"✦","color":"#00B4D8","glove":"#FF6B6B","skin":"#D2A07A","hair":"#6B3E1E","profile":[3,3,3],"story":"Championne de kitesurf de Mohammedia. Elle a troqué la voile pour les gants le jour où le vent est tombé, et elle souffle depuis sur les rings.","specials":[{"name":"Rafale de Large","kind":"rafale"},{"name":"Virement de Bord","kind":"feinte"}],"dances":[{"name":"La Bourrasque","steps":["toupie","saut","toupie"]},{"name":"Vent Arrière","steps":["vague","shuffle","pompes"]}]},
+{"id":"omar","name":"Omar Chaoui","nick":"Le Phare","age":35,"from":"Settat","tier":"regional","sym":"☀","color":"#F6C90E","glove":"#1D3557","skin":"#8F5B34","hair":"#141414","profile":[3,4,2],"story":"Deux mètres de calme venus des plaines de Settat. On dit qu'il voit arriver les coups avant même qu'ils soient pensés.","specials":[{"name":"Plein Phare","kind":"contre"},{"name":"Moisson","kind":"puissance"}],"dances":[{"name":"Le Tour d'Horizon","steps":["robot","toupie","salut"]},{"name":"La Grande Ombre","steps":["epaules","vague","pompes"]}]},
+{"id":"nora","name":"Nora Hilali","nick":"Compas","age":29,"from":"Berrechid","tier":"regional","sym":"◆","color":"#E63946","glove":"#FFFFFF","skin":"#C08A60","hair":"#1C1C1C","profile":[4,3,2],"story":"Architecte le jour, boxeuse le soir. Elle calcule chaque angle, et ses crochets tombent toujours au millimètre.","specials":[{"name":"Angle Droit","kind":"eclair"},{"name":"Plan de Coupe","kind":"brise-garde"}],"dances":[{"name":"Le Rapporteur","steps":["robot","chasse","robot"]},{"name":"Nombre d'Or","steps":["toupie","salut","pompes"]}]},
+{"id":"rachid","name":"Rachid Mediouni","nick":"Grand Taxi","age":41,"from":"Médiouna","tier":"regional","sym":"■","color":"#F7F3E3","glove":"#B5651D","skin":"#A4673A","hair":"#2A2A2A","profile":[4,3,3],"story":"Vingt ans de grand taxi sur toutes les routes de la région. Il connaît chaque raccourci, y compris celui qui mène à ton menton.","specials":[{"name":"Six Places","kind":"rafale"},{"name":"Dépassement Interdit","kind":"puissance"}],"dances":[{"name":"Le Klaxon","steps":["pompes","epaules","pompes"]},{"name":"Terminus","steps":["chasse","toupie","salut"]}]},
+{"id":"ilyas","name":"Ilyas Filali","nick":"Chergui","age":28,"from":"Errachidia","tier":"national","sym":"☾","color":"#E9A03B","glove":"#5E3023","skin":"#8A5530","hair":"#0B0B0B","profile":[3,3,4],"story":"Né aux portes du désert. Il boxe comme le chergui souffle : sec, chaud, et sans jamais s'arrêter avant que tout le monde soit à genoux.","specials":[{"name":"Vent de Sable","kind":"souffle"},{"name":"Mirage","kind":"feinte"}],"dances":[{"name":"La Dune","steps":["vague","vague","saut"]},{"name":"Nuit du Désert","steps":["toupie","epaules","salut"]}]},
+{"id":"amina","name":"Amina Aït Ouhra","nick":"Atlas","age":33,"from":"Imilchil","tier":"national","sym":"▼","color":"#6D4C41","glove":"#E0E0E0","skin":"#B98058","hair":"#241610","profile":[4,4,2],"story":"Bergère du Haut Atlas. Elle a porté des brebis dans la neige toute sa vie ; porter une ceinture ne lui fait pas peur.","specials":[{"name":"Éboulement","kind":"puissance"},{"name":"Col Fermé","kind":"contre"}],"dances":[{"name":"L'Ahidous","steps":["epaules","chasse","epaules"]},{"name":"Sommet","steps":["saut","pompes","salut"]}]},
+{"id":"mehdi","name":"Mehdi Tanjaoui","nick":"Détroit","age":30,"from":"Tanger","tier":"national","sym":"♠","color":"#264653","glove":"#E9C46A","skin":"#C4936A","hair":"#3B2A1A","profile":[5,2,3],"story":"Docker du port de Tanger. Ses bras ont déchargé la moitié de la Méditerranée, et il garde l'autre moitié pour ses adversaires.","specials":[{"name":"Conteneur","kind":"puissance"},{"name":"Grue Portuaire","kind":"brise-garde"}],"dances":[{"name":"Les Deux Rives","steps":["chasse","chasse","pompes"]},{"name":"Sirène du Port","steps":["moulinet","robot","saut"]}]},
+{"id":"zineb","name":"Zineb Fassi","nick":"Zellige","age":26,"from":"Fès","tier":"national","sym":"✚","color":"#1B7FBF","glove":"#F2E8CF","skin":"#D9AE8A","hair":"#151515","profile":[3,4,3],"story":"Artisane mosaïste de la médina de Fès. Elle casse ses adversaires en petits morceaux, puis les range proprement.","specials":[{"name":"Mille Éclats","kind":"rafale"},{"name":"Pose au Millimètre","kind":"eclair"}],"dances":[{"name":"La Rosace","steps":["toupie","robot","toupie"]},{"name":"Huit Branches","steps":["moulinet","salut","shuffle"]}]},
+{"id":"anouar","name":"Anouar Marrakchi","nick":"Le Lion","age":34,"from":"Marrakech","tier":"national","sym":"★","color":"#C1121F","glove":"#FFB703","skin":"#A56A3E","hair":"#4A2C12","profile":[4,4,3],"story":"Ancien conteur de la grande place de Marrakech. Chaque combat est une histoire, et c'est toujours lui qui écrit la fin.","specials":[{"name":"Rugissement","kind":"brise-garde"},{"name":"Mille et Un Coups","kind":"rafale"}],"dances":[{"name":"La Halqa","steps":["salut","toupie","pompes"]},{"name":"Crinière au Vent","steps":["epaules","saut","moulinet"]}]},
+{"id":"awa","name":"Awa Ndiaye","nick":"Téranga","age":29,"from":"Dakar, Sénégal","tier":"continental","sym":"✿","color":"#FFB000","glove":"#D00000","skin":"#5A3420","hair":"#0A0A0A","profile":[4,3,4],"story":"Ancienne reine des arènes de lutte de Dakar. Elle t'accueille avec le sourire, puis te raccompagne au tapis.","specials":[{"name":"Bienvenue","kind":"contre"},{"name":"Arène de Sable","kind":"puissance"}],"dances":[{"name":"Le Sabar","steps":["saut","moulinet","saut"]},{"name":"Bàkk","steps":["epaules","pompes","chasse"]}]},
+{"id":"chidi","name":"Chidi Okonkwo","nick":"Afrobeat","age":26,"from":"Lagos, Nigeria","tier":"continental","sym":"♪","color":"#9B5DE5","glove":"#19C3FF","skin":"#4E2E1C","hair":"#111111","profile":[4,3,4],"story":"DJ des nuits de Lagos. Il frappe sur le temps, esquive sur le contretemps, et te met K.O. sur le refrain.","specials":[{"name":"Double Temps","kind":"rafale"},{"name":"Drop","kind":"eclair"}],"dances":[{"name":"Le Break","steps":["shuffle","robot","shuffle"]},{"name":"Rappel","steps":["vague","saut","pompes"]}]},
+{"id":"nour","name":"Nour El Masri","nick":"Khamsin","age":31,"from":"Le Caire, Égypte","tier":"continental","sym":"♦","color":"#7B1E3A","glove":"#E0B040","skin":"#B8855A","hair":"#0F0F0F","profile":[4,5,3],"story":"Restauratrice de fresques au Caire. Patiente comme une pyramide, elle attend l'erreur pendant trois rounds, puis elle n'en laisse passer aucune.","specials":[{"name":"Œil du Sphinx","kind":"contre"},{"name":"Tempête de Cinquante Jours","kind":"souffle"}],"dances":[{"name":"Le Hiéroglyphe","steps":["robot","salut","robot"]},{"name":"Crue du Nil","steps":["vague","toupie","vague"]}]},
+{"id":"thabo","name":"Thabo Mokoena","nick":"Highveld","age":36,"from":"Johannesburg, Afrique du Sud","tier":"continental","sym":"♣","color":"#FF7F11","glove":"#2B2D42","skin":"#61391F","hair":"#0C0C0C","profile":[5,4,3],"story":"Ancien mineur du Rand. Il a passé dix ans à casser de la roche à mille mètres sous terre ; une mâchoire, à côté, c'est du sable.","specials":[{"name":"Coup de Grisou","kind":"puissance"},{"name":"Marteau-Piqueur","kind":"brise-garde"}],"dances":[{"name":"Le Gumboot","steps":["shuffle","pompes","shuffle"]},{"name":"Remontée au Jour","steps":["saut","epaules","salut"]}]},
+{"id":"wanjiru","name":"Wanjiru Kamau","nick":"Marathon","age":27,"from":"Eldoret, Kenya","tier":"continental","sym":"⚡","color":"#E71D36","glove":"#FDFFFC","skin":"#53301C","hair":"#0D0D0D","profile":[4,4,5],"story":"Elle courait quarante kilomètres avant le petit déjeuner sur les hauts plateaux. Au douzième round, elle n'est même pas encore échauffée.","specials":[{"name":"Second Souffle","kind":"regain"},{"name":"Sprint Final","kind":"rafale"}],"dances":[{"name":"Le Tour d'Honneur","steps":["chasse","saut","chasse"]},{"name":"Ligne d'Arrivée","steps":["pompes","toupie","salut"]}]},
+{"id":"kofi","name":"Kofi Mensah","nick":"Tonnerre","age":32,"from":"Accra, Ghana","tier":"continental","sym":"☂","color":"#3A0CA3","glove":"#FFD60A","skin":"#4A2A18","hair":"#0A0A0A","profile":[5,5,4],"story":"Fils d'un fabricant de tambours d'Accra. On entend ses coups avant de les voir, et on ne se souvient pas de les avoir reçus.","specials":[{"name":"Tambour Parlant","kind":"brise-garde"},{"name":"Foudre d'Accra","kind":"puissance"}],"dances":[{"name":"L'Adowa","steps":["vague","epaules","moulinet"]},{"name":"Roulement de Tonnerre","steps":["pompes","saut","toupie"]}]}]};
+/*END ROSTER*/
+
+var GAME = 'poings-dencre', KEY = 'mj:poings-dencre:v1';
+var F = ROSTER.fighters, TIERS = ROSTER.tiers, BY = {}, GIRLS = {};
+F.forEach(function (f) { BY[f.id] = f; });
+ROSTER.girls.forEach(function (g) { GIRLS[g.id] = g; });
+var NFIGHTS = F.length - 1, BELT_AT = [4, 9, 14, 19];
+var STEP = 1 / 60, ROUND_TIME = 40, ROUNDS = 3, STAR_GAIN = 0.15, EXPECTED_STARS = 2;
+var $ = function (id) { return document.getElementById(id); };
+var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function tierOf(n) { for (var i = 0; i < BELT_AT.length; i++) if (n <= BELT_AT[i]) return i; return 3; }
+function ladder(id) { return F.filter(function (f) { return f.id !== id; }); }
+function opponentOf(id, n) { return ladder(id)[n - 1]; }
+
+// ---------------------------------------------------------------- symbols (paths only: no emoji on cheap phones)
+var SYM = {
+  '●': 'M12 3a9 9 0 1 0 .1 0z', '♥': 'M12 21C-4 11 4 -1 12 7c8-8 16 4 0 14z', '▲': 'M12 3l10 17H2z',
+  '♛': 'M3 19L2 6l5 5 5-8 5 8 5-5-1 13zM4 21h16v2H4z',
+  '⚓': 'M12 2a3 3 0 0 1 1.5 5.6V9H17v3h-3.5v7c3-.5 5-2 5.5-5l-2 .5 3.5-4.5 2 5.5-1.5-.5c-1 5-5 7.5-9 7.5s-8-2.500-9-7.500l-1.500.5 2-5.5L7 14.500 5 14c.5 3 2.500 4.500 5.500 5v-7H7V9h3.500V7.600A3 3 0 0 1 12 2z',
+  '✦': 'M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z', '☀': 'M12 7a5 5 0 1 0 .1 0zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.500 5L5 3.500 8 6.500 6.500 8zM16 17.500l1.500-1.500 3 3-1.500 1.500zM19 3.500L20.500 5l-3 3L16 6.500zM6.500 16L8 17.500l-3 3L3.500 19z',
+  '◆': 'M12 2l11 10-11 10L1 12z', '■': 'M4 4h16v16H4z', '☾': 'M15 2a10 10 0 1 0 7 15A8 8 0 0 1 15 2z',
+  '▼': 'M12 21L2 4h20z', '♠': 'M12 2c12 10 12 18 3 14l2 6H7l2-6C0 20 0 12 12 2z', '✚': 'M9 2h6v7h7v6h-7v7H9v-7H2V9h7z',
+  '★': 'M12 1l3 8h8l-6.500 5 2.500 8-7-5-7 5 2.500-8L1 9h8z',
+  '✿': 'M12 1a4.500 4.500 0 0 1 3 8 4.500 4.500 0 1 1-.5 7.500 4.500 4.500 0 1 1-5 0A4.500 4.500 0 1 1 9 9a4.500 4.500 0 0 1 3-8z',
+  '♪': 'M10 2l10 4v5l-7-3v10a4.500 4 0 1 1-3-3.800z', '♦': 'M12 1q3 7 8 11-5 4-8 11-3-7-8-11 5-4 8-11z',
+  '♣': 'M12 2a5 5 0 0 1 3 9 5 5 0 1 1-2 5l2 6H9l2-6a5 5 0 1 1-2-5 5 5 0 0 1 3-9z',
+  '⚡': 'M14 1L4 14h6l-2 9 12-14h-7z', '☂': 'M12 2c6 0 11 5 11 11q-2-3-4 0-3-3-6 0v6a4 4 0 0 1-7 0h3q1 2 1 0v-6q-3-3-5 0-2-3-4 0C1 7 6 2 12 2z'
+};
+function symSvg(s) { return '<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="' + SYM[s] + '"/></svg>'; }
+var paths = {};
+function drawSym(c, s, x, y, size, fill) {
+  var p = paths[s] || (paths[s] = window.Path2D ? new Path2D(SYM[s]) : null);
+  c.save(); c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24);
+  c.fillStyle = fill;
+  if (p) c.fill(p); else { c.beginPath(); c.arc(12, 12, 9, 0, 7); c.fill(); }
+  c.restore();
+}
+function lum(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000; }
+function onColor(hex) { return lum(hex) > 140 ? '#16101f' : '#fff'; }
+function badge(f) { return '<span class="badge" style="background:' + f.color + ';color:' + onColor(f.color) + '">' + symSvg(f.sym) + '</span>'; }
+
+// ---------------------------------------------------------------- assets: optional, lazy, silent on failure
+var imgs = {};
+function asset(name) {
+  var a = imgs[name];
+  if (!a) {
+    a = imgs[name] = { ok: false, el: new Image(), white: null, wait: [] };
+    a.el.onload = function () { a.ok = true; a.wait.forEach(function (cb) { cb(); }); a.wait = []; };
+    a.el.onerror = function () { a.wait = []; };
+    a.el.src = 'assets/' + name;
+  }
+  return a;
+}
+function whiteOf(a) {   // hit flash silhouette, built once (no CSS filter)
+  if (!a.white) {
+    var c = document.createElement('canvas'); c.width = c.height = 384;
+    var x = c.getContext('2d'); x.drawImage(a.el, 0, 0, 384, 384);
+    x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, 384, 384);
+    a.white = c;
+  }
+  return a.white;
+}
+
+// ---------------------------------------------------------------- drawing helpers
+var INK = '#16101f';
+function ell(c, x, y, rx, ry, fill, lw) {
+  c.beginPath();
+  if (c.ellipse) c.ellipse(x, y, rx, ry, 0, 0, 7); else c.arc(x, y, (rx + ry) / 2, 0, 7);
+  c.fillStyle = fill; c.fill();
+  if (lw) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); }
+}
+function glove(c, x, y, r, color, mirror) {
+  c.save(); c.translate(x, y); if (mirror) c.scale(-1, 1);
+  c.fillStyle = color; c.strokeStyle = INK; c.lineWidth = r * 0.1;
+  c.beginPath(); c.rect(-r * 0.55, r * 0.6, r * 1.1, r * 0.6); c.fill(); c.stroke();
+  ell(c, 0, 0, r, r * 0.95, color, r * 0.1);
+  ell(c, r * 0.72, r * 0.2, r * 0.34, r * 0.46, color, r * 0.08);
+  c.beginPath(); c.arc(-r * 0.25, -r * 0.3, r * 0.45, 3.4, 4.7); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * 0.14; c.stroke();
+  c.restore();
+}
+// Code-drawn fallback opponent, in the same 384x384 box as the cutouts (feet of the box at the bottom edge).
+function figure(c, f) {
+  c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(52, 384); c.quadraticCurveTo(50, 228, 130, 200); c.lineTo(254, 200); c.quadraticCurveTo(334, 228, 332, 384); c.closePath();
+  c.fillStyle = f.skin; c.fill(); c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
+  c.beginPath(); c.moveTo(108, 384); c.lineTo(126, 220); c.quadraticCurveTo(192, 262, 258, 220); c.lineTo(276, 384); c.closePath();
+  c.fillStyle = f.color; c.fill(); c.stroke();
+  ell(c, 192, 324, 38, 38, '#fff', 5); drawSym(c, f.sym, 192, 324, 52, INK);
+  c.fillStyle = f.skin; c.fillRect(164, 160, 56, 60);
+  ell(c, 192, 106, 74, 84, f.hair, 7);
+  ell(c, 192, 124, 62, 70, f.skin, 6);
+  c.fillStyle = f.hair; c.beginPath(); c.moveTo(128, 108); c.quadraticCurveTo(150, 40, 230, 56); c.quadraticCurveTo(262, 74, 256, 108); c.quadraticCurveTo(190, 70, 128, 108); c.fill();
+  ell(c, 167, 118, 10, 12, '#fff', 3); ell(c, 217, 118, 10, 12, '#fff', 3); ell(c, 168, 120, 5, 6, INK); ell(c, 216, 120, 5, 6, INK);
+  c.lineWidth = 7; c.beginPath(); c.moveTo(148, 94); c.lineTo(182, 104); c.moveTo(236, 94); c.lineTo(202, 104); c.stroke();
+  c.lineWidth = 5; c.beginPath(); c.arc(192, 148, 22, 0.4, 2.74); c.stroke();
+  glove(c, 92, 250, 50, f.glove, false); glove(c, 292, 250, 50, f.glove, true);
+}
+function portrait(cv, f) {
+  var c = cv.getContext('2d'), a = asset('f-' + f.id + '.webp');
+  cv.setAttribute('data-f', f.id);
+  var draw = function () {
+    if (cv.getAttribute('data-f') !== f.id) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+    c.setTransform(cv.width / 384, 0, 0, cv.height / 384, 0, 0);
+    if (a.ok) c.drawImage(a.el, 0, 0, 384, 384); else figure(c, f);
+  };
+  draw();
+  if (!a.ok) a.wait.push(draw);
+}
+
+// ---------------------------------------------------------------- audio (synthesised; music plugs in here in lot 2)
+var actx = null, gestured = false;
+function beep(freq, dur, type, vol) {
+  if (!gestured || !save.sound) return;
+  try {
+    if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; actx = new AC(); }
+    var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || 'square'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.5, t + dur);
+    g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* no audio */ }
+}
+var SFX = { hit: [140, 0.12, 'square'], big: [80, 0.3, 'sawtooth'], block: [300, 0.07, 'triangle'], whiff: [620, 0.1, 'sine'], tele: [900, 0.06, 'sine'], bell: [1200, 0.6, 'triangle'], special: [220, 0.4, 'sawtooth'] };
+function sfx(k) { var s = SFX[k]; if (s) beep(s[0], s[1], s[2]); }
+// Lot 2 extension point: play assets/m-<name>.mp3 ('menu', 'combat', 'victoire') after the first gesture when sound is on.
+function music(name) { void name; }
+
+// ---------------------------------------------------------------- host page (events of the game sheet only)
+function emit(event, data) {
+  var m = { source: 'mini-jeu', game: GAME, event: event };
+  for (var k in data) m[k] = data[k];
+  try { window.parent.postMessage(m, '*'); } catch (e) { /* ignore */ }
+}
+
+// ---------------------------------------------------------------- save (always guarded) + durable history (R22)
+function blank() { return { v: 1, rev: 0, fighter: null, fight: 1, stats: null, bonus: false, belts: [], crowned: [], sound: true }; }
+var save = blank();
+function baseStats(f) { return { a: f.profile[0], d: f.profile[1], c: f.profile[2] }; }
+function expectedStats(f, n) {   // two sessions of EXPECTED_STARS before each fight, shared between the three stats
+  var g = 2 * EXPECTED_STARS * STAR_GAIN * n / 3, b = baseStats(f);
+  return { a: Math.min(10, b.a + g), d: Math.min(10, b.d + g), c: Math.min(10, b.c + g) };
+}
+function num(v, lo, hi, def) { v = +v; return isFinite(v) && v >= lo && v <= hi ? v : def; }
+function parseSave(str) {
+  var s, o = blank();
+  try { s = JSON.parse(str); } catch (e) { return null; }
+  if (!s || typeof s !== 'object' || s.v !== 1) return null;
+  o.rev = num(s.rev, 0, 1e9, 0) | 0;
+  o.sound = s.sound !== false;
+  if (typeof s.fighter === 'string' && Object.prototype.hasOwnProperty.call(BY, s.fighter)) {
+    var b = baseStats(BY[s.fighter]), t = s.stats || {};
+    o.fighter = s.fighter;
+    o.fight = num(s.fight, 1, NFIGHTS + 1, 1) | 0;
+    o.stats = { a: num(t.a, 1, 10, b.a), d: num(t.d, 1, 10, b.d), c: num(t.c, 1, 10, b.c) };
+    o.bonus = s.bonus === true;
+  }
+  if (Array.isArray(s.belts)) o.belts = TIERS.map(function (x) { return x.id; }).filter(function (id) { return s.belts.indexOf(id) >= 0; });
+  if (Array.isArray(s.crowned)) o.crowned = F.map(function (x) { return x.id; }).filter(function (id) { return s.crowned.indexOf(id) >= 0; });
+  return o;
+}
+function progress(o) { return o.crowned.length * 1000 + (o.fighter ? o.fight * 10 : 0) + o.belts.length; }
+function merge(a, b) { if (!a) return b; if (!b) return a; return b.rev > a.rev || (b.rev === a.rev && progress(b) > progress(a)) ? b : a; }
+function readLocal() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+function writeLocal(j) { try { localStorage.setItem(KEY, j); } catch (e) { /* ignore */ } }
+var hostStore = null, hostOn = false, hostPending = null, hostLast = 0, hostTimer = 0;
+function hostFlush() {
+  clearTimeout(hostTimer); hostTimer = 0;
+  if (!hostStore || !hostOn || hostPending === null) return;
+  var j = hostPending; hostPending = null; hostLast = Date.now();
+  try { var p = hostStore.save(j); if (p && p.then) p.then(null, function () {}); } catch (e) { /* host error: ignore */ }
+}
+function hostSave(j) {
+  if (!hostStore || !hostOn) return;
+  hostPending = j;
+  var d = hostLast + 1000 - Date.now();
+  if (d <= 0) hostFlush(); else if (!hostTimer) hostTimer = setTimeout(hostFlush, d);
+}
+function store() {
+  save.rev++;
+  var j = JSON.stringify(save);
+  writeLocal(j); hostSave(j); emit('save', { data: j });
+}
+window.addEventListener('pagehide', hostFlush);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { hostFlush(); releaseGuard(); } });
+
+// ---------------------------------------------------------------- simulation (fixed step, seeded, no rendering)
+var S = null;                 // current fight
+var seedOverride = null, seedCount = 0;
+function rand() {             // mulberry32
+  var t = (S.rng = (S.rng + 0x6D2B79F5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function fatigue(q) { return clamp((35 - q.souffle) / 35, 0, 1); }
+function slowOf(q) { return 1 + 0.6 * fatigue(q); }
+function powerOf(q) { return 1 - 0.3 * fatigue(q); }
+function fighterState(f, st) {
+  return { f: f, vie: 100, souffle: 100, encre: 0, kd: 0, act: 'idle', t: 0, dur: 0, atk: st.a, def: st.d, car: st.c,
+    dmg: 0, counter: 0, posture: 0, calm: 0, side: null, spec: null, done: false, hits: 0, flash: 0 };
+}
+function newFight(id, n, stats, seed) {
+  var me = BY[id], foe = opponentOf(id, n), d = (n - 1) / (NFIGHTS - 1), g = n * 0.2;
+  var fs = { a: Math.min(10, foe.profile[0] + g), d: Math.min(10, foe.profile[1] + g), c: Math.min(10, foe.profile[2] + g) };
+  S = {
+    id: id, n: n, tier: tierOf(n), seed: seed, rng: seed | 0, phase: 'intro', wait: 1.2, round: 1, time: ROUND_TIME, clock: 0,
+    p: fighterState(me, stats), o: fighterState(foe, fs),
+    k: {   // opponent tuning from the rank on the ladder
+      tele: lerp(0.9, 0.35, d), idle: lerp(2.0, 0.6, d), open: lerp(1.15, 0.6, d),
+      dmg: lerp(3, 15, Math.pow(d, 0.65)) * (0.85 + 0.03 * fs.a),
+      tough: lerp(1.5, 0.3, Math.pow(d, 0.35)) * (1.15 - 0.03 * fs.d),
+      regen: lerp(6, 11, d) * (0.8 + 0.04 * fs.c), special: lerp(0.3, 0.75, d)
+    },
+    buffer: null, held: false, last: null, ko: false, win: null, banner: null, bannerT: 0
+  };
+  S.o.act = 'guard'; S.o.dur = S.k.idle + 0.6;
+}
+var fxq = [];   // presentation events produced by the simulation, drained by the renderer (never read by the rules)
+function fx(kind, who, text, color) { if (fxq.length < 24) fxq.push({ kind: kind, who: who, text: text, color: color }); }
+
+var MOVES = { direct: { wind: 0.12, rec: 0.18, dmg: 5, cost: 4, encre: 0.08 }, crochet: { wind: 0.3, rec: 0.25, dmg: 10, cost: 7, encre: 0.15 } };
+// Player-side special families. Slot 2 (two doses) is 1.5 times stronger.
+var KINDS = {
+  'puissance':   { wind: 0.4, dmg: 24, ono: 'BOOOM' },
+  'rafale':      { wind: 0.18, dmg: 6, hits: 4, gap: 0.12, ono: 'RATATA' },
+  'brise-garde': { wind: 0.3, dmg: 14, stun: 1, pierce: true, ono: 'CRAC' },
+  'contre':      { wind: 0, dmg: 20, posture: 1.5, ono: 'CONTRE' },
+  'souffle':     { wind: 0.25, dmg: 8, drain: 40, pierce: true, ono: 'FSHHH' },
+  'eclair':      { wind: 0.06, dmg: 13, stun: 0.8, pierce: true, ono: 'ZAP' },
+  'regain':      { wind: 0.2, dmg: 0, regain: 50, ono: 'AAAH' },
+  'feinte':      { wind: 0.25, dmg: 15, pierce: true, expose: 1.4, ono: 'HOP' }
+};
+function busyDodge(a) { return a === 'dodgeL' || a === 'dodgeR'; }
+function setAct(q, act, dur) { q.act = act; q.t = 0; q.dur = dur; q.done = false; q.hits = 0; }
+function spend(q, cost) { q.souffle = Math.max(0, q.souffle - cost * (1.2 - 0.04 * q.car)); q.calm = 0; }
+function gain(q, v) { q.encre = Math.min(2, q.encre + v * 0.7); }
+
+function startMove(cmd) {
+  var p = S.p, sl = slowOf(p);
+  if (cmd === 'direct' || cmd === 'crochet') { var m = MOVES[cmd]; spend(p, m.cost); setAct(p, cmd, (m.wind + m.rec) * sl); p.hitAt = m.wind * sl; }
+  else if (cmd === 'dodgeL' || cmd === 'dodgeR') { spend(p, 3); setAct(p, cmd, 0.04 * sl + 0.6 + 0.08 * sl); p.hitAt = 0.04 * sl; p.counter = 0; }
+  else {
+    var slot = cmd === 's2' ? 2 : 1, sp = p.f.specials[slot - 1], k = KINDS[sp.kind];
+    p.encre = Math.max(0, p.encre - slot);
+    setAct(p, 'special', (k.wind + (k.hits ? k.hits * k.gap : 0) + 0.35) * sl); p.hitAt = k.wind * sl;
+    p.spec = { slot: slot, kind: sp.kind, name: sp.name };
+    S.last = { who: 'p', kind: sp.kind, name: sp.name, slot: slot };
+    banner(sp.name, p.f.color); fx('special', 'p', k.ono, p.f.color); sfx('special');
+  }
+}
+function canStart(cmd) {
+  var p = S.p, a = p.act, attack = !(cmd === 'dodgeL' || cmd === 'dodgeR');
+  if (a === 'idle' || a === 'guard') return true;
+  if (attack && busyDodge(a) && p.counter > 0) return true;
+  if (!attack && (a === 'direct' || a === 'crochet') && p.done) return true;
+  return false;
+}
+function press(cmd) {
+  if (!S) return;
+  if (cmd === 'guard') { S.held = true; return; }
+  if (S.phase !== 'fight') return;
+  if ((cmd === 's1' && S.p.encre < 1) || (cmd === 's2' && S.p.encre < 2)) return;
+  if (canStart(cmd)) { S.buffer = null; startMove(cmd); } else S.buffer = { cmd: cmd, t: 0.25 };
+}
+function releaseGuard() { if (S) { S.held = false; if (S.p.act === 'guard') setAct(S.p, 'idle', 0); } }
+function banner(t, color) { S.banner = { t: t, color: color }; S.bannerT = 1.3; }
+
+function knockCheck(q) {
+  if (q.vie > 0 || S.phase !== 'fight') return;
+  q.vie = 0; q.kd++; q.counter = 0; q.posture = 0; q.spec = null; S.buffer = null;
+  setAct(q, 'down', 3);
+  fx('down', q === S.p ? 'p' : 'o', 'BAM !', '#ffd93d'); sfx('big');
+  if (q.kd >= 3) { S.ko = true; endFight(q === S.o); return; }
+  S.phase = 'count'; S.wait = 3;
+}
+function damage(target, amount) {
+  var src = target === S.o ? S.p : S.o, who = target === S.o ? 'o' : 'p';
+  var real = Math.min(target.vie, amount);
+  target.vie -= real; src.dmg += amount; target.flash = 0.14;
+  fx('dmg', who, amount >= 12 ? 'BOOM !' : amount >= 7 ? 'PAF !' : 'TAC', amount >= 7 ? '#ff3d81' : '#ffd93d');
+  sfx(amount >= 12 ? 'big' : 'hit');
+  knockCheck(target);
+}
+// One blow of the player lands (direct, hook, or one hit of a special).
+function playerHit(base, spec) {
+  var p = S.p, o = S.o, k = spec ? KINDS[spec.kind] : null;
+  if (o.act === 'down') return;
+  var counter = p.counter > 0;
+  if (o.posture > 0) {   // the opponent was waiting for it
+    o.posture = 0; fx('word', 'o', 'CONTRÉ !', '#19c3e6');
+    damage(p, base * 0.8 * (1.2 - 0.05 * p.def));
+    if (p.act !== 'down' && S.phase === 'fight') setAct(p, 'hit', 0.35);
+    return;
+  }
+  var open = o.act === 'open' || o.act === 'stunned';
+  var guardK = open || (k && (k.pierce || spec.kind === 'puissance')) ? 1 : spec ? 0.6 : 0.2;
+  var dmg = base * (0.75 + 0.06 * p.atk) * powerOf(p) * (counter ? 2 : 1) * guardK * S.k.tough;
+  if (guardK < 1) sfx('block');
+  if (!spec) {
+    gain(p, MOVES[p.act].encre * (guardK < 1 ? 0.4 : 1) + (counter ? 0.15 : 0));
+    o.souffle = Math.max(0, o.souffle - (p.act === 'crochet' ? 3 : 1));
+    if (counter) fx('word', 'o', 'CONTRE !', '#19c3e6');
+  }
+  gain(o, 0.04);
+  if (counter && !(k && k.hits && p.hits < k.hits)) p.counter = 0;
+  damage(o, dmg);
+}
+function playerSpecial() {
+  var p = S.p, o = S.o, sp = p.spec, k = KINDS[sp.kind], L = sp.slot === 2 ? 1.5 : 1;
+  if (sp.kind === 'regain') { p.souffle = Math.min(100, p.souffle + k.regain * L); fx('word', 'p', '+ SOUFFLE', '#19c3e6'); return; }
+  if (sp.kind === 'contre') { p.posture = k.posture * L; p.postureDmg = k.dmg * L; return; }
+  if (sp.kind === 'souffle') o.souffle = Math.max(0, o.souffle - k.drain);
+  playerHit(k.dmg * L, sp);
+  if (S.phase !== 'fight' || o.act === 'down') return;
+  if (k.stun) { o.spec = null; setAct(o, 'stunned', k.stun); }
+  if (k.expose) { o.spec = null; setAct(o, 'open', k.expose * L); }
+}
+function oppOpen(extra) { var o = S.o; o.spec = null; setAct(o, 'open', Math.max(extra || 0, S.k.open * (1 + 0.8 * fatigue(o)))); }
+function oppGuard() { var o = S.o; o.spec = null; setAct(o, 'guard', S.k.idle * (0.7 + 0.6 * rand()) * (1 + 0.5 * fatigue(o))); }
+function telegraph(spec) {
+  var o = S.o, dur = S.k.tele * slowOf(o);
+  o.spec = spec;
+  o.side = rand() < 0.5 ? 'L' : 'R';
+  if (spec) {
+    banner(spec.name, o.f.color); S.last = { who: 'o', kind: spec.kind, name: spec.name, slot: spec.slot }; sfx('special');
+    if (spec.kind === 'eclair') dur = Math.max(0.3, dur * 0.6);
+    else if (spec.kind === 'feinte') dur = Math.max(0.55, dur * 1.2);
+    else dur = Math.max(0.5, dur * 1.15);
+  } else sfx('tele');
+  setAct(o, 'telegraph', dur);
+}
+function oppSpecial(slot) {
+  var o = S.o, sp = o.f.specials[slot - 1], spec = { slot: slot, kind: sp.kind, name: sp.name };
+  o.encre = Math.max(0, o.encre - slot);
+  if (sp.kind === 'regain' || sp.kind === 'contre') {
+    banner(sp.name, o.f.color); S.last = { who: 'o', kind: sp.kind, name: sp.name, slot: slot }; sfx('special');
+    if (sp.kind === 'regain') { o.souffle = Math.min(100, o.souffle + 50 * (slot === 2 ? 1.5 : 1)); oppOpen(1); }
+    else { o.spec = spec; o.posture = 1.5; setAct(o, 'guard', 1.6); }
+    return;
+  }
+  spend(o, 6);
+  telegraph(spec);
+}
+function oppDecide() {
+  var o = S.o;
+  if (o.encre >= 1 && rand() < S.k.special) {
+    var slot = o.encre >= 2 ? 2 : 1;
+    if (!(o.f.specials[slot - 1].kind === 'regain' && o.souffle > 60)) { oppSpecial(slot); return; }
+  }
+  spend(o, 7);
+  telegraph(null);
+}
+// One opponent blow arrives. Returns true when it touched (or was blocked), false when dodged or reversed.
+function oppBlow(first) {
+  var p = S.p, o = S.o, sp = o.spec, kind = sp ? sp.kind : null;
+  if (p.act === 'down') return false;
+  var base = S.k.dmg * powerOf(o);
+  if (sp) base *= (kind === 'puissance' ? 1.9 : kind === 'rafale' ? 0.45 : kind === 'brise-garde' ? 1.3 : kind === 'souffle' ? 0.7 : 1) * (sp.slot === 2 ? 1.25 : 1);
+  var taken = base * (1.2 - 0.05 * p.def);
+  if (p.posture > 0) {
+    p.posture = 0; fx('word', 'p', 'RENVOYÉ !', '#19c3e6'); gain(p, 0.1);
+    var back = Math.max(p.postureDmg, base * 1.5);
+    o.spec = null; setAct(o, 'stunned', 0.8);
+    damage(o, back);
+    return false;
+  }
+  if (busyDodge(p.act) && p.t >= p.hitAt && p.t <= p.hitAt + 0.6 && (p.act === 'dodgeR') === (o.side === 'L')) {
+    if (first) { p.counter = 0.6; gain(p, 0.12); o.souffle = Math.max(0, o.souffle - 8); fx('word', 'p', 'ESQUIVE !', '#19c3e6'); sfx('whiff'); }
+    return false;
+  }
+  var guarding = p.act === 'guard' && p.t >= 0.08 * slowOf(p) && kind !== 'puissance' && kind !== 'brise-garde';
+  if (guarding) {
+    spend(p, kind === 'rafale' ? 2 : 7); fx('word', 'p', 'BLOC', '#fff'); sfx('block');
+    damage(p, taken * 0.3);
+    return true;
+  }
+  gain(o, sp ? 0 : 0.17); gain(p, 0.04);
+  damage(p, taken);
+  if (p.act !== 'down' && S.phase === 'fight') {
+    if (kind === 'brise-garde') setAct(p, 'stun', 1);
+    else if (kind === 'eclair') setAct(p, 'stun', 0.7);
+    else setAct(p, 'hit', 0.22);
+    if (kind === 'souffle') p.souffle = Math.max(0, p.souffle - 40);
+    p.counter = 0; S.buffer = null;
+  }
+  return true;
+}
+function endFight(win) {
+  S.win = win; S.phase = 'over'; S.wait = S.ko ? 1.6 : 0.8; S.buffer = null; S.held = false;
+  sfx('bell');
+}
+function endRound() {
+  if (S.round >= ROUNDS) { endFight(S.p.dmg >= S.o.dmg); return; }
+  S.phase = 'break'; S.buffer = null; S.held = false; sfx('bell');
+}
+function nextRound() {
+  if (!S || S.phase !== 'break') return;
+  S.round++; S.time = ROUND_TIME; S.phase = 'intro'; S.wait = 1.2;
+  [S.p, S.o].forEach(function (q) { q.vie = Math.min(100, q.vie + 20); q.souffle = Math.min(100, q.souffle + 50); q.counter = 0; q.posture = 0; q.spec = null; setAct(q, 'idle', 0); });
+  S.o.act = 'guard'; S.o.dur = S.k.idle + 0.4;
+}
+
+function stepPlayer(dt) {
+  var p = S.p;
+  p.t += dt;
+  if (p.counter > 0) p.counter = Math.max(0, p.counter - dt);
+  if (p.posture > 0) p.posture = Math.max(0, p.posture - dt);
+  var a = p.act;
+  if ((a === 'direct' || a === 'crochet') && !p.done && p.t >= p.hitAt) { p.done = true; playerHit(MOVES[a].dmg); }
+  else if (a === 'special') {
+    var k = KINDS[p.spec.kind], total = k.hits || 1;
+    while (S.phase === 'fight' && p.act === 'special' && p.hits < total && p.t >= p.hitAt + p.hits * (k.gap || 0) * slowOf(p)) {
+      p.hits++;
+      if (k.hits) playerHit(k.dmg * (p.spec.slot === 2 ? 1.5 : 1), p.spec); else playerSpecial();
+    }
+  }
+  if (S.phase !== 'fight') return;
+  if (p.act !== 'idle' && p.act !== 'guard' && p.t >= p.dur) setAct(p, 'idle', 0);
+  if (S.buffer) {
+    if (canStart(S.buffer.cmd) && !((S.buffer.cmd === 's1' && p.encre < 1) || (S.buffer.cmd === 's2' && p.encre < 2))) { var c = S.buffer.cmd; S.buffer = null; startMove(c); }
+    else if ((S.buffer.t -= dt) <= 0) S.buffer = null;
+  }
+  if (S.held && p.act === 'idle') setAct(p, 'guard', 0);
+  if (!S.held && p.act === 'guard') setAct(p, 'idle', 0);
+  if (p.act === 'guard') spend(p, 5 * dt);
+  else if (p.act === 'idle') { p.calm += dt; if (p.calm > 0.25) p.souffle = Math.min(100, p.souffle + 13 * (0.8 + 0.05 * p.car) * dt); }
+}
+function stepOpp(dt) {
+  var o = S.o;
+  o.t += dt;
+  if (o.posture > 0) o.posture = Math.max(0, o.posture - dt);
+  if (o.act === 'guard' || o.act === 'open') o.souffle = Math.min(100, o.souffle + S.k.regen * dt);
+  if (o.act === 'telegraph') {
+    if (o.spec && o.spec.kind === 'feinte' && !o.done && o.t >= o.dur * 0.5) { o.done = true; o.side = o.side === 'L' ? 'R' : 'L'; }
+    if (o.t >= o.dur) {
+      var raf = o.spec && o.spec.kind === 'rafale';
+      setAct(o, 'strike', raf ? 0.62 : 0.14);
+      o.hits = 1;
+      o.touched = oppBlow(true);
+    }
+  } else if (o.act === 'strike') {
+    // a dodged or reversed burst is over: only a burst that touched keeps hitting
+    if (o.spec && o.spec.kind === 'rafale' && o.touched && o.hits < 4 && o.t >= o.hits * 0.18) { o.hits++; oppBlow(false); }
+    if (S.phase === 'fight' && o.act === 'strike' && o.t >= o.dur) oppOpen(o.touched ? 0 : 0.95);
+  } else if (o.act === 'guard') {
+    if (o.t >= o.dur) oppDecide();
+  } else if (o.t >= o.dur) oppGuard();
+}
+function step() {
+  if (!S) return;
+  var dt = STEP;
+  S.clock += dt;
+  if (S.bannerT > 0) S.bannerT -= dt;
+  if (S.p.flash > 0) S.p.flash -= dt;
+  if (S.o.flash > 0) S.o.flash -= dt;
+  if (S.phase === 'intro') { S.wait -= dt; if (S.wait <= 0) { S.phase = 'fight'; fx('word', 'o', 'BOXE !', '#ffd93d'); } }
+  else if (S.phase === 'count') {
+    S.wait -= dt;
+    if (S.wait <= 0) {
+      var q = S.p.act === 'down' ? S.p : S.o;
+      q.vie = q.kd === 1 ? 50 : 35; q.souffle = Math.max(q.souffle, 40); setAct(q, 'idle', 0);
+      S.phase = 'fight';
+      setAct(S.p, 'idle', 0); oppGuard();
+    }
+  } else if (S.phase === 'fight') {
+    stepPlayer(dt);
+    if (S.phase === 'fight') stepOpp(dt);
+    if (S.phase === 'fight') { S.time -= dt; if (S.time <= 0) { S.time = 0; endRound(); } }
+  } else if (S.phase === 'over' && !S.settled) {
+    S.wait -= dt; S.o.t += dt; S.p.t += dt;
+    if (S.wait <= 0) { S.settled = true; onFightOver(); }
+  }
+}
+
+// ---------------------------------------------------------------- rendering
+var cv = $('cv'), main = cv.getContext('2d');
+var buf = document.createElement('canvas'), bctx = buf.getContext('2d');
+var W = 360, H = 480, px = 1, blurScale = 1;
+var bgCache = document.createElement('canvas'), bgKey = '';
+var halftone = document.createElement('canvas');
+halftone.width = halftone.height = 10;
+(function () { var c = halftone.getContext('2d'); c.fillStyle = 'rgba(22,16,31,.28)'; c.beginPath(); c.arc(3, 3, 2, 0, 7); c.arc(8, 8, 2, 0, 7); c.fill(); })();
+var TIER_BG = [['#f28c28', '#c1121f'], ['#19c3e6', '#1d3557'], ['#ff3d81', '#5a189a'], ['#ffd93d', '#3a0ca3']];
+var pops = [];
+for (var pi = 0; pi < 8; pi++) pops.push({ life: 0, x: 0, y: 0, text: '', color: '#fff', r: 0 });
+var popNext = 0, shake = 0, lines = 0, lastDraw = 0;
+
+function resize() {
+  var r = $('stage').getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  W = 360; H = Math.round(360 * r.height / r.width);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  px = cv.width / W;
+  buf.width = cv.width; buf.height = cv.height;
+  bgKey = '';
+}
+window.addEventListener('resize', resize);
+
+function background(c) {
+  var t = S.tier, img = asset('bg-' + TIERS[t].id + '.webp'), key = t + ':' + H + ':' + img.ok;
+  if (key !== bgKey) {
+    bgKey = key;
+    bgCache.width = W; bgCache.height = H;
+    var g = bgCache.getContext('2d'), floor = Math.round(H * 0.68), i;
+    if (img.ok) {
+      var s = Math.max(W, H) ;
+      g.drawImage(img.el, (W - s) / 2, (H - s) / 2, s, s);
+    } else {
+      g.fillStyle = TIER_BG[t][1]; g.fillRect(0, 0, W, H);
+      g.fillStyle = TIER_BG[t][0]; g.globalAlpha = 0.55;
+      for (i = 0; i < 12; i++) { g.beginPath(); g.moveTo(W / 2, H * 0.34); var an = i * Math.PI / 6; g.arc(W / 2, H * 0.34, 700, an, an + 0.22); g.fill(); }
+      g.globalAlpha = 1;
+      g.fillStyle = g.createPattern(halftone, 'repeat'); g.fillRect(0, 0, W, floor);
+      for (i = 0; i < 22; i++) { var x = (i * 53) % 372, y = floor - 46 + ((i * 29) % 30); ell(g, x, y, 13, 15, INK); ell(g, x, y + 30, 23, 20, INK); }
+      g.fillStyle = '#f6e7c8'; g.fillRect(0, floor, W, H - floor);
+      g.fillStyle = g.createPattern(halftone, 'repeat'); g.fillRect(0, floor, W, H - floor);
+    }
+    var rope = floor - 20;
+    for (i = 0; !img.ok && i < 3; i++) {   // the room art already shows its own ring
+      var ry = rope + i * 24;
+      g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(0, ry); g.quadraticCurveTo(W / 2, ry + 7, W, ry); g.stroke();
+      g.strokeStyle = i === 1 ? '#fff' : TIER_BG[t][0]; g.lineWidth = 4; g.stroke();
+    }
+    if (!img.ok) { g.fillStyle = INK; g.fillRect(0, rope - 22, 12, 100); g.fillRect(W - 12, rope - 22, 12, 100); }
+  }
+  c.drawImage(bgCache, 0, 0);
+}
+function pop(text, color, x, y) {
+  var p = pops[popNext = (popNext + 1) % pops.length];
+  p.life = 0.65; p.text = text; p.color = color; p.x = x; p.y = y; p.r = ((popNext * 37) % 10 - 5) / 25;
+}
+function drainFx() {
+  for (var i = 0; i < fxq.length; i++) {
+    var e = fxq[i], onO = e.who === 'o', j = (popNext % 3 - 1) * 50;
+    var x = W / 2 + j, y = onO ? H * 0.3 : H * 0.66;
+    if (e.kind === 'dmg') { pop(e.text, e.color, x, y); if (e.text !== 'TAC') { shake = reduced ? 0 : 0.18; lines = 0.25; } }
+    else if (e.kind === 'special') { pop(e.text, e.color, W / 2, H * 0.48); lines = 0.5; }
+    else pop(e.text, e.color, x, y - 36);
+  }
+  fxq.length = 0;
+}
+var STRIDE = { direct: 1, crochet: 1, special: 1 };
+function opponent(c) {
+  var o = S.o, f = o.f, a = asset('f-' + f.id + '.webp'), t = o.t, dir = o.side === 'L' ? -1 : 1;
+  var size = Math.min(330, H * 0.72), cx = W / 2 + 14, by = H * 0.85;
+  var dx = 0, dy = reduced ? 0 : Math.sin(S.clock * 4) * 3, rot = 0, sc = 1, pr = o.dur ? clamp(t / o.dur, 0, 1) : 0;
+  if (o.act === 'telegraph') { dx = dir * 22 * Math.min(1, pr * 3); rot = dir * 0.07 * Math.min(1, pr * 3); }
+  else if (o.act === 'strike') { dx = -dir * 16; sc = 1.08; rot = -dir * 0.08; }
+  else if (o.act === 'open') { dy += 8; rot = 0.05 * Math.sin(S.clock * 7); }
+  else if (o.act === 'stunned') { rot = 0.12 * Math.sin(S.clock * 9); }
+  else if (o.act === 'down') { var fall = Math.min(1, t * 2.5); rot = 0.9 * fall; dy = size * 0.45 * fall; dx = size * 0.3 * fall; }
+  if (o.flash > 0) dy -= o.flash * 60;
+  c.save();
+  c.translate(cx + dx, by + dy); c.rotate(rot); c.scale(sc * size / 384, sc * size / 384); c.translate(-192, -384);
+  if (a.ok) {
+    c.drawImage(a.el, 0, 0, 384, 384);
+    if (o.flash > 0 && !reduced) { c.globalAlpha = Math.min(0.7, o.flash * 5); c.drawImage(whiteOf(a), 0, 0); c.globalAlpha = 1; }
+  } else figure(c, f);
+  c.restore();
+  var top = by - size;
+  if (o.posture > 0) { c.strokeStyle = '#19c3e6'; c.lineWidth = 7; c.beginPath(); c.arc(cx, by - size * 0.5, size * 0.46, 0, 7); c.stroke(); word(c, 'EN CONTRE', cx, top + 18, 20, '#19c3e6'); }
+  if (o.act === 'stunned') for (var i = 0; i < 3; i++) { var an = S.clock * 5 + i * 2.1; drawSym(c, '★', cx + Math.cos(an) * 60, top + size * 0.1 + Math.sin(an) * 14, 22, '#ffd93d'); }
+  if (o.act === 'telegraph') {
+    var gx = W / 2 + dir * 128, gy = by - size * 0.5 - 20 * pr;
+    ell(c, gx, gy, 50 + 10 * Math.sin(S.clock * 18), 50 + 10 * Math.sin(S.clock * 18), 'rgba(255,217,61,.85)', 4);
+    glove(c, gx, gy, 34, f.glove, dir > 0);
+    // arrow, side and word: never colour alone
+    var ax = W / 2 + dir * 118, ay = gy + 80;
+    c.beginPath(); c.moveTo(ax + dir * 52, ay); c.lineTo(ax + dir * 10, ay - 34); c.lineTo(ax + dir * 10, ay - 14); c.lineTo(ax - dir * 40, ay - 14);
+    c.lineTo(ax - dir * 40, ay + 14); c.lineTo(ax + dir * 10, ay + 14); c.lineTo(ax + dir * 10, ay + 34); c.closePath();
+    c.fillStyle = '#ff3d81'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+    word(c, dir < 0 ? 'GAUCHE !' : 'DROITE !', W / 2 + dir * 100, gy - 66, 28, '#fff');
+  }
+  if (o.act === 'strike') {
+    var z = clamp(t / 0.12, 0.3, 1), tx = W / 2 + dir * 128 * (1 - z), ty = lerp(by - size * 0.5, H * 0.72, z);
+    speed(c, tx, ty, 40 + 40 * z);
+    glove(c, tx, ty, 34 + 56 * z, f.glove, dir > 0);
+  }
+}
+function speed(c, x, y, r0) {
+  c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath();
+  for (var i = 0; i < 18; i++) { var a = i * 0.349 + (i % 3) * 0.08; c.moveTo(x + Math.cos(a) * (r0 + 30), y + Math.sin(a) * (r0 + 30)); c.lineTo(x + Math.cos(a) * (r0 + 90 + (i % 4) * 18), y + Math.sin(a) * (r0 + 90 + (i % 4) * 18)); }
+  c.stroke();
+}
+function word(c, text, x, y, size, color) {
+  c.font = 'italic 900 ' + size + 'px system-ui,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  var w = c.measureText(text).width, k = Math.min(1, (W - 12) / w);
+  x = clamp(x, w * k / 2 + 6, W - w * k / 2 - 6);
+  c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(text, x, y, W - 12); c.fillStyle = color; c.fillText(text, x, y, W - 12);
+}
+// Your boxer, seen from behind: the camera sits over his shoulder.
+function player(c) {
+  var p = S.p, f = p.f, t = p.t, a = p.act;
+  var x = W / 2 - 46, y = H, k = Math.min(1, H / 460);
+  var lx = -104, ly = -128, rx = 118, ry = -120, lr = 38, rr = 38, tilt = 0, dx = 0, dy = reduced ? 0 : Math.sin(S.clock * 4 + 1) * 2;
+  var ext = 0;
+  if (STRIDE[a]) { ext = t < p.hitAt ? t / (p.hitAt || 1) : Math.max(0, 1 - (t - p.hitAt) / Math.max(0.05, p.dur - p.hitAt)); ext = Math.min(1, ext); }
+  if (a === 'direct') { lx += 84 * ext; ly -= 150 * ext; lr -= 8 * ext; tilt = 0.08 * ext; }
+  else if (a === 'crochet') { rx += -108 * ext + Math.sin(ext * Math.PI) * 74; ry -= 140 * ext; rr += 2 * ext; tilt = -0.16 * ext; dx = -14 * ext; }
+  else if (a === 'special') { var alt = p.spec.kind === 'rafale' ? (p.hits % 2 ? 1 : 0) : -1; if (alt !== 0) { lx += 80 * ext; ly -= 150 * ext; } if (alt !== 1) { rx -= 86 * ext; ry -= 150 * ext; } }
+  else if (busyDodge(a)) { var d = a === 'dodgeL' ? -1 : 1, e = Math.min(1, t / 0.09) * Math.min(1, Math.max(0, (p.dur - t) / 0.12)); dx = d * 92 * e; tilt = d * 0.3 * e; dy += 24 * e; }
+  else if (a === 'guard') { lx = -64; ly = -196; rx = 72; ry = -192; lr = rr = 45; }
+  else if (a === 'hit' || a === 'stun') { dy += 26; tilt = reduced ? 0 : Math.sin(t * 40) * 0.07; ly += 30; ry += 30; }
+  else if (a === 'down') { var fl = Math.min(1, t * 3); dy += 150 * fl; tilt = -0.5 * fl; }
+  c.save();
+  c.translate(x + dx, y + dy * k); c.scale(k, k); c.rotate(tilt);
+  c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-132, 40); c.quadraticCurveTo(-128, -84, -50, -92); c.lineTo(50, -92); c.quadraticCurveTo(128, -84, 132, 40); c.closePath();
+  c.fillStyle = f.skin; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
+  c.beginPath(); c.moveTo(-80, 40); c.lineTo(-76, -84); c.quadraticCurveTo(0, -38, 76, -84); c.lineTo(80, 40); c.closePath(); c.fillStyle = f.color; c.fill(); c.stroke();
+  drawSym(c, f.sym, 0, -30, 36, onColor(f.color));
+  c.fillStyle = f.skin; c.fillRect(-25, -116, 50, 44);
+  ell(c, -50, -142, 11, 16, f.skin, 4); ell(c, 50, -142, 11, 16, f.skin, 4);
+  ell(c, 0, -148, 50, 56, f.hair, 5);
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 6; c.beginPath(); c.arc(-6, -150, 34, 3.6, 4.7); c.stroke();
+  arm(c, -112, -50, lx, ly, f.skin); arm(c, 112, -50, rx, ry, f.skin);
+  glove(c, lx, ly, lr, f.glove, false); glove(c, rx, ry, rr, f.glove, true);
+  c.restore();
+  if (p.posture > 0) { c.strokeStyle = '#19c3e6'; c.lineWidth = 7; c.beginPath(); c.arc(x, y - 110 * k, 150 * k, 3.14, 6.28); c.stroke(); }
+  if (p.counter > 0) word(c, 'CONTRE-ATTAQUE !', W / 2, H * 0.58, 24, '#ffd93d');
+  if (a === 'stun') word(c, 'SONNÉ !', x, y - 225 * k, 24, '#fff');
+}
+function arm(c, sx, sy, gx, gy, skin) {
+  c.lineCap = 'round';
+  c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(sx * 1.3, (sy + gy) / 2 + 24, gx, gy + 30);
+  c.strokeStyle = INK; c.lineWidth = 38; c.stroke(); c.strokeStyle = skin; c.lineWidth = 29; c.stroke();
+}
+function scene(c, dt) {
+  var sx = 0, sy = 0;
+  if (shake > 0) { shake -= dt; sx = Math.sin(shake * 120) * 7; sy = Math.cos(shake * 90) * 5; }
+  background(c);
+  c.save(); c.translate(sx, sy);
+  opponent(c);
+  if (lines > 0) { lines -= dt; speed(c, W / 2, H * 0.4, 130); }
+  player(c);
+  c.restore();
+  for (var i = 0; i < pops.length; i++) {
+    var p = pops[i];
+    if (p.life <= 0) continue;
+    p.life -= dt;
+    c.save(); c.translate(p.x, p.y - (0.65 - p.life) * 30); c.rotate(p.r);
+    c.font = 'italic 900 30px system-ui,Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(p.text, 0, 0); c.fillStyle = p.color; c.fillText(p.text, 0, 0);
+    c.restore();
+  }
+}
+function overlay(c) {   // sharp on top of the blur: what you must read
+  if (S.bannerT > 0 && S.banner) {
+    c.fillStyle = INK; c.fillRect(0, 6, W, 30);
+    c.fillStyle = S.banner.color; c.fillRect(0, 36, W, 4);
+    word(c, S.banner.t.toUpperCase() + ' !', W / 2, 22, 19, '#fff');
+  }
+  if (S.phase === 'intro') word(c, 'ROUND ' + S.round, W / 2, H * 0.22, 46, '#ffd93d');
+  if (S.phase === 'count') { word(c, 'AU TAPIS !', W / 2, H * 0.2, 34, '#fff'); word(c, String(clamp(Math.ceil((3 - S.wait) * 3.4), 1, 10)), W / 2, H * 0.34, 70, '#ffd93d'); }
+  if (S.phase === 'over') word(c, S.ko ? 'K.O. !' : 'FIN !', W / 2, H * 0.3, 60, '#ffd93d');
+}
+function render(now) {
+  if (!S || screen !== 'fight') return;
+  var dt = Math.min(0.05, Math.max(0, (now - lastDraw) / 1000)); lastDraw = now;
+  if (Math.abs(cv.clientHeight * W / (cv.clientWidth || 1) - H) > 2) resize();
+  drainFx();
+  var blur = fatigue(S.p);
+  blurScale = 1 + 5 * blur;
+  if (blur < 0.02) {
+    blurScale = 1;
+    main.setTransform(px, 0, 0, px, 0, 0);
+    scene(main, dt);
+  } else {
+    var s = px / blurScale, bw = Math.max(1, Math.round(W * s)), bh = Math.max(1, Math.round(H * s));
+    bctx.setTransform(s, 0, 0, s, 0, 0);
+    scene(bctx, dt);
+    main.setTransform(1, 0, 0, 1, 0, 0);
+    main.imageSmoothingEnabled = true;
+    main.drawImage(buf, 0, 0, bw, bh, 0, 0, cv.width, cv.height);
+    var off = (reduced ? 0.6 : Math.sin(S.clock * 3)) * 14 * blur * px;
+    main.globalAlpha = 0.35 * blur;
+    main.drawImage(buf, 0, 0, bw, bh, off, Math.abs(off) * 0.3, cv.width, cv.height);
+    main.globalAlpha = 1;
+  }
+  main.setTransform(px, 0, 0, px, 0, 0);
+  overlay(main);
+}
+
+// ---------------------------------------------------------------- HUD (DOM, written only on change)
+var hudCache = {};
+function put(key, val, fn) { if (hudCache[key] !== val) { hudCache[key] = val; fn(val); } }
+var hud = {};
+['hP', 'hO'].forEach(function (id) { var r = $(id); hud[id] = { nm: r.children[0], vie: r.children[1].firstChild, so: r.children[2].firstChild, ink: r.children[3] }; });
+function pips(e) { var n = Math.floor(e + 1e-6); return '●'.repeat(n) + (n < 2 ? '◐○'.charAt(e - n >= 0.5 ? 0 : 1) + (n < 1 ? '○' : '') : ''); }
+function updateHud() {
+  if (!S) return;
+  [['hP', S.p], ['hO', S.o]].forEach(function (x) {
+    var h = hud[x[0]], q = x[1];
+    put(x[0] + 'v', Math.ceil(q.vie), function (v) { h.vie.style.transform = 'scaleX(' + v / 100 + ')'; });
+    put(x[0] + 's', Math.round(q.souffle), function (v) { h.so.style.transform = 'scaleX(' + v / 100 + ')'; });
+    put(x[0] + 'e', pips(q.encre), function (v) { h.ink.textContent = 'ENCRE ' + v; });
+  });
+  put('time', Math.ceil(S.time), function (v) { $('hTime').textContent = v; });
+  put('round', S.round, function (v) { $('hRound').textContent = 'R' + v + '/' + ROUNDS; });
+  put('s1', S.p.encre >= 1, function (v) { $('bS1').classList.toggle('off', !v); $('bS1').setAttribute('aria-disabled', String(!v)); });
+  put('s2', S.p.encre >= 2, function (v) { $('bS2').classList.toggle('off', !v); $('bS2').setAttribute('aria-disabled', String(!v)); });
+}
+function setupHud() {
+  hudCache = {};
+  $('hP').children[0].innerHTML = badge(S.p.f) + '<span></span>';
+  $('hO').children[0].innerHTML = '<span></span>' + badge(S.o.f);
+  $('hP').children[0].lastChild.textContent = S.p.f.nick;
+  $('hO').children[0].firstChild.textContent = S.o.f.nick;
+  Array.prototype.forEach.call(document.querySelectorAll('.nm .badge'), function (b) { b.style.width = b.style.height = '20px'; b.style.fontSize = '11px'; b.style.borderWidth = '2px'; });
+  S.p.f.specials.forEach(function (sp, i) {
+    var b = $('bS' + (i + 1));
+    b.firstChild.textContent = sp.name;
+    b.lastChild.textContent = 'Encre ' + '●'.repeat(i + 1);
+  });
+}
+
+// ---------------------------------------------------------------- screens
+var screen = 'home', current = null, sheetId = null, sessions = 2;
+var SCREENS = ['home', 'select', 'sheet', 'map', 'train', 'vs', 'fight', 'brk', 'res', 'champ'];
+function show(name) {
+  screen = name;
+  SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
+  if (name === 'fight') { resize(); lastDraw = performance.now(); }
+  if (name === 'home' || name === 'map') music('menu');
+  if (name === 'fight') music('combat');
+}
+function soundLabel() { $('snd1').textContent = save.sound ? 'Son : activé' : 'Son : coupé'; $('snd2').textContent = save.sound ? '♪ oui' : '♪ non'; }
+function home() {
+  var going = !!save.fighter;
+  $('bCont').hidden = !going;
+  if (going) {
+    var f = BY[save.fighter];
+    $('bCont').textContent = save.fight > NFIGHTS ? 'Mon titre' : 'Continuer · Combat ' + save.fight;
+    $('homeTxt').textContent = f.name + ', « ' + f.nick + ' »';
+  } else $('homeTxt').textContent = 'Du derb au titre africain : 19 combats, 4 ceintures.';
+  soundLabel();
+  show('home');
+  var c = $('homeCv').getContext('2d'), a = f || F[0];
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 360, 300);
+  drawHero(c, a, going);
+}
+// The home picture: assets/title.webp when present, else the current fighter.
+function drawHero(c, f, going) {
+  var t = asset('title.webp');
+  var draw = function () {
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 360, 300);
+    if (t.ok) { c.drawImage(t.el, 30, 0, 300, 300); return; }
+    var a = going ? asset('f-' + f.id + '.webp') : null;
+    drawSym(c, '★', 180, 150, 330, '#ffd93d');
+    c.setTransform(300 / 384, 0, 0, 300 / 384, 30, 0);
+    if (a && a.ok) c.drawImage(a.el, 0, 0, 384, 384); else figure(c, f);
+  };
+  draw();
+  if (!t.ok) t.wait.push(draw);
+}
+function fillGrid() {
+  var g = $('grid');
+  g.textContent = '';
+  F.forEach(function (f) {
+    var b = document.createElement('button'), won = save.crowned.indexOf(f.id) >= 0;
+    b.setAttribute('data-id', f.id);
+    b.setAttribute('aria-label', f.name + (won ? ', déjà champion' : ''));
+    b.innerHTML = badge(f) + '<span class="nk">' + f.nick + '</span>' + (won ? '<span class="crown">' + symSvg('♛') + '</span>' : '');
+    b.addEventListener('click', function () { openSheet(f.id); });
+    g.appendChild(b);
+  });
+}
+function openSheet(id) {
+  var f = BY[id];
+  sheetId = id;
+  $('fName').textContent = f.name;
+  $('fSub').textContent = '« ' + f.nick + ' » · ' + f.age + ' ans · ' + f.from;
+  $('fStats').innerHTML = ['Attaque', 'Défense', 'Cardio'].map(function (n, i) {
+    var s = '<div class="stat"><b>' + n + '</b>';
+    for (var k = 1; k <= 5; k++) s += '<i class="' + (k <= f.profile[i] ? 'on' : '') + '"></i>';
+    return s + '</div>';
+  }).join('');
+  $('fStory').textContent = f.story;
+  var HINT = { 'puissance': 'gros coup', 'rafale': '4 coups', 'brise-garde': 'brise la garde', 'contre': 'renvoie le coup', 'souffle': 'vide le souffle', 'eclair': 'étourdit', 'regain': 'rend du souffle', 'feinte': 'trompe la garde' };
+  $('fSpec').innerHTML = '<b>Coups spéciaux</b>' + f.specials.map(function (s, i) { return '<div>' + '●'.repeat(i + 1) + ' ' + s.name + ' <small>(' + HINT[s.kind] + ')</small></div>'; }).join('');
+  $('fDance').innerHTML = '<b>Danses de victoire</b>' + f.dances.map(function (d) { return '<div>' + symSvg('♪') + ' ' + d.name + '</div>'; }).join('');
+  show('sheet');
+  portrait($('fCv'), f);
+}
+function newCareer(id) {
+  var keep = { rev: save.rev, crowned: save.crowned, sound: save.sound };
+  save = blank();
+  save.rev = keep.rev; save.crowned = keep.crowned; save.sound = keep.sound;
+  save.fighter = id; save.stats = baseStats(BY[id]);
+  store();
+}
+function showMap() {
+  if (!save.fighter) return home();
+  if (save.fight > NFIGHTS) return champion();
+  var lad = $('ladder'), from = 1;
+  lad.textContent = '';
+  TIERS.forEach(function (t, i) {
+    var lab = document.createElement('p'); lab.className = 'tname'; lab.textContent = t.title; lad.appendChild(lab);
+    var row = document.createElement('div'); row.className = 'tier';
+    var html = '';
+    for (var n = from; n < from + 5; n++) {
+      if (n > BELT_AT[i]) { html += '<i></i>'; continue; }
+      var cls = n < save.fight ? 'won' : n === save.fight ? 'next' : '';
+      html += '<span class="' + cls + '">' + n + (n < save.fight ? ' ✓' : '') + '</span>';
+    }
+    html += '<span class="belt' + (save.fight > BELT_AT[i] ? ' won' : '') + '" aria-label="Ceinture">' + symSvg(save.fight > BELT_AT[i] ? '★' : '●') + '</span>';
+    row.innerHTML = html; lad.appendChild(row);
+    from = BELT_AT[i] + 1;
+  });
+  var foe = opponentOf(save.fighter, save.fight), tier = TIERS[tierOf(save.fight)];
+  $('nextK').textContent = 'Combat ' + save.fight + '/' + NFIGHTS + ' · ' + tier.place;
+  $('nextName').textContent = foe.nick;
+  $('nextSub').textContent = foe.name + ', ' + foe.from;
+  show('map');
+  portrait($('nextCv'), foe);
+}
+// Training step. Lot 2: replace the body of #train with the three mini-games, then call applyTraining(kind, stars).
+function training(count) {
+  sessions = count;
+  trainScreen();
+  show('train');
+}
+function trainScreen() {
+  $('trainTxt').textContent = 'Séance ' + (sessions > 1 ? '(' + sessions + ' au choix)' : 'offerte') + ' : les exercices arrivent bientôt.';
+  var s = save.stats;
+  $('trainStats').textContent = 'Attaque ' + s.a.toFixed(1) + ' · Défense ' + s.d.toFixed(1) + ' · Cardio ' + s.c.toFixed(1);
+}
+function applyTraining(kind, stars) {   // kind: 'a' (attack), 'd' (defence), 'c' (cardio); stars 0..3
+  if (!save.stats || !(kind in save.stats)) return;
+  save.stats[kind] = Math.min(10, save.stats[kind] + clamp(stars | 0, 0, 3) * STAR_GAIN);
+}
+function endTraining() { save.bonus = false; store(); versus(); }
+function versus() {
+  var me = BY[save.fighter], foe = opponentOf(save.fighter, save.fight);
+  $('vsTitle').textContent = 'Combat ' + save.fight + ' · ' + TIERS[tierOf(save.fight)].title;
+  var txt = function (f) { return '<h2 style="font-size:18px;text-align:inherit">' + f.nick + '</h2><p class="sm">' + f.from + '</p><p class="sm"><b>' + f.specials[0].name + '</b><br><b>' + f.specials[1].name + '</b></p>'; };
+  $('vsAT').innerHTML = txt(me); $('vsBT').innerHTML = txt(foe);
+  show('vs');
+  portrait($('vsA'), me); portrait($('vsB'), foe);
+}
+function nextSeed() {
+  if (seedOverride !== null) return seedOverride;
+  return (Date.now() + (seedCount += 7919)) | 0;
+}
+function startFight(id, n, stats) {
+  current = { id: id, n: n };
+  newFight(id, n, stats, nextSeed());
+  fxq.length = 0; shake = 0; lines = 0; acc = 0;
+  pops.forEach(function (p) { p.life = 0; });
+  asset('f-' + S.o.f.id + '.webp'); asset('bg-' + TIERS[S.tier].id + '.webp');
+  setupHud(); updateHud();
+  show('fight');
+  emit('fight_start', { n: n });
+}
+function breakScreen() {
+  var tier = TIERS[S.tier], girl = GIRLS[tier.girl];
+  $('brkT').textContent = 'Fin du round ' + S.round;
+  $('brkGirl').textContent = girl.name + ' annonce le round ' + (S.round + 1);
+  $('brkStats').textContent = 'Points : toi ' + Math.round(S.p.dmg) + ', ' + S.o.f.nick + ' ' + Math.round(S.o.dmg);
+  show('brk');
+  drawRingGirl($('brkCv'), tier.girl, S.round + 1);
+}
+// Lot 2 extension point: ring-girl art and animation. The round number is drawn by code.
+function drawRingGirl(canvas, girlId, round) {
+  var c = canvas.getContext('2d');
+  void girlId;   // assets/g-<girlId>.webp
+  c.clearRect(0, 0, 300, 300);
+  c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 8; c.fillRect(40, 60, 220, 180); c.strokeRect(40, 60, 220, 180);
+  c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '900 34px system-ui,Arial,sans-serif'; c.fillText('ROUND', 150, 100);
+  c.font = 'italic 900 120px system-ui,Arial,sans-serif'; c.fillText(String(round), 150, 175);
+}
+var result = null;
+function onFightOver() {
+  var n = S.n, win = S.win, id = S.id, tier = TIERS[tierOf(n)];
+  var belt = win && BELT_AT.indexOf(n) >= 0;
+  result = { n: n, win: win, ko: S.ko, rounds: S.round, belt: belt ? tier.id : null };
+  emit('fight_end', { n: n, win: win, rounds: S.round, ko: S.ko });
+  // a fight started by loadLevel may not match the saved career: progress is kept in step with what was played
+  if (save.fighter !== id) { save.fighter = id; save.stats = { a: S.p.atk, d: S.p.def, c: S.p.car }; }
+  var career = false;
+  if (win) {
+    save.fight = n + 1; save.bonus = false;
+    if (belt) {
+      if (save.belts.indexOf(tier.id) < 0) save.belts.push(tier.id);
+      emit('title', { tier: tier.id });
+    }
+    if (n === NFIGHTS) { career = true; if (save.crowned.indexOf(id) < 0) save.crowned.push(id); }
+  } else { save.fight = n; save.bonus = true; }
+  store();
+  if (career) emit('career_end');
+  var winner = win ? S.p.f : S.o.f;
+  $('resT').textContent = win ? 'Victoire !' : 'Défaite';
+  $('resTxt').textContent = (S.ko ? 'Par K.O. au round ' + S.round : 'Aux points : ' + Math.round(S.p.dmg) + ' à ' + Math.round(S.o.dmg)) +
+    (win ? '.' : '. Revanche avec une séance d’entraînement offerte.');
+  $('resBelt').hidden = !belt;
+  if (belt) $('resBelt').innerHTML = '<h2 style="font-size:18px">' + tier.title + '</h2><p class="sm">' + GIRLS[tier.girl].name + ' : « ' + GIRLS[tier.girl].line + ' »</p>';
+  $('bNext').hidden = !win; $('bRematch').hidden = win;
+  show('res');
+  music(win ? 'victoire' : 'menu');
+  portrait($('resCv'), winner);
+  playVictoryDance(winner, $('resCv'));
+}
+// Lot 2 extension point: dance choice among winner.dances (10 step primitives) animated on this canvas, buttons in #resExtra.
+function playVictoryDance(winner, canvas) { void winner; void canvas; }
+function champion() {
+  var f = BY[save.fighter];
+  $('champTxt').textContent = f.name + ', « ' + f.nick + ' », a remporté les 4 ceintures.';
+  show('champ');
+  portrait($('champCv'), f);
+}
+
+// ---------------------------------------------------------------- input
+function tap(id, fn) { $(id).addEventListener('click', fn); }
+tap('bNew', function () { fillGrid(); show('select'); });
+tap('bAgain', function () { fillGrid(); show('select'); });
+tap('bCont', showMap);
+tap('bBackHome', home);
+tap('bBackGrid', function () { show('select'); });
+tap('bPick', function () { newCareer(sheetId); showMap(); });
+tap('bMapHome', home);
+tap('bChampHome', home);
+tap('bGo', function () { training(save.bonus ? 3 : 2); });
+tap('bSkip', function () { sessions--; if (sessions > 0) trainScreen(); else endTraining(); });
+tap('bFight', function () { startFight(save.fighter, save.fight, save.stats); });
+tap('bResume', function () { nextRound(); show('fight'); });
+tap('bNext', function () { showMap(); });
+tap('bRematch', function () { training(1); });
+tap('bResMap', showMap);
+function toggleSound() { save.sound = !save.sound; soundLabel(); store(); }
+tap('snd1', toggleSound);
+tap('snd2', toggleSound);
+var CMD = { bDodgeL: 'dodgeL', bDodgeR: 'dodgeR', bDirect: 'direct', bHook: 'crochet', bS1: 's1', bS2: 's2', bGuard: 'guard' };
+Object.keys(CMD).forEach(function (id) {
+  var b = $(id), cmd = CMD[id];
+  b.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    b.classList.add('down');
+    press(cmd);
+  });
+  var up = function () { b.classList.remove('down'); if (cmd === 'guard') releaseGuard(); };
+  b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', up);
+  b.addEventListener('pointerleave', up);
+  // keyboard activation only (a pointer tap already acted on pointerdown)
+  b.addEventListener('click', function (e) { if (e.detail === 0) { press(cmd); if (cmd === 'guard') setTimeout(releaseGuard, 500); } });
+});
+document.addEventListener('pointerdown', function () { gestured = true; }, true);
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+// ---------------------------------------------------------------- loop
+var manual = /[?&]test=1\b/.test(location.search), acc = 0, last = 0;
+function afterSteps() {
+  if (!S) return;
+  updateHud();
+  if (S.phase === 'break' && screen === 'fight') breakScreen();
+}
+function frame(now) {
+  var dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+  if (!manual && S && screen === 'fight' && !document.hidden) {
+    acc += dt;
+    while (acc >= STEP) { acc -= STEP; step(); }
+    afterSteps();
+  }
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- start (R22: optional host storage)
+var waiting = false, settle = null;
+function adoptLate(o) {   // a host save arriving once the home is shown: taken only if more advanced
+  if (screen !== 'home' || merge(save, o) !== o) return;
+  save = o; writeLocal(JSON.stringify(save)); home();
+}
+window.addEventListener('message', function (e) {
+  var d = e && e.data;
+  if (!d || typeof d !== 'object' || d.target !== 'mini-jeu' || d.game !== GAME || d.event !== 'restore') return;
+  var str = typeof d.data === 'string' ? d.data : JSON.stringify(d.data || null);
+  var o = parseSave(str);
+  if (!o) return;
+  if (waiting) settle(str); else adoptLate(o);
+});
+function begin() {
+  home();
+  emit('ready');
+  requestAnimationFrame(function (t) { last = t; frame(t); });
+}
+var cfg = window.MJ_CONFIG && window.MJ_CONFIG.storage;
+if (cfg && typeof cfg.load === 'function' && typeof cfg.save === 'function') {
+  hostStore = cfg; waiting = true;
+  $('home').style.visibility = 'hidden';
+  var timer = setTimeout(function () { settle(null); }, 3000);
+  settle = function (str) {
+    if (!waiting) return;
+    waiting = false; clearTimeout(timer);
+    var loc = parseSave(readLocal()), host = typeof str === 'string' ? parseSave(str) : null, best = merge(loc, host);
+    hostOn = true;
+    if (best) {
+      save = best;
+      var j = JSON.stringify(save);
+      if (best !== loc) writeLocal(j);
+      if (best !== host) hostSave(j);
+    }
+    $('home').style.visibility = '';
+    begin();
+  };
+  try {
+    Promise.resolve(cfg.load()).then(function (v) {
+      if (waiting) settle(typeof v === 'string' ? v : null);
+      else if (typeof v === 'string') { var o = parseSave(v); if (o) adoptLate(o); }
+    }, function () { settle(null); });
+  } catch (e) { settle(null); }
+} else {
+  save = parseSave(readLocal()) || save;
+  begin();
+}
+
+// ---------------------------------------------------------------- test hooks (no solution lives here)
+function view(q) {
+  return { id: q.f.id, vie: q.vie, souffle: q.souffle, encre: q.encre, kd: q.kd, action: q.act, elapsed: q.t, dmg: q.dmg,
+    slow: slowOf(q), power: powerOf(q), posture: q.posture, stats: { a: q.atk, d: q.def, c: q.car } };
+}
+window.__game = {
+  get levels() {
+    var id = (current && current.id) || save.fighter || F[0].id;
+    return ladder(id).map(function (f, i) { return { n: i + 1, opponent: f.id, tier: TIERS[tierOf(i + 1)].id, belt: BELT_AT.indexOf(i + 1) >= 0 }; });
+  },
+  fighters: F.map(function (f) { return { id: f.id, specials: f.specials.map(function (s) { return { name: s.name, kind: s.kind }; }), dances: f.dances.map(function (d) { return d.name; }) }; }),
+  state: function () {
+    var base = { screen: screen, save: JSON.parse(JSON.stringify(save)), manual: manual, result: result };
+    if (!S) { base.phase = 'menu'; return base; }
+    var o = S.o, p = view(S.p), op = view(o);
+    p.counter = S.p.counter; p.guardHeld = S.held;
+    op.action = o.act === 'idle' ? 'guard' : o.act;
+    var tele = o.act === 'telegraph';
+    op.side = tele || o.act === 'strike' ? o.side : null;
+    op.remaining = tele ? o.dur - o.t : 0;
+    op.duration = o.dur;
+    op.special = o.spec ? o.spec.kind : null;
+    base.phase = S.phase; base.n = S.n; base.seed = S.seed; base.round = S.round; base.timeLeft = S.time; base.clock = S.clock;
+    base.p = p; base.o = op; base.counterOpen = S.p.counter > 0; base.blur = fatigue(S.p); base.blurScale = blurScale;
+    base.last = S.last; base.ko = S.ko; base.win = S.win;
+    return base;
+  },
+  loadLevel: function (n, fighterId) {
+    var id = fighterId || save.fighter || F[0].id;
+    n = n | 0;
+    if (!BY[id] || n < 1 || n > NFIGHTS) throw new Error('loadLevel(1..' + NFIGHTS + ', fighterId)');
+    startFight(id, n, expectedStats(BY[id], n));
+  },
+  setSeed: function (n) { seedOverride = n | 0; if (S) { S.seed = S.rng = n | 0; } },
+  manual: function (on) { manual = on !== false; acc = 0; },
+  advance: function (ms) {
+    manual = true;
+    acc += ms / 1000;
+    while (acc >= STEP - 1e-9) { acc -= STEP; step(); }
+    afterSteps();
+  },
+  // tune gauges or force an opponent special, for tests of the effects
+  debug: function (who, values) {
+    if (!S) return;
+    var q = who === 'o' ? S.o : S.p;
+    if (values.special) { q.encre = 2; oppSpecial(values.special); return; }
+    if (values.attack) { oppDecide(); return; }
+    if (values.hold) { setAct(S.o, 'guard', values.hold); return; }
+    ['vie', 'souffle', 'encre'].forEach(function (k) { if (k in values) q[k] = values[k]; });
+    updateHud();
+  }
+};
+})();
+</script>
+</body>
+</html>
