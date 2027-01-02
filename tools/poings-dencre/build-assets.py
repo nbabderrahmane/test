@@ -23,6 +23,10 @@ def main(raw):
         dst = os.path.join(OUT, n + '.webp')
         if n[:2] in ('f-', 'g-'):
             cutout(src, dst, 384)
+            if n.startswith('f-'):
+                # Small portrait for the selection grid: head and gloves, 128 px.
+                Image.open(dst).crop((64, 0, 320, 256)).resize((128, 128), Image.LANCZOS).save(
+                    os.path.join(OUT, 't-' + n[2:] + '.webp'), 'WEBP', quality=72, method=6)
         else:
             Image.open(src).convert('RGB').resize((540, 540), Image.LANCZOS).save(dst, 'WEBP', quality=55, method=6)
         print('%-22s %6d bytes' % (os.path.basename(dst), os.path.getsize(dst)))

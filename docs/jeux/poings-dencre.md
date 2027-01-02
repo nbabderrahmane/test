@@ -17,7 +17,7 @@ La demande impose des visuels et de la musique générés (Suno). Donc :
 - `tools/publish` (un fichier) ne couvre pas ce jeu tant que l'intégration n'a pas tranché l'hébergement des médias.
 
 Assets (noms fixes ; le jeu ne suppose jamais qu'ils existent) :
-`f-<id>.webp` boxeur de face détouré 384×384, pieds en bas · `g-<id>.webp` ring girl détourée 384×384 · `bg-<tier>.webp` salle 540×540 vue depuis le ring (local, regional, national, continental) · `title.webp` 540×540 · `m-combat.mp3`, `m-menu.mp3`, `m-victoire.mp3`.
+`f-<id>.webp` boxeur de face détouré 384×384, pieds en bas · `t-<id>.webp` vignette 128×128 (tête et gants) pour la grille de choix · `g-<id>.webp` ring girl détourée 384×384 · `bg-<tier>.webp` salle 540×540 vue depuis le ring (local, regional, national, continental) · `title.webp` 540×540 · `m-combat.mp3`, `m-menu.mp3`, `m-victoire.mp3`.
 
 ## Écrans
 Accueil (Continuer / Nouvelle carrière / son) → Choix du boxeur (grille 4×5, fiche : nom, surnom, origine, histoire, 2 spéciaux, 2 danses, profil) → Carte de carrière (19 combats, 4 ceintures, prochain adversaire) → Entraînement (2 séances) → Face-à-face (VS) → Combat → Entre-rounds (ring girl + panneau du round) → Résultat (danse de victoire au choix parmi les 2 du vainqueur, ou défaite : « Revanche ») → Ceinture (ring girl du titre, sa phrase, partage).

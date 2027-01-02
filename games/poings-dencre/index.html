@@ -40,7 +40,9 @@ svg.sy{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curr
 #grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;padding:1px;overflow:hidden;position:relative;line-height:1.1}
 #grid .badge{width:30px;height:30px;font-size:18px}
 #grid .nk{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#grid .crown{position:absolute;top:1px;right:2px;font-size:13px;color:#b8860b}
+#grid .crown{position:absolute;top:2px;right:2px;width:24px;height:14px}
+#grid canvas{width:100%;flex:1 1 0;min-height:0;object-fit:contain}
+#grid .pic .badge{position:absolute;top:2px;left:2px;width:19px;height:19px;font-size:11px;border-width:2px}
 #sheet{background-color:var(--paper)}
 #sheet canvas{width:96px;height:96px;flex:none;border:3px solid var(--ink);border-radius:10px;background:var(--cyan)}
 #fStory{font-size:13px}
@@ -95,8 +97,27 @@ svg.sy{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curr
 #pad .sp.off{background:#4b4060;color:#cfc6dd}
 
 #brk,#res,#champ{background-color:var(--yellow)}
-#brkCv{align-self:center;width:150px;height:150px;flex:none}
+#brkCv{flex:1;min-height:0;width:100%;object-fit:contain}
 #resT{font-size:36px}
+#resExtra button{font-size:13px;line-height:1.15}
+#belt{background-color:var(--yellow)}
+.duo{display:flex;gap:8px;flex:1;min-height:0}
+.duo canvas{width:50%;min-width:0;height:100%;object-fit:contain}
+#beltCv{width:100%;height:auto;max-height:18vh;object-fit:contain;flex:none}
+.msg{min-height:17px;font-weight:800}
+.enter{animation:enter .55s ease-out}
+@keyframes enter{0%{transform:translateY(5%) scale(.7);opacity:0}70%{transform:scale(1.02);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.enter{animation:none}}
+#train .box{padding:6px 8px}
+#tPick{display:flex;flex-direction:column;justify-content:center;gap:12px}
+#tPick button{min-height:60px;font-size:18px;text-transform:uppercase}
+#tPick small{display:block;font-size:12px;text-transform:none}
+#tCv{flex:1;min-height:0;width:100%;object-fit:contain}
+#tDone{display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:20px;font-weight:900}
+#tStars svg{font-size:52px;color:#b9b2c6;margin:0 4px}
+#tStars svg.on{color:var(--pink)}
+#tPad{display:flex;gap:7px}#tPad button{flex:1;min-width:0;min-height:72px;font-size:16px;touch-action:none;line-height:1.15;padding:0 2px}
+#tPad button svg{display:block;margin:0 auto;font-size:18px}
 </style>
 </head>
 <body>
@@ -138,11 +159,17 @@ svg.sy{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curr
 
 <section class="scr" id="train" hidden>
   <h2>Entraînement</h2>
-  <div class="grow mid c" id="trainBody">
-    <p class="box" id="trainTxt"></p>
-    <p class="sm" id="trainStats"></p>
+  <p class="box c" id="trainTxt"></p>
+  <p class="sm c" id="trainStats"></p>
+  <div class="grow" id="tPick">
+    <button class="sun" data-k="a">Attaque<small>Pattes d'ours</small></button>
+    <button class="sun" data-k="d">Défense<small>Pluie de gants</small></button>
+    <button class="sun" data-k="c">Cardio<small>Corde à sauter</small></button>
   </div>
-  <button class="big hot" id="bSkip">Passer</button>
+  <canvas id="tCv" width="360" height="360" role="img" aria-label="Exercice"></canvas>
+  <div class="grow c" id="tDone"><div id="tStars"></div><p id="tGain"></p><button class="big hot" id="bTrainNext">Suite</button></div>
+  <div id="tPad"></div>
+  <button id="bSkip">Passer</button>
 </section>
 
 <section class="scr" id="vs" hidden>
@@ -171,17 +198,16 @@ svg.sy{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curr
 
 <section class="scr" id="brk" hidden>
   <h2 id="brkT"></h2>
-  <canvas id="brkCv" width="300" height="300"></canvas>
+  <canvas id="brkCv" width="384" height="384"></canvas>
   <p class="c" id="brkGirl"></p>
   <div class="box c" id="brkStats"></div>
-  <div class="grow"></div>
   <button class="big hot" id="bResume">Reprendre</button>
 </section>
 
 <section class="scr" id="res" hidden>
   <div class="grow mid c">
     <h2 id="resT"></h2>
-    <canvas id="resCv" width="300" height="300" style="align-self:center;width:min(44vw,28vh);height:min(44vw,28vh)"></canvas>
+    <canvas id="resCv" width="300" height="300" style="align-self:center;width:min(70vw,34vh);height:min(70vw,34vh)"></canvas>
     <p class="box" id="resTxt"></p>
     <div class="box" id="resBelt" hidden></div>
     <div id="resExtra"></div>
@@ -191,12 +217,24 @@ svg.sy{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curr
   <button id="bResMap">Carte</button>
 </section>
 
+<section class="scr" id="belt" hidden>
+  <h2 id="beltT"></h2>
+  <div class="duo"><canvas id="beltGirl" width="384" height="384"></canvas><canvas id="beltMe" width="300" height="300"></canvas></div>
+  <canvas id="beltCv" width="360" height="124" role="img" aria-label="Ceinture"></canvas>
+  <p class="box c" id="beltLine"></p>
+  <p class="c sm msg" id="beltMsg" role="status"></p>
+  <button class="big sun" id="bShare1">Partager</button>
+  <button class="big hot" id="bBeltNext">Continuer</button>
+</section>
+
 <section class="scr" id="champ" hidden>
   <div class="grow mid c">
     <h1>Champion<br>d'Afrique</h1>
-    <canvas id="champCv" width="300" height="300" style="align-self:center;width:180px;height:180px"></canvas>
+    <canvas id="champCv" width="300" height="300" style="align-self:center;width:min(180px,24vh);height:min(180px,24vh)"></canvas>
     <p class="box" id="champTxt"></p>
   </div>
+  <p class="c sm msg" id="champMsg" role="status"></p>
+  <button class="big sun" id="bShare2">Partager</button>
   <button class="big hot" id="bAgain">Nouvelle carrière</button>
   <button id="bChampHome">Accueil</button>
 </section>
@@ -284,9 +322,10 @@ var imgs = {};
 function asset(name) {
   var a = imgs[name];
   if (!a) {
-    a = imgs[name] = { ok: false, el: new Image(), white: null, wait: [] };
-    a.el.onload = function () { a.ok = true; a.wait.forEach(function (cb) { cb(); }); a.wait = []; };
-    a.el.onerror = function () { a.wait = []; };
+    a = imgs[name] = { ok: false, done: false, el: new Image(), white: null, wait: [] };
+    var end = function (ok) { a.ok = ok; a.done = true; var w = a.wait; a.wait = []; w.forEach(function (cb) { cb(); }); };
+    a.el.onload = function () { end(true); };
+    a.el.onerror = function () { end(false); };
     a.el.src = 'assets/' + name;
   }
   return a;
@@ -348,7 +387,7 @@ function portrait(cv, f) {
   if (!a.ok) a.wait.push(draw);
 }
 
-// ---------------------------------------------------------------- audio (synthesised; music plugs in here in lot 2)
+// ---------------------------------------------------------------- audio (synthesised effects + optional music files)
 var actx = null, gestured = false;
 function beep(freq, dur, type, vol) {
   if (!gestured || !save.sound) return;
@@ -362,8 +401,20 @@ function beep(freq, dur, type, vol) {
 }
 var SFX = { hit: [140, 0.12, 'square'], big: [80, 0.3, 'sawtooth'], block: [300, 0.07, 'triangle'], whiff: [620, 0.1, 'sine'], tele: [900, 0.06, 'sine'], bell: [1200, 0.6, 'triangle'], special: [220, 0.4, 'sawtooth'] };
 function sfx(k) { var s = SFX[k]; if (s) beep(s[0], s[1], s[2]); }
-// Lot 2 extension point: play assets/m-<name>.mp3 ('menu', 'combat', 'victoire') after the first gesture when sound is on.
-function music(name) { void name; }
+// Music is requested only after a gesture, with sound on; a file that fails is never retried.
+var tracks = {}, wanted = 'menu';
+function music(name) { wanted = name; playMusic(); }
+function playMusic() {
+  var on = gestured && save.sound && !document.hidden ? wanted : null;
+  for (var n in tracks) if (n !== on && tracks[n]) tracks[n].pause();
+  if (!on || tracks[on] === null) return;
+  var a = tracks[on];
+  try {
+    if (!a) { a = tracks[on] = new Audio('assets/m-' + on + '.mp3'); a.loop = true; a.volume = 0.5; a.onerror = function () { tracks[on] = null; }; }
+    if (a.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+  } catch (e) { /* no audio */ }
+}
+function playingTrack() { for (var n in tracks) if (tracks[n] && !tracks[n].paused) return n; return null; }
 
 // ---------------------------------------------------------------- host page (events of the game sheet only)
 function emit(event, data) {
@@ -421,13 +472,14 @@ function store() {
   writeLocal(j); hostSave(j); emit('save', { data: j });
 }
 window.addEventListener('pagehide', hostFlush);
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { hostFlush(); releaseGuard(); } });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { hostFlush(); releaseGuard(); } playMusic(); });
 
 // ---------------------------------------------------------------- simulation (fixed step, seeded, no rendering)
 var S = null;                 // current fight
 var seedOverride = null, seedCount = 0;
-function rand() {             // mulberry32
-  var t = (S.rng = (S.rng + 0x6D2B79F5) | 0);
+function rand(o) {            // mulberry32, on the fight by default
+  o = o || S;
+  var t = (o.rng = (o.rng + 0x6D2B79F5) | 0);
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -687,8 +739,10 @@ function stepOpp(dt) {
   } else if (o.t >= o.dur) oppGuard();
 }
 function step() {
-  if (!S) return;
   var dt = STEP;
+  if (screen === 'train') { if (T) stepDrill(dt); return; }
+  if (screen === 'res' || screen === 'belt') { if (D) D.n++; return; }
+  if (!S) return;
   S.clock += dt;
   if (S.bannerT > 0) S.bannerT -= dt;
   if (S.p.flash > 0) S.p.flash -= dt;
@@ -957,13 +1011,14 @@ function setupHud() {
 
 // ---------------------------------------------------------------- screens
 var screen = 'home', current = null, sheetId = null, sessions = 2;
-var SCREENS = ['home', 'select', 'sheet', 'map', 'train', 'vs', 'fight', 'brk', 'res', 'champ'];
+var SCREENS = ['home', 'select', 'sheet', 'map', 'train', 'vs', 'fight', 'brk', 'res', 'belt', 'champ'];
 function show(name) {
   screen = name;
   SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
   if (name === 'fight') { resize(); lastDraw = performance.now(); }
-  if (name === 'home' || name === 'map') music('menu');
-  if (name === 'fight') music('combat');
+  if (name === 'select') loadThumbs();
+  music(name === 'fight' || name === 'brk' ? 'combat' :
+    name === 'belt' || name === 'champ' || (name === 'res' && result && result.win) ? 'victoire' : 'menu');
 }
 function soundLabel() { $('snd1').textContent = save.sound ? 'Son : activé' : 'Son : coupé'; $('snd2').textContent = save.sound ? '♪ oui' : '♪ non'; }
 function home() {
@@ -1001,10 +1056,31 @@ function fillGrid() {
     var b = document.createElement('button'), won = save.crowned.indexOf(f.id) >= 0;
     b.setAttribute('data-id', f.id);
     b.setAttribute('aria-label', f.name + (won ? ', déjà champion' : ''));
-    b.innerHTML = badge(f) + '<span class="nk">' + f.nick + '</span>' + (won ? '<span class="crown">' + symSvg('♛') + '</span>' : '');
+    b.innerHTML = badge(f) + '<canvas width="96" height="96" hidden></canvas><span class="nk">' + f.nick + '</span>' + (won ? BELT_MARK : '');
     b.addEventListener('click', function () { openSheet(f.id); });
     g.appendChild(b);
   });
+}
+var BELT_MARK = '<svg class="crown" viewBox="0 0 24 14" aria-hidden="true"><path d="M0 4h24v6H0z" fill="#16101f"/><circle cx="12" cy="7" r="6" fill="#ffd93d" stroke="#16101f" stroke-width="1.5"/></svg>';
+// Grid portraits: one at a time, after the first paint, and only while the grid is on screen.
+var thumbRun = 0;
+function loadThumbs() {
+  var run = ++thumbRun, i = 0;
+  function next() {
+    if (run !== thumbRun || screen !== 'select' || i >= F.length) return;
+    var f = F[i++], a = asset('f-' + f.id + '.webp');
+    var paint = function () {
+      var b = $('grid').querySelector('[data-id="' + f.id + '"]');
+      if (a.ok && b && !b.classList.contains('pic')) {
+        var cv2 = b.querySelector('canvas');
+        cv2.getContext('2d').drawImage(a.el, 0, 0, 96, 96);
+        cv2.hidden = false; b.classList.add('pic');
+      }
+      next();
+    };
+    if (a.done) paint(); else a.wait.push(paint);
+  }
+  requestAnimationFrame(function () { setTimeout(next, 0); });
 }
 function openSheet(id) {
   var f = BY[id];
@@ -1055,16 +1131,145 @@ function showMap() {
   show('map');
   portrait($('nextCv'), foe);
 }
-// Training step. Lot 2: replace the body of #train with the three mini-games, then call applyTraining(kind, stars).
+// ---------------------------------------------------------------- training: three 20 s drills, same fixed step, seeded
+var T = null, sessionsMax = 2, TRAIN_TIME = 20, LEAD = 1.5, BEAT = 0.6, BEAT_WIN = 0.14;
+var DRILLS = {
+  a: { name: 'Attaque', how: 'Tape le coup écrit sur la patte.', pad: [['direct', 'Direct', '●'], ['crochet', 'Crochet', '◆']] },
+  d: { name: 'Défense', how: 'Gant de côté : esquive à l’opposé. Au milieu : garde.', pad: [['dodgeL', 'Esquive gauche'], ['guard', 'Garde'], ['dodgeR', 'Esquive droite']] },
+  c: { name: 'Cardio', how: 'Tape quand le rond touche le cercle.', pad: [['beat', 'Saute !', '●']] }
+};
+var ARROWS = { dodgeL: 'M19 3v18L4 12z', dodgeR: 'M5 3v18l15-9z', guard: 'M3 4h18v8q-2 8-9 10-7-2-9-10z' };
 function training(count) {
-  sessions = count;
+  sessions = sessionsMax = count;
   trainScreen();
   show('train');
 }
-function trainScreen() {
-  $('trainTxt').textContent = 'Séance ' + (sessions > 1 ? '(' + sessions + ' au choix)' : 'offerte') + ' : les exercices arrivent bientôt.';
+function trainView(mode) {
+  $('tPick').hidden = mode !== 'pick';
+  $('tCv').hidden = $('tPad').hidden = mode !== 'play';
+  $('tDone').hidden = mode !== 'done';
+  $('bSkip').hidden = mode === 'done';
+  $('trainStats').hidden = mode === 'play';
+}
+function statsLine() {
   var s = save.stats;
   $('trainStats').textContent = 'Attaque ' + s.a.toFixed(1) + ' · Défense ' + s.d.toFixed(1) + ' · Cardio ' + s.c.toFixed(1);
+}
+function trainScreen() {
+  T = null;
+  $('trainTxt').textContent = (sessionsMax === 1 ? 'Séance offerte' : 'Séance ' + (sessionsMax - sessions + 1) + '/' + sessionsMax) + ' : choisis ton exercice.';
+  statsLine(); trainView('pick');
+}
+function startDrill(kind) {
+  T = { kind: kind, rng: nextSeed(), phase: 'ready', t: 0, left: TRAIN_TIME, prompt: null, gap: 0.2, total: 0, hits: 0, extra: 0, beats: {}, stars: 0, fb: '', fbT: 0 };
+  if (kind === 'c') T.total = Math.floor((TRAIN_TIME - BEAT_WIN) / BEAT);
+  $('trainTxt').textContent = DRILLS[kind].how;
+  var pad = $('tPad');
+  pad.textContent = '';
+  DRILLS[kind].pad.forEach(function (d) {
+    var b = document.createElement('button');
+    b.id = 't-' + d[0];
+    b.className = d[0] === 'guard' ? 'sun' : 'hot';
+    b.innerHTML = (d[2] ? symSvg(d[2]) : '<svg class="sy" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ARROWS[d[0]] + '"/></svg>') + d[1];
+    bindPress(b, function () { drillPress(d[0]); });
+    pad.appendChild(b);
+  });
+  trainView('play');
+}
+function feedback(ok) { T.fb = ok ? 'PAF !' : 'RATÉ'; T.fbT = 0.4; sfx(ok ? 'hit' : 'whiff'); }
+function drillPress(cmd) {
+  if (!T || T.phase !== 'go') return;
+  if (T.kind === 'c') {
+    var at = TRAIN_TIME - T.left, k = Math.round(at / BEAT);
+    var ok = k >= 1 && k <= T.total && !T.beats[k] && Math.abs(at - k * BEAT) <= BEAT_WIN;
+    if (ok) { T.beats[k] = 1; T.hits++; } else T.extra++;
+    feedback(ok); return;
+  }
+  var q = T.prompt;
+  if (!q) { T.extra++; feedback(false); return; }   // hammering the buttons costs points
+  var right = cmd === (T.kind === 'a' ? q.punch : { L: 'dodgeR', R: 'dodgeL', C: 'guard' }[q.side]);
+  if (right) T.hits++;
+  feedback(right); T.prompt = null; T.gap = 0.3;
+}
+function drillStars() {
+  var r = T.total ? clamp((T.hits - 0.5 * T.extra) / T.total, 0, 1) : 0;
+  return r >= 0.85 ? 3 : r >= 0.6 ? 2 : r >= 0.3 ? 1 : 0;
+}
+function stepDrill(dt) {
+  if (T.phase === 'done') return;
+  T.t += dt;
+  if (T.fbT > 0) T.fbT -= dt;
+  if (T.phase === 'ready') { if (T.t >= LEAD - 1e-9) { T.phase = 'go'; T.t = 0; } return; }
+  T.left -= dt;
+  if (T.kind !== 'c') {
+    var q = T.prompt, win = lerp(1.3, 0.85, 1 - T.left / TRAIN_TIME);
+    if (q) { q.age += dt; if (q.age >= q.window) { T.prompt = null; T.gap = 0.3; feedback(false); } }
+    else if ((T.gap -= dt) <= 0 && T.left >= win) {
+      var r = rand(T);
+      T.total++;
+      T.prompt = T.kind === 'a' ? { punch: r < 0.5 ? 'direct' : 'crochet', side: rand(T) < 0.5 ? 'L' : 'R', age: 0, window: win }
+        : { side: 'LRC'.charAt(Math.floor(r * 3)), age: 0, window: win };
+      sfx('tele');
+    }
+  }
+  if (T.left <= 1e-6) endDrill();
+}
+function endDrill() {
+  T.left = 0; T.phase = 'done'; T.prompt = null; T.stars = drillStars();
+  var before = save.stats[T.kind];
+  applyTraining(T.kind, T.stars);
+  var html = '';
+  for (var i = 0; i < 3; i++) html += symSvg('★').replace('class="sy', 'class="sy' + (i < T.stars ? ' on' : ''));
+  $('tStars').innerHTML = html;
+  $('tStars').setAttribute('aria-label', T.stars + ' étoiles sur 3');
+  $('tGain').textContent = T.stars + '/3 étoiles : ' + DRILLS[T.kind].name + ' +' + (save.stats[T.kind] - before).toFixed(2).replace('.', ',');
+  $('trainTxt').textContent = 'Séance terminée.';
+  statsLine(); trainView('done');
+  sfx('bell');
+}
+function nextSession() { T = null; sessions--; if (sessions > 0) trainScreen(); else endTraining(); }
+var tctx = $('tCv').getContext('2d');
+function renderDrill() {
+  if (!T || T.phase === 'done') return;
+  var c = tctx, q = T.prompt, i;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 360, 360);
+  c.fillStyle = c.createPattern(halftone, 'repeat'); c.fillRect(0, 0, 360, 360);
+  c.lineWidth = 6; c.strokeStyle = INK; c.strokeRect(3, 3, 354, 354);
+  c.fillStyle = '#ff3d81'; c.fillRect(20, 20, 320 * T.left / TRAIN_TIME, 12); c.lineWidth = 3; c.strokeRect(20, 20, 320, 12);
+  if (T.kind === 'c') {
+    var f = BY[save.fighter], a = asset('f-' + f.id + '.webp'), at = TRAIN_TIME - T.left;
+    var ph = T.phase === 'go' ? (at / BEAT) % 1 : 0.5, up = reduced ? 0 : Math.sin(ph * Math.PI) * 30;
+    c.save(); c.translate(180, 262 - up); c.scale(0.45, 0.45); c.translate(-192, -384);
+    if (a.ok) c.drawImage(a.el, 0, 0, 384, 384); else figure(c, f);
+    c.restore();
+    // the rope passes in front and touches the floor on the beat
+    c.beginPath(); c.moveTo(62, 180); c.bezierCurveTo(62, 180 + Math.cos(ph * 6.283) * 130, 298, 180 + Math.cos(ph * 6.283) * 130, 298, 180);
+    c.lineWidth = 8; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#19c3e6'; c.stroke();
+    var next = (1 - ph) % 1;
+    ell(c, 180, 300, 26, 26, '#ffd93d', 4);
+    c.beginPath(); c.arc(180, 300, 26 + 60 * next, 0, 7); c.lineWidth = 7; c.strokeStyle = '#ff3d81'; c.stroke();
+    drawSym(c, '●', 180, 300, next < BEAT_WIN / BEAT ? 40 : 18, INK);
+  } else if (T.kind === 'a') {
+    for (i = -1; i <= 1; i += 2) { c.setLineDash([8, 8]); c.lineWidth = 3; c.strokeStyle = INK; c.beginPath(); c.arc(180 + i * 82, 200, 66, 0, 7); c.stroke(); c.setLineDash([]); }
+    if (q) {
+      var x = q.side === 'L' ? 98 : 262;
+      ell(c, x, 200, 72, 72, '#b5651d', 6); ell(c, x, 200, 54, 54, '#fff6e0', 4);
+      c.beginPath(); c.arc(x, 200, 74 + 24 * (1 - q.age / q.window), 0, 7); c.lineWidth = 6; c.strokeStyle = '#ff3d81'; c.stroke();
+      drawSym(c, q.punch === 'direct' ? '●' : '◆', x, 184, 44, '#ff3d81');
+      word(c, q.punch.toUpperCase(), x, 226, 24, '#ffd93d');
+    }
+  } else if (q) {
+    var dir = q.side === 'L' ? -1 : q.side === 'R' ? 1 : 0, pr = q.age / q.window;
+    speed(c, 180 + dir * 100, 200, 30 + 30 * pr);
+    glove(c, 180 + dir * 100, 200, 30 + 40 * pr, '#d62828', dir > 0);
+    word(c, dir < 0 ? 'GAUCHE !' : dir > 0 ? 'DROITE !' : 'AU MILIEU !', 180 + dir * 90, 100, 30, '#fff');
+    if (dir) { c.beginPath(); c.moveTo(180 + dir * 160, 300); c.lineTo(180 + dir * 115, 272); c.lineTo(180 + dir * 115, 328); c.closePath(); c.fillStyle = '#ff3d81'; c.fill(); }
+    else { c.fillStyle = '#19c3e6'; c.fillRect(150, 286, 60, 30); c.strokeRect(150, 286, 60, 30); }
+  }
+  word(c, Math.ceil(T.left) + ' s · ' + T.hits + '/' + T.total, 180, 54, 22, '#fff');
+  if (T.phase === 'ready') word(c, 'PRÊT ?', 180, 180, 56, '#ffd93d');
+  else if (T.fbT > 0) word(c, T.fb, 180, 340 - (T.kind === 'c' ? 250 : 0), 30, T.fb === 'RATÉ' ? '#fff' : '#ffd93d');
 }
 function applyTraining(kind, stars) {   // kind: 'a' (attack), 'd' (defence), 'c' (cardio); stars 0..3
   if (!save.stats || !(kind in save.stats)) return;
@@ -1088,7 +1293,7 @@ function startFight(id, n, stats) {
   newFight(id, n, stats, nextSeed());
   fxq.length = 0; shake = 0; lines = 0; acc = 0;
   pops.forEach(function (p) { p.life = 0; });
-  asset('f-' + S.o.f.id + '.webp'); asset('bg-' + TIERS[S.tier].id + '.webp');
+  asset('f-' + id + '.webp'); asset('f-' + S.o.f.id + '.webp'); asset('bg-' + TIERS[S.tier].id + '.webp'); asset('g-' + TIERS[S.tier].girl + '.webp');
   setupHud(); updateHud();
   show('fight');
   emit('fight_start', { n: n });
@@ -1099,17 +1304,144 @@ function breakScreen() {
   $('brkGirl').textContent = girl.name + ' annonce le round ' + (S.round + 1);
   $('brkStats').textContent = 'Points : toi ' + Math.round(S.p.dmg) + ', ' + S.o.f.nick + ' ' + Math.round(S.o.dmg);
   show('brk');
-  drawRingGirl($('brkCv'), tier.girl, S.round + 1);
+  drawRingGirl($('brkCv'), tier.girl, ['ROUND', String(S.round + 1)]);
 }
-// Lot 2 extension point: ring-girl art and animation. The round number is drawn by code.
-function drawRingGirl(canvas, girlId, round) {
-  var c = canvas.getContext('2d');
-  void girlId;   // assets/g-<girlId>.webp
-  c.clearRect(0, 0, 300, 300);
-  c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 8; c.fillRect(40, 60, 220, 180); c.strokeRect(40, 60, 220, 180);
-  c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '900 34px system-ui,Arial,sans-serif'; c.fillText('ROUND', 150, 100);
-  c.font = 'italic 900 120px system-ui,Arial,sans-serif'; c.fillText(String(round), 150, 175);
+// Ring girl holding her sign; the words are drawn by code inside the sign (x 122-262, y 12-62 of the 384 sprite).
+function drawRingGirl(canvas, girlId, words) {
+  var c = canvas.getContext('2d'), a = asset('g-' + girlId + '.webp'), text = words.join(' ');
+  canvas.setAttribute('data-g', girlId); canvas.setAttribute('data-txt', text);
+  var draw = function () {
+    if (canvas.getAttribute('data-g') !== girlId || canvas.getAttribute('data-txt') !== text) return;
+    c.clearRect(0, 0, 384, 384);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (a.ok) {
+      c.drawImage(a.el, 0, 0, 384, 384);
+      c.fillStyle = INK; c.font = 'italic 900 34px system-ui,Arial,sans-serif'; c.fillText(text, 192, 39, 134);
+    } else {   // no art: the sign alone
+      c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 10; c.fillRect(42, 72, 300, 240); c.strokeRect(42, 72, 300, 240);
+      c.fillStyle = INK;
+      words.forEach(function (w, i) {
+        c.font = 'italic 900 ' + (words.length > 1 && i ? 130 : 54) + 'px system-ui,Arial,sans-serif';
+        c.fillText(w, 192, words.length > 1 ? 120 + i * 112 : 192, 280);
+      });
+    }
+  };
+  draw();
+  if (!a.done) a.wait.push(draw);
+  canvas.classList.remove('enter'); void canvas.offsetWidth; canvas.classList.add('enter');
+}
+
+// ---------------------------------------------------------------- victory dances: 3 steps of 80 frames among 10 primitives
+var STEP_FRAMES = 80;
+var MOVES_ONO = { epaules: 'TCHIC !', shuffle: 'FSST !', toupie: 'VROUM !', saut: 'HOP !', moulinet: 'WOUSH !', vague: 'OUUH !', pompes: 'HAN !', salut: 'MERCI !', robot: 'BIP !', chasse: 'ZOU !' };
+// Transform of the sprite at progress p (0..1) of a step: offsets in sprite sizes, rotation, scale, skew, pivot height.
+function pose(name, p, gentle) {
+  var o = { x: 0, y: 0, r: 0, sx: 1, sy: 1, k: 0, pv: 0 }, s = Math.sin, A = p * Math.PI * 2, h;
+  if (name === 'epaules') { o.k = 0.22 * s(A * 3); o.r = 0.06 * s(A * 6); }
+  else if (name === 'shuffle') { o.x = 0.22 * s(A * 2); o.y = -0.04 * Math.abs(s(A * 4)); o.r = -0.08 * s(A * 2); }
+  else if (name === 'toupie') { o.sx = Math.cos(A * 2); o.y = -0.03 * Math.abs(s(A * 2)); }
+  else if (name === 'saut') { h = Math.abs(s(A)); o.y = -0.26 * h; o.sy = 0.86 + 0.24 * h; o.sx = 1.12 - 0.2 * h; }
+  else if (name === 'moulinet') { o.r = A; o.pv = 0.45; o.sx = o.sy = 0.8; }
+  else if (name === 'vague') { o.k = 0.14 * Math.cos(A * 2); o.sy = 1 + 0.13 * s(A * 2); o.sx = 1 - 0.08 * s(A * 2); }
+  else if (name === 'pompes') { h = Math.abs(s(A * 1.5)); o.sy = 1 - 0.45 * h; o.sx = 1 + 0.2 * h; }
+  else if (name === 'salut') { h = s(A / 2); o.r = 0.5 * h; o.sy = 1 - 0.25 * h; o.x = -0.08 * h; }
+  else if (name === 'robot') { h = Math.floor(p * 8) % 4; o.r = [0, 0.18, 0, -0.18][h]; o.x = [-0.08, 0, 0.08, 0][h]; o.sy = h % 2 ? 0.93 : 1; }
+  else if (name === 'chasse') { o.x = -0.22 + 0.44 * (p < 0.5 ? p * 2 : 2 - p * 2); o.k = p < 0.5 ? -0.12 : 0.12; o.sx = p < 0.5 ? 1 : -1; o.y = -0.05 * Math.abs(s(A * 4)); }
+  if (gentle) { o.x *= 0.25; o.y *= 0.25; o.r = name === 'moulinet' ? 0.08 * s(A) : o.r * 0.25; o.sx = 1 + (o.sx - 1) * 0.1; o.sy = 1 + (o.sy - 1) * 0.3; o.k *= 0.25; }
+  return o;
+}
+var D = null;   // running dance: winner, dance index, frame count, canvas
+function danceNow() {
+  var d = D.f.dances[D.i], at = Math.floor(D.n / STEP_FRAMES) % 3, name = d.steps[at];
+  return { fighter: D.f.id, name: d.name, index: at, step: name, frame: D.n, pose: pose(name, (D.n % STEP_FRAMES) / STEP_FRAMES, reduced) };
+}
+function renderDance() {
+  if (!D) return;
+  var c = D.cv.getContext('2d'), now = danceNow(), q = now.pose, f = D.f, a = asset('f-' + f.id + '.webp'), Z = 205, i;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300);
+  drawSym(c, '★', 150, 155, 290, 'rgba(255,61,129,.28)');
+  ell(c, 150, 286, 90, 11, 'rgba(22,16,31,.25)');
+  if (!reduced && /shuffle|chasse|toupie/.test(now.step)) {
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath();
+    for (i = 0; i < 5; i++) { var y = 100 + i * 36, w = 26 + (i * 13 + D.n * 3) % 30; c.moveTo(6, y); c.lineTo(6 + w, y); c.moveTo(294, y + 14); c.lineTo(294 - w, y + 14); }
+    c.stroke();
+  }
+  c.save();
+  c.translate(150 + q.x * Z, 286 + q.y * Z - q.pv * Z); c.rotate(q.r); c.transform(1, 0, q.k, 1, 0, 0);
+  c.scale(q.sx * Z / 384, q.sy * Z / 384); c.translate(-192, -384 * (1 - q.pv));
+  if (a.ok) c.drawImage(a.el, 0, 0, 384, 384); else figure(c, f);
+  c.restore();
+  if (/saut|salut|moulinet/.test(now.step)) for (i = 0; i < 4; i++) drawSym(c, '★', 38 + (i % 2) * 224, 96 + (i >> 1) * 110 + (reduced ? 0 : Math.sin(D.n / 9 + i) * 8), 30, '#ffd93d');
+  word(c, MOVES_ONO[now.step], 150 + (now.index - 1) * 50, 34, 30, '#fff');
+}
+function chooseDance(i) {
+  D.i = i; D.n = 0;
+  Array.prototype.forEach.call($('resExtra').querySelectorAll('button'), function (b, k) {
+    b.setAttribute('aria-pressed', String(k === i));
+    b.className = k === i ? 'sun' : '';
+    b.innerHTML = symSvg(k === i ? '★' : '♪') + ' ' + D.f.dances[k].name;
+  });
+}
+function playVictoryDance(winner, mine) {
+  D = { f: winner, i: 0, n: 0, cv: $('resCv') };
+  var box = $('resExtra');
+  box.textContent = '';
+  if (!mine) {
+    D.i = rand() < 0.5 ? 0 : 1;
+    box.className = 'sm';
+    box.textContent = winner.nick + ' danse : ' + winner.dances[D.i].name;
+    return;
+  }
+  box.className = 'row';
+  winner.dances.forEach(function (d, k) {
+    var b = document.createElement('button');
+    b.id = 'dance' + k;
+    b.addEventListener('click', function () { chooseDance(k); });
+    box.appendChild(b);
+  });
+  chooseDance(0);
+}
+
+// ---------------------------------------------------------------- belt ceremony and sharing
+var BELT_WORDS = ['du Derb', 'de la Région', 'du Maroc', 'd’Afrique'], shareText = '';
+function drawBelt(title) {
+  var c = $('beltCv').getContext('2d'), i;
+  c.clearRect(0, 0, 360, 124);
+  c.fillStyle = '#5e1f24'; c.strokeStyle = INK; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(6, 22); c.quadraticCurveTo(180, 4, 354, 22); c.lineTo(354, 66); c.quadraticCurveTo(180, 90, 6, 66); c.closePath(); c.fill(); c.stroke();
+  for (i = 0; i < 4; i++) ell(c, [34, 78, 282, 326][i], i === 0 || i === 3 ? 43 : 46, 17, 19, '#ffd93d', 4);
+  ell(c, 180, 45, 70, 43, '#ffd93d', 5); ell(c, 180, 45, 54, 31, '#fff6e0', 3);
+  drawSym(c, '★', 180, 45, 50, '#ff3d81');
+  word(c, title.toUpperCase(), 180, 107, 22, '#fff');
+}
+function beltScreen() {
+  var i = tierOf(result.n), tier = TIERS[i], girl = GIRLS[tier.girl], me = BY[save.fighter];
+  $('beltT').textContent = 'Ceinture !';
+  $('beltLine').textContent = girl.name + ' : « ' + girl.line + ' »';
+  $('beltMsg').textContent = '';
+  shareText = 'J’ai décroché la ceinture ' + BELT_WORDS[i] + ' dans Poings d’Encre !';
+  if (D) D.cv = $('beltMe'); else D = { f: me, i: 0, n: 0, cv: $('beltMe') };
+  show('belt');
+  drawBelt(tier.title);
+  drawRingGirl($('beltGirl'), tier.girl, ['BRAVO !']);
+}
+function copyText(text) {
+  var t = document.createElement('textarea'), ok = false;
+  t.value = text; document.body.appendChild(t); t.select();
+  try { ok = document.execCommand('copy'); } catch (e) { /* not allowed */ }
+  document.body.removeChild(t);
+  return ok;
+}
+function share(text, msg) {
+  var say = function (m) { $(msg).textContent = m; };
+  var after = function (ok) { say(ok ? 'Texte copié !' : 'Partage impossible ici.'); };
+  var copy = function () {
+    try { navigator.clipboard.writeText(text).then(function () { after(true); }, function () { after(copyText(text)); }); }
+    catch (e) { after(copyText(text)); }
+  };
+  if (!navigator.share) return copy();
+  try { navigator.share({ text: text }).then(function () { say('Partagé !'); }, function (e) { if (!e || e.name !== 'AbortError') copy(); }); }
+  catch (e) { copy(); }
 }
 var result = null;
 function onFightOver() {
@@ -1135,18 +1467,17 @@ function onFightOver() {
   $('resTxt').textContent = (S.ko ? 'Par K.O. au round ' + S.round : 'Aux points : ' + Math.round(S.p.dmg) + ' à ' + Math.round(S.o.dmg)) +
     (win ? '.' : '. Revanche avec une séance d’entraînement offerte.');
   $('resBelt').hidden = !belt;
-  if (belt) $('resBelt').innerHTML = '<h2 style="font-size:18px">' + tier.title + '</h2><p class="sm">' + GIRLS[tier.girl].name + ' : « ' + GIRLS[tier.girl].line + ' »</p>';
-  $('bNext').hidden = !win; $('bRematch').hidden = win;
+  if (belt) $('resBelt').innerHTML = '<h2 style="font-size:18px">' + tier.title + '</h2>';
+  $('bNext').hidden = !win; $('bRematch').hidden = win; $('bResMap').hidden = belt;
+  asset('f-' + winner.id + '.webp');
+  playVictoryDance(winner, win);
   show('res');
-  music(win ? 'victoire' : 'menu');
-  portrait($('resCv'), winner);
-  playVictoryDance(winner, $('resCv'));
 }
-// Lot 2 extension point: dance choice among winner.dances (10 step primitives) animated on this canvas, buttons in #resExtra.
-function playVictoryDance(winner, canvas) { void winner; void canvas; }
 function champion() {
   var f = BY[save.fighter];
   $('champTxt').textContent = f.name + ', « ' + f.nick + ' », a remporté les 4 ceintures.';
+  $('champMsg').textContent = '';
+  shareText = 'Je suis champion d’Afrique dans Poings d’Encre : 4 ceintures !';
   show('champ');
   portrait($('champCv'), f);
 }
@@ -1162,31 +1493,40 @@ tap('bPick', function () { newCareer(sheetId); showMap(); });
 tap('bMapHome', home);
 tap('bChampHome', home);
 tap('bGo', function () { training(save.bonus ? 3 : 2); });
-tap('bSkip', function () { sessions--; if (sessions > 0) trainScreen(); else endTraining(); });
+tap('bSkip', nextSession);
+tap('bTrainNext', nextSession);
+Array.prototype.forEach.call(document.querySelectorAll('#tPick button'), function (b) { b.addEventListener('click', function () { startDrill(b.getAttribute('data-k')); }); });
+tap('bBeltNext', showMap);
+tap('bShare1', function () { share(shareText, 'beltMsg'); });
+tap('bShare2', function () { share(shareText, 'champMsg'); });
 tap('bFight', function () { startFight(save.fighter, save.fight, save.stats); });
 tap('bResume', function () { nextRound(); show('fight'); });
-tap('bNext', function () { showMap(); });
+tap('bNext', function () { if (result && result.belt) beltScreen(); else showMap(); });
 tap('bRematch', function () { training(1); });
 tap('bResMap', showMap);
-function toggleSound() { save.sound = !save.sound; soundLabel(); store(); }
+function toggleSound() { save.sound = !save.sound; soundLabel(); store(); playMusic(); }
 tap('snd1', toggleSound);
 tap('snd2', toggleSound);
 var CMD = { bDodgeL: 'dodgeL', bDodgeR: 'dodgeR', bDirect: 'direct', bHook: 'crochet', bS1: 's1', bS2: 's2', bGuard: 'guard' };
-Object.keys(CMD).forEach(function (id) {
-  var b = $(id), cmd = CMD[id];
+function bindPress(b, down, release) {
   b.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     b.classList.add('down');
-    press(cmd);
+    down();
   });
-  var up = function () { b.classList.remove('down'); if (cmd === 'guard') releaseGuard(); };
+  var up = function () { b.classList.remove('down'); if (release) release(); };
   b.addEventListener('pointerup', up);
   b.addEventListener('pointercancel', up);
   b.addEventListener('pointerleave', up);
   // keyboard activation only (a pointer tap already acted on pointerdown)
-  b.addEventListener('click', function (e) { if (e.detail === 0) { press(cmd); if (cmd === 'guard') setTimeout(releaseGuard, 500); } });
+  b.addEventListener('click', function (e) { if (e.detail === 0) { down(); if (release) setTimeout(release, 500); } });
+}
+Object.keys(CMD).forEach(function (id) {
+  var cmd = CMD[id];
+  bindPress($(id), function () { press(cmd); }, cmd === 'guard' ? releaseGuard : null);
 });
 document.addEventListener('pointerdown', function () { gestured = true; }, true);
+document.addEventListener('click', function () { gestured = true; playMusic(); });   // after the button handlers, so a mute wins
 document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 // ---------------------------------------------------------------- loop
@@ -1198,12 +1538,14 @@ function afterSteps() {
 }
 function frame(now) {
   var dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
-  if (!manual && S && screen === 'fight' && !document.hidden) {
+  if (!manual && !document.hidden && /^(fight|train|res|belt)$/.test(screen)) {
     acc += dt;
     while (acc >= STEP) { acc -= STEP; step(); }
     afterSteps();
   }
   render(now);
+  if (screen === 'train') renderDrill();
+  if (screen === 'res' || screen === 'belt') renderDance();
   requestAnimationFrame(frame);
 }
 
@@ -1268,7 +1610,14 @@ window.__game = {
   },
   fighters: F.map(function (f) { return { id: f.id, specials: f.specials.map(function (s) { return { name: s.name, kind: s.kind }; }), dances: f.dances.map(function (d) { return d.name; }) }; }),
   state: function () {
-    var base = { screen: screen, save: JSON.parse(JSON.stringify(save)), manual: manual, result: result };
+    var base = { screen: screen, save: JSON.parse(JSON.stringify(save)), manual: manual, result: result,
+      music: { want: wanted, playing: playingTrack() }, dance: D && (screen === 'res' || screen === 'belt') ? danceNow() : null, train: null };
+    if (T && screen === 'train') {
+      var at = TRAIN_TIME - T.left, k = Math.max(1, Math.ceil(at / BEAT - 1e-6));
+      base.train = { kind: T.kind, phase: T.phase, timeLeft: T.left, score: T.hits, total: T.total, extra: T.extra, stars: T.stars,
+        prompt: T.prompt && { id: T.total, punch: T.prompt.punch || null, side: T.prompt.side, age: T.prompt.age, window: T.prompt.window },
+        beat: T.kind === 'c' ? { period: BEAT, window: BEAT_WIN, index: k, toNext: k * BEAT - at, done: !!T.beats[k] } : null };
+    }
     if (!S) { base.phase = 'menu'; return base; }
     var o = S.o, p = view(S.p), op = view(o);
     p.counter = S.p.counter; p.guardHeld = S.held;
@@ -1290,6 +1639,7 @@ window.__game = {
     startFight(id, n, expectedStats(BY[id], n));
   },
   setSeed: function (n) { seedOverride = n | 0; if (S) { S.seed = S.rng = n | 0; } },
+  pose: pose,
   manual: function (on) { manual = on !== false; acc = 0; },
   advance: function (ms) {
     manual = true;
@@ -1301,6 +1651,7 @@ window.__game = {
   debug: function (who, values) {
     if (!S) return;
     var q = who === 'o' ? S.o : S.p;
+    if (values.end) { S.ko = true; endFight(who === 'o'); return; }   // stop the fight at once: 'o' = you win
     if (values.special) { q.encre = 2; oppSpecial(values.special); return; }
     if (values.attack) { oppDecide(); return; }
     if (values.hold) { setAct(S.o, 'guard', values.hold); return; }

@@ -139,6 +139,42 @@ async function mash(g) {
   throw new Error('mash fight never ends');
 }
 
+// ------------------------------------------------------------------ training robot, dances, ceremonies
+// Runs in the page: advances until a training button has to be touched (or the drill is over).
+function coach() {
+  const G = window.__game;
+  for (let guard = 0; guard < 4000; guard++) {
+    const t = G.state().train;
+    if (!t || t.phase === 'done') return null;
+    if (t.phase === 'go') {
+      if (t.prompt && t.prompt.age >= 0.15) return '#t-' + (t.kind === 'a' ? t.prompt.punch : { L: 'dodgeR', R: 'dodgeL', C: 'guard' }[t.prompt.side]);
+      if (t.beat && !t.beat.done && t.beat.index <= t.total && t.beat.toNext <= 0.04) return '#t-beat';
+    }
+    G.advance(1000 / 60);
+  }
+  throw new Error('drill never ends');
+}
+async function drill(g, kind, react) {
+  await tap(g, `#tPick button[data-k=${kind}]`);
+  if (!react) { const s = await advance(g.page, 22000); assert.equal(s.train.phase, 'done'); return s; }
+  const pts = {};
+  for (let i = 0; i < 200; i++) {
+    const sel = await g.page.evaluate(coach);
+    if (!sel) return state(g.page);
+    if (!pts[sel]) pts[sel] = await g.page.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel);
+    await g.page.touchscreen.tap(...pts[sel]);
+    await g.page.evaluate(() => window.__game.advance(1000 / 60));
+  }
+  throw new Error('too many taps');
+}
+const career = (fight, extra) => Object.assign({ v: 1, rev: 1, fighter: 'salma', fight, stats: { a: 2, d: 2, c: 4 }, belts: [], crowned: [], sound: false }, extra);
+const toTraining = async g => { await tap(g, '#bCont'); await tap(g, '#bGo'); };
+const finish = (page, who) => page.evaluate(w => { window.__game.debug(w, { end: 1 }); window.__game.advance(2000); return window.__game.state(); }, who || 'o');
+const toBreak = async page => {
+  await advance(page, 1300);
+  for (let i = 0; i < 100 && (await state(page)).phase !== 'break'; i++) await page.evaluate(() => { window.__game.debug('p', { vie: 100 }); window.__game.advance(1000); });
+};
+
 async function test(name, fn) {
   const t = Date.now(), before = problems.length;
   try {
@@ -207,7 +243,15 @@ async function checkLayout(page, label, vp) {
       await tap(g, '[data-id=khadija]'); await tap(g, '#bPick');
       await checkLayout(page, 'map', vp);
       await tap(g, '#bGo'); await checkLayout(page, 'train', vp);
-      await tap(g, '#bSkip'); await tap(g, '#bSkip');
+      for (const kind of ['a', 'd', 'c']) {
+        await tap(g, `#tPick button[data-k=${kind}]`);
+        await advance(page, 2600);
+        await checkLayout(page, 'train-' + kind, vp);
+        if (kind === 'a') { await advance(page, 22000); await checkLayout(page, 'train-done', vp); await tap(g, '#bTrainNext'); }
+        else { await tap(g, '#bSkip'); }
+        if ((await state(page)).screen !== 'train') { await page.reload(); await page.waitForFunction(() => !!window.__game); await toTraining(g); }
+      }
+      if ((await state(page)).screen === 'train') { await tap(g, '#bSkip'); if ((await state(page)).screen === 'train') await tap(g, '#bSkip'); }
       await checkLayout(page, 'vs', vp);
       await tap(g, '#bFight'); await advance(page, 1500);
       await checkLayout(page, 'fight', vp);
@@ -216,12 +260,18 @@ async function checkLayout(page, label, vp) {
       await load(g, 4, 'wanjiru');
       await advance(page, 1300);
       for (let i = 0; i < 100 && (await state(page)).phase !== 'break'; i++) await page.evaluate(() => { window.__game.debug('p', { vie: 100 }); window.__game.advance(1000); });
+      await page.waitForTimeout(700);
       await checkLayout(page, 'break', vp);
       await tap(g, '#bResume');
       await playFight(g);
+      await advance(page, 900);
       await checkLayout(page, 'result-win-belt', vp);
+      await tap(g, '#bNext'); await tap(g, '#bShare1');
+      await page.waitForTimeout(700);
+      await checkLayout(page, 'belt', vp);
       await load(g, 19, 'nour'); await playFight(g);
-      await tap(g, '#bNext');
+      await tap(g, '#bNext'); await page.waitForTimeout(700); await checkLayout(page, 'belt-africa', vp);
+      await tap(g, '#bBeltNext');
       await checkLayout(page, 'champion', vp);
       await load(g, 19, 'nour');
       for (let i = 0; i < 400 && (await state(page)).screen !== 'res'; i++) {
@@ -289,7 +339,10 @@ async function checkLayout(page, label, vp) {
       assert.deepEqual(sent.filter(m => m.event === 'title').map(m => m.tier), ['local', 'regional', 'national', 'continental']);
       assert.equal(sent.filter(m => m.event === 'career_end').length, 1);
       assert.deepEqual([s.save.belts.length, s.save.crowned, s.save.fight], [4, [id], 20]);
+      assert.deepEqual([...new Set(sent.map(m => m.event))].sort(), ['career_end', 'fight_end', 'fight_start', 'save', 'ready', 'title'].sort());
       await tap(g, '#bNext');
+      assert.equal((await state(page)).screen, 'belt');
+      await tap(g, '#bBeltNext');
       assert.equal((await state(page)).screen, 'champ');
       await tap(g, '#bAgain');
       assert.equal(await page.locator(`[data-id=${id}] .crown`).count(), 1, 'the crowned boxer wears a crown in the grid');
@@ -487,10 +540,237 @@ async function checkLayout(page, label, vp) {
     const g = await open(), { page, requests } = g;
     await page.goto(BASE + 'index.html'); await page.waitForFunction(() => !!window.__game);
     await tap(g, '#bNew'); await tap(g, '[data-id=salma]'); await tap(g, '#bPick');
-    await tap(g, '#bGo'); await tap(g, '#bSkip'); await tap(g, '#bSkip'); await tap(g, '#bFight');
+    await tap(g, '#bGo'); await tap(g, '#tPick button[data-k=a]');
+    await page.waitForFunction(() => window.__game.state().train.phase === 'go' && window.__game.state().train.timeLeft < 19.5, null, { timeout: 8000 });
+    await tap(g, '#bSkip'); await tap(g, '#bSkip'); await tap(g, '#bFight');
     await page.waitForFunction(() => window.__game.state().phase === 'fight' && window.__game.state().timeLeft < 39.5, null, { timeout: 8000 });
     assert.ok(requests.some(u => u === BASE + 'assets/f-driss.webp'));
     await g.context.close();
+  });
+
+  // ---------------------------------------------------------------- Lot 2: training
+  for (const [kind, stat, name] of [['a', 'a', 'Attaque'], ['d', 'd', 'Défense'], ['c', 'c', 'Cardio']]) {
+    await test(`training ${name}: a reactive robot gets 3 stars (real taps), doing nothing gets 0, stars raise the stat`, async () => {
+      const g = await open({ save: career(1) }), { page } = g;
+      await toTraining(g);
+      await page.evaluate(() => window.__game.setSeed(21));
+      let s = await drill(g, kind, false);
+      assert.deepEqual([s.train.stars, s.train.score, s.save.stats[stat]], [0, 0, career(1).stats[stat]]);
+      await tap(g, '#bTrainNext');
+      s = await drill(g, kind, true);
+      assert.equal(s.train.stars, 3, JSON.stringify(s.train));
+      assert.ok(s.train.total >= 12, 'enough prompts: ' + s.train.total);
+      assert.ok(Math.abs(s.save.stats[stat] - career(1).stats[stat] - 0.45) < 1e-9);
+      assert.match(await page.locator('#tGain').textContent(), /3\/3 étoiles/);
+      await tap(g, '#bTrainNext');
+      assert.equal((await state(page)).screen, 'vs');
+      assert.ok((await state(page)).save.rev > 1, 'stored');
+      await g.context.close();
+    });
+  }
+
+  await test('training: hammering buttons gets at most 1 star; Passer is there at every moment and gives 0', async () => {
+    const g = await open({ save: career(1) }), { page } = g;
+    await toTraining(g);
+    for (const [kind, ids] of [['a', ['direct', 'crochet']], ['c', ['beat']]]) {
+      await page.evaluate(() => window.__game.setSeed(4));
+      await tap(g, `#tPick button[data-k=${kind}]`);
+      const s = await page.evaluate(ids => {
+        const G = window.__game;
+        for (let i = 0; i < 400 && G.state().train.phase !== 'done'; i++) {
+          ids.forEach(id => document.getElementById('t-' + id).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+          G.advance(100);
+        }
+        return G.state();
+      }, ids);
+      assert.ok(s.train.stars <= 1, kind + ': ' + JSON.stringify(s.train));
+      await tap(g, '#bTrainNext');
+      if (kind === 'a') { assert.equal((await state(page)).screen, 'train'); }
+    }
+    assert.equal((await state(page)).screen, 'vs');
+    await page.reload(); await page.waitForFunction(() => !!window.__game);
+    await toTraining(g);
+    const before = (await state(page)).save.stats;
+    await tap(g, '#tPick button[data-k=d]'); await advance(page, 5000);
+    await tap(g, '#bSkip');
+    await tap(g, '#bSkip');
+    const s = await state(page);
+    assert.deepEqual([s.screen, s.save.stats], ['vs', before]);
+    await g.context.close();
+  });
+
+  // ---------------------------------------------------------------- Lot 2: dances
+  await test('the 10 dance primitives move differently, and reduced motion is gentler', async () => {
+    const g = await open();
+    const names = ['epaules', 'shuffle', 'toupie', 'saut', 'moulinet', 'vague', 'pompes', 'salut', 'robot', 'chasse'];
+    const seq = await g.page.evaluate(names => names.map(n => [false, true].map(gentle => Array.from({ length: 40 }, (_, i) => { const q = window.__game.pose(n, i / 40, gentle); return [q.x, q.y, q.r, q.sx, q.sy, q.k]; }))), names);
+    const dist = (a, b) => Math.max(...a.map((q, i) => Math.max(...q.map((v, k) => Math.abs(v - b[i][k])))));
+    const still = Array.from({ length: 40 }, () => [0, 0, 0, 1, 1, 0]);
+    names.forEach((n, i) => {
+      assert.ok(dist(seq[i][0], still) > 0.1, n + ' moves');
+      assert.ok(dist(seq[i][1], still) < dist(seq[i][0], still) * 0.6, n + ' is gentle');
+      assert.ok(seq[i][1].every(q => q[3] > 0), n + ': no flip when gentle');
+      for (let j = i + 1; j < names.length; j++) assert.ok(dist(seq[i][0], seq[j][0]) > 0.08, n + ' vs ' + names[j]);
+    });
+    await g.context.close();
+  });
+
+  await test('the 40 named dances play their 3 steps in about 4 s and loop; the player picks by tap', async () => {
+    const g = await open({ noAssets: true }), { page } = g;
+    const seen = new Set();
+    for (const f of ROSTER.fighters) {
+      await load(g, 2, f.id); await advance(page, 1300);
+      const s = await finish(page);
+      assert.equal(s.screen, 'res');
+      assert.deepEqual([s.dance.fighter, s.dance.name], [f.id, f.dances[0].name], 'first dance by default');
+      assert.deepEqual(await page.locator('#resExtra button').allTextContents().then(x => x.map(t => t.trim())), f.dances.map(d => d.name));
+      for (const i of [1, 0]) {
+        await tap(g, '#dance' + i);
+        const steps = [];
+        for (let k = 0; k < 4; k++) {
+          const d = (await advance(page, k ? 1334 : 100)).dance;
+          assert.equal(d.name, f.dances[i].name);
+          steps.push(d.step);
+        }
+        assert.deepEqual(steps, [...f.dances[i].steps, f.dances[i].steps[0]], f.dances[i].name);
+        seen.add(f.dances[i].name);
+      }
+    }
+    assert.equal(seen.size, 40);
+    await g.context.close();
+  });
+
+  await test('the winning opponent dances one of its two dances, drawn by the seed', async () => {
+    const g = await open(), { page } = g;
+    const pick = async seed => {
+      await load(g, 2, 'driss', seed); await advance(page, 1300);
+      const s = await finish(page, 'p');
+      assert.equal(s.win, false);
+      assert.equal(await page.locator('#resExtra button').count(), 0);
+      const foe = ROSTER.fighters.find(f => f.id === s.o.id);
+      assert.ok(foe.dances.some(d => d.name === s.dance.name) && s.dance.fighter === foe.id);
+      return s.dance.name;
+    };
+    const names = [];
+    for (let seed = 1; seed <= 8; seed++) names.push(await pick(seed));
+    assert.equal(new Set(names).size, 2, 'both come up');
+    assert.equal(await pick(3), names[2], 'same seed, same dance');
+    await g.context.close();
+  });
+
+  // ---------------------------------------------------------------- Lot 2: ring girls, belts, sharing
+  await test('between rounds: the ring girl of the tier shows the round number, with or without her picture', async () => {
+    for (const noAssets of [false, true]) {
+      const g = await open({ noAssets }), { page } = g;
+      for (const [n, girl] of [[4, 'lina'], [5, 'ines'], [10, 'dounia'], [15, 'zahra']]) {
+        await load(g, n, 'wanjiru'); await toBreak(page);
+        assert.equal((await state(page)).screen, 'brk', 'fight ' + n);
+        const c = page.locator('#brkCv');
+        assert.deepEqual([await c.getAttribute('data-g'), await c.getAttribute('data-txt')], [girl, 'ROUND 2'], 'fight ' + n);
+        assert.match(await page.locator('#brkGirl').textContent(), new RegExp(ROSTER.girls.find(x => x.id === girl).name));
+        if (!noAssets) assert.ok(g.requests.some(u => u.endsWith(`assets/g-${girl}.webp`)));
+      }
+      await tap(g, '#bResume'); await toBreak(page);
+      assert.equal(await page.locator('#brkCv').getAttribute('data-txt'), 'ROUND 3');
+      await g.context.close();
+    }
+  });
+
+  await test('belt ceremony after fights 4, 9, 14, 19 only, with the title and the ring girl line', async () => {
+    const g = await open(), { page } = g;
+    for (let n = 1; n <= 19; n++) {
+      await load(g, n, 'omar'); await advance(page, 1300); await finish(page);
+      await tap(g, '#bNext');
+      const s = await state(page), i = [4, 9, 14, 19].indexOf(n);
+      if (i < 0) { assert.equal(s.screen, 'map', 'fight ' + n); continue; }
+      assert.equal(s.screen, 'belt', 'fight ' + n);
+      const tier = ROSTER.tiers[i], girl = ROSTER.girls.find(x => x.id === tier.girl);
+      assert.equal(await page.locator('#beltLine').textContent(), `${girl.name} : « ${girl.line} »`);
+      assert.equal(await page.locator('#beltGirl').getAttribute('data-g'), girl.id);
+      assert.equal(s.dance.fighter, 'omar', 'your boxer celebrates');
+      await tap(g, '#bBeltNext');
+      assert.equal((await state(page)).screen, n === 19 ? 'champ' : 'map');
+    }
+    await g.context.close();
+  });
+
+  await test('share: navigator.share when present, clipboard otherwise, visible confirmation, no spoiler', async () => {
+    for (const native of [true, false]) {
+      const g = await open({ script: native
+        ? () => { window.__shared = []; Object.defineProperty(navigator, 'share', { value: d => { window.__shared.push(d.text); return Promise.resolve(); } }); }
+        : () => { window.__shared = []; Object.defineProperty(navigator, 'share', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__shared.push(t); return Promise.resolve(); } } }); } }), { page } = g;
+      await load(g, 4, 'driss'); await advance(page, 1300); await finish(page);
+      await tap(g, '#bNext'); await tap(g, '#bShare1');
+      await page.waitForFunction(() => document.querySelector('#beltMsg').textContent !== '');
+      assert.equal(await page.locator('#beltMsg').textContent(), native ? 'Partagé !' : 'Texte copié !');
+      await load(g, 19, 'driss'); await advance(page, 1300); await finish(page);
+      await tap(g, '#bNext'); await tap(g, '#bBeltNext'); await tap(g, '#bShare2');
+      await page.waitForFunction(() => document.querySelector('#champMsg').textContent !== '');
+      const sent = await page.evaluate(() => window.__shared);
+      assert.equal(sent.length, 2);
+      assert.match(sent[0], /ceinture du Derb dans Poings d’Encre/);
+      assert.match(sent[1], /champion d’Afrique/);
+      for (const f of ROSTER.fighters) assert.ok(!sent.join(' ').includes(f.nick), 'no opponent named');
+      await g.context.close();
+    }
+  });
+
+  await test('grid: portraits arrive after the first paint, the symbol tile stays without them; champions wear a belt', async () => {
+    for (const noAssets of [false, true]) {
+      const g = await open({ noAssets, save: career(20, { crowned: ['salma'], belts: ['local'] }) }), { page, requests } = g;
+      assert.ok(!requests.some(u => /assets\/f-(?!salma)/.test(u)), 'no portrait before the grid');
+      await tap(g, '#bNew');
+      assert.equal(await page.locator('#grid .badge').count(), 20);
+      if (noAssets) await page.waitForTimeout(400);
+      else await page.waitForFunction(() => document.querySelectorAll('#grid .pic').length === 20);
+      if (noAssets) assert.equal(await page.locator('#grid .pic').count(), 0);
+      assert.equal(await page.locator('#grid .crown').count(), 1);
+      for (const vp of VIEWPORTS) { await page.setViewportSize(vp); await checkLayout(page, noAssets ? 'grid-tiles' : 'grid-portraits', vp); }
+      await g.context.close();
+    }
+  });
+
+  // ---------------------------------------------------------------- Lot 2: music
+  await test('music: nothing before a gesture or with sound off; the right track per screen; paused when hidden', async () => {
+    const mp3 = g => g.requests.filter(u => u.endsWith('.mp3')).map(u => u.split('/').pop());
+    const playing = page => page.evaluate(() => window.__game.state().music);
+    const until = (page, name) => page.waitForFunction(n => window.__game.state().music.playing === n, name, { timeout: 5000 });
+    const g = await open({ save: career(4, { sound: true }) }), { page } = g;
+    await page.waitForTimeout(300);
+    assert.deepEqual(mp3(g), []);
+    await toTraining(g); await until(page, 'menu');
+    assert.deepEqual([...new Set(mp3(g))], ['m-menu.mp3']);
+    await tap(g, '#bSkip'); await tap(g, '#bSkip'); await tap(g, '#bFight'); await until(page, 'combat');
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    assert.equal((await playing(page)).playing, null);
+    await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+    await until(page, 'combat');
+    await tap(g, '#snd2');
+    assert.equal((await playing(page)).playing, null);
+    await tap(g, '#snd2'); await until(page, 'combat');
+    await toBreak(page); assert.equal((await playing(page)).want, 'combat');
+    await tap(g, '#bResume'); await advance(page, 1300); await finish(page); await until(page, 'victoire');
+    await tap(g, '#bNext'); await until(page, 'victoire');
+    await tap(g, '#bBeltNext'); await until(page, 'menu');
+    await g.context.close();
+    // sound off: never requested, even after many gestures; muting as the very first gesture requests nothing
+    const q = await open({ save: career(1) });
+    await toTraining(q); await tap(q, '#bSkip'); await tap(q, '#bSkip'); await tap(q, '#bFight'); await advance(q.page, 2000);
+    await q.page.waitForTimeout(300);
+    assert.deepEqual(mp3(q), []);
+    await q.context.close();
+    const m = await open({ save: career(1, { sound: true }) });
+    await tap(m, '#snd1'); await m.page.waitForTimeout(300);
+    assert.deepEqual(mp3(m), []);
+    await m.context.close();
+    // files blocked: silent, playable
+    const b = await open({ noAssets: true, save: career(1, { sound: true }) });
+    await toTraining(b); await tap(b, '#bSkip'); await tap(b, '#bSkip'); await tap(b, '#bFight');
+    await b.page.evaluate(() => window.__game.setSeed(9));
+    assert.equal((await playFight(b)).win, true);
+    await tap(b, '#bNext');
+    assert.equal((await playing(b.page)).playing, null);
+    await b.context.close();
   });
 
   await browser.close();
